@@ -82,7 +82,8 @@ class TestPools(_Quiet):
             pairs = {p for view, spot in _spots(event) for p in es.allowed_pairs(event, view, spot)}
             for i in (0, 1):
                 # 11 Kas (3), Bahadır (5): dev dalga T8 bütçe dışlamasıyla (205) hiçbir finalle eşleşmiyor: 4-9s'te 3
-                low = {(es.TIDAL, 0): 3}.get((event, i), 4)
+                # 1 Ara 2026 (büyük çeşitlilik): marina temizliği dilim başına 3 (BEAT_BLOCK_FALLBACK_EVENTS)
+                low = {(es.TIDAL, 0): 3, (es.MARINA_TORNADO, 0): 3, (es.MARINA_TORNADO, 1): 3}.get((event, i), 4)
                 self.assertGreaterEqual(len({p[i] for p in pairs}), low, (event, i))
 
     def test_meteor_active_slice2(self):

@@ -533,5 +533,117 @@ class TestBarajV3(_DiversityChecks, _Quiet):
         self.assertEqual(snapshot_hash(runs), BJ_V3_SHA256)
 
 
+# ── 6) 🌪️ ⭐ Hit kopyası (hortum) + marina temizliği ───────────────────────────────────────────────────────────────
+HKH_HIT = ("0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run "
+           "away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's "
+           "far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. "
+           "Handheld footage filmed through an open upper-floor window across from a residential coastal street, high "
+           "vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado "
+           "always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face "
+           "close to the camera. Setting: a harbor town of colorful terraced houses along a stone quay with small "
+           "sailboats. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. "
+           "Everything moves in real time, never in slow motion, people run at full speed.")
+HKH_FIXTURE = os.path.join(FIXTURES, "hit_kopya_hortum_v1_runs_40.json")
+HKH_SHA256 = "96b56c449bda3b8eea62605282417f241da03673c685aed480bfd7b8f0b02bc2"
+
+
+class TestHitKopyaHortum(_DiversityChecks, _Quiet):
+    CONFIG = {"domain": "coastal_tornado_landfall", "event": es.LANDFALL, "hit_kopya_hortum": True}
+    EVENT = es.LANDFALL
+
+    def check_blocks(self, seq):   # 6 iskelet: kademeli son 5; coğrafya son 3; ışık son 1
+        for i, a in enumerate(seq):
+            self.assertNotIn(a["iskelet"], [p["iskelet"] for p in seq[max(0, i - 5):i]], i)
+            self.assertNotIn(a["cografya"], [p["cografya"] for p in seq[max(0, i - 3):i]], i)
+            if i:
+                self.assertNotEqual(a["isik"], seq[i - 1]["isik"], i)
+
+    def test_hit_prompt_verbatim_from_records(self):
+        self.assertEqual(hp.HIT_KOPYA_HORTUM_HIT_PROMPT, HKH_HIT)
+        with open(os.path.join(ROOT, "dashboard_data", "notion_runs.json"), encoding="utf-8") as fh:
+            d = json.load(fh)
+        rows = [v for v in d.values() if isinstance(v, list)][0]
+        rec = [r for r in rows if r.get("id") == "40ad048d-625e-8132-8cc5-fbae325422af"][0]
+        self.assertEqual(rec["prompt"], HKH_HIT)
+
+    def test_only_axes_change(self):
+        n = 0
+        for (g, k, f, li), p in hp.hit_kopya_hortum_combos():
+            n += 1
+            back = p.replace(hp.HIT_KOPYA_HORTUM["geos"][g]["place"], hp._HKH_HIT_SETTING).replace(
+                hp.HIT_KOPYA_HORTUM["cameras"][k]["text"], hp._HKH_HIT_CAMERA).replace(
+                hp.HIT_KOPYA_HORTUM["finals"][f], hp._HKH_HIT_FINAL).replace(
+                " " + hp.HIT_KOPYA_HORTUM["lights"][li] + " Handheld", " Handheld")
+            self.assertEqual(back, HKH_HIT, (g, k, f, li))
+            self.assertNotIn(hp._HKH_HIT_SETTING, p)
+            self.assertEqual(hp.div_geo_issues(hp.HIT_KOPYA_HORTUM["geos"][g]["place"]), [])
+            self.assertIn("wide quay road", p)
+        self.assertEqual(n, 144)
+        self.assertEqual(len(hp.hit_kopya_hortum_skeletons()), 6)
+        words = max(len(p.split()) for _, p in hp.hit_kopya_hortum_combos())
+        chars = max(len(p) for _, p in hp.hit_kopya_hortum_combos())
+        self.assertEqual((words, chars), (162, 986))
+
+    def test_build_issues_and_bot(self):
+        import bot
+        from test_tur29_infra import _context, _update
+        reset()
+        random.seed(2)
+        d = gen({**self.CONFIG, "hit_kopya_hortum_geo": "G3"})
+        tb = d["structure"]["hit_kopya_hortum"]
+        sc = d["scenes"][0]
+        self.assertEqual(tb["geo"], "G3")
+        info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+        self.assertEqual(hp.hit_kopya_hortum_issues(d["structure"], info), [])
+        self.assertEqual(cp.submit_issues(d["structure"], info), [])
+        self.assertTrue(hp.hit_kopya_hortum_issues(d["structure"], {**info, "prompt": HKH_HIT}))
+        di = str(bot.DOMAIN_KEYS.index("coastal_tornado_landfall"))
+        ei = str(bot.domain_events("coastal_tornado_landfall").index(es.LANDFALL))
+        upd = _update(data=f"uret:hkh:{di}:{ei}")
+        asyncio.run(bot.on_callback(upd, _context()))
+        menu = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
+        self.assertEqual([b.callback_data for r in menu.inline_keyboard for b in r][:6],
+                         [f"uret:hkh:{di}:{ei}:G{i}" for i in range(1, 7)])
+        upd = _update(data=f"uret:hkh:{di}:{ei}:G2")
+        asyncio.run(bot.on_callback(upd, _context()))
+        self.assertIn("Mod: ⭐ Hit kopyası (hortum)", upd.callback_query.edit_message_text.await_args.args[0])
+        upd = _update(data=f"uret:hkhok:{di}:{ei}:G2")
+        runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
+        with patch.object(bot.pipeline, "run_pipeline", runner), patch.object(bot, "_production_lock", asyncio.Lock()):
+            asyncio.run(bot.on_callback(upd, _context()))
+        kw = runner.await_args.kwargs
+        self.assertEqual((kw["hit_kopya_hortum"], kw["hit_kopya_hortum_geo"], kw["event"]), (True, "G2", es.LANDFALL))
+
+    def test_fixture_lock(self):
+        runs = runs_40(self.CONFIG)
+        with open(HKH_FIXTURE, encoding="utf-8") as fh:
+            self.assertEqual(runs, json.load(fh))
+        self.assertEqual(snapshot_hash(runs), HKH_SHA256)
+
+
+class TestMarinaCleanup(_Quiet):
+    def test_pool_and_opening_seed(self):
+        import core.opening_axis as ox
+        off = es.disabled_beats(es.MARINA_TORNADO)
+        self.assertTrue({"Y1", "Y3", "Y7", "Z2", "Z3", "Z4", "Y5", "Z7"} <= off)
+        b = es.EVENT_BEATS[es.MARINA_TORNADO]
+        active2 = [k for k in b["slice_2"] if k not in off]
+        active3 = [k for k in b["slice_3"] if k not in off]
+        self.assertEqual((active2, active3), (["Y2", "Y9", "Y8"], ["Z1", "Z6", "Z8"]))
+        for k in active2 + active3:
+            text = b["slice_2" if k in active2 else "slice_3"][k]["text"]
+            self.assertNotIn("slides", text)
+            self.assertFalse(hp.DIV_FLYING_FURNITURE_RX.search(text), k)
+        self.assertIn(es.MARINA_TORNADO, es.BEAT_BLOCK_FALLBACK_EVENTS)
+        self.assertEqual(ox.OPENING_HISTORY_SEED[es.MARINA_TORNADO], ("B",))
+        self.assertEqual(ox.OPENING_GUARD_BLOCK[es.MARINA_TORNADO], 5)
+        rng = random.Random(1)
+        # 22 Kas B tohumu: geçmiş boşken ve son 5'te B varken B gelmez
+        for used in ([], ["A"], ["A", "A", "A"], ["B", "A", "A", "A"]):
+            for _ in range(20):
+                letter, _ = ox.choose(es.MARINA_TORNADO, None, "Y2", "Z1", used, rng)
+                self.assertNotEqual(letter, "B", used)
+
+
 if __name__ == "__main__":
     unittest.main()

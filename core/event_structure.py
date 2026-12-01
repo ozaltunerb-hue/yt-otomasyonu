@@ -165,7 +165,9 @@ BEAT_BLOCK_FALLBACK_EVENTS = (EARTHQUAKE_APARTMENT, EARTHQUAKE_OLD_STREET, LANDF
                               # helikopter F3 G1 G5 pasif (yamaç evi balkonunda 4-9s'te F1 F4 F6): 3 derinlikte aday biter
                               VILLAGE, HELICOPTER,
                               # 11 Kas (3): ateş hortumu bütçe dışlamasıyla 4-9s'te fiilen T2, T7 (T4, T8 sığmıyor)
-                              FIRE_TORNADO)
+                              FIRE_TORNADO,
+                              # 1 Ara 2026 (büyük çeşitlilik): marina dilim başına 3 (Y2 Y8 Y9 / Z1 Z6 Z8)
+                              MARINA_TORNADO)
 
 # ── Kilit görsel (0-4s'nin ilk cümlesi, kod yazar) ──────────────────────────────────────────────────────────
 EVENT_KEY_VISUAL = {
@@ -1500,6 +1502,11 @@ EVENT_BEATS = {
             # 18 Eki (2), Bahadır (Parti 2): yeni beat'ler (≤16 kelime)
             "Y7": {"text": "the tornado rips the roof off the café across the quay and hurls it away",
                    "terms": [("roof", "roofing"), ("café", "cafe", "bar", "restaurant", "building"), _TORNADO_RIP]},
+            # 1 Ara 2026, Bahadır (büyük çeşitlilik): kayan araç / eş anlamlı ortalar pasif olunca dilim 3'e indi;
+            # ⭐ Hit kopyası (hortum) F3 metni (birebir) 4-9s'e eklendi
+            "Y9": {"text": "the tornado crosses the quay and smashes the moored boats against each other",
+                   "terms": [("boat", "boats", "yacht", "yachts", "sailboat", "sailboats", "vessel", "vessels"),
+                             ("smash", "slam", "crash", "collide", "ram", "hurl", "toss", "fling", "against")]},
             "Y8": {"text": "the tornado smashes into the quayside building and its front wall bursts outward",
                    "terms": [("building", "front wall", "wall", "facade", "façade", "shopfront", "storefront"),
                              ("smash", "burst", "blow out", "blows out", "explode", "shatter", "collapse", "tear",
@@ -1542,6 +1549,12 @@ EVENT_BEATS = {
                            "the road",
                    "terms": [("pergola", "gazebo", "wooden frame", "wooden canopy", "canopy", "beams"),
                              _TORNADO_RIP + ("lift", "scatter", "fling", "hurl", "smash", "crash", "slam")]},
+            # 1 Ara 2026, Bahadır (büyük çeşitlilik): temizlikten sonra en az 3 görsel farklı final kalsın diye, ⭐ Hit
+            # kopyası (hortum) F2 metni (Bahadır'ın talimatından birebir; F3 bağlı tekneler 4-9s'te Y9)
+            "Z8": {"text": "the tornado tears the roofs off a row of harbor-front houses and their walls collapse",
+                   "terms": [("roof", "roofs", "roofing"),
+                             ("house", "houses", "home", "homes", "building", "buildings", "row"),
+                             _TORNADO_RIP + ("collapse", "cave", "crumble", "fall", "fell", "topple")]},
         },
         # Aynı nesne iki kez: kutu (Y5/Z5), sandık (Y4/Z5)
         # 17 Eki: Y4 ve Z5 çıktı. 18 Eki (2): çatı iki kez (Y7: Z4), kafe iki kez (Y7: Z1, Z3, Z7), rıhtım binası cephesi
@@ -2535,7 +2548,10 @@ DISABLED_BEATS: dict[str, set[str]] = {
     # açılış E'de bulut ilk evlere doğru iniyor. Hiçbiri 100K+ hit'te yok (hit'ler P2+Q1, P2+Q5). P2 hit (aktif), P4 aktif
     PYROCLASTIC: {"Q2", "P6", "Q6", "P1", "P3", "P5"},
     # Hortum marina Y5: araç havalanır, suya fırlar. 6 Kas (2): Z7 (pergola havaya kalkar)
-    MARINA_TORNADO: {"Y5", "Z7"},
+    # 1 Ara 2026 (büyük çeşitlilik, Bahadır): kayan araç Y1, Y3; eş anlamlı nokta (kafe çatısı / ofis çatısı / ofis
+    # önü) Y7, Z4 (Z1 "whole roof" kalır), Z2 (ofis önü + uçan mobilya); uçan masa/sandalye Z3. Yerine Y9, Z8
+    # (dilim başına 3 öğe: MARINA_TORNADO BEAT_BLOCK_FALLBACK_EVENTS'te).
+    MARINA_TORNADO: {"Y5", "Z7", "Y1", "Y3", "Y7", "Z2", "Z3", "Z4"},
     # Hortum cadde P5 (araç havalanır, fırlar), P7 (kamyon fırlatılır). P6 AKTİF: 17 Eki 684K hitinde kullanılmış (Bahadır kararı)
     AVENUE: {"P5", "P7"},
     # 6 Kas (2): Meteor W2 ("flips the cars") PASİF: 4-9s'e W5, W6 eklendi, 4 öğe kaldı
@@ -2741,7 +2757,7 @@ OBJECT_GROUPS = {
     SLOPE: {"S7": 0, "S2": 0, "S3": 0, "S4": 0, "S5": 1},
     VILLAGE: {"L7": 0, "L1": 0, "L3": 0, "L4": 0, "L5": 0, "L6": 0},
     LANDFALL: {"E7": 0, "E1": 0, "E2": 0, "E4": 0, "E5": 0, "C8": 0, "C7": 0, "E8": 0},   # 11 Kas (2): balkonlar, kafe, ev
-    MARINA_TORNADO: {"Z7": 0, "Y8": 0, "Y7": 0, "Z1": 0, "Z2": 0, "Z3": 0, "Z4": 0, "Z6": 0},
+    MARINA_TORNADO: {"Z7": 0, "Y8": 0, "Y7": 0, "Z1": 0, "Z2": 0, "Z3": 0, "Z4": 0, "Z6": 0, "Z8": 1, "Y9": 0},
     AVENUE: {"P7": 0, "Q1": 0, "Q2": 0, "Q3": 0, "Q4": 0, "Q6": 0},
     WILDFIRE: {"L7": 0, "K8": 1, "K7": 1, "L1": 1, "L3": 1, "L4": 1, "L5": 0, "L8": 0, "L9": 0},   # 11 Kas (2): ev, garaj
     FACADE_FIRE: {"M11": 1, "M10": 1, "M9": 1, "M8": 1, "M7": 1, "N1": 1, "N3": 1, "N4": 0, "N5": 0, "N7": 1},   # 31 Eki (3): N1 çatı

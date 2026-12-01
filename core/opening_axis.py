@@ -249,6 +249,8 @@ BEAT_CONFLICTS = {
     "Mud and debris torrent tears through a hillside village": {"C": {"L7"}},   # ev temelinden sökülür
     # 23 Eki (hortum denetimi): C+C2 araç yan yatar; D+E2 yeni E2 de çatı söker (E1 gibi)
     "Tornado making landfall": {"C": {"C2"}, "D": {"E1", "E2"}},           # araba yan yatar / çatı sökülür
+    # 1 Ara 2026: B yatları birbirine çarpar = Y9 bağlı tekneler birbirine çarpar
+    "Tornado crosses a marina quay": {"B": {"Y9"}},
     # 30 Eki, Bahadır: B+P6 araç havaya kalkar (B minibüsü havaya kaldırır)
     "Tornado sweeps down a coastal avenue": {"B": {"P6"}, "C": {"Q6"}},    # dükkân önü sökülür
     "Wall of flames sweeps into a hillside neighborhood": {"C": {"K8", "L1"}},   # evin çatısı tutuşur
@@ -318,6 +320,12 @@ def allowed(event: str, env: str | None, b2: str, b3: str) -> list[str]:
             and not ({b2, b3} & beat_conflicts(event, o)) and (o, b2, b3) not in budget]
 
 
+# 1 Ara 2026, Bahadır (büyük çeşitlilik): marina açılış tekrar önlemesine 22 Kas marina üretiminin açılışı (B, Notion
+# 22 Kas 17:25 UTC, Y1+Z4) geçmişin başına eklenir ve koruma harfi son 5 üretimde tekrar etmez (önce: son 1)
+OPENING_HISTORY_SEED = {"Tornado crosses a marina quay": ("B",)}
+OPENING_GUARD_BLOCK = {"Tornado crosses a marina quay": 5}
+
+
 def choose(event: str, env: str | None, b2: str, b3: str, used: list, rng: random.Random) -> tuple[str | None, list]:
     """(harf, elenenler). Aday yoksa None (çağıran ortamı A'ya çeker; A ortamında A her zaman uyumlu). 31 Eki (3):
     rotasyonda sadece A + koruma harfi (core.proven_axes; diğerleri DENEME, kodda durur)."""
@@ -325,9 +333,15 @@ def choose(event: str, env: str | None, b2: str, b3: str, used: list, rng: rando
     cands = pa.openings(event, allowed(event, env, b2, b3))
     if not cands:
         return None, []
+    used = list(OPENING_HISTORY_SEED.get(event, ())) + list(used or [])   # 1 Ara: marina 22 Kas tohumu
     # 31 Eki (3): A + koruma harfi: koruma en fazla %20, art arda gelmez; A tekrar edebilir (pa.guard_lru)
     g = pa.guards(event, "acilis")
     guarded = pa.guard_lru(cands, used, 2, g)
+    if guarded and event in OPENING_GUARD_BLOCK:   # 1 Ara: koruma harfi son N üretimde tekrar etmez
+        recent = [u for u in used if u not in (None, "", "-")][-OPENING_GUARD_BLOCK[event]:]
+        keep = [o for o in guarded[0] if not (o in g and o in recent)]
+        if keep:
+            guarded = (keep, [o for o in cands if o not in keep])
     if guarded:
         return pa.guard_pick(rng, guarded[0], g), guarded[1]
     recent = [u for u in used if u not in (None, "", "-")][-(1 if len(cands) <= 2 else 2):]

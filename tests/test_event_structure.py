@@ -1436,6 +1436,8 @@ class TestTornadoStructure(unittest.TestCase):
             "Y5": "the {vehicle} is lifted off the quay road and flung over the edge into the marina water",
             # 18 Eki (2): Parti 2
             "Y7": "the tornado rips the roof off the café across the quay and hurls it away",
+            # 1 Ara 2026: Y9 (⭐ Hit kopyası (hortum) F3 metni)
+            "Y9": "the tornado crosses the quay and smashes the moored boats against each other",
             "Y8": "the tornado smashes into the quayside building and its front wall bursts outward",   # 17 Eki: Y4, Y6 çıktı
         }, {
             "Z1": "the tornado rips the whole roof off the harbor café and flings it across the quay",
@@ -1445,6 +1447,8 @@ class TestTornadoStructure(unittest.TestCase):
             "Z6": "the tornado bursts through the front of a quayside shop and hurls its contents across the quay",
             # 18 Eki (2): Parti 2
             "Z7": "the tornado lifts the café's heavy dark wooden pergola off the terrace and smashes it across the road",
+            # 1 Ara 2026: Z8 (⭐ Hit kopyası (hortum) F2 metni)
+            "Z8": "the tornado tears the roofs off a row of harbor-front houses and their walls collapse",
         }, {("Y7", "Z4"), ("Y7", "Z1"), ("Y7", "Z3"), ("Y7", "Z7"), ("Y8", "Z2"), ("Y8", "Z6"), ("Y3", "Z4"),
             ("Y3", "Z2"), ("Y5", "Z3")}, {}),   # 29 Eki (4): Y5+Z3 (marina suyu iki kez)
         es.AVENUE: ({
@@ -1611,7 +1615,8 @@ class TestTornadoStructure(unittest.TestCase):
         # 23 Eki (hortum denetimi): karaya vurma 3 × 20 × 4 (C2+E1 ve E1 nokta dışlaması çıktı); marina 28 × 4 (Y3+Z4, Y3+Z2)
         # 29 Eki (4): marina 27 × 4 (Y5+Z3 dışlandı)
         # 11 Kas (2): karaya vurma C2 C5 E4 E5 pasif, C7 C8 E8 yeni, 2 hariç çift: 3 x 14 x 4
-        self.assertEqual(n, 156 + 72 + 228)   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
+        # 1 Ara 2026: marina Y1 Y3 Y7 Z2 Z3 Z4 pasif, Y9 Z8 yeni: 3 × 3 - (Y8, Z6) = 8 çift
+        self.assertEqual(n, 156 + 32 + 228)   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
         self.assertLess(longest, es.MAX_PROMPT_CHARS)
 
     def test_excluded_spots(self):
@@ -1621,7 +1626,7 @@ class TestTornadoStructure(unittest.TestCase):
         for spot in sk.view_spots(es.LANDFALL, None):
             self.assertEqual(d3(es.LANDFALL, spot), {"E1", "E2", "E7", "E8"})   # 11 Kas (2): E4 E5 pasif, E8
         self.assertEqual(sk.view_spots(es.MARINA_TORNADO, None), ["High marina balcony"])
-        self.assertEqual(d3(es.MARINA_TORNADO, "High marina balcony"), {"Z1", "Z2", "Z3", "Z4", "Z6"})   # 6 Kas (2): Z7 pasif
+        self.assertEqual(d3(es.MARINA_TORNADO, "High marina balcony"), {"Z1", "Z6", "Z8"})   # 1 Ara: Z2 Z3 Z4 pasif, Z8
         # 10 Eki, Bahadır: cadde kamerası yüksek balkonda, her madde üç noktada da seçilebilir (17 Eki: Q5 çıktı)
         for spot in self.SPOTS[es.AVENUE]:
             self.assertEqual(d3(es.AVENUE, spot), {"Q1", "Q2", "Q3", "Q4", "Q6"})

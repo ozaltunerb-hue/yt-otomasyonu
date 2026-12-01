@@ -1,0 +1,1202 @@
+{
+ "1": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L1",
+    "iskelet": "K1|S0|F2",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "10": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L4",
+    "iskelet": "K2|S0|F2",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Rain squall. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Rain squall. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "11": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L4",
+    "iskelet": "K2|S0|F1",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Rain squall. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Rain squall. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "12": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L3",
+    "iskelet": "K2|S0|F1",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "13": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L2",
+    "iskelet": "K1|S0|F3",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "14": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L2",
+    "iskelet": "K1|S0|F1",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "15": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L1",
+    "iskelet": "K1|S0|F2",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "16": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L4",
+    "iskelet": "K1|S0|F3",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "17": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L3",
+    "iskelet": "K2|S0|F2",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "18": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L4",
+    "iskelet": "K1|S0|F2",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "19": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L1",
+    "iskelet": "K2|S0|F3",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "2": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L1",
+    "iskelet": "K1|S0|F1",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "20": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G6",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L2",
+    "iskelet": "K2|S0|F3",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Chilean harbor of colorful wooden houses and fishing boats, pickup trucks, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Chilean harbor of colorful wooden houses and fishing boats, pickup trucks, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "21": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L4",
+    "iskelet": "K1|S0|F2",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "22": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L1",
+    "iskelet": "K1|S0|F2",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "23": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L1",
+    "iskelet": "K1|S0|F3",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "24": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L2",
+    "iskelet": "K2|S0|F3",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "25": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L2",
+    "iskelet": "K2|S0|F1",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "26": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L2",
+    "iskelet": "K2|S0|F3",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "27": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L3",
+    "iskelet": "K2|S0|F3",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "28": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G6",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L2",
+    "iskelet": "K1|S0|F1",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Chilean harbor of colorful wooden houses and fishing boats, pickup trucks, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Chilean harbor of colorful wooden houses and fishing boats, pickup trucks, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "29": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L3",
+    "iskelet": "K2|S0|F2",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "3": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L2",
+    "iskelet": "K1|S0|F2",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "30": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L1",
+    "iskelet": "K2|S0|F2",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "31": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L1",
+    "iskelet": "K1|S0|F1",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "32": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L2",
+    "iskelet": "K1|S0|F1",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Midday sun. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "33": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L2",
+    "iskelet": "K2|S0|F2",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "34": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L1",
+    "iskelet": "K2|S0|F2",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "35": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L2",
+    "iskelet": "K2|S0|F2",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Midday sun. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "36": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L1",
+    "iskelet": "K1|S0|F3",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "37": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L1",
+    "iskelet": "K2|S0|F3",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "38": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L4",
+    "iskelet": "K2|S0|F3",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Rain squall. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Rain squall. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Portuguese fishing harbor of white houses with blue trim and colorful fishing boats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "39": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L4",
+    "iskelet": "K1|S0|F2",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "4": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L1",
+    "iskelet": "K1|S0|F2",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Overcast light. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "40": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L1",
+    "iskelet": "K2|S0|F1",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Overcast light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "5": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L3",
+    "iskelet": "K2|S0|F2",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "6": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L4",
+    "iskelet": "K2|S0|F2",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Rain squall. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Rain squall. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Norwegian fishing harbor of red wooden boathouses and white houses, small cars, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "7": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F3",
+    "cografya": "G2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F3",
+    "isik": "L4",
+    "iskelet": "K1|S0|F3",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F3|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other. Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado crosses the quay and smashes the moored boats against each other.",
+  "suffix": "Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Maine lobster harbor of gray shingle houses, lobster boats and pickups, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "8": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F2",
+    "cografya": "G3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F2",
+    "isik": "L4",
+    "iskelet": "K1|S0|F2",
+    "kamera": "K1",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F2|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse. Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+  "suffix": "Rain squall. Handheld footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a Croatian stone harbor of stone houses with red roofs and small motorboats, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "9": {
+  "axes": {
+   "axes": {
+    "beats": "HKH:F1",
+    "cografya": "G5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S0",
+    "final": "F1",
+    "isik": "L3",
+    "iskelet": "K2|S0|F1",
+    "kamera": "K2",
+    "light": null,
+    "mod": "hit_kopya_hortum",
+    "people": 5,
+    "spot": "open upper-floor window across from a residential coastal street",
+    "surum": "v1",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Tornado making landfall",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "coastal_tornado_landfall|none|tornado making landfall|open upper-floor window across from a residential coastal street##HKH:F1|bystander_handheld",
+  "prompt": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay.",
+  "suffix": "Late afternoon golden light. Handheld footage filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the rooftop railing at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: an Australian harbor town of weatherboard houses with tin roofs and utes, wide quay road. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed."
+ }
+}

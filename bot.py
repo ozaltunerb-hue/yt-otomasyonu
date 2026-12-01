@@ -789,7 +789,53 @@ def hortum_confirm_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
     """Normal onay (✅ Üret / ❌ İptal) + altta ⭐ Hit kalıbı · Yaklaşma."""
     rows = [list(r) for r in confirm_keyboard(di, eid).inline_keyboard]
     rows.append([InlineKeyboardButton(HORTUM_BUTTON, callback_data=f"{CALLBACK_PREFIX}ty:{di}:{eid}")])
+    # 1 Ara 2026: ⭐ Hit kopyası (hortum), 1 Kas liman kasabası hiti
+    rows.append([InlineKeyboardButton(_hp().HIT_KOPYA_HORTUM_BUTTON, callback_data=f"{CALLBACK_PREFIX}hkh:{di}:{eid}")])
     return InlineKeyboardMarkup(rows)
+
+
+# ── ⭐ Hit kopyası (hortum) (1 Ara 2026, Bahadır): 1 Kas liman kasabası hitinin Kie prompt'u birebir, eksenler
+# değişir. Adımlar: hkh (G1-G6 + 🎲 Rastgele + 🔙 Geri) → hkh:<di>:<eid>:<Gx|r> (onay metni) → hkhok:<di>:<eid>:<Gx|r>
+# (üretim). Kie yine ✋ Onay'a bağlı
+def parse_hit_kopya_hortum_geo(gid: str) -> tuple[bool, str | None]:
+    if gid == RANDOM_ID:
+        return True, None
+    if gid in _hp().HIT_KOPYA_HORTUM["geos"]:
+        return True, gid
+    return False, None
+
+
+def hit_kopya_hortum_geo_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
+    hp = _hp()
+    buttons = [InlineKeyboardButton(f"{g} {v['name']}", callback_data=f"{CALLBACK_PREFIX}hkh:{di}:{eid}:{g}")
+               for g, v in hp.HIT_KOPYA_HORTUM["geos"].items()]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}hkh:{di}:{eid}:{RANDOM_ID}")])
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}e:{di}:{eid}")])
+    return InlineKeyboardMarkup(rows)
+
+
+def hit_kopya_hortum_geo_label(geo: str | None) -> str:
+    hp = _hp()
+    if geo:
+        v = hp.HIT_KOPYA_HORTUM["geos"][geo]
+        return f"{geo} {v['name']} «{v['place']}»"
+    return f"🎲 Rastgele (son {hp.DIV_GEO_BLOCK} coğrafya elenir)"
+
+
+def hit_kopya_hortum_confirm_text(domain: str, event: str, cfg: dict | None = None, geo: str | None = None) -> str:
+    hp = _hp()
+    return (confirm_text(domain, event, cfg)
+            + f"\n\nMod: {hp.HIT_KOPYA_HORTUM_MODE_LABEL}\n"
+            + f"Coğrafya: {hit_kopya_hortum_geo_label(geo)}\n"
+            + hp.HIT_KOPYA_HORTUM_SOURCE + "\n" + hp.HIT_KOPYA_HORTUM_CONFIRM_DESC)
+
+
+def hit_kopya_hortum_produce_keyboard(di: str, eid: str, gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([[
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}hkhok:{di}:{eid}:{gid}"),
+        InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
+    ]])
 
 
 def hortum_produce_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
@@ -1361,6 +1407,9 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action in ("ya", "yav", "yaok"):   # 12 Kas (3): ⭐ Hit kalıbı · Yaklaşma (16 Kas: menüde yok, adımlar duruyor)
         await _on_approach(query, context, action, args, cfg)
         return
+    if action in ("hkh", "hkhok"):   # 1 Ara: ⭐ Hit kopyası (hortum)
+        await _on_hit_kopya_hortum(query, context, action, args, cfg)
+        return
     if action in ("hk", "hkok"):   # 16 Kas: ⭐ Hit kopyası (ateş hortumu)
         await _on_hit_kopya(query, context, action, args, cfg)
         return
@@ -1544,6 +1593,41 @@ async def _on_hit_kopya(query, context, action: str, args: list[str], cfg: dict)
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), domain, event, cfg=run_cfg, bot_data=context.bot_data,
                       hit_kopya_ates=True, hit_kopya_ates_geo=geo)
+
+
+async def _on_hit_kopya_hortum(query, context, action: str, args: list[str], cfg: dict) -> None:
+    """⭐ Hit kopyası (hortum) adımları: hkh (coğrafya menüsü) → hkh:<Gx|r> (onay metni) → hkhok:<Gx|r> (üretim)."""
+    parsed = parse_hortum(*args[:2]) if len(args) in (2, 3) else None
+    if parsed is None or (action == "hkhok" and len(args) != 3):
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    domain, event = parsed
+    hp = _hp()
+    if action == "hkh" and len(args) == 2:
+        await query.edit_message_text(f"{hp.HIT_KOPYA_HORTUM_MODE_LABEL}\nHangi coğrafya?",
+                                      reply_markup=hit_kopya_hortum_geo_keyboard(*args))
+        return
+    ok, geo = parse_hit_kopya_hortum_geo(args[2])
+    if not ok:
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    if action == "hkh":
+        await query.edit_message_text(hit_kopya_hortum_confirm_text(domain, event, cfg, geo),
+                                      reply_markup=hit_kopya_hortum_produce_keyboard(*args))
+        return
+    run_cfg = dict(cfg)
+    async with _production_lock:
+        started = (f"🚀 Üretim başladı: {DOMAIN_LABELS[domain]} / {selection_label(event)} / "
+                   f"{hp.HIT_KOPYA_HORTUM_BUTTON} / {hit_kopya_hortum_geo_label(geo)}\n"
+                   f"Mod: {mode_label(run_cfg['mode'])}\n"
+                   + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
+                      else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
+        try:
+            await tg_retry(lambda: query.edit_message_text(started))
+        except Exception as e:
+            log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
+        await produce(context.bot, _allowed_chat(context), domain, event, cfg=run_cfg, bot_data=context.bot_data,
+                      hit_kopya_hortum=True, hit_kopya_hortum_geo=geo)
 
 
 async def _on_hit_kopya_orman(query, context, action: str, args: list[str], cfg: dict) -> None:
@@ -2036,7 +2120,8 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
                   kasirga_geo: str | None = None, hit_kopya_kul: bool = False,
                   hit_kopya_kul_geo: str | None = None, yer_yarilmasi_geo: str | None = None,
                   hit_kopya_ates_geo: str | None = None, baraj: bool = False,
-                  baraj_geo: str | None = None) -> None:
+                  baraj_geo: str | None = None, hit_kopya_hortum: bool = False,
+                  hit_kopya_hortum_geo: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -2086,6 +2171,10 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
         kwargs["hit_kopya_kul"] = True
         if hit_kopya_kul_geo:   # coğrafya menüsü (None = Rastgele)
             kwargs["hit_kopya_kul_geo"] = hit_kopya_kul_geo
+    if hit_kopya_hortum:   # 1 Ara: ⭐ Hit kopyası (hortum)
+        kwargs["hit_kopya_hortum"] = True
+        if hit_kopya_hortum_geo:   # coğrafya menüsü (None = Rastgele)
+            kwargs["hit_kopya_hortum_geo"] = hit_kopya_hortum_geo
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True
         if baraj_geo:   # coğrafya menüsü (None = Rastgele)

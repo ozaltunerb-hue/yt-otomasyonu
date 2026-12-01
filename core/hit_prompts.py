@@ -7766,3 +7766,243 @@ def baraj_v3_issues(tb: dict, info: dict) -> list[str]:
     if len(text) > BARAJ_MAX_CHARS:
         out.append(f"prompt {len(text)} karakter (en fazla {BARAJ_MAX_CHARS})")
     return out
+
+
+# ── 🌪️ ⭐ Hit kopyası (hortum) (1 Ara 2026, Bahadır): YENİ MOD ──────────────────────────────────────────────────────
+# Kaynak: 1 Kas 2026 paylaşılan liman kasabası hortum hiti (kanal rekoru). Üretim 31 Eki 2026 09:52 UTC (Notion
+# 40ad048d-625e-8132-8cc5-fbae325422af, "Tornado making landfall", C1+E1, pickup truck); Kie'ye giden prompt
+# dashboard_data/notion_runs.json "prompt" alanından BİREBİR (HIT_KOPYA_HORTUM_HIT_PROMPT). Hit metni aynen kalır,
+# yalnız eksenler: coğrafya G1-G6 ("Setting: ..." cümlesinin içeriği; hit'in kendi coğrafyası bu modda yok), kamera
+# noktası K1 (hit: açık üst kat penceresi) / K2 (limanın karşı köşesinden yüksek çatı), ışık L1-L4 (stil ekinin önünde
+# tek cümle), final F1 (hit'in kendi finali, birebir) / F2 / F3. Düzen ekseni yok (S0). GPT yok, normal hat yok.
+# "Hortum karaya vurur" normal yolu ve ⭐ Hit kalıbı · Yaklaşma (hortum) değişmez.
+HIT_KOPYA_HORTUM_MOD = "hit_kopya_hortum"
+HIT_KOPYA_HORTUM_MODE_LABEL = "⭐ Hit kopyası (hortum)"
+HIT_KOPYA_HORTUM_BUTTON = "⭐ Hit kopyası (hortum)"
+HIT_KOPYA_HORTUM_EVENTS = (es.LANDFALL,)
+HIT_KOPYA_HORTUM_DOMAIN = "coastal_tornado_landfall"
+HIT_KOPYA_HORTUM_SURUM = "v1"
+HIT_KOPYA_HORTUM_SOURCE = "Kaynak: 31 Eki 2026 09:52 UTC üretimi (1 Kas paylaşımı, liman kasabası hortum hiti), birebir"
+HIT_KOPYA_HORTUM_SPOT = "open upper-floor window across from a residential coastal street"
+HIT_KOPYA_HORTUM_MAX_WORDS = 230
+HIT_KOPYA_HORTUM_MAX_CHARS = 1400
+HIT_KOPYA_HORTUM_HIT_PROMPT = (
+    "0-4s: The tornado makes landfall, crosses the seafront road and flips a parked car onto its side. Five people run "
+    "away from the tornado. 4-9s: The tornado shoves the pickup truck sideways, crashing it into the stone quay's far "
+    "curb. 9-15s: It tears the roof from a nearby waterfront building, scattering debris across the quay. Handheld "
+    "footage filmed through an open upper-floor window across from a residential coastal street, high vantage; slight "
+    "hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in frame, the open "
+    "window frame at one side; one continuous shot, no zoom, no cuts, no person or face close to the camera. Setting: a "
+    "harbor town of colorful terraced houses along a stone quay with small sailboats. All people are ordinary civilians "
+    "in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow "
+    "motion, people run at full speed.")
+_HKH_TAIL_START = "Handheld footage filmed through"
+_HKH_HIT_FINAL = "It tears the roof from a nearby waterfront building, scattering debris across the quay."
+_HKH_HIT_CAMERA = ("filmed through an open upper-floor window across from a residential coastal street, high vantage; "
+                   "slight hand shake, the camera stays fixed, tilting only slightly, never descending, the tornado "
+                   "always in frame, the open window frame at one side;")
+_HKH_HIT_SETTING = "a harbor town of colorful terraced houses along a stone quay with small sailboats"
+HIT_KOPYA_HORTUM = {
+    "geos": {
+        "G1": {"name": "Norveç", "place": "a Norwegian fishing harbor of red wooden boathouses and white houses, small "
+                                          "cars, wide quay road"},
+        "G2": {"name": "Maine (ABD)", "place": "a Maine lobster harbor of gray shingle houses, lobster boats and "
+                                                "pickups, wide quay road"},
+        "G3": {"name": "Hırvatistan", "place": "a Croatian stone harbor of stone houses with red roofs and small "
+                                                "motorboats, wide quay road"},
+        "G4": {"name": "Portekiz", "place": "a Portuguese fishing harbor of white houses with blue trim and colorful "
+                                             "fishing boats, wide quay road"},
+        "G5": {"name": "Avustralya", "place": "an Australian harbor town of weatherboard houses with tin roofs and "
+                                               "utes, wide quay road"},
+        "G6": {"name": "Şili", "place": "a Chilean harbor of colorful wooden houses and fishing boats, pickup trucks, "
+                                         "wide quay road"},
+    },
+    "cameras": {
+        "K1": {"desc": "hit noktası (açık üst kat penceresi)", "text": _HKH_HIT_CAMERA},
+        "K2": {"desc": "limanın karşı köşesinden yüksek çatı",
+               "text": ("filmed from a high rooftop on the opposite corner of the harbor, high vantage; slight hand "
+                        "shake, the camera stays fixed, tilting only slightly, never descending, the tornado always in "
+                        "frame, the rooftop railing at one side;")},
+    },
+    "lights": {"L1": "Overcast light.", "L2": "Midday sun.", "L3": "Late afternoon golden light.", "L4": "Rain squall."},
+    "finals": {
+        "F1": _HKH_HIT_FINAL,   # hit'in kendi finali, birebir
+        "F2": "The tornado tears the roofs off a row of harbor-front houses and their walls collapse.",
+        "F3": "The tornado crosses the quay and smashes the moored boats against each other.",
+    },
+    "layout": "S0",
+}
+HIT_KOPYA_HORTUM_GEO_KEY = "hit_kopya_hortum_geo"   # config: menüden seçilen G (yoksa 🎲 Rastgele)
+HIT_KOPYA_HORTUM_WARNING = ("⚠️ Hit karşılaştırması: hortum ilk karede karaya çıkıp park halindeki arabayı deviriyor mu, "
+                            "kamera sabit ve yüksek mi, liman/rıhtım geniş görünüyor mu?")
+HIT_KOPYA_HORTUM_CONFIRM_DESC = ("1 Kasım liman kasabası hortum hitinin Kie prompt'u birebir: hortum karaya çıkar, sahil "
+                                 "yolunu geçip park halindeki arabayı devirir, pickup yana itilip rıhtım kenarına "
+                                 "çarpar. Eksenler: coğrafya (G1-G6), kamera noktası (pencere / karşı köşe çatısı), "
+                                 "ışık (L1-L4), final (çatı sökülür / sıra evler çöker / bağlı tekneler çarpışır). "
+                                 "İskelet son 5 üretimde tekrar etmez. Hikâye için GPT çağrılmaz.")
+_HKH = HIT_KOPYA_HORTUM
+_HKH_MEMORY: list = []
+
+
+def hit_kopya_hortum_is_active(event: str | None) -> bool:
+    return event in HIT_KOPYA_HORTUM_EVENTS
+
+
+def hit_kopya_hortum_skeletons() -> list[str]:
+    return [div_skeleton_key(k, _HKH["layout"], f) for k in _HKH["cameras"] for f in _HKH["finals"]]
+
+
+def _hkh_split() -> tuple[str, str]:
+    p = HIT_KOPYA_HORTUM_HIT_PROMPT
+    i = p.index(" " + _HKH_TAIL_START)
+    return p[:i], p[i + 1:]
+
+
+def hit_kopya_hortum_story(final: str) -> str:
+    story, _ = _hkh_split()
+    assert story.count(_HKH_HIT_FINAL) == 1
+    return story.replace(_HKH_HIT_FINAL, _HKH["finals"][final])
+
+
+def hit_kopya_hortum_tail(geo: str, camera: str, light: str) -> str:
+    _, tail = _hkh_split()
+    assert tail.count(_HKH_HIT_CAMERA) == 1 and tail.count(_HKH_HIT_SETTING) == 1
+    tail = tail.replace(_HKH_HIT_CAMERA, _HKH["cameras"][camera]["text"]).replace(
+        _HKH_HIT_SETTING, _HKH["geos"][geo]["place"])
+    return _HKH["lights"][light] + " " + tail
+
+
+def hit_kopya_hortum_prompt(geo: str, camera: str, final: str, light: str) -> str:
+    from core.creative_engine import join_story_and_style
+    return join_story_and_style(hit_kopya_hortum_story(final), hit_kopya_hortum_tail(geo, camera, light))
+
+
+def hit_kopya_hortum_combos():
+    for sk in hit_kopya_hortum_skeletons():
+        k, _, f = sk.split("|")
+        for g in _HKH["geos"]:
+            for li in _HKH["lights"]:
+                yield (g, k, f, li), hit_kopya_hortum_prompt(g, k, f, li)
+
+
+def hit_kopya_hortum_lines(tb: dict) -> str:
+    text = tb["prompt"]
+    g = _HKH["geos"][tb["geo"]]
+    lines = [
+        f"Mod: {HIT_KOPYA_HORTUM_MODE_LABEL}",
+        f"Sürüm: hit_hortum {HIT_KOPYA_HORTUM_SURUM} (1 Kas hit prompt'u birebir + çeşitlilik eksenleri)",
+        f"Coğrafya: {tb['geo']} {g['name']} «{g['place']}» ({tb['geo_source']})",
+        f"Kamera noktası: {tb['camera']} ({_HKH['cameras'][tb['camera']]['desc']}), sabit",
+        f"Işık: {tb['light']} ({_HKH['lights'][tb['light']]})",
+        f"Final (9-15s): {tb['final']} «{_HKH['finals'][tb['final']]}»",
+        f"İskelet: {tb['iskelet']} (son {DIV_SKELETON_BLOCK} üretimde tekrar etmez)",
+        HIT_KOPYA_HORTUM_SOURCE,
+        f"Kelime: {len(text.split())} (en fazla {HIT_KOPYA_HORTUM_MAX_WORDS}) · karakter: {len(text)} "
+        f"(en fazla {HIT_KOPYA_HORTUM_MAX_CHARS})",
+    ]
+    if tb.get("axes_line"):
+        lines.append(tb["axes_line"])
+    lines.append(HIT_KOPYA_HORTUM_WARNING)
+    return "\n".join(lines)
+
+
+def hit_kopya_hortum_build_scene(domain: str | None, event: str | None, history: list[str] | None = None,
+                                 records: list | None = None, rng=None, history_source: str = "bellek",
+                                 geo: str | None = None) -> dict:
+    """⭐ Hit kopyası (hortum) sahnesi: GPT yok, normal hat yok. geo = menüden seçilen G (None = 🎲 Rastgele)."""
+    import core.axes_history as ah
+    import random
+    from core.skeleton_pipeline import SKELETON_CAMERA
+    label = HIT_KOPYA_HORTUM_MODE_LABEL
+    if domain not in (None, HIT_KOPYA_HORTUM_DOMAIN) or not hit_kopya_hortum_is_active(event):
+        raise es.StructureError(f"{label} kurulamadı: {domain} / {event}")
+    if geo is not None and geo not in _HKH["geos"]:
+        raise es.StructureError(f"{label}: coğrafya bu modda yok ({geo})")
+    r = rng or random
+    hist = div_history(records, es.LANDFALL, HIT_KOPYA_HORTUM_MOD, HIT_KOPYA_HORTUM_SURUM)
+    if hist is None:
+        hist = list(_HKH_MEMORY)
+    seen = {k: [h.get(k) for h in hist if h.get(k)] for k in ("iskelet", "cografya", "isik")}
+    sk = _div_pick(hit_kopya_hortum_skeletons(), seen["iskelet"], DIV_SKELETON_BLOCK, r)
+    camera, layout, final = sk.split("|")
+    geo_source = "menü" if geo is not None else "rastgele"
+    g = geo if geo is not None else _div_pick(list(_HKH["geos"]), seen["cografya"], DIV_GEO_BLOCK, r)
+    light = _div_pick(list(_HKH["lights"]), seen["isik"], DIV_LIGHT_BLOCK, r)
+    div_remember(_HKH_MEMORY, {"iskelet": sk, "cografya": g, "isik": light})
+    story = hit_kopya_hortum_story(final)
+    tail = hit_kopya_hortum_tail(g, camera, light)
+    prompt = hit_kopya_hortum_prompt(g, camera, final, light)
+    a, b, c = es.SLICE_LABELS
+    opening = story.split(f" {b}: ")[0][len(f"{a}: "):].strip()
+    mid_text = story.split(f"{b}: ")[1].split(f" {c}: ")[0]
+    final_text = story.split(f"{c}: ")[1]
+    plain = " ".join([opening, mid_text, final_text])
+    repeat = (f"iskelet kademeli son {DIV_SKELETON_BLOCK} · coğrafya son {DIV_GEO_BLOCK} (yalnız rastgele) · ışık son "
+              f"{DIV_LIGHT_BLOCK} (geçmiş: {history_source})")
+    base_trace = {"pipeline": "creative", "structured": True, "domain": HIT_KOPYA_HORTUM_DOMAIN, "event": es.LANDFALL,
+                  "ship": "None", "camera": SKELETON_CAMERA, "view": None, "view_source": None,
+                  "place": _HKH["geos"][g]["place"], "outcome": "-", "recent_count": 0}
+    trace, axes_line = mode_display(
+        {"trace": base_trace}, {}, mode=label,
+        camera=f"hit kamerası (the camera stays fixed); {_HKH['cameras'][camera]['desc']}, high vantage",
+        opening=opening, mid=("C1", mid_text), final=(final, final_text), plain=plain, vehicle="pickup truck",
+        spot=_HKH["cameras"][camera]["desc"], weather=_HKH["lights"][light],
+        axes={"sürüm": HIT_KOPYA_HORTUM_SURUM, "coğrafya": f"{g} {_HKH['geos'][g]['name']} ({geo_source})",
+              "kamera noktası": camera, "ışık": light, "final": final, "kamera modu": "elde, sabit (hit)"},
+        repeat=repeat)
+    trace = {**trace, "mode": HIT_KOPYA_HORTUM_MOD, "surum": HIT_KOPYA_HORTUM_SURUM, "cografya": g,
+             "axes_source": history_source, "no_people_axis": True}
+    tb = {"event": es.LANDFALL, "surum": HIT_KOPYA_HORTUM_SURUM, "geo": g, "geo_source": geo_source,
+          "camera": camera, "light": light, "final": final, "iskelet": sk, "story": story, "suffix": tail,
+          "prompt": prompt, "axes_line": axes_line}
+    tb["lines"] = hit_kopya_hortum_lines(tb)
+    axes = {"spot": HIT_KOPYA_HORTUM_SPOT, "view": None, "light": None, "vehicle": "pickup truck", "people": 5,
+            "beats": f"HKH:{final}", "mod": HIT_KOPYA_HORTUM_MOD, "surum": HIT_KOPYA_HORTUM_SURUM, "cografya": g,
+            "cografya_kaynak": geo_source, "kamera": camera, "duzen": layout, "final": final, "isik": light,
+            "iskelet": sk}
+    axes_json = ah.axes_json(es.LANDFALL, axes, {"cografya": []})
+    structure = {HIT_KOPYA_HORTUM_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
+                 "story_source": f"Hikâye: kod (birebir) · {label}", "story_source_kind": "code",
+                 "caption_info": {"opening": opening, "people": 5, "kadraj": "pencere",
+                                  "beat_2": donma_caption_beat(mid_text), "beat_3": donma_caption_beat(final_text)},
+                 "caption_candidates": None}
+    problems = hit_kopya_hortum_issues(structure, {"prompt": prompt, "story": story, "style_suffix": tail})
+    if problems:
+        raise es.StructureError(f"{label} son denetimden geçmedi: " + "; ".join(problems))
+    combo = (f"{HIT_KOPYA_HORTUM_DOMAIN}|none|{es.LANDFALL.lower()}|{HIT_KOPYA_HORTUM_SPOT}##HKH:{final}|"
+             f"{SKELETON_CAMERA}")
+    return {"domain": HIT_KOPYA_HORTUM_DOMAIN, "event": es.LANDFALL, "ship": None, "spot": HIT_KOPYA_HORTUM_SPOT,
+            "story": story, "plain_story": plain, "style_suffix": tail, "prompt": prompt, "combo_key": combo,
+            "trace": trace, "structure": structure, "axes_json": axes_json}
+
+
+def hit_kopya_hortum_issues(structure: dict, info: dict) -> list[str]:
+    """Kie'den hemen önce: gönderilecek metin hit kalıbıyla koddan yeniden kurulanla birebir aynı mı. Boş = gönder."""
+    tb = structure[HIT_KOPYA_HORTUM_MOD]
+    for part, key in (("geos", "geo"), ("cameras", "camera"), ("lights", "light"), ("finals", "final")):
+        if tb.get(key) not in _HKH[part]:
+            return [f"{key} geçersiz ({tb.get(key)})"]
+    out = []
+    if info.get("style_suffix") != hit_kopya_hortum_tail(tb["geo"], tb["camera"], tb["light"]):
+        out.append("stil eki hit kalıbı değil")
+    if info.get("story") != hit_kopya_hortum_story(tb["final"]):
+        out.append("hikâye hit kalıbıyla yeniden kurulanla birebir aynı değil")
+    if info.get("prompt") != hit_kopya_hortum_prompt(tb["geo"], tb["camera"], tb["final"], tb["light"]):
+        out.append("prompt hit kalıbıyla yeniden kurulanla birebir aynı değil")
+    text = info.get("prompt", "") or ""
+    for need in ("The tornado makes landfall, crosses the seafront road and flips a parked car onto its side.",
+                 "The tornado shoves the pickup truck sideways", "the camera stays fixed", "high vantage",
+                 "Setting: " + _HKH["geos"][tb["geo"]]["place"] + "."):
+        if need not in text:
+            out.append(f'"{need}" eksik')
+    if _HKH_HIT_SETTING in text:
+        out.append("hit'in kendi coğrafyası bu modda yok")
+    out += div_geo_issues(_HKH["geos"][tb["geo"]]["place"])
+    for lab in es.SLICE_LABELS:
+        if f"{lab}: " not in text:
+            out.append(f"zaman etiketi eksik: {lab}")
+    if len(text.split()) > HIT_KOPYA_HORTUM_MAX_WORDS:
+        out.append(f"prompt {len(text.split())} kelime (en fazla {HIT_KOPYA_HORTUM_MAX_WORDS})")
+    if len(text) > HIT_KOPYA_HORTUM_MAX_CHARS:
+        out.append(f"prompt {len(text)} karakter (en fazla {HIT_KOPYA_HORTUM_MAX_CHARS})")
+    return out

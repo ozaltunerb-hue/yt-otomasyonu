@@ -570,8 +570,9 @@ class TestHortumPipelineAndBot(_Quiet):
         asyncio.run(bot.on_callback(upd, ctx))
         kb = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
         labels = [b.text for r in kb.inline_keyboard for b in r]
-        self.assertEqual(labels, ["✅ Üret", "❌ İptal", "⭐ Hit kalıbı · Yaklaşma"])
-        self.assertEqual([len(r) for r in kb.inline_keyboard], [2, 1])   # buton Üret/İptal'in altında
+        # 1 Ara 2026: altında ⭐ Hit kopyası (hortum) (tests/test_cesitlilik_1ara.py)
+        self.assertEqual(labels, ["✅ Üret", "❌ İptal", "⭐ Hit kalıbı · Yaklaşma", "⭐ Hit kopyası (hortum)"])
+        self.assertEqual([len(r) for r in kb.inline_keyboard], [2, 1, 1])   # buton Üret/İptal'in altında
         upd = _update(data=f"uret:ty:{di}:{ei}")
         asyncio.run(bot.on_callback(upd, ctx))
         text = upd.callback_query.edit_message_text.await_args.args[0]
