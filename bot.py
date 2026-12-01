@@ -702,7 +702,7 @@ def parse_hit_kopya_kul_geo(gid: str) -> tuple[bool, str | None]:
     """Kısa kod → (geçerli mi, V). 'r' = 🎲 Rastgele (None)."""
     if gid == RANDOM_ID:
         return True, None
-    if gid in _hp().hit_kopya_kul_geos():   # v7-v8: yalnız aktif coğrafyalar (V1 İtalya, V3 Japonya pasif)
+    if gid in _hp().hit_kopya_kul_menu_geos():   # 2 Ara: v10'da + V7, V8 (V1 İtalya, V3 Japonya pasif)
         return True, gid
     return False, None
 
@@ -711,8 +711,8 @@ def hit_kopya_kul_geo_keyboard() -> InlineKeyboardMarkup:
     """v7-v8: V2, V4, V5, V6 (okunur ad) + 🎲 Rastgele (son 2 coğrafya elenir) + 🔙 Geri (Volkan olay menüsüne)."""
     hp = _hp()
     di = DOMAIN_KEYS.index(hp.HIT_KOPYA_KUL_DOMAIN)
-    buttons = [InlineKeyboardButton(hp.HIT_KOPYA_KUL_GEO_BUTTONS[g], callback_data=f"{CALLBACK_PREFIX}hkk:{g}")
-               for g in hp.hit_kopya_kul_geos()]
+    buttons = [InlineKeyboardButton(hp.HIT_KOPYA_KUL_GEO_BUTTONS_V10[g], callback_data=f"{CALLBACK_PREFIX}hkk:{g}")
+               for g in hp.hit_kopya_kul_menu_geos()]   # 2 Ara (madde 3): v10'da V7 Cava, V8 Ekvador
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}hkk:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}d:{di}")])
@@ -728,8 +728,10 @@ def hit_kopya_kul_produce_keyboard(gid: str) -> InlineKeyboardMarkup:
 
 def hit_kopya_kul_geo_label(geo: str | None) -> str:
     hp = _hp()
-    return (hp.hit_kopya_kul_geo_text(geo) if geo
-            else f"🎲 Rastgele (son {hp.HIT_KOPYA_KUL_GEO_BLOCK} coğrafya elenir)")
+    v10 = hp.HIT_KOPYA_KUL_AKTIF_SURUM == "v10"   # 2 Ara: v10 coğrafya son 3, V7/V8 adları
+    if geo:
+        return f"{geo} {hp.HIT_KOPYA_KUL_GEO_BUTTONS_V10[geo]}" if v10 else hp.hit_kopya_kul_geo_text(geo)
+    return f"🎲 Rastgele (son {hp.HIT_KOPYA_KUL_V10_GEO_BLOCK if v10 else hp.HIT_KOPYA_KUL_GEO_BLOCK} coğrafya elenir)"
 
 
 def hit_kopya_kul_confirm_text(geo: str | None, cfg: dict | None = None) -> str:
@@ -744,11 +746,13 @@ def hit_kopya_kul_confirm_text(geo: str | None, cfg: dict | None = None) -> str:
             "Üretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
             + f"\n\nMod: {hp.HIT_KOPYA_KUL_MODE_LABEL}\n"
-            + (hp.HIT_KOPYA_KUL_VERSION_LINE_V9 if hp.HIT_KOPYA_KUL_AKTIF_SURUM == "v9"   # 1 Ara: v9
-               else hp.HIT_KOPYA_KUL_VERSION_LINE) + "\n"
-            + hp.HIT_KOPYA_KUL_SOURCE + "\n"
-            + f"Kamera: {hp.HIT_KOPYA_KUL_CAMERA}\n"
-            + (hp.HIT_KOPYA_KUL_CONFIRM_DESC_V9 if hp.HIT_KOPYA_KUL_AKTIF_SURUM == "v9" else hp.HIT_KOPYA_KUL_CONFIRM_DESC))
+            + {"v10": hp.HIT_KOPYA_KUL_VERSION_LINE_V10,   # 2 Ara (madde 3): v10
+               "v9": hp.HIT_KOPYA_KUL_VERSION_LINE_V9}.get(hp.HIT_KOPYA_KUL_AKTIF_SURUM, hp.HIT_KOPYA_KUL_VERSION_LINE)
+            + "\n" + hp.HIT_KOPYA_KUL_SOURCE + "\n"
+            + "Kamera: " + (hp.HIT_KOPYA_KUL_CAMERA_V10 if hp.HIT_KOPYA_KUL_AKTIF_SURUM == "v10"
+                            else hp.HIT_KOPYA_KUL_CAMERA) + "\n"
+            + {"v10": hp.HIT_KOPYA_KUL_CONFIRM_DESC_V10,
+               "v9": hp.HIT_KOPYA_KUL_CONFIRM_DESC_V9}.get(hp.HIT_KOPYA_KUL_AKTIF_SURUM, hp.HIT_KOPYA_KUL_CONFIRM_DESC))
 
 
 # ── ⭐ Hit kalıbı · Yaklaşma (helikopter) (13 Kas 2026, Bahadır): ortam sorulmaz (coğrafya LRU). Adımlar: hy (onay

@@ -464,10 +464,11 @@ HKK_V9_SHA256 = "adc6be6928a28f772151600715cba04a1aa4b8778c1c431695ed32448001f50
 
 
 class TestHitKopyaKulV9(_Quiet):
-    CONFIG = {"domain": "volcano_disasters", "event": es.PYROCLASTIC, "hit_kopya_kul": True}
+    # 2 Ara (madde 3): aktif sürüm v10; v9 config "hit_kopya_kul_surum": "v9" ile bayt bayt aynı (bu sınıf v9'u kilitler)
+    CONFIG = {"domain": "volcano_disasters", "event": es.PYROCLASTIC, "hit_kopya_kul": True, "hit_kopya_kul_surum": "v9"}
 
     def test_single_change_only(self):
-        self.assertEqual(hp.HIT_KOPYA_KUL_AKTIF_SURUM, "v9")
+        self.assertEqual(hp.HIT_KOPYA_KUL_AKTIF_SURUM, "v10")   # 2 Ara: v10 (v9 config ile)
         for g in hp.hit_kopya_kul_geos():
             v8, v9 = hp.hit_kopya_kul_prompt(g), hp.hit_kopya_kul_prompt(g, "v9")
             self.assertEqual(v8.count(HKK_OLD), 1)

@@ -5309,10 +5309,12 @@ def hit_kopya_kul_build_scene(domain: str | None, event: str | None, history: li
     from core.skeleton_pipeline import SKELETON_CAMERA
     if domain not in (None, HIT_KOPYA_KUL_DOMAIN) or not hit_kopya_kul_is_active(event):
         raise es.StructureError(f"{HIT_KOPYA_KUL_MODE_LABEL} kurulamadı: {domain} / {event}")
+    sv = surum if surum in ("v8", "v9", "v10") else HIT_KOPYA_KUL_AKTIF_SURUM   # 2 Ara: v10 aktif, v8/v9 config ile
+    if sv == "v10":   # 2 Ara (madde 3)
+        return hit_kopya_kul_v10_build_scene(records, rng, history_source, geo)
     if geo is not None and geo not in hit_kopya_kul_geos():
         raise es.StructureError(f"{HIT_KOPYA_KUL_MODE_LABEL}: coğrafya bu modda yok ({geo})")
     r = rng or random
-    sv = surum if surum in ("v8", "v9") else HIT_KOPYA_KUL_AKTIF_SURUM   # 1 Ara: v9 aktif, v8 config ile
     h = hit_kopya_kul_axes_history(records, "cografya")
     ids = hit_kopya_kul_geos()
     # v7-v8: geçmişteki pasif coğrafyalar (V1, V3) sayılmaz; son 2 dört aktif coğrafya içinde
@@ -5464,6 +5466,8 @@ def hit_kopya_kul_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce (v8): gönderilecek metin, seçilen coğrafyanın v8 şablonundan yeniden kurulanla bayt bayt aynı
     mı, zorunlu/yasak ifadeler tamam mı, stil eki hit stil eki mi, sınırlar içinde mi. Boş = gönder."""
     tb = structure[HIT_KOPYA_KUL_MOD]
+    if tb.get("surum") == "v10":   # 2 Ara (madde 3)
+        return hit_kopya_kul_v10_issues(tb, info)
     geo = tb.get("geo")
     try:
         _hit_kopya_kul_check(geo)
@@ -7585,7 +7589,7 @@ def yer_yarilmasi_menu_texts() -> tuple[str, str, str]:
 # ── 🌋 ⭐ Hit kopyası (kül bulutu) v9 (1 Ara 2026, Bahadır): TEK değişiklik ───────────────────────────────────────────
 # v8 şablonunda yalnız insan cümlesi değişir; başka hiçbir şeye dokunulmaz. v8 config "hit_kopya_kul_surum": "v8" ile
 # aynen çalışır (testler, kilit).
-HIT_KOPYA_KUL_AKTIF_SURUM = "v9"
+HIT_KOPYA_KUL_AKTIF_SURUM = "v10"   # 2 Ara (madde 3): v10; v9 ve v8 config "hit_kopya_kul_surum" ile
 HIT_KOPYA_KUL_SURUM_KEY = "hit_kopya_kul_surum"
 HIT_KOPYA_KUL_V9_OLD = "People watch from the rooftops while four villagers sprint up the road toward the camera."
 HIT_KOPYA_KUL_V9_NEW = ("People watch from rooftops; from the first frame four villagers sprint up the road just below "
@@ -7615,6 +7619,299 @@ def hit_kopya_kul_text_issues_v9(text: str) -> list[str]:
     return out
 HIT_KOPYA_KUL_CONFIRM_DESC_V9 = HIT_KOPYA_KUL_CONFIRM_DESC.replace(
     "dört köylü yoldan kameraya koşar", "dört köylü ilk kareden terasın hemen altında yolda koşar")
+
+
+# ── 🌋 ⭐ Hit kopyası (kül bulutu) v10 (2 Ara 2026, Bahadır, toplu düzeltme madde 3) ─────────────────────────────────
+# v9 metni üzerine yalnız şu yuvalar değişir (geri kalan bayt bayt aynı): kamera noktası (hit kamera cümlesinin ilk
+# bölümü; K1 hit metni, K2/K3'te "the terrace railing" → "the rooftop railing" / "the roadside railing"), düzen (açılıştaki
+# "the far end of the wide main road"; S1 hit), final (9-15s; F1 hit finali her düzende, F2 yalnız S2, F3 yalnız S3),
+# insan cümlesi (köylüler kameraya doğru, hemen altında, kadrajda büyük), stil ekinde giyim cümlesi kısa. Coğrafya V2, V4,
+# V5, V6 aynen + V7 (Endonezya, Cava) + V8 (Ekvador), aynı {houses}/{vehicles} yuvaları. İskelet (K, S, F) son 5,
+# coğrafya son 3 (kül bulutu modunun tüm sürümleri). 25 Kas ve 1 Ara 17:48 UTC üretimleri (K1, S1, F1) geçmişe tohum.
+# v9 config "hit_kopya_kul_surum": "v9" ile bayt bayt aynı (v8 de aynen).
+HIT_KOPYA_KUL_SURUM_V10 = "v10"
+HIT_KOPYA_KUL_V10_CAMERA_HIT = ("Handheld footage shot by a person standing on a hillside terrace above the village, high "
+                                "vantage looking down over the village street toward the erupting volcano")
+HIT_KOPYA_KUL_V10_RAILING_HIT = "the terrace railing"
+HIT_KOPYA_KUL_V10_CAMERAS = {
+    "K1": {"text": HIT_KOPYA_KUL_V10_CAMERA_HIT, "railing": HIT_KOPYA_KUL_V10_RAILING_HIT,
+           "desc": "hit noktası: köyün üstündeki yamaç terası"},
+    "K2": {"text": ("Handheld footage shot by a person standing on a rooftop at the entrance of the town, high vantage "
+                    "looking up the main road toward the erupting volcano"),
+           "railing": "the rooftop railing", "desc": "kasaba girişinde çatı, ana yol boyunca volkana"},
+    "K3": {"text": ("Handheld footage shot by a person standing at a hillside road bend above the town, high vantage "
+                    "looking across the rooftops toward the erupting volcano"),
+           "railing": "the roadside railing", "desc": "kasabanın üstünde yamaç yolu virajı, çatıların üstünden volkana"},
+}
+HIT_KOPYA_KUL_V10_LAYOUT_HIT = "the far end of the wide main road"
+HIT_KOPYA_KUL_V10_LAYOUTS = {
+    "S1": {"text": HIT_KOPYA_KUL_V10_LAYOUT_HIT, "desc": "geniş ana yolun ucu (hit)"},
+    "S2": {"text": "the far side of the wide town square with a white church", "desc": "beyaz kiliseli geniş meydan"},
+    "S3": {"text": "the far end of the wide riverside road with a stone bridge", "desc": "taş köprülü nehir kenarı yolu"},
+}
+HIT_KOPYA_KUL_V10_FINAL_HIT = "The cloud sweeps the parked vehicles along and slams into a house."
+HIT_KOPYA_KUL_V10_FINALS = {
+    "F1": {"text": HIT_KOPYA_KUL_V10_FINAL_HIT, "layouts": ("S1", "S2", "S3"), "desc": "hit finali"},
+    "F2": {"text": "The cloud swallows the church tower and slams into the houses around the square.",
+           "layouts": ("S2",), "desc": "kilise kulesi, meydan evleri"},
+    "F3": {"text": "The cloud pours over the stone bridge and buries the cars on it.", "layouts": ("S3",),
+           "desc": "taş köprü, üstündeki arabalar"},
+}
+HIT_KOPYA_KUL_V10_PEOPLE_OLD = "from the first frame four villagers sprint up the road just below the terrace."
+HIT_KOPYA_KUL_V10_PEOPLE_NEW = "from the first frame four villagers sprint toward the camera right below it, big in frame."
+HIT_KOPYA_KUL_V10_STYLE_OLD = "Bystanders wear civilian clothes, no hi-vis PPE; responders wear service uniforms."
+HIT_KOPYA_KUL_V10_STYLE_NEW = "Bystanders wear civilian clothes."
+HIT_KOPYA_KUL_V10_GEOS = ("V2", "V4", "V5", "V6", "V7", "V8")
+HIT_KOPYA_KUL_V10_HOUSES = {**{g: HIT_KOPYA_KUL_HOUSES[g] for g in ("V2", "V4", "V5", "V6")},
+                            "V7": "red clay-tiled Javanese houses", "V8": "white adobe houses with a stone church"}
+HIT_KOPYA_KUL_V10_VEHICLES = {**{g: HIT_KOPYA_KUL_VEHICLES[g] for g in ("V2", "V4", "V5", "V6")},
+                              "V7": "motorbikes and small vans", "V8": "old pickups and small trucks"}
+HIT_KOPYA_KUL_GEO_BUTTONS_V10 = {**HIT_KOPYA_KUL_GEO_BUTTONS, "V7": "🇮🇩 Endonezya (Cava)", "V8": "🇪🇨 Ekvador"}
+HIT_KOPYA_KUL_V10_GEO_BLOCK = 3
+HIT_KOPYA_KUL_V10_SEED = [{"iskelet": "K1|S1|F1", "date": "2026-11-25"},             # 25 Kas üretimi
+                          {"iskelet": "K1|S1|F1", "date": "2026-12-01T17:48:00.000+00:00"}]   # 1 Ara 17:48 UTC
+HIT_KOPYA_KUL_V10_HIT_SURUMLER = ("v7", "v8", "v9")   # iskeleti olmayan eski kayıtlar: hit geometrisi (K1, S1, F1)
+HIT_KOPYA_KUL_VERSION_LINE_V10 = ("Sürüm: hit_kul v10 (v9 + kamera noktası K1-K3, düzen S1-S3, final F1-F3, köylüler "
+                                  "kameraya doğru, V7/V8; iskelet son 5)")
+HIT_KOPYA_KUL_CAMERA_V10 = "K1-K3 (iskelet ekseni; K1 hit kamerası), sabit"
+HIT_KOPYA_KUL_CONFIRM_DESC_V10 = (
+    "13 Eki kül bulutu hit'inin v9 metni, v10 eksenleriyle: kamera noktası (K1 hit yamaç terası, K2 kasaba girişinde "
+    "çatı, K3 yamaç yolu virajı), düzen (S1 ana yol, S2 beyaz kiliseli meydan, S3 taş köprülü nehir yolu), final (F1 "
+    "hit finali, F2 kilise kulesi yalnız meydanda, F3 taş köprü yalnız nehir yolunda). Dört köylü ilk kareden kameraya "
+    "doğru, hemen altında, kadrajda büyük. Coğrafya (Endonezya, Şili, Guatemala, Filipinler, Cava, Ekvador) ✋ Onay "
+    "mesajında. İskelet son 5 üretimde tekrar etmez. Hikâye için GPT çağrılmaz.")
+HIT_KOPYA_KUL_WARNING_V10 = ("⚠️ Hit karşılaştırması (v10): volkanın konisi ve lavı görünüyor mu, köylüler kameraya doğru "
+                             "ve kadrajda büyük mü, direk düşen adamın tam önüne mi devriliyor, kamera sabit ve yüksek "
+                             "mi, düzen (yol / meydan / köprü) ve final seçilenle aynı mı?")
+HIT_KOPYA_KUL_REQUIRED_V10 = ("People watch from rooftops", "right in front of him a power pole", "parked along the roadside",
+                              "visible cone", "from the first frame four villagers sprint toward the camera",
+                              "big in frame", "Bystanders wear civilian clothes.")
+HIT_KOPYA_KUL_FORBIDDEN_V10 = HIT_KOPYA_KUL_FORBIDDEN + ("hi-vis", "service uniforms", "just below the terrace")
+_HKK_V10_MEMORY: list = []
+
+
+def hit_kopya_kul_menu_geos() -> list[str]:
+    """Menü ve 🎲 Rastgele coğrafyaları: aktif sürüm v10'da V2, V4, V5, V6, V7, V8; v8/v9'da V2, V4, V5, V6."""
+    return list(HIT_KOPYA_KUL_V10_GEOS) if HIT_KOPYA_KUL_AKTIF_SURUM == "v10" else hit_kopya_kul_geos()
+
+
+def hit_kopya_kul_v10_skeletons() -> list[str]:
+    return [div_skeleton_key(k, s, f) for k in HIT_KOPYA_KUL_V10_CAMERAS for s in HIT_KOPYA_KUL_V10_LAYOUTS
+            for f, fv in HIT_KOPYA_KUL_V10_FINALS.items() if s in fv["layouts"]]
+
+
+def hit_kopya_kul_v10_prompt(geo: str, camera: str, layout: str, final: str) -> str:
+    """v9 metninin (aynı ev/araç yuvalarıyla) v10 hâli: yalnız kamera noktası, korkuluk, düzen, insan cümlesi, final ve
+    giyim cümlesi değişir."""
+    if geo not in HIT_KOPYA_KUL_V10_GEOS or camera not in HIT_KOPYA_KUL_V10_CAMERAS:
+        raise es.StructureError(f"{HIT_KOPYA_KUL_MODE_LABEL}: v10 coğrafya/kamera yok ({geo}, {camera})")
+    if layout not in HIT_KOPYA_KUL_V10_FINALS.get(final, {}).get("layouts", ()):
+        raise es.StructureError(f"{HIT_KOPYA_KUL_MODE_LABEL}: v10 final bu düzende yok ({layout}, {final})")
+    p = _HKK["template"].format(houses=HIT_KOPYA_KUL_V10_HOUSES[geo], vehicles=HIT_KOPYA_KUL_V10_VEHICLES[geo])
+    cam = HIT_KOPYA_KUL_V10_CAMERAS[camera]
+    for old, new in ((HIT_KOPYA_KUL_V9_OLD, HIT_KOPYA_KUL_V9_NEW),
+                     (HIT_KOPYA_KUL_V10_PEOPLE_OLD, HIT_KOPYA_KUL_V10_PEOPLE_NEW),
+                     (HIT_KOPYA_KUL_V10_LAYOUT_HIT, HIT_KOPYA_KUL_V10_LAYOUTS[layout]["text"]),
+                     (HIT_KOPYA_KUL_V10_FINAL_HIT, HIT_KOPYA_KUL_V10_FINALS[final]["text"]),
+                     (HIT_KOPYA_KUL_V10_CAMERA_HIT, cam["text"]),
+                     (HIT_KOPYA_KUL_V10_RAILING_HIT, cam["railing"]),
+                     (HIT_KOPYA_KUL_V10_STYLE_OLD, HIT_KOPYA_KUL_V10_STYLE_NEW)):
+        assert p.count(old) == 1, old
+        p = p.replace(old, new)
+    return p
+
+
+def hit_kopya_kul_v10_fits(geo: str, sk: str) -> bool:
+    """230 kelime / 1400 karakter. Aşan tek kombinasyon V5 + K2|S2|F2 (231 kelime): metin kısaltılmadı (talimat),
+    kombinasyon seçilmez."""
+    p = hit_kopya_kul_v10_prompt(geo, *sk.split("|"))
+    return len(p.split()) <= HIT_KOPYA_KUL_MAX_WORDS and len(p) <= HIT_KOPYA_KUL_MAX_CHARS
+
+
+def hit_kopya_kul_v10_split(prompt: str) -> tuple[str, str]:
+    i = prompt.index(" Handheld footage shot by a person standing ")
+    return prompt[:i], prompt[i + 1:]
+
+
+def hit_kopya_kul_v10_combos():
+    for sk in hit_kopya_kul_v10_skeletons():
+        k, s, f = sk.split("|")
+        for g in HIT_KOPYA_KUL_V10_GEOS:
+            yield (g, k, s, f), hit_kopya_kul_v10_prompt(g, k, s, f)
+
+
+def div_prev_done(records: list | None, event: str, mod: str, surum_keys: dict | None = None):
+    """2 Ara (madde 5): aynı modun son TAMAMLANAN üretiminin (iskelet, tarih). records None = bilinmiyor (None);
+    tamamlanan yoksa ("", ""). İskeleti olmayan eski kayıtta surum_keys[surum] (yoksa "<sürüm>: iskelet yok")."""
+    import json
+    if records is None:
+        return None
+    for rec in reversed(records):
+        if not ((rec or {}).get("status") or "").startswith("✅ Tamamlandı"):
+            continue
+        try:
+            data = json.loads((rec or {}).get("eksenler") or "")
+        except (TypeError, ValueError, AttributeError):
+            continue
+        axes = data.get("axes") if isinstance(data, dict) else None
+        if not isinstance(axes, dict) or data.get("event") != event or axes.get("mod") != mod:
+            continue
+        key = axes.get("iskelet") or (surum_keys or {}).get(axes.get("surum")) or \
+            f"{axes.get('surum') or '?'}: iskelet yok"
+        return key, rec.get("date") or ""
+    return "", ""
+
+
+def div_compare_lines(records: list | None, event: str, mod: str, key: str, seed=None,
+                      surum_keys: dict | None = None) -> list[str]:
+    """Onay: "Önceki üretim iskeleti" + "Bu üretim iskeleti" (aynıysa ya da 2'den fazla ortaksa ⚠️ BENZER İSKELET).
+    Yalnız gösterim (prompt değişmez)."""
+    from core.marina_axes import skeleton_compare_lines
+    prev = div_prev_done(records, event, mod, surum_keys)
+    if prev is None and seed is None:   # Notion okunamadı, tohum yok
+        return ["Önceki üretim iskeleti: bilinmiyor (Notion geçmişi okunamadı)", f"Bu üretim iskeleti: {key}"]
+    if prev is None or prev == ("", ""):   # tamamlanan yok: varsa tohum (bilinen son tamamlanan)
+        prev = seed
+    return skeleton_compare_lines(prev, key)
+
+
+def hit_kopya_kul_v10_lines(tb: dict) -> str:
+    text = tb["prompt"]
+    k, s, f = tb["camera"], tb["layout"], tb["final"]
+    lines = [
+        f"Mod: {HIT_KOPYA_KUL_MODE_LABEL}",
+        HIT_KOPYA_KUL_VERSION_LINE_V10,
+        HIT_KOPYA_KUL_SOURCE,
+        f"Coğrafya: {tb['geo']} {HIT_KOPYA_KUL_GEO_BUTTONS_V10[tb['geo']]} «{HIT_KOPYA_KUL_V10_HOUSES[tb['geo']]}» "
+        f"({tb['geo_source']})",
+        f"Araçlar: {HIT_KOPYA_KUL_V10_VEHICLES[tb['geo']]}",
+        f"Kamera noktası: {k} ({HIT_KOPYA_KUL_V10_CAMERAS[k]['desc']}), sabit",
+        f"Düzen: {s} ({HIT_KOPYA_KUL_V10_LAYOUTS[s]['desc']})",
+        f"Final (9-15s): {f} «{HIT_KOPYA_KUL_V10_FINALS[f]['text']}»",
+        f"İskelet: {tb['iskelet']} (son {DIV_SKELETON_BLOCK} üretimde tekrar etmez)",
+        f"Kelime: {len(text.split())} (en fazla {HIT_KOPYA_KUL_MAX_WORDS}) · karakter: {len(text)} "
+        f"(en fazla {HIT_KOPYA_KUL_MAX_CHARS})",
+    ]
+    if tb.get("axes_line"):
+        lines.append(tb["axes_line"])
+    lines += tb.get("compare_lines") or []
+    lines.append(HIT_KOPYA_KUL_WARNING_V10)
+    return "\n".join(lines)
+
+
+def hit_kopya_kul_v10_build_scene(records: list | None = None, rng=None, history_source: str = "bellek",
+                                  geo: str | None = None) -> dict:
+    """⭐ Hit kopyası (kül bulutu) v10 sahnesi (GPT yok, normal hat yok)."""
+    import random
+    import core.axes_history as ah
+    from core.skeleton_pipeline import SKELETON_CAMERA
+    if geo is not None and geo not in HIT_KOPYA_KUL_V10_GEOS:
+        raise es.StructureError(f"{HIT_KOPYA_KUL_MODE_LABEL}: coğrafya bu modda yok ({geo})")
+    r = rng or random
+    hist = div_history(records, es.PYROCLASTIC, HIT_KOPYA_KUL_MOD, HIT_KOPYA_KUL_SURUM_V10)
+    if hist is None:
+        hist = list(_HKK_V10_MEMORY)
+        geo_seen = [h.get("cografya") for h in hist]
+    else:   # coğrafya: modun tüm sürümleri (iptaller dahil, kül bulutu Hit kopyası eski kuralı gibi)
+        geo_seen = hit_kopya_kul_axes_history(records, "cografya") or []
+    seen_sk = [s["iskelet"] for s in HIT_KOPYA_KUL_V10_SEED] + [h.get("iskelet") for h in hist if h.get("iskelet")]
+    # menüden coğrafya seçildiyse iskelet o coğrafyaya sığanlardan; rastgelede coğrafya iskelete sığanlardan (230/1400)
+    sks = [x for x in hit_kopya_kul_v10_skeletons() if geo is None or hit_kopya_kul_v10_fits(geo, x)]
+    sk = _div_pick(sks, seen_sk, DIV_SKELETON_BLOCK, r)
+    camera, layout, final = sk.split("|")
+    geo_source = "menü" if geo is not None else "rastgele"
+    g = geo if geo is not None else _div_pick([x for x in HIT_KOPYA_KUL_V10_GEOS if hit_kopya_kul_v10_fits(x, sk)],
+                                              [x for x in geo_seen if x in HIT_KOPYA_KUL_V10_GEOS],
+                                              HIT_KOPYA_KUL_V10_GEO_BLOCK, r)
+    div_remember(_HKK_V10_MEMORY, {"iskelet": sk, "cografya": g})
+    prompt = hit_kopya_kul_v10_prompt(g, camera, layout, final)
+    story, tail = hit_kopya_kul_v10_split(prompt)
+    a, b, c = es.SLICE_LABELS
+    opening = story.split(f" {b}: ")[0][len(f"{a}: "):].strip()
+    mid_text = story.split(f"{b}: ")[1].split(f" {c}: ")[0]
+    final_text = story.split(f"{c}: ")[1]
+    plain = " ".join([opening, mid_text, final_text])
+    people = HIT_KOPYA_KUL_PEOPLE
+    repeat = (f"iskelet son {DIV_SKELETON_BLOCK} (25 Kas + 1 Ara tohumu K1|S1|F1) · coğrafya son "
+              f"{HIT_KOPYA_KUL_V10_GEO_BLOCK} (yalnız rastgele; geçmiş: {history_source})")
+    base_trace = {"pipeline": "creative", "structured": True, "domain": HIT_KOPYA_KUL_DOMAIN,
+                  "event": es.PYROCLASTIC, "ship": "None", "camera": SKELETON_CAMERA, "view": None,
+                  "view_source": None, "place": HIT_KOPYA_KUL_V10_HOUSES[g], "count_range": [people, people],
+                  "people_running": people, "outcome": "-", "recent_count": 0}
+    trace, axes_line = mode_display(
+        {"trace": base_trace}, {}, mode=HIT_KOPYA_KUL_MODE_LABEL,
+        camera=f"{camera} {HIT_KOPYA_KUL_V10_CAMERAS[camera]['desc']}, sabit", opening=opening,
+        mid=("hit", mid_text), final=(final, final_text), plain=plain,
+        spot=HIT_KOPYA_KUL_V10_CAMERAS[camera]["desc"], weather="matching the weather (hit stil eki, sabit)",
+        axes={"sürüm": HIT_KOPYA_KUL_SURUM_V10,
+              "coğrafya": f"{g} {HIT_KOPYA_KUL_GEO_BUTTONS_V10[g]} ({geo_source})",
+              "kamera noktası": camera, "düzen": layout, "final": final, "kamera modu": "elde, sabit (hit)"},
+        repeat=repeat)
+    trace = {**trace, "mode": HIT_KOPYA_KUL_MOD, "surum": HIT_KOPYA_KUL_SURUM_V10, "cografya": g,
+             "axes_source": history_source}
+    compare = div_compare_lines(records, es.PYROCLASTIC, HIT_KOPYA_KUL_MOD, sk,
+                                seed=(HIT_KOPYA_KUL_V10_SEED[-1]["iskelet"], HIT_KOPYA_KUL_V10_SEED[-1]["date"]),
+                                surum_keys={s: "K1|S1|F1" for s in HIT_KOPYA_KUL_V10_HIT_SURUMLER})
+    tb = {"event": es.PYROCLASTIC, "surum": HIT_KOPYA_KUL_SURUM_V10, "geo": g, "geo_source": geo_source,
+          "people": people, "camera": camera, "layout": layout, "final": final, "iskelet": sk, "story": story,
+          "suffix": tail, "prompt": prompt, "axes_line": axes_line, "compare_lines": compare}
+    tb["lines"] = hit_kopya_kul_v10_lines(tb)
+    axes = {"spot": None, "view": None, "light": None, "vehicle": None, "people": None, "beats": f"HKK:{final}",
+            "mod": HIT_KOPYA_KUL_MOD, "cografya": g, "cografya_kaynak": geo_source, "m": None, "f": None,
+            "kisi": None, "surum": HIT_KOPYA_KUL_SURUM_V10, "kamera": camera, "duzen": layout, "final": final,
+            "iskelet": sk}
+    axes_json = ah.axes_json(es.PYROCLASTIC, axes, {"cografya": []})
+    structure = {HIT_KOPYA_KUL_MOD: tb, "axes_json": axes_json, "axes_line": None,
+                 "environment": f"Coğrafya: {g} {HIT_KOPYA_KUL_GEO_BUTTONS_V10[g]} · kamera = {camera} · düzen = "
+                                f"{layout} ({HIT_KOPYA_KUL_MODE_LABEL} v10)",
+                 "story_source": f"Hikâye: kod (birebir) · {HIT_KOPYA_KUL_MODE_LABEL}", "story_source_kind": "code",
+                 "caption_info": {"opening": opening, "people": people, "kadraj": "teras",
+                                  "beat_2": donma_caption_beat(mid_text), "beat_3": donma_caption_beat(final_text)},
+                 "caption_candidates": None}
+    problems = hit_kopya_kul_issues(structure, {"prompt": prompt, "story": story, "style_suffix": tail})
+    if problems:
+        raise es.StructureError(f"{HIT_KOPYA_KUL_MODE_LABEL} son denetimden geçmedi: " + "; ".join(problems))
+    combo = (f"{HIT_KOPYA_KUL_DOMAIN}|none|{es.PYROCLASTIC.lower()}|{HIT_KOPYA_KUL_SPOT}##HKK:{g}:{sk}|"
+             f"{SKELETON_CAMERA}")
+    return {"domain": HIT_KOPYA_KUL_DOMAIN, "event": es.PYROCLASTIC, "ship": None, "spot": HIT_KOPYA_KUL_SPOT,
+            "story": story, "plain_story": plain, "style_suffix": tail, "prompt": prompt, "combo_key": combo,
+            "trace": trace, "structure": structure, "axes_json": axes_json}
+
+
+def hit_kopya_kul_v10_issues(tb: dict, info: dict) -> list[str]:
+    """Kie öncesi (v10): metin seçilen eksenlerle koddan yeniden kurulanla bayt bayt aynı, zorunlu/yasak tamam."""
+    try:
+        prompt = hit_kopya_kul_v10_prompt(tb.get("geo"), tb.get("camera"), tb.get("layout"), tb.get("final"))
+    except (es.StructureError, KeyError, TypeError) as e:
+        return [str(e)]
+    story, tail = hit_kopya_kul_v10_split(prompt)
+    out = []
+    if tb.get("people") != HIT_KOPYA_KUL_PEOPLE:
+        out.append(f"kişi sayısı hitteki gibi {HIT_KOPYA_KUL_PEOPLE} değil ({tb.get('people')})")
+    if tb.get("iskelet") != div_skeleton_key(tb["camera"], tb["layout"], tb["final"]):
+        out.append("iskelet anahtarı eksenlerle aynı değil")
+    if info.get("style_suffix") != tail:
+        out.append("stil eki v10 kalıbı değil")
+    if info.get("story") != story:
+        out.append("hikâye v10 kalıbıyla yeniden kurulanla birebir aynı değil")
+    if info.get("prompt") != prompt:
+        out.append("prompt v10 kalıbıyla yeniden kurulanla birebir aynı değil")
+    text = info.get("prompt", "") or ""
+    for need in HIT_KOPYA_KUL_REQUIRED_V10:
+        if need not in text:
+            out.append(f'"{need}" eksik')
+    low = text.lower()
+    for bad in HIT_KOPYA_KUL_FORBIDDEN_V10:
+        if bad.lower() in low:
+            out.append(f"bu modda olmayan ifade var: {bad}")
+    for lab in es.SLICE_LABELS:
+        if f"{lab}: " not in text:
+            out.append(f"zaman etiketi eksik: {lab}")
+    if len(text.split()) > HIT_KOPYA_KUL_MAX_WORDS:
+        out.append(f"prompt {len(text.split())} kelime (en fazla {HIT_KOPYA_KUL_MAX_WORDS})")
+    if len(text) > HIT_KOPYA_KUL_MAX_CHARS:
+        out.append(f"prompt {len(text)} karakter (en fazla {HIT_KOPYA_KUL_MAX_CHARS})")
+    return out
 
 
 def _div_pick(ids: list[str], seen: list[str], block: int, rng=None) -> str:
