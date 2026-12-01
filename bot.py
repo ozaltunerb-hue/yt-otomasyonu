@@ -509,11 +509,7 @@ def dalga24_confirm_text(domain: str, event: str, cfg: dict | None = None) -> st
     hp = _hp()
     if hp.dalga24_surum() == "v2":   # 1 Ara 2026: çeşitlilik sürümü
         return (confirm_text(domain, event, cfg)
-                + f"
-
-Mod: {DALGA24_BUTTON} (v2, çeşitlilik)
-Kamera: sabit, yüksek (nokta K1-K3)
-"
+                + f"\n\nMod: {DALGA24_BUTTON} (v2, çeşitlilik)\nKamera: sabit, yüksek (nokta K1-K3)\n"
                 "Hit metni aynen; değişen eksenler: coğrafya (D1-D6), kamera noktası (K1-K3), düzen (S1-S3), ışık "
                 "(L1-L4), final (F1-F3). İskelet son 5 üretimde tekrar etmez. Seçim ve kelime sayısı ✋ Onay "
                 "mesajında. Zaman etiketi yok. Hikâye için GPT çağrılmaz.")
