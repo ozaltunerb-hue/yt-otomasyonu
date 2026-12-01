@@ -560,7 +560,10 @@ class TestHitKopyaHortum(_DiversityChecks, _Quiet):
 
     def test_hit_prompt_verbatim_from_records(self):
         self.assertEqual(hp.HIT_KOPYA_HORTUM_HIT_PROMPT, HKH_HIT)
-        with open(os.path.join(ROOT, "dashboard_data", "notion_runs.json"), encoding="utf-8") as fh:
+        path = os.path.join(ROOT, "dashboard_data", "notion_runs.json")
+        if not os.path.exists(path):   # yerel üretim kaydı (gitignore): CI'da yok, yalnız sabit metin denetlenir
+            self.skipTest("dashboard_data/notion_runs.json yok (CI)")
+        with open(path, encoding="utf-8") as fh:
             d = json.load(fh)
         rows = [v for v in d.values() if isinstance(v, list)][0]
         rec = [r for r in rows if r.get("id") == "40ad048d-625e-8132-8cc5-fbae325422af"][0]
