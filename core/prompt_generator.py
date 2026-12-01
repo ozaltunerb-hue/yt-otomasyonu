@@ -1468,7 +1468,8 @@ async def generate_creative_prompts(config: dict) -> dict:
                 records, source = None, "bellek"
         scene = hp.kovalamaca_build_scene(config.get("domain") or None, config.get("event") or hp.KOVALAMACA_EVENT,
                                           history, records, history_source=source,
-                                          geo=config.get(hp.KOVALAMACA_GEO_KEY) or None)
+                                          geo=config.get(hp.KOVALAMACA_GEO_KEY) or None,
+                                          surum=config.get(hp.KOVALAMACA_SURUM_KEY))   # 1 Ara (5): v2 (None = aktif)
     else:
         scene = await build_creative_scene(config.get("domain") or None, config.get("event") or None, history,
                                            topics, _call_gpt, view=config.get("view") or None,

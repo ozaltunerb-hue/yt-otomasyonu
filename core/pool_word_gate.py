@@ -101,6 +101,9 @@ def kovalamaca_items() -> list[tuple[str, str, str]]:
     out += [("beat", k, v) for k, v in {**hp.KOVALAMACA_MIDS, **hp.KOVALAMACA_FINALS}.items()]
     out += [("ortam", k, v["text"]) for k, v in hp.KOVALAMACA_GEOS.items()]
     out += [("kamera", "-", hp.KOVALAMACA_CAMERA + " " + hp.KOVALAMACA_STYLE)]
+    # 1 Ara (5): v2 açılış + kamera + M3 + F4 (v1 metinleri yukarıda, pasif F3 dahil)
+    out += [("acilis", "v2", hp.KOVALAMACA_V2_OPENING), ("beat", "M3", hp.KOVALAMACA_M3),
+            ("beat", "F4", hp.KOVALAMACA_F4), ("kamera", "v2", hp.KOVALAMACA_V2_CAMERA + " " + hp.KOVALAMACA_STYLE)]
     return out
 
 

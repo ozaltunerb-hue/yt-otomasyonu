@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""1 Ara 2026 (3), Bahadır: 🚓 Kovalamaca + Hortum (deneme) + marina küçük düzeltme. Ağ yok, Kie/GPT çağrısı yok."""
+"""1 Ara 2026 (3), Bahadır: 🚓 Kovalamaca + Hortum (deneme) + marina küçük düzeltme. Ağ yok, Kie/GPT çağrısı yok.
+1 Ara (5): aktif sürüm v2 (tests/test_kovalamaca_v2.py); buradaki sahne testleri v1'i surum="v1" ile kilitler."""
 import asyncio
 import json
 import logging
@@ -111,7 +112,7 @@ class TestTexts(unittest.TestCase):
 
 class TestScene(_Quiet):
     def test_build_scene_and_issues(self):
-        sc = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, rng=random.Random(3))
+        sc = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, surum="v1", rng=random.Random(3))
         tb = sc["structure"]["kovalamaca"]
         self.assertEqual(sc["prompt"], hp.kovalamaca_prompt(tb["geo"], tb["mid"], tb["final"]))
         self.assertEqual(sc["notion_event"], "Kovalamaca + Hortum")
@@ -127,7 +128,7 @@ class TestScene(_Quiet):
 
     def test_onay_lines_no_blank(self):
         for seed in range(20):
-            sc = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, rng=random.Random(seed))
+            sc = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, surum="v1", rng=random.Random(seed))
             lines = sc["structure"]["kovalamaca"]["lines"]
             self.assertNotIn("\n\n", lines)
             self.assertTrue(all(x.strip() for x in lines.split("\n")))
@@ -136,7 +137,7 @@ class TestScene(_Quiet):
     def test_repeat_rules(self):
         """G son 1, M son 1, F son 2 (süreç hafızası)."""
         r = random.Random(11)
-        picks = [hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, rng=r)["structure"]["kovalamaca"]
+        picks = [hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, surum="v1", rng=r)["structure"]["kovalamaca"]
                  for _ in range(60)]
         for a, b in zip(picks, picks[1:]):
             self.assertNotEqual(a["geo"], b["geo"])
@@ -150,18 +151,18 @@ class TestScene(_Quiet):
         rec2 = {"eksenler": json.dumps({"event": hp.KOVALAMACA_EVENT,
                                         "axes": {"mod": "kovalamaca", "cografya": "G1", "orta": "M2", "final": "F1"}})}
         for seed in range(15):
-            tb = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, records=[rec, rec2],
+            tb = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, surum="v1", records=[rec, rec2],
                                            rng=random.Random(seed))["structure"]["kovalamaca"]
             self.assertEqual((tb["mid"], tb["final"]), ("M1", "F2"))
             self.assertNotEqual(tb["geo"], "G1")
 
     def test_menu_geo_kept(self):
-        tb = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, geo="G3")["structure"]["kovalamaca"]
+        tb = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, surum="v1", geo="G3")["structure"]["kovalamaca"]
         self.assertEqual((tb["geo"], tb["geo_source"]), ("G3", "menü"))
         with self.assertRaises(es.StructureError):
-            hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, geo="G4")
+            hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, surum="v1", geo="G4")
         with self.assertRaises(es.StructureError):
-            hp.kovalamaca_build_scene(None, es.LANDFALL)
+            hp.kovalamaca_build_scene(None, es.LANDFALL, surum="v1")
 
     def test_pipeline_no_gpt(self):
         import core.creative_pipeline as cp

@@ -886,10 +886,10 @@ def kovalamaca_confirm_text(cfg: dict | None = None, geo: str | None = None) -> 
              f"Olay: {hp.KOVALAMACA_BUTTON}",
              f"Coğrafya: {kovalamaca_geo_text(geo)}",
              f"Mod: {mode_label(cfg.get('mode', MODE_TEST))}",
-             f"Hikâye: {hp.KOVALAMACA_MODE_LABEL}",
-             hp.KOVALAMACA_VERSION_LINE,
-             hp.KOVALAMACA_CAMERA_LINE,
-             hp.KOVALAMACA_CONFIRM_DESC]
+             f"Hikâye: {hp.kovalamaca_parts()['label']}",   # 1 Ara (5): aktif sürüm (v2)
+             hp.kovalamaca_parts()["version_line"],
+             hp.kovalamaca_parts()["camera_line"],
+             hp.kovalamaca_parts()["confirm_desc"]]
     return "\n".join(x for x in lines if x and x.strip())
 
 
