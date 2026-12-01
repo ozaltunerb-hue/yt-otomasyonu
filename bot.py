@@ -844,7 +844,8 @@ def hit_kopya_hortum_produce_keyboard(di: str, eid: str, gid: str = RANDOM_ID) -
 # koddan birebir, GPT yok. Adımlar: kv (G1-G3 + 🎲 Rastgele + 🔙 Geri) → kv:<Gx|r> (onay metni) → kvok:<Gx|r> (üretim).
 # Kie yine ✋ Onay'a bağlı. Kıyı Hortumu'nun diğer olayları değişmez
 def kovalamaca_available(domain: str) -> bool:
-    return domain == _hp().KOVALAMACA_MENU_DOMAIN and domain_active(domain)
+    # 2 Ara (madde 1): menüden kalktı (hp.KOVALAMACA_MENU_AKTIF False); eski düğme "Geçersiz seçim" döner
+    return _hp().KOVALAMACA_MENU_AKTIF and domain == _hp().KOVALAMACA_MENU_DOMAIN and domain_active(domain)
 
 
 def parse_kovalamaca_geo(gid: str) -> tuple[bool, str | None]:

@@ -1492,7 +1492,8 @@ class TestTornadoStructure(unittest.TestCase):
         import bot
         import core.creative_pipeline as cp
         from core.creative_engine import DOMAIN_ATTRIBUTES
-        self.assertEqual(sk.skeleton_events("coastal_tornado_landfall"), list(TORNADO) + [es.LIBERTY])   # 4 Kas
+        self.assertEqual(sk.skeleton_events("coastal_tornado_landfall"), list(TORNADO))   # 2 Ara: Özgürlük Anıtı menüden gizli (4 Kas)
+        self.assertIn(es.LIBERTY, sk.MENU_HIDDEN_EVENTS)
         for e in ("Tornado approaching coastline", "Tornado rain bands and flying debris lash the waterfront"):
             self.assertIn(e, sk.REMOVED_EVENTS)          # kod silinmedi: havuzda, iskelet dışında
             self.assertNotIn(e, cp.EVENT_OUTCOMES)

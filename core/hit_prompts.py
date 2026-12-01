@@ -8060,6 +8060,8 @@ KOVALAMACA_SURUM = "v1"
 KOVALAMACA_MODE_LABEL = "Kovalamaca + Hortum · kod hikâye (deneme v1)"
 KOVALAMACA_VERSION_LINE = "Sürüm: kovalamaca v1 (deneme: haber helikopteri, otoyolda kovalamaca + hortum)"
 KOVALAMACA_BUTTON = "🚓 Kovalamaca + Hortum (deneme)"                  # Telegram: 🌪️ Kıyı Hortumu olay menüsü
+# 2 Ara 2026, Bahadır (toplu düzeltme, madde 1): düğme menüden kalktı (PASİF). Kod, sürümler ve testler yerinde; açmak: True
+KOVALAMACA_MENU_AKTIF = False
 KOVALAMACA_MENU_DOMAIN = "coastal_tornado_landfall"                  # düğmenin göründüğü kategori (🌪️ Kıyı Hortumu)
 KOVALAMACA_DOMAIN = "tornado_chase_highway"                          # Combo Key'in ilk parçası (Notion eksen sorgusu)
 KOVALAMACA_EVENT = "Police chase races a tornado down a highway"     # iç anahtar

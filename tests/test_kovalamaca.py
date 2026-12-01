@@ -219,7 +219,11 @@ class TestBot(unittest.TestCase):
                 continue
             texts = self._texts(b.event_keyboard(di))
             with self.subTest(d=d):
-                self.assertEqual("🚓 Kovalamaca + Hortum (deneme)" in texts, d == "coastal_tornado_landfall")
+                # 2 Ara 2026 (madde 1): düğme menüden kalktı (hp.KOVALAMACA_MENU_AKTIF False); açıkken yalnız Kıyı Hortumu
+                self.assertNotIn("🚓 Kovalamaca + Hortum (deneme)", texts)
+                with patch.object(hp, "KOVALAMACA_MENU_AKTIF", True):
+                    texts_on = self._texts(b.event_keyboard(di))
+                self.assertEqual("🚓 Kovalamaca + Hortum (deneme)" in texts_on, d == "coastal_tornado_landfall")
 
     def test_geo_keyboard_and_parse(self):
         b = self.bot

@@ -1226,13 +1226,20 @@ DISABLED_EVENTS = {"Volcano erupts and a shockwave blows out windows",
                    "Flames race up a tower facade"}
 
 
+# 2 Ara 2026, Bahadır (toplu düzeltme, madde 1): "🗽 Özgürlük Anıtı hortumu" Telegram menüsünden kalktı (PASİF). Menüde
+# ve rastgele olay seçiminde yok; kod, havuz, iskelet, kilit (snapshot) ve testler yerinde. DISABLED_EVENTS'ten ayrı
+# tutuldu: o küme snapshot'tan da düşürür. Açmak: bu kümeden çıkar.
+MENU_HIDDEN_EVENTS = {"Tornado tears past the Statue of Liberty into Battery Park"}
+
+
 def skeleton_events(domain: str) -> list[str]:
     """Domain'in bu hatta kullanılabilen olayları, havuz sırasıyla (Telegram menüsü bu listeyi gösterir). 18 Eki (2):
     DISABLED_EVENTS listede yok (menü ve otomatik seçim). Kodla doğrudan olay vermek (kuru deneme betiği) yine çalışır.
     29 Eki: pasif kategoride (DISABLED_DOMAINS) liste boş."""
     if not domain_active(domain):
         return []
-    return [e for e in DOMAIN_ATTRIBUTES[domain]["events"] if e in EVENT_SKELETONS and e not in DISABLED_EVENTS]
+    return [e for e in DOMAIN_ATTRIBUTES[domain]["events"] if e in EVENT_SKELETONS and e not in DISABLED_EVENTS
+            and e not in MENU_HIDDEN_EVENTS]   # 2 Ara: menüden gizli (Özgürlük Anıtı)
 
 
 def count_range(event: str, ship: str | None) -> tuple[int, int]:

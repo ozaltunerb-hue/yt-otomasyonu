@@ -231,9 +231,11 @@ class TestB1Structure(_Quiet):
         self.assertIn(L, es.PEOPLE_AXIS_EVENTS)
         self.assertIn(L, es.LOCKED_EVENTS)   # 6 Kas: kilide girdi
         self.assertEqual(bot.EVENT_LABELS[L], "🗽 Özgürlük Anıtı hortumu")
+        # 2 Ara 2026 (madde 1): menüden kalktı (PASİF; sk.MENU_HIDDEN_EVENTS), kod ve kilit yerinde
         self.assertEqual(sk.skeleton_events("coastal_tornado_landfall"),
                          ["Tornado making landfall", "Tornado crosses a marina quay",
-                          "Tornado sweeps down a coastal avenue", L])
+                          "Tornado sweeps down a coastal avenue"])
+        self.assertIn(L, sk.MENU_HIDDEN_EVENTS)
         self.assertEqual(DOMAIN_ATTRIBUTES["coastal_tornado_landfall"]["events"][-1], L)
 
     def test_menu_button(self):
@@ -241,11 +243,13 @@ class TestB1Structure(_Quiet):
         di = bot.DOMAIN_KEYS.index("coastal_tornado_landfall")
         rows = bot.event_keyboard(di).inline_keyboard
         rows = [r for r in rows if r[0].text != "🚓 Kovalamaca + Hortum (deneme)"]   # 1 Ara (3): ayrı satır
-        self.assertEqual([r[0].text for r in rows[:-2]], ["🌪️ Hortum karaya vurur", "🌪️ Hortum marina rıhtımını geçer",
-                                                          "🌪️ Hortum sahil caddesini süpürür",
-                                                          "🗽 Özgürlük Anıtı hortumu"])
-        self.assertEqual(bot.parse_selection(*rows[3][0].callback_data.split(":")[2:]),
-                         ("coastal_tornado_landfall", L))
+        texts = [r[0].text for r in rows]
+        # 2 Ara 2026 (madde 1): Özgürlük Anıtı menüden kalktı (PASİF); kalan üç olayın sırası ve kimlikleri aynen
+        self.assertEqual(texts[:3], ["🌪️ Hortum karaya vurur", "🌪️ Hortum marina rıhtımını geçer",
+                                     "🌪️ Hortum sahil caddesini süpürür"])
+        self.assertNotIn("🗽 Özgürlük Anıtı hortumu", texts)
+        self.assertEqual(bot.parse_selection(*rows[2][0].callback_data.split(":")[2:]),
+                         ("coastal_tornado_landfall", "Tornado sweeps down a coastal avenue"))
 
     def test_landfall_data_untouched(self):
         self.assertEqual(es.EVENT_KEY_VISUAL[es.LANDFALL],
