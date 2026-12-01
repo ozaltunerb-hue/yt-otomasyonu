@@ -645,5 +645,32 @@ class TestMarinaCleanup(_Quiet):
                 self.assertNotEqual(letter, "B", used)
 
 
+# ── 7) Onay metni küçük temizlik (yalnız gösterim) ───────────────────────────────────────────────────────────────
+class TestOnayBosSatirlar(_Quiet):
+    def test_empty_values_not_shown(self):
+        from core.trace_format import format_generation, sections_to_text
+        base = {"pipeline": "creative", "structured": True, "domain": "d", "event": "e", "spot": "s", "beats": "A+B",
+                "key_visual": "k", "beat_2_text": "b2", "beat_3_text": "b3", "story": "x", "story_words": 1}
+        for tr in ({**base, "count_range": ["?", "?"], "weather": "-", "vehicle": None},
+                   {**base, "count_range": ["-", "-"], "weather": None, "vehicle": "None"},
+                   {**base, "count_range": None, "weather": "", "vehicle": ""}):
+            shown = sections_to_text(format_generation(tr, {}))
+            for bad in ("kişi aralığı", "hava:", "Araç:"):
+                self.assertNotIn(bad, shown, tr)
+        shown = sections_to_text(format_generation({**base, "count_range": [3, 5], "weather": "rain",
+                                                    "vehicle": "SUV"}, {}))
+        for good in (" · hava: rain", " · kişi aralığı: 3-5", "Araç: SUV"):
+            self.assertIn(good, shown)
+
+    def test_modes_show_no_empty_lines(self):
+        from core.trace_format import format_generation, sections_to_text
+        for cfg in (TestDalga24V2.CONFIG, TestHitKopyaHortum.CONFIG, TestBarajV3.CONFIG, TestYerYarilmasiV7.CONFIG):
+            reset()
+            random.seed(1)
+            shown = sections_to_text(format_generation(gen(cfg)["trace"], {}))
+            for bad in ("kişi aralığı: ?-?", "kişi aralığı: --", "kişi aralığı: ---", "hava: -", "Araç: None"):
+                self.assertNotIn(bad, shown, (cfg, bad))
+
+
 if __name__ == "__main__":
     unittest.main()

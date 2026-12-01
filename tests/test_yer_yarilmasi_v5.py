@@ -326,9 +326,11 @@ class TestScene(ty._Quiet):
                 self.assertNotIn("None", text)
 
     def test_other_modes_keep_vehicle_line(self):
-        """🔍 Ayrıntı'daki araç satırı yalnız v5'te kalkar (v4 ve diğer modlar birebir)."""
+        """🔍 Ayrıntı'daki araç satırı: 1 Ara 2026'dan beri değeri olmayan "Araç: None" hiçbir modda basılmaz
+        (yalnız gösterim, prompt aynı)."""
         shown = sections_to_text(format_generation(build(5, yer_yarilmasi_surum="v4")["trace"], {}))
-        self.assertIn("\nAraç: None\n4-9s olayı (O3)", shown)
+        self.assertNotIn("Araç: None", shown)
+        self.assertIn("\n4-9s olayı (O3)", shown)
 
     def test_caption(self):
         for s in range(1, 11):

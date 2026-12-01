@@ -125,9 +125,31 @@ def _format_skeleton(trace: dict, labels: dict) -> list[tuple[str, str]]:
     ]
 
 
+def _empty(value) -> bool:
+    """1 Ara 2026: Onay/Ayrıntı satırında değer yok sayılan değerler (None, boş, "-", "?", "None")."""
+    return value is None or str(value).strip() in ("", "-", "?", "None")
+
+
+def _people_part(trace: dict) -> str:
+    """" · kişi aralığı: a-b" ya da (değer yoksa / kişi ekseni yoksa) boş. Yalnız gösterim."""
+    if trace.get("no_people_axis"):
+        return ""
+    lo, hi = (trace.get("count_range") or [None, None])[:2]
+    return "" if _empty(lo) or _empty(hi) else f" · kişi aralığı: {lo}-{hi}"
+
+
+def _weather_part(trace: dict, suffix: str = "") -> str:
+    w = trace.get("weather")
+    return "" if _empty(w) else f" · hava: {w}{suffix}"
+
+
+def _vehicle_line(trace: dict) -> str:
+    v = trace.get("vehicle")
+    return "" if trace.get("no_vehicle_axis") or _empty(v) else f"Araç: {v}\n"
+
+
 def _format_creative(trace: dict, labels: dict) -> list[tuple[str, str]]:
     """Creative hattı (TUR 31): seçim, GPT-4o denemeleri (kural kapısı, 30 Eyl), hikâye."""
-    lo, hi = (trace.get("count_range") or ["?", "?"])[:2]
 
     def status(a: dict) -> str:
         missing = a.get("missing", a.get("issues"))   # eski kayıtlarda "missing" yok
@@ -140,7 +162,8 @@ def _format_creative(trace: dict, labels: dict) -> list[tuple[str, str]]:
          f"Kategori: {labels.get('domain') or trace.get('domain')}\n"
          f"Olay: {labels.get('event') or trace.get('event')}\n"
          f"Gemi: {trace.get('ship')} (Python, LRU) · kamera: el kamerası\n"
-         f"Yer: {trace.get('spot')} · hava: {trace.get('weather')} (Python, rastgele) · kişi aralığı: {lo}-{hi}\n"
+         # 1 Ara 2026: değeri olmayan "hava: -" ve "kişi aralığı: ?-?" basılmaz (yalnız gösterim)
+         f"Yer: {trace.get('spot')}{_weather_part(trace, ' (Python, rastgele)')}{_people_part(trace)}\n"
          + (f"Görünüm: {trace['view']}" + (f" ({trace['view_source']})" if trace.get("view_source") else "")
             + "\n" if trace.get("view") else "") +
          f"Ulaşılacak sonuç: {trace.get('outcome', '-')}\n"
@@ -158,7 +181,6 @@ def _beat_block(event) -> int:
 
 def _format_structured(trace: dict, labels: dict) -> list[tuple[str, str]]:
     """Yapılandırılmış hat (4 Eki, core/event_structure.py): kodun seçtikleri, GPT-4o dilim denemeleri, hikâye."""
-    lo, hi = (trace.get("count_range") or ["?", "?"])[:2]
 
     def status(a: dict) -> str:
         return "✅ geçti" if not a.get("missing") else "❌ eksik: " + "; ".join(a["missing"])
@@ -179,15 +201,15 @@ def _format_structured(trace: dict, labels: dict) -> list[tuple[str, str]]:
          + f"Yer: {trace.get('spot')}"
          # 16 Eki: ateş hortumunda ortam Yer satırının yanında
          + (f" · ortam: {trace['fire_env_label_short']}" if trace.get("fire_env_label_short") else "")
-         + f" · hava: {trace.get('weather')}"
-         # 27 Kas: kişi ekseni olmayan kategoride (💧 Baraj) boş "kişi aralığı: ?-?" basılmaz
-         + ("" if trace.get("no_people_axis") else f" · kişi aralığı: {lo}-{hi}") + "\n"
+         # 27 Kas: kişi ekseni olmayan kategoride (💧 Baraj) boş "kişi aralığı: ?-?" basılmaz; 1 Ara 2026: değeri
+         # olmayan "hava: -" ve "kişi aralığı: ?-?" / "-" de basılmaz (yalnız gösterim)
+         + _weather_part(trace) + _people_part(trace) + "\n"
          + (f"Görünüm: {trace['view']}" + (f" ({trace['view_source']})" if trace.get("view_source") else "")
             + "\n" if trace.get("view") else "") +
          f"{kv_l}: {trace.get('key_visual')}\n"
          + (f"Kamera: {trace['mode_camera']}\n" if trace.get("mode_camera") else "")
-         # 25 Kas: araç ekseni olmayan sürümde (Yer yarılması v5) boş "Araç: None" satırı basılmaz
-         + ("" if trace.get("no_vehicle_axis") else f"Araç: {trace.get('vehicle')}\n")
+         # 25 Kas: araç ekseni olmayan sürümde (Yer yarılması v5) boş "Araç: None" satırı basılmaz; 1 Ara: değer yoksa da
+         + _vehicle_line(trace)
          + f"{b2_l} ({b2 or '-'}): {trace.get('beat_2_text', '-')}\n"
          f"{b3_l} ({b3 or '-'}): {trace.get('beat_3_text', '-')}\n"
          + repeat
