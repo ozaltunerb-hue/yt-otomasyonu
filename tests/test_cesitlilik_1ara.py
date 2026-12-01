@@ -427,5 +427,58 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
         self.assertEqual(snapshot_hash(runs), YY_V7_SHA256)
 
 
+# ── 4) 🌋 ⭐ Hit kopyası (kül bulutu) v9 ─────────────────────────────────────────────────────────────────────────────
+HKK_OLD = "People watch from the rooftops while four villagers sprint up the road toward the camera."
+HKK_NEW = "People watch from rooftops; from the first frame four villagers sprint up the road just below the terrace."
+HKK_FIXTURE = os.path.join(FIXTURES, "hit_kopya_kul_v9_runs_40.json")
+HKK_V9_SHA256 = "adc6be6928a28f772151600715cba04a1aa4b8778c1c431695ed32448001f50f"
+
+
+class TestHitKopyaKulV9(_Quiet):
+    CONFIG = {"domain": "volcano_disasters", "event": es.PYROCLASTIC, "hit_kopya_kul": True}
+
+    def test_single_change_only(self):
+        self.assertEqual(hp.HIT_KOPYA_KUL_AKTIF_SURUM, "v9")
+        for g in hp.hit_kopya_kul_geos():
+            v8, v9 = hp.hit_kopya_kul_prompt(g), hp.hit_kopya_kul_prompt(g, "v9")
+            self.assertEqual(v8.count(HKK_OLD), 1)
+            self.assertEqual(v9, v8.replace(HKK_OLD, HKK_NEW))
+            self.assertLessEqual((len(v9.split()), len(v9)), (MAX_WORDS, MAX_CHARS))
+            self.assertLessEqual(len(v9), MAX_CHARS)
+            self.assertEqual(hp.hit_kopya_kul_tail(g, "v9"), hp.hit_kopya_kul_tail(g))
+
+    def test_build_and_issues(self):
+        reset()
+        random.seed(4)
+        d = gen(self.CONFIG)
+        tb = d["structure"]["hit_kopya_kul"]
+        sc = d["scenes"][0]
+        self.assertEqual(tb["surum"], "v9")
+        self.assertIn(HKK_NEW, sc["prompt"])
+        self.assertNotIn(HKK_OLD, sc["prompt"])
+        self.assertEqual(axes_of(d)["surum"], "v9")
+        info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+        self.assertEqual(hp.hit_kopya_kul_issues(d["structure"], info), [])
+        self.assertTrue(hp.hit_kopya_kul_issues(d["structure"], {**info, "prompt": hp.hit_kopya_kul_prompt(tb["geo"])}))
+        self.assertIn(hp.HIT_KOPYA_KUL_VERSION_LINE_V9, tb["lines"])
+
+    def test_v8_selectable(self):
+        reset()
+        random.seed(4)
+        d = gen({**self.CONFIG, "hit_kopya_kul_surum": "v8"})
+        self.assertIn(HKK_OLD, d["scenes"][0]["prompt"])
+        self.assertNotIn("surum", d["structure"]["hit_kopya_kul"])
+
+    def test_fixture_lock(self):
+        runs = runs_40(self.CONFIG)
+        with open(HKK_FIXTURE, encoding="utf-8") as fh:
+            self.assertEqual(runs, json.load(fh))
+        self.assertEqual(snapshot_hash(runs), HKK_V9_SHA256)
+        with open(os.path.join(FIXTURES, "hit_kopya_kul_v8_runs_40.json"), encoding="utf-8") as fh:
+            v8 = json.load(fh)
+        for k in runs:   # v8 kaydıyla aynı tohum: yalnız tek cümle ve sürüm farklı
+            self.assertEqual(runs[k]["prompt"], v8[k]["prompt"].replace(HKK_OLD, HKK_NEW), k)
+
+
 if __name__ == "__main__":
     unittest.main()

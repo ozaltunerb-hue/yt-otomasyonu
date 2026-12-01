@@ -1436,7 +1436,8 @@ async def generate_creative_prompts(config: dict) -> dict:
         scene = hp.hit_kopya_kul_build_scene(config.get("domain") or None,
                                              config.get("event") or hp.HIT_KOPYA_KUL_EVENTS[0], history,
                                              records, history_source=source,
-                                             geo=config.get(hp.HIT_KOPYA_KUL_GEO_KEY) or None)
+                                             geo=config.get(hp.HIT_KOPYA_KUL_GEO_KEY) or None,
+                                             surum=config.get(hp.HIT_KOPYA_KUL_SURUM_KEY))   # 1 Ara: v9 (None = aktif)
     else:
         scene = await build_creative_scene(config.get("domain") or None, config.get("event") or None, history,
                                            topics, _call_gpt, view=config.get("view") or None,

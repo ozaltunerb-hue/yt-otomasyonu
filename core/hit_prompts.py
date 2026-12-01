@@ -5167,10 +5167,15 @@ def _hit_kopya_kul_check_all(geo: str) -> None:
         raise es.StructureError(f"{HIT_KOPYA_KUL_MODE_LABEL}: coğrafya bu modda yok ({geo})")
 
 
-def hit_kopya_kul_prompt(geo: str) -> str:
-    """v8 prompt = v8 şablonu birebir, yalnız {houses} ve {vehicles} dolar."""
+def hit_kopya_kul_prompt(geo: str, surum: str = "v8") -> str:
+    """v8 prompt = v8 şablonu birebir, yalnız {houses} ve {vehicles} dolar. surum "v9" (1 Ara): tek cümle değişir
+    (HIT_KOPYA_KUL_V9_OLD → HIT_KOPYA_KUL_V9_NEW), başka hiçbir şey değişmez."""
     _hit_kopya_kul_check(geo)
-    return _HKK["template"].format(houses=hit_kopya_kul_place(geo), vehicles=hit_kopya_kul_vehicles(geo))
+    p = _HKK["template"].format(houses=hit_kopya_kul_place(geo), vehicles=hit_kopya_kul_vehicles(geo))
+    if surum == "v9":
+        assert p.count(HIT_KOPYA_KUL_V9_OLD) == 1
+        p = p.replace(HIT_KOPYA_KUL_V9_OLD, HIT_KOPYA_KUL_V9_NEW)
+    return p
 
 
 def hit_kopya_kul_prompt_v7(geo: str) -> str:
@@ -5213,15 +5218,15 @@ def hit_kopya_kul_hit_expected_v4(geo: str) -> str:
                                             HIT_KOPYA_KUL_PLACE_PHRASE.format(place=hit_kopya_kul_place_v4(geo)))
 
 
-def hit_kopya_kul_story(geo: str) -> str:
+def hit_kopya_kul_story(geo: str, surum: str = "v8") -> str:
     """Zaman etiketli hikâye (stil ekinden önceki kısım)."""
-    p = hit_kopya_kul_prompt(geo)
+    p = hit_kopya_kul_prompt(geo, surum)
     return p[:p.index(" " + _HKK["tail_start"])]
 
 
-def hit_kopya_kul_tail(geo: str) -> str:
-    """Stil eki (v7-v8: 13 Eki hit stil eki birebir; coğrafyadan bağımsız)."""
-    p = hit_kopya_kul_prompt(geo)
+def hit_kopya_kul_tail(geo: str, surum: str = "v8") -> str:
+    """Stil eki (v7-v9: 13 Eki hit stil eki birebir; coğrafyadan bağımsız)."""
+    p = hit_kopya_kul_prompt(geo, surum)
     return p[p.index(" " + _HKK["tail_start"]) + 1:]
 
 
@@ -5270,10 +5275,10 @@ def hit_kopya_kul_lines(tb: dict) -> str:
     text = tb["prompt"]
     lines = [
         f"Mod: {HIT_KOPYA_KUL_MODE_LABEL}",
-        HIT_KOPYA_KUL_VERSION_LINE,
+        HIT_KOPYA_KUL_VERSION_LINE_V9 if tb.get("surum") == "v9" else HIT_KOPYA_KUL_VERSION_LINE,
         HIT_KOPYA_KUL_SOURCE,
         f"Coğrafya: {hit_kopya_kul_geo_text(tb['geo'])} «{hit_kopya_kul_place(tb['geo'])}» ({tb['geo_source']})",
-        HIT_KOPYA_KUL_EVENTS_LINE,
+        HIT_KOPYA_KUL_EVENTS_LINE_V9 if tb.get("surum") == "v9" else HIT_KOPYA_KUL_EVENTS_LINE,
         f"Araçlar: {hit_kopya_kul_vehicles(tb['geo'])}",
         f"Kamera: {HIT_KOPYA_KUL_CAMERA}",
         f"Kelime: {len(text.split())} (en fazla {HIT_KOPYA_KUL_MAX_WORDS}) · karakter: {len(text)} "
@@ -5290,13 +5295,13 @@ def hit_kopya_kul_axes_json(tb: dict, excluded: dict | None = None) -> str:
     import core.axes_history as ah
     axes = {"spot": None, "view": None, "light": None, "vehicle": None, "people": None, "beats": None,
             "mod": HIT_KOPYA_KUL_MOD, "cografya": tb["geo"], "cografya_kaynak": tb["geo_source"], "m": None,
-            "f": None, "kisi": None, "surum": HIT_KOPYA_KUL_SURUM}
+            "f": None, "kisi": None, "surum": tb.get("surum", HIT_KOPYA_KUL_SURUM)}
     return ah.axes_json(es.PYROCLASTIC, axes, excluded)
 
 
 def hit_kopya_kul_build_scene(domain: str | None, event: str | None, history: list[str] | None = None,
                               records: list | None = None, rng=None, history_source: str = "bellek",
-                              geo: str | None = None) -> dict:
+                              geo: str | None = None, surum: str | None = None) -> dict:
     """⭐ Hit kopyası (kül bulutu) v8 sahnesi: GPT yok, normal hat yok. geo = menüden seçilen V (yalnız V2, V4, V5,
     V6; None = 🎲 Rastgele, dört coğrafya içinde son 2 elenir). records = Notion "Eksenler" ham kayıtları (None = süreç hafızası). structure["hit_kopya_kul"] Kie
     öncesi son denetimin (submit_issues) kaynağıdır."""
@@ -5307,6 +5312,7 @@ def hit_kopya_kul_build_scene(domain: str | None, event: str | None, history: li
     if geo is not None and geo not in hit_kopya_kul_geos():
         raise es.StructureError(f"{HIT_KOPYA_KUL_MODE_LABEL}: coğrafya bu modda yok ({geo})")
     r = rng or random
+    sv = surum if surum in ("v8", "v9") else HIT_KOPYA_KUL_AKTIF_SURUM   # 1 Ara: v9 aktif, v8 config ile
     h = hit_kopya_kul_axes_history(records, "cografya")
     ids = hit_kopya_kul_geos()
     # v7-v8: geçmişteki pasif coğrafyalar (V1, V3) sayılmaz; son 2 dört aktif coğrafya içinde
@@ -5319,9 +5325,9 @@ def hit_kopya_kul_build_scene(domain: str | None, event: str | None, history: li
     _HIT_KOPYA_KUL_GEO_MEMORY.append(g)
     del _HIT_KOPYA_KUL_GEO_MEMORY[:-12]
     people = HIT_KOPYA_KUL_PEOPLE
-    prompt = hit_kopya_kul_prompt(g)
-    story = hit_kopya_kul_story(g)
-    tail = hit_kopya_kul_tail(g)
+    prompt = hit_kopya_kul_prompt(g, sv)
+    story = hit_kopya_kul_story(g, sv)
+    tail = hit_kopya_kul_tail(g, sv)
     a, b, c = es.SLICE_LABELS
     opening = story.split(f" {b}: ")[0][len(f"{a}: "):].strip()
     mid_text = story.split(f"{b}: ")[1].split(f" {c}: ")[0]
@@ -5338,13 +5344,15 @@ def hit_kopya_kul_build_scene(domain: str | None, event: str | None, history: li
         {"trace": base_trace}, {}, mode=HIT_KOPYA_KUL_MODE_LABEL, camera=HIT_KOPYA_KUL_CAMERA,
         opening=opening, mid=("hit", mid_text), final=("hit", final_text), plain=plain,
         spot=HIT_KOPYA_KUL_SPOT_LABEL, weather="matching the weather (hit stil eki, sabit)",
-        axes={"sürüm": HIT_KOPYA_KUL_SURUM, "coğrafya": f"{hit_kopya_kul_geo_text(g)} ({geo_source})",
-              "olaylar": "v8 aksiyon", "kamera modu": HIT_KOPYA_KUL_CAMERA_AXIS},
+        axes={"sürüm": sv, "coğrafya": f"{hit_kopya_kul_geo_text(g)} ({geo_source})",
+              "olaylar": f"{sv} aksiyon", "kamera modu": HIT_KOPYA_KUL_CAMERA_AXIS},
         repeat=repeat)
-    trace = {**trace, "mode": HIT_KOPYA_KUL_MOD, "surum": HIT_KOPYA_KUL_SURUM, "cografya": g,
+    trace = {**trace, "mode": HIT_KOPYA_KUL_MOD, "surum": sv, "cografya": g,
              "axes_source": history_source}
     tb = {"event": es.PYROCLASTIC, "geo": g, "geo_source": geo_source, "people": people, "story": story,
           "suffix": tail, "prompt": prompt, "axes_line": axes_line}
+    if sv == "v9":
+        tb["surum"] = "v9"
     tb["lines"] = hit_kopya_kul_lines(tb)
     axes_json = hit_kopya_kul_axes_json(tb, excluded)
     structure = {HIT_KOPYA_KUL_MOD: tb, "axes_json": axes_json, "axes_line": None,
@@ -5461,7 +5469,8 @@ def hit_kopya_kul_issues(structure: dict, info: dict) -> list[str]:
         _hit_kopya_kul_check(geo)
     except es.StructureError as e:
         return [str(e)]
-    prompt, story, tail = hit_kopya_kul_prompt(geo), hit_kopya_kul_story(geo), hit_kopya_kul_tail(geo)
+    sv = "v9" if tb.get("surum") == "v9" else "v8"
+    prompt, story, tail = hit_kopya_kul_prompt(geo, sv), hit_kopya_kul_story(geo, sv), hit_kopya_kul_tail(geo, sv)
     out = []
     if tb.get("people") != HIT_KOPYA_KUL_PEOPLE:
         out.append(f"kişi sayısı hitteki gibi {HIT_KOPYA_KUL_PEOPLE} değil ({tb.get('people')})")
@@ -5472,7 +5481,7 @@ def hit_kopya_kul_issues(structure: dict, info: dict) -> list[str]:
     if info.get("prompt") != prompt:
         out.append("prompt şablonla yeniden kurulanla birebir aynı değil")
     text = info.get("prompt", "")
-    out.extend(hit_kopya_kul_text_issues(text))
+    out.extend(hit_kopya_kul_text_issues_v9(text) if sv == "v9" else hit_kopya_kul_text_issues(text))
     if tail != HIT_KOPYA_KUL_TAIL or tail != HIT_KOPYA_KUL_HIT_TAIL:
         out.append("stil eki 13 Eki hit stil ekinden farklı")
     for lab in es.SLICE_LABELS:
@@ -7525,3 +7534,39 @@ def yer_yarilmasi_menu_texts() -> tuple[str, str, str]:
     if yer_yarilmasi_surum() == "v7":
         return YER_YARILMASI_V7_MODE_LABEL, YER_YARILMASI_V7_VERSION_LINE, YER_YARILMASI_V7_CONFIRM_DESC
     return YER_YARILMASI_V6_MODE_LABEL, YER_YARILMASI_V6_VERSION_LINE, YER_YARILMASI_V6_CONFIRM_DESC
+
+
+
+# ── 🌋 ⭐ Hit kopyası (kül bulutu) v9 (1 Ara 2026, Bahadır): TEK değişiklik ───────────────────────────────────────────
+# v8 şablonunda yalnız insan cümlesi değişir; başka hiçbir şeye dokunulmaz. v8 config "hit_kopya_kul_surum": "v8" ile
+# aynen çalışır (testler, kilit).
+HIT_KOPYA_KUL_AKTIF_SURUM = "v9"
+HIT_KOPYA_KUL_SURUM_KEY = "hit_kopya_kul_surum"
+HIT_KOPYA_KUL_V9_OLD = "People watch from the rooftops while four villagers sprint up the road toward the camera."
+HIT_KOPYA_KUL_V9_NEW = ("People watch from rooftops; from the first frame four villagers sprint up the road just below "
+                        "the terrace.")
+HIT_KOPYA_KUL_VERSION_LINE_V9 = "Sürüm: hit_kul v9 (v8 birebir, tek değişiklik: köylüler ilk kareden terasın hemen altında)"
+HIT_KOPYA_KUL_EVENTS_LINE_V9 = ("Olaylar: bulut ana yolun ucuna çarpar, lav volkanın konisinden akar · çatılarda insanlar "
+                                "izler, dört köylü ilk kareden terasın hemen altında yolda koşar · biri düşer, tam önüne "
+                                "direk kıvılcımla devrilir · bulut park halindeki araçları sürükler, eve çarpar")
+HIT_KOPYA_KUL_REQUIRED_V9 = tuple("People watch from rooftops" if x == "People watch from the rooftops" else x
+                                  for x in HIT_KOPYA_KUL_REQUIRED if x != "toward the camera") + (
+    "from the first frame four villagers", "just below the terrace")
+
+
+def hit_kopya_kul_text_issues_v9(text: str) -> list[str]:
+    """Kie öncesi son kontrol (v9): metin aktif coğrafyalardan birinin v9 hâliyle bayt bayt aynı, zorunlu/yasak tamam."""
+    text = text or ""
+    out = []
+    if not any(text == hit_kopya_kul_prompt(g, "v9") for g in hit_kopya_kul_geos()):
+        out.append("prompt v9 şablonuyla birebir değil (yalnız ev tipi ve araçlar farklı olabilir)")
+    for need in HIT_KOPYA_KUL_REQUIRED_V9:
+        if need not in text:
+            out.append(f'"{need}" eksik')
+    low = text.lower()
+    for bad in HIT_KOPYA_KUL_FORBIDDEN:
+        if bad.lower() in low:
+            out.append(f"bu modda olmayan ifade var: {bad}")
+    return out
+HIT_KOPYA_KUL_CONFIRM_DESC_V9 = HIT_KOPYA_KUL_CONFIRM_DESC.replace(
+    "dört köylü yoldan kameraya koşar", "dört köylü ilk kareden terasın hemen altında yolda koşar")

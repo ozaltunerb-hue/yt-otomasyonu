@@ -407,6 +407,7 @@ snapshot_hash = ths.snapshot_hash
 
 def gen(**extra) -> dict:
     return asyncio.run(pg.generate_creative_prompts({"domain": DOMAIN, "event": PY, "hit_kopya_kul": True,
+                                                     "hit_kopya_kul_surum": "v8",   # 1 Ara: aktif v9
                                                      "used_combos": [], "recent_topics": [], **extra}))
 
 
@@ -1094,6 +1095,11 @@ class TestScene(_Quiet):
 
 
 class TestPipelineAndBot(_Quiet):
+    def setUp(self):   # 1 Ara 2026: aktif sürüm v9 (tests/test_cesitlilik_1ara.py); bu sınıf v8 akışını test eder
+        p = patch.object(hp, "HIT_KOPYA_KUL_AKTIF_SURUM", "v8")
+        p.start()
+        self.addCleanup(p.stop)
+
     def _run(self, approve=True, geo=None):
         import main
         from test_tur29_infra import TestPipelineTur29, _Reporter

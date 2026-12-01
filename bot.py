@@ -737,10 +737,11 @@ def hit_kopya_kul_confirm_text(geo: str | None, cfg: dict | None = None) -> str:
             "Üretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
             + f"\n\nMod: {hp.HIT_KOPYA_KUL_MODE_LABEL}\n"
-            + hp.HIT_KOPYA_KUL_VERSION_LINE + "\n"
+            + (hp.HIT_KOPYA_KUL_VERSION_LINE_V9 if hp.HIT_KOPYA_KUL_AKTIF_SURUM == "v9"   # 1 Ara: v9
+               else hp.HIT_KOPYA_KUL_VERSION_LINE) + "\n"
             + hp.HIT_KOPYA_KUL_SOURCE + "\n"
             + f"Kamera: {hp.HIT_KOPYA_KUL_CAMERA}\n"
-            + hp.HIT_KOPYA_KUL_CONFIRM_DESC)
+            + (hp.HIT_KOPYA_KUL_CONFIRM_DESC_V9 if hp.HIT_KOPYA_KUL_AKTIF_SURUM == "v9" else hp.HIT_KOPYA_KUL_CONFIRM_DESC))
 
 
 # ── ⭐ Hit kalıbı · Yaklaşma (helikopter) (13 Kas 2026, Bahadır): ortam sorulmaz (coğrafya LRU). Adımlar: hy (onay
