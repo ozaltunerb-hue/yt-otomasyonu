@@ -765,11 +765,12 @@ class TestPipelineAndBot(_Quiet):
         self.assertIn(f"uret:hk:{di}:{ft}", cbs)
         self.assertFalse(any(c.startswith("uret:hko") for c in cbs))
         # 26 Kas v3: hk önce coğrafya menüsünü açar, onay metni hk:<H> adımında
-        upd = _update(data=f"uret:hk:{di}:{ft}:H1")
+        # 1 Ara 2026: ateş hortumu Hit kopyası v4 aktif, H1 pasif (menü H2-H5)
+        upd = _update(data=f"uret:hk:{di}:{ft}:H2")
         asyncio.run(bot.on_callback(upd, ctx))
         text = upd.callback_query.edit_message_text.await_args.args[0]
         self.assertIn("Mod: ⭐ Hit kopyası (ateş hortumu)", text)
-        self.assertIn(hp.HIT_KOPYA_CONFIRM_DESC, text)
+        self.assertIn(hp.HIT_KOPYA_V4_CONFIRM_DESC, text)
         self.assertNotIn("orman", text.split("Mod:")[1])
 
     def test_other_fire_events_no_hko_button(self):

@@ -223,6 +223,11 @@ def others_snapshot() -> dict:
                 "axes": strip(d.get("axes_json", ""))}
     out = {"events": {ev: {str(s): ps.snapshot_event(ev, s) for s in range(1, 41)} for ev in ps.active_events()},
            "modes": {}}
+    # 1 Ara 2026: marina (Hortum marinadan geçer) havuz temizliğiyle bilerek değişti. Bu kilit diğer olay/modlar içindir;
+    # marina kaydı değişiklik öncesi (efecd27) fixture'ından gelir, canlı hâl tests/test_cesitlilik_1ara.py'de
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "marina_pre_1ara_runs_40.json"),
+              encoding="utf-8") as fh:
+        out["events"][es.MARINA_TORNADO] = json.load(fh)
     modes = [(f"hit:{e}", {"hit_env": e}, es.FIRE_TORNADO, None) for e in hp.HIT_ENVS[es.FIRE_TORNADO]]
     modes += [(f"yaklasma:{e}", {"approach_env": e}, es.FIRE_TORNADO, None) for e in hp.yaklasma_envs(es.FIRE_TORNADO)]
     modes += [("dalga24", {"dalga24": True, "dalga24_surum": "v1"}, es.TIDAL, None), ("kul", {"kul_yaklasma": True}, es.PYROCLASTIC, None),

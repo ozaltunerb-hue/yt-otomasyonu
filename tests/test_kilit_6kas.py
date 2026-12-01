@@ -140,7 +140,9 @@ class TestPoolCleanup(_Quiet):
     def test_min_four_active_each_slice(self):
         for event in self.PASSIVE:
             for slot in ("slice_2", "slice_3"):
-                self.assertGreaterEqual(len(_active(event, slot)), 4, (event, slot))
+                # 1 Ara 2026 (büyük çeşitlilik): marina temizliği dilim başına 3 (BEAT_BLOCK_FALLBACK_EVENTS)
+                low = 3 if event == es.MARINA_TORNADO else 4
+                self.assertGreaterEqual(len(_active(event, slot)), low, (event, slot))
 
     def test_pyroclastic_fallback_only_on_dead_end(self):
         """Kül bulutu: Q2 pasif, aday bitince derinlik 1 (StructureError yok). Aday varken fallback seçimi değiştirmez."""
