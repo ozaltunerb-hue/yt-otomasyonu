@@ -8151,9 +8151,9 @@ def kovalamaca_story(mid: str, final: str, surum: str = "v1") -> str:
 def kovalamaca_tail(geo: str, surum: str = "v1") -> str:
     """KAMERA + STİL + COĞRAFYA (Kie'ye stil eki olarak ayrı gider)."""
     k = kovalamaca_parts(surum)
-    if geo not in KOVALAMACA_GEOS:
+    if geo not in k["geos"]:
         raise es.StructureError(f"{k['label']}: {geo} yok (coğrafya G1-G3)")
-    return f"{k['camera']} {KOVALAMACA_STYLE} {KOVALAMACA_GEOS[geo]['text']}"
+    return f"{k['camera']} {KOVALAMACA_STYLE} {k['geos'][geo]['text']}"
 
 
 def kovalamaca_prompt(geo: str, mid: str, final: str, surum: str = "v1") -> str:
@@ -8163,7 +8163,7 @@ def kovalamaca_prompt(geo: str, mid: str, final: str, surum: str = "v1") -> str:
 
 def kovalamaca_combos(surum: str = "v1"):
     k = kovalamaca_parts(surum)
-    for g in KOVALAMACA_GEOS:
+    for g in k["geos"]:
         for m in k["mids"]:
             for f in k["finals"]:
                 yield (g, m, f), kovalamaca_prompt(g, m, f, surum)
@@ -8189,22 +8189,22 @@ def kovalamaca_axes_history(records: list | None) -> list[dict] | None:
 def kovalamaca_lines(tb: dict) -> str:
     """✋ Onay satırları (boş satır yok)."""
     text = tb["prompt"]
-    g = KOVALAMACA_GEOS[tb["geo"]]
     k = kovalamaca_parts(tb.get("surum"))
+    g = k["geos"][tb["geo"]]
     lines = [
         f"Mod: {k['label']}",
         k["version_line"],
         f"Coğrafya: {tb['geo']} {g['name']} «{g['text']}» ({tb['geo_source']})",
         f"Orta (4-9s): {tb['mid']} «{k['mids'][tb['mid']]}»",
         f"Final (9-15s): {tb['final']} «{k['finals'][tb['final']]}»",
-        KOVALAMACA_V2_PIN_LINE if tb.get("pinned") else None,
+        k["pin_line"] if tb.get("pinned") else None,   # 1 Ara (6): v3 M1+F1 (v2 sabitlemesi kaldırıldı)
         k["camera_line"],
         f"Kelime: {len(text.split())} (en fazla {KOVALAMACA_MAX_WORDS}) · karakter: {len(text)} "
         f"(en fazla {KOVALAMACA_MAX_CHARS})",
     ]
     if tb.get("axes_line"):
         lines.append(tb["axes_line"])
-    lines.append(KOVALAMACA_CHECK)
+    lines.append(k["check"])
     return "\n".join(x for x in lines if x and x.strip())
 
 
@@ -8222,7 +8222,8 @@ def kovalamaca_build_scene(domain: str | None, event: str | None, history: list[
     label = k["label"]
     if domain not in (None, KOVALAMACA_DOMAIN) or not kovalamaca_is_active(event):
         raise es.StructureError(f"{label} kurulamadı: {domain} / {event}")
-    if geo is not None and geo not in KOVALAMACA_GEOS:
+    geos = k["geos"]
+    if geo is not None and geo not in geos:
         raise es.StructureError(f"{label}: {geo} yok (coğrafya G1-G3)")
     r = rng or random
     hist = kovalamaca_axes_history(records)
@@ -8231,13 +8232,13 @@ def kovalamaca_build_scene(domain: str | None, event: str | None, history: list[
     seen = {k: [h.get(k) for h in hist if h.get(k)] for k in ("cografya", "orta", "final")}
     geo_source = "menü" if geo is not None else "rastgele"
     if geo is None:
-        geo = _block_pick(list(KOVALAMACA_GEOS), seen["cografya"], KOVALAMACA_GEO_BLOCK, r)
-        excluded = {"cografya": [x for x in KOVALAMACA_GEOS if x in seen["cografya"][-KOVALAMACA_GEO_BLOCK:]]}
+        geo = _block_pick(list(geos), seen["cografya"], KOVALAMACA_GEO_BLOCK, r)
+        excluded = {"cografya": [x for x in geos if x in seen["cografya"][-KOVALAMACA_GEO_BLOCK:]]}
     else:
         excluded = {"cografya": []}
-    pinned = surum == "v2" and kovalamaca_pin_pending(hist)
-    if pinned:   # 1 Ara (5): ilk v2 üretimi M3 + F4 (tek sefer)
-        mid, final = KOVALAMACA_V2_PIN
+    pinned = bool(k["pin"]) and kovalamaca_pin_pending(hist, surum)
+    if pinned:   # 1 Ara (6): ilk v3 üretimi M1 + F1 (tek sefer); v2'nin M3+F4'ü kaldırıldı
+        mid, final = k["pin"]
     else:
         mid = _block_pick(list(k["mids"]), seen["orta"], KOVALAMACA_MID_BLOCK, r)
         final = _block_pick(list(k["finals"]), seen["final"], KOVALAMACA_FINAL_BLOCK, r)
@@ -8250,25 +8251,24 @@ def kovalamaca_build_scene(domain: str | None, event: str | None, history: list[
     story = kovalamaca_story(mid, final, surum)
     tail = kovalamaca_tail(geo, surum)
     prompt = kovalamaca_prompt(geo, mid, final, surum)
-    g = KOVALAMACA_GEOS[geo]
+    g = geos[geo]
     plain = " ".join([k["opening"], k["mids"][mid], k["finals"][final]])
     geo_repeat = (f"coğrafya menüden ({geo})" if geo_source == "menü"
                   else f"coğrafya son {KOVALAMACA_GEO_BLOCK} elendi")
     repeat = (f"{geo_repeat} · orta son {KOVALAMACA_MID_BLOCK} · final son {KOVALAMACA_FINAL_BLOCK} "
               f"(geçmiş: {history_source})")
     if pinned:
-        repeat = f"{KOVALAMACA_V2_PIN_LINE} · {geo_repeat} (geçmiş: {history_source})"
+        repeat = f"{k['pin_line']} · {geo_repeat} (geçmiş: {history_source})"
     base_trace = {"pipeline": "creative", "structured": True, "domain": KOVALAMACA_DOMAIN, "event": KOVALAMACA_EVENT,
                   "ship": "None", "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": g["text"],
                   "outcome": "-", "recent_count": 0}
     trace, axes_line = mode_display(
         {"trace": base_trace}, {}, mode=label,
-        camera="haber helikopteri, yüksekten geniş açı, kovalamacayı yavaşça izler (the camera stays high, never "
-               "descending, no zoom)",
+        camera=k["camera_short"],
         opening=k["opening"], mid=(mid, k["mids"][mid]), final=(final, k["finals"][final]),
         plain=plain, vehicle=None, spot="Haber helikopteri, otoyolun çok üstünde", weather=KOVALAMACA_WEATHER,
         axes={"sürüm": surum, "coğrafya": f"{geo} {g['name']} ({geo_source})", "orta": mid,
-              "final": final, "kamera modu": "helikopter, yüksek, yavaş takip"},
+              "final": final, "kamera modu": k["camera_mode"]},
         repeat=repeat)
     trace = {**trace, "mode": KOVALAMACA_MOD, "surum": surum, "cografya": geo,
              "axes_source": history_source, "no_vehicle_axis": True, "no_people_axis": True}
@@ -8282,7 +8282,7 @@ def kovalamaca_build_scene(domain: str | None, event: str | None, history: list[
             "olay": KOVALAMACA_NOTION_EVENT, "cografya": geo, "cografya_kaynak": geo_source, "orta": mid,
             "final": final}
     if pinned:
-        axes["sabitleme"] = "M3+F4"
+        axes["sabitleme"] = "+".join(k["pin"])
     axes_json = ah.axes_json(KOVALAMACA_EVENT, axes, excluded)
     structure = {KOVALAMACA_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
                  "story_source": f"Hikâye: kod (birebir) · {label}", "story_source_kind": "code",
@@ -8309,7 +8309,7 @@ def kovalamaca_issues(structure: dict, info: dict) -> list[str]:
     tb = structure[KOVALAMACA_MOD]
     surum = tb.get("surum") if tb.get("surum") in _KOVALAMACA_SURUMLER else "v1"
     k = kovalamaca_parts(surum)
-    for part, key in ((KOVALAMACA_GEOS, "geo"), (k["mids"], "mid"), (k["finals"], "final")):
+    for part, key in ((k["geos"], "geo"), (k["mids"], "mid"), (k["finals"], "final")):
         if tb.get(key) not in part:
             return [f"{key} geçersiz ({tb.get(key)})"]
     out = []
@@ -8324,7 +8324,7 @@ def kovalamaca_issues(structure: dict, info: dict) -> list[str]:
     for need in k["required"]:
         if need.lower() not in low:
             out.append(f'"{need}" eksik')
-    places = [k for k, v in KOVALAMACA_GEOS.items() if v["text"] in text]
+    places = [g for g, v in k["geos"].items() if v["text"] in text]
     if places != [tb["geo"]]:
         out.append(f"yer metni seçilen coğrafya değil ({tb['geo']}: {places})")
     for name in kovalamaca_name_hits(text):
@@ -8405,6 +8405,95 @@ def kovalamaca_parts(surum: str | None = None) -> dict:
     return _KOVALAMACA_SURUMLER[kovalamaca_surum(surum)]
 
 
-def kovalamaca_pin_pending(hist: list[dict]) -> bool:
-    """Tek seferlik M3+F4: geçmişte hiç v2 kaydı yoksa True."""
-    return not any((h or {}).get("surum") == "v2" for h in hist or [])
+def kovalamaca_pin_pending(hist: list[dict], surum: str = "v2") -> bool:
+    """Tek seferlik sabitleme: geçmişte hiç bu sürümün kaydı yoksa True (1 Ara (6): yalnız v3 M1+F1 kullanır)."""
+    return not any((h or {}).get("surum") == surum for h in hist or [])
+
+
+# ── 🚓 Kovalamaca + Hortum v3 (1 Ara 2026 (6), Bahadır): şehir otoyolu, kuş bakışı ─────────────────────────────────
+# Açılış, kamera, orta, final ve coğrafya TAMAMEN yeni (v2'nin M1-M3, F1-F4, G1-G3'ü bu sürümde kullanılmaz; v1/v2
+# metinleri pasif, config "kovalamaca_surum": "v1"/"v2" ile bayt bayt aynı). Stil eki aynen. 3 x 2 x 3 = 18 kombinasyon.
+# TEK SEFERLİK SABİTLEME: geçmişte hiç v3 kaydı yoksa ilk v3 üretimi M1 + F1 (coğrafya menüden / rastgele). v2'nin
+# M3+F4 sabitlemesi kaldırıldı (sabitleri duruyor, kullanılmıyor). Tekrar önleme: G son 1, M son 1, F son 2.
+KOVALAMACA_AKTIF_SURUM = "v3"
+KOVALAMACA_V3_MODE_LABEL = "Kovalamaca + Hortum · kod hikâye (deneme v3)"
+KOVALAMACA_V3_VERSION_LINE = ("Sürüm: kovalamaca v3 (şehir otoyolu kavşağı, haber helikopterinden kuş bakışı ~60°, beş "
+                              "polis aracı; yeni M1-M2, F1-F3, G1-G3)")
+KOVALAMACA_V3_OPENING = ("Bird's-eye news helicopter footage looking steeply down on a busy city freeway interchange "
+                         "with concrete overpasses and ramps: a dark sedan weaves at high speed between the heavy "
+                         "traffic, cutting across lanes, with five police cruisers, lights flashing, chasing close "
+                         "behind, while a huge dark tornado tears through the edge of the city right beside the "
+                         "interchange.")
+KOVALAMACA_V3_CAMERA = ("Filmed from a news helicopter high above, a steep bird's-eye view looking down at about 60 "
+                        "degrees, the tornado's dark base and lower funnel in frame; slowly tracking the chase, never "
+                        "descending, never tilting up to the horizon, no zoom, one continuous shot, no news text or "
+                        "logos on screen.")
+KOVALAMACA_V3_MIDS = {
+    "M1": ("The sedan cuts across three lanes, squeezes between two trucks and swerves down an exit ramp, the police "
+           "cruisers pushing through the traffic behind it as the tornado crosses the freeway behind them."),
+    "M2": ("The tornado crosses the freeway just ahead, cars brake hard as dust and debris sweep across the lanes, and "
+           "the sedan weaves between the stopped cars with the police cruisers right behind."),
+}
+KOVALAMACA_V3_FINALS = {
+    "F1": ("The tornado hits the overpass above the chase and a whole section collapses onto the road just behind the "
+           "sedan, while the police cruisers brake hard and stop."),
+    "F2": ("The sedan races onto a side street between houses, the tornado tears the roofs off the row of houses beside "
+           "it and the sedan disappears into the debris cloud, while the police cruisers brake hard and stop."),
+    "F3": ("The tornado tears apart a warehouse beside the frontage road, its metal walls collapse across the road "
+           "right in front of the sedan and it crashes into the wreckage, while the police cruisers brake hard and "
+           "stop."),
+}
+KOVALAMACA_V3_GEOS = {
+    "G1": {"name": "Oklahoma City", "text": ("Setting: the edge of Oklahoma City, a freeway interchange with concrete "
+                                             "overpasses, office buildings, car dealerships and suburban houses.")},
+    "G2": {"name": "Dallas", "text": ("Setting: a Dallas-style freeway interchange with stacked concrete overpasses, "
+                                      "glass office towers, strip malls and heavy traffic.")},
+    "G3": {"name": "Kansas City", "text": ("Setting: a Kansas City-style freeway with overpasses, warehouses, gas "
+                                           "stations and suburban neighborhoods.")},
+}
+KOVALAMACA_V3_GEO_BUTTONS = {g: v["name"] for g, v in KOVALAMACA_V3_GEOS.items()}
+KOVALAMACA_V3_PIN = ("M1", "F1")                                      # ilk v3 üretimi (tek sefer)
+KOVALAMACA_V3_PIN_LINE = "sabitleme: M1+F1 (tek sefer)"
+KOVALAMACA_V3_NAMES = {"M1": "sedan üç şerit keser, iki tır arasından sıyrılıp çıkış rampasına sapar",
+                       "M2": "hortum hemen önde otoyolu geçer, arabalar sert fren yapar, sedan duran arabalar arasından süzülür",
+                       "F1": "hortum üst geçidi vurur, bir bölüm sedanın hemen arkasına çöker",
+                       "F2": "sedan evler arasındaki ara sokağa girer, hortum çatıları söker, sedan enkaz bulutunda kaybolur",
+                       "F3": "hortum depoyu parçalar, metal duvarlar sedanın önüne çöker, sedan enkaza çarpar"}
+KOVALAMACA_V3_CAMERA_LINE = ("Kamera: haber helikopteri, yüksekten kuş bakışı ~60° dik aşağı, hortumun koyu tabanı ve "
+                             "alt hortumu kadrajda, kovalamacayı yavaşça izler, hiç alçalmaz, ufka kalkmaz, zoom yok, "
+                             "tek plan")
+KOVALAMACA_V3_CAMERA_SHORT = ("haber helikopteri, kuş bakışı ~60° dik aşağı, kovalamacayı yavaşça izler (never "
+                              "descending, never tilting up to the horizon, no zoom)")
+KOVALAMACA_V3_CAMERA_MODE = "helikopter, kuş bakışı ~60°, yavaş takip"
+KOVALAMACA_V3_CHECK = ("⚠️ Kontrol: ilk karede otoyol kavşağı, sedan ve arkasında beş polis aracı var mı, hortumun "
+                       "tabanı kadrajda mı, kamera kuş bakışı kalıyor mu (ufka kalkmıyor mu), ekranda haber yazısı ya da "
+                       "logo var mı?")
+KOVALAMACA_V3_CONFIRM_DESC = ("Haber helikopterinden kuş bakışı şehir otoyolu kavşağı: koyu bir sedan yoğun trafikte "
+                              "şerit keserek kaçar, hemen arkasında ışıkları yanan beş polis aracı; dev koyu hortum "
+                              "kavşağın hemen yanında şehrin kenarını yırtar. Ortada sedan iki tır arasından sıyrılıp "
+                              "çıkış rampasına sapar, ya da hortum hemen önde otoyolu geçer ve sedan duran arabalar "
+                              "arasından süzülür. Finalde üst geçidin bir bölümü sedanın hemen arkasına çöker, ya da "
+                              "sedan ara sokakta enkaz bulutunda kaybolur, ya da depo duvarları önüne çöker ve sedan "
+                              "enkaza çarpar; polis araçları sert fren yapıp durur. İlk v3 üretimi bir kez M1 + F1 ile "
+                              "gelir. Coğrafya (G1-G3), orta (M1-M2), final (F1-F3), kelime sayısı ✋ Onay mesajında. "
+                              "Hikâye için GPT çağrılmaz.")
+KOVALAMACA_V3_REQUIRED = ("Bird's-eye news helicopter footage looking steeply down", "five police cruisers",
+                          "a steep bird's-eye view looking down at about 60 degrees", "never descending",
+                          "never tilting up to the horizon", "no zoom, one continuous shot",
+                          "no news text or logos on screen", "never in slow motion", "never CGI")
+_KOVALAMACA_CAMERA_SHORT_V12 = ("haber helikopteri, yüksekten geniş açı, kovalamacayı yavaşça izler (the camera stays "
+                                "high, never descending, no zoom)")
+for _k in ("v1", "v2"):   # v1/v2: aynı coğrafya, aynı Onay yardımcı metinleri; sabitleme yok (v2 M3+F4 kaldırıldı)
+    _KOVALAMACA_SURUMLER[_k].update({"geos": KOVALAMACA_GEOS, "geo_buttons": KOVALAMACA_GEO_BUTTONS, "pin": None,
+                                     "pin_line": None, "check": KOVALAMACA_CHECK,
+                                     "camera_short": _KOVALAMACA_CAMERA_SHORT_V12,
+                                     "camera_mode": "helikopter, yüksek, yavaş takip"})
+_KOVALAMACA_SURUMLER["v3"] = {
+    "label": KOVALAMACA_V3_MODE_LABEL, "version_line": KOVALAMACA_V3_VERSION_LINE, "opening": KOVALAMACA_V3_OPENING,
+    "camera": KOVALAMACA_V3_CAMERA, "mids": KOVALAMACA_V3_MIDS, "finals": KOVALAMACA_V3_FINALS,
+    "camera_line": KOVALAMACA_V3_CAMERA_LINE, "required": KOVALAMACA_V3_REQUIRED,
+    "confirm_desc": KOVALAMACA_V3_CONFIRM_DESC, "names": KOVALAMACA_V3_NAMES, "geos": KOVALAMACA_V3_GEOS,
+    "geo_buttons": KOVALAMACA_V3_GEO_BUTTONS, "pin": KOVALAMACA_V3_PIN, "pin_line": KOVALAMACA_V3_PIN_LINE,
+    "check": KOVALAMACA_V3_CHECK, "camera_short": KOVALAMACA_V3_CAMERA_SHORT, "camera_mode": KOVALAMACA_V3_CAMERA_MODE,
+}
+del _k

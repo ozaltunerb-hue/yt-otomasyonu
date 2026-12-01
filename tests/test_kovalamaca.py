@@ -171,6 +171,7 @@ class TestScene(_Quiet):
                 patch.object(cp, "record_story_source", lambda entry: None):
             d = asyncio.run(pg.generate_creative_prompts({"domain": None, "event": hp.KOVALAMACA_EVENT,
                                                           "kovalamaca": True, "kovalamaca_geo": "G2",
+                                                          "kovalamaca_surum": "v1",   # 1 Ara (6): aktif v3
                                                           "used_combos": [], "recent_topics": []}))
         sc = d["scenes"][0]
         self.assertTrue(sc["prompt"].endswith(GEOS["G2"]))
@@ -190,8 +191,9 @@ class TestWordGate(unittest.TestCase):
         self.assertEqual(gate.KOVALAMACA, hp.KOVALAMACA_EVENT)
         self.assertIn("thrown", FINALS["F1"])
         self.assertIn("tips it onto its side", MIDS["M1"])
+        v3 = [hp.KOVALAMACA_V3_OPENING] + [g["text"] for g in hp.KOVALAMACA_V3_GEOS.values()]   # 1 Ara (6)
         for phrase in gate.EVENT_ALLOWED_PHRASES[hp.KOVALAMACA_EVENT]:
-            self.assertTrue(any(phrase in t for t in list(MIDS.values()) + list(FINALS.values())), phrase)
+            self.assertTrue(any(phrase in t for t in list(MIDS.values()) + list(FINALS.values()) + v3), phrase)
         # izin başka olaya taşmaz: yasak kökle birleşen metin diğer olayda takılır, bu olayda izinli kısım silinir
         text = "the van tips it onto its side and flips"
         self.assertIn("flip", gate.term_hits(text, es.MARINA_TORNADO))

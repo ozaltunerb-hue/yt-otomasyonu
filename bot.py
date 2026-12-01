@@ -850,7 +850,7 @@ def kovalamaca_available(domain: str) -> bool:
 def parse_kovalamaca_geo(gid: str) -> tuple[bool, str | None]:
     if gid == RANDOM_ID:
         return True, None
-    if gid in _hp().KOVALAMACA_GEOS:
+    if gid in _hp().kovalamaca_parts()["geos"]:   # 1 Ara (6): aktif sürümün coğrafyası (v3)
         return True, gid
     return False, None
 
@@ -858,8 +858,9 @@ def parse_kovalamaca_geo(gid: str) -> tuple[bool, str | None]:
 def kovalamaca_geo_keyboard() -> InlineKeyboardMarkup:
     hp = _hp()
     di = DOMAIN_KEYS.index(hp.KOVALAMACA_MENU_DOMAIN)
-    rows = [[InlineKeyboardButton(f"{g} {hp.KOVALAMACA_GEO_BUTTONS[g]}", callback_data=f"{CALLBACK_PREFIX}kv:{g}")]
-            for g in hp.KOVALAMACA_GEOS]
+    k = hp.kovalamaca_parts()   # 1 Ara (6): aktif sürümün butonları (v3: Oklahoma City / Dallas / Kansas City)
+    rows = [[InlineKeyboardButton(f"{g} {k['geo_buttons'][g]}", callback_data=f"{CALLBACK_PREFIX}kv:{g}")]
+            for g in k["geos"]]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}kv:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}d:{di}")])
     return InlineKeyboardMarkup(rows)
@@ -867,7 +868,7 @@ def kovalamaca_geo_keyboard() -> InlineKeyboardMarkup:
 
 def kovalamaca_geo_text(geo: str | None) -> str:
     hp = _hp()
-    return (f"{geo} {hp.KOVALAMACA_GEO_BUTTONS[geo]}" if geo
+    return (f"{geo} {hp.kovalamaca_parts()['geo_buttons'][geo]}" if geo
             else f"🎲 Rastgele (son {hp.KOVALAMACA_GEO_BLOCK} coğrafya elenir)")
 
 

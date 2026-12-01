@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""1 Ara 2026 (5), Bahadır: 🚓 Kovalamaca + Hortum v2 (yeni açılış + kamera, M3, F4, F3 pasif, tek seferlik M3+F4).
-Ağ yok, Kie/GPT çağrısı yok."""
+"""1 Ara 2026 (5), Bahadır: 🚓 Kovalamaca + Hortum v2 (yeni açılış + kamera, M3, F4, F3 pasif).
+1 Ara (6): aktif sürüm v3 (tests/test_kovalamaca_v3.py); v2 config "kovalamaca_surum": "v2" ile pasif, metinler aynen,
+M3+F4 sabitlemesi kaldırıldı. Ağ yok, Kie/GPT çağrısı yok."""
 import asyncio
 import json
 import logging
@@ -62,8 +63,8 @@ class _Quiet(unittest.TestCase):
 
 class TestTextsV2(unittest.TestCase):
     def test_active_and_verbatim(self):
-        self.assertEqual(hp.KOVALAMACA_AKTIF_SURUM, "v2")
-        self.assertEqual(hp.kovalamaca_surum(), "v2")
+        self.assertEqual(hp.KOVALAMACA_AKTIF_SURUM, "v3")   # 1 Ara (6)
+        self.assertEqual(hp.kovalamaca_surum("v2"), "v2")
         self.assertEqual(hp.kovalamaca_surum("v1"), "v1")
         self.assertEqual(hp.KOVALAMACA_V2_OPENING, OPENING)
         self.assertEqual(hp.KOVALAMACA_V2_CAMERA, CAMERA)
@@ -119,15 +120,14 @@ class TestTextsV2(unittest.TestCase):
 
 
 class TestPinV2(_Quiet):
-    def test_first_v2_production_pinned_then_normal(self):
-        """Süreç hafızası: ilk üretim M3+F4, sonrakiler normal tekrar önleme."""
+    def test_v2_config_never_pinned_then_normal(self):
+        """1 Ara (6): v2'nin M3+F4 sabitlemesi kaldırıldı; v2 config normal tekrar önlemeyle seçer."""
         r = random.Random(5)
-        picks = [hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, rng=r)["structure"]["kovalamaca"]
+        picks = [hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, rng=r, surum="v2")["structure"]["kovalamaca"]
                  for _ in range(60)]
-        self.assertEqual((picks[0]["mid"], picks[0]["final"], picks[0].get("pinned")), ("M3", "F4", True))
-        self.assertIn(hp.KOVALAMACA_V2_PIN_LINE, picks[0]["lines"])
-        for tb in picks[1:]:
+        for tb in picks:
             self.assertFalse(tb.get("pinned"))
+            self.assertEqual(tb["surum"], "v2")
             self.assertNotIn("sabitleme", tb["lines"])
             self.assertIn(tb["final"], ("F1", "F2", "F4"))
         for a, b in zip(picks, picks[1:]):
@@ -138,20 +138,17 @@ class TestPinV2(_Quiet):
         self.assertEqual({tb["mid"] for tb in picks}, {"M1", "M2", "M3"})
         self.assertEqual({tb["final"] for tb in picks}, {"F1", "F2", "F4"})
 
-    def test_pin_from_notion_records(self):
+    def test_v2_notion_records_no_pin(self):
         v1 = [_rec(None, "G2", "M1", "F3"), _rec("v1", "G1", "M2", "F1")]
-        for seed in range(10):
-            sc = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, records=v1, rng=random.Random(seed), geo="G3")
-            tb = sc["structure"]["kovalamaca"]
-            self.assertEqual((tb["geo"], tb["mid"], tb["final"]), ("G3", "M3", "F4"))
-            axes = json.loads(sc["axes_json"])["axes"]
-            self.assertEqual((axes["surum"], axes["sabitleme"]), ("v2", "M3+F4"))
-            self.assertIn("sabitleme: M3+F4 (tek sefer)", tb["lines"])
+        sc = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, records=v1, rng=random.Random(0), geo="G3",
+                                       surum="v2")
+        axes = json.loads(sc["axes_json"])["axes"]
+        self.assertNotIn("sabitleme", axes)
+        self.assertEqual(axes["surum"], "v2")
         done = v1 + [_rec("v2", "G3", "M3", "F4")]
         for seed in range(15):
-            tb = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, records=done,
-                                           rng=random.Random(seed))["structure"]["kovalamaca"]
-            self.assertFalse(tb.get("pinned"))
+            tb = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, records=done, rng=random.Random(seed),
+                                           surum="v2")["structure"]["kovalamaca"]
             self.assertNotEqual(tb["mid"], "M3")
             self.assertEqual(tb["final"], "F2")   # son 2 final (F1 ... F4) elenir
             self.assertNotEqual(tb["geo"], "G3")
@@ -167,7 +164,7 @@ class TestPinV2(_Quiet):
             self.assertNotIn("sabitleme", tb["lines"])
 
     def test_issues_and_lines(self):
-        sc = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, rng=random.Random(1))
+        sc = hp.kovalamaca_build_scene(None, hp.KOVALAMACA_EVENT, rng=random.Random(1), surum="v2")
         tb = sc["structure"]["kovalamaca"]
         info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
         self.assertEqual(hp.kovalamaca_issues(sc["structure"], info), [])
@@ -184,33 +181,19 @@ class TestPinV2(_Quiet):
         import core.creative_pipeline as cp
         import core.prompt_generator as pg
         out = {}
-        for surum in (None, "v1"):
+        for surum in ("v2", "v1"):
             hp._KOVALAMACA_MEMORY.clear()
             cfg = {"domain": None, "event": hp.KOVALAMACA_EVENT, "kovalamaca": True, "kovalamaca_geo": "G1",
-                   "used_combos": [], "recent_topics": []}
-            if surum:
-                cfg["kovalamaca_surum"] = surum
-            with patch.object(pg, "_call_gpt", AsyncMock(side_effect=AssertionError("GPT çağrıldı"))), \
-                    patch.object(cp, "record_story_source", lambda entry: None):
+                   "kovalamaca_surum": surum, "used_combos": [], "recent_topics": []}
+            with patch.object(pg, "_call_gpt", AsyncMock(side_effect=AssertionError("GPT çağrıldı"))),                     patch.object(cp, "record_story_source", lambda entry: None):
                 d = asyncio.run(pg.generate_creative_prompts(cfg))
             sc = d["scenes"][0]
             self.assertEqual(cp.submit_issues(d["structure"], {"prompt": sc["prompt"], "story": sc["story"],
                                                                "style_suffix": sc["style_suffix"]}), [])
             out[surum] = sc["prompt"]
-        self.assertEqual(out[None], hp.kovalamaca_prompt("G1", "M3", "F4", "v2"))
+        self.assertTrue(out["v2"].startswith("0-4s: " + OPENING))
+        self.assertTrue(out["v2"].endswith(GEOS["G1"]))
         self.assertTrue(out["v1"].startswith("0-4s: " + hp.KOVALAMACA_OPENING))
-
-
-class TestBotV2(unittest.TestCase):
-    def test_confirm_text_v2(self):
-        import bot
-        t = bot.kovalamaca_confirm_text({"mode": bot.MODE_TEST}, "G2")
-        self.assertIn(hp.KOVALAMACA_V2_MODE_LABEL, t)
-        self.assertIn(hp.KOVALAMACA_V2_VERSION_LINE, t)
-        self.assertIn(hp.KOVALAMACA_V2_CAMERA_LINE, t)
-        self.assertNotIn("\n\n", t)
-        self.assertEqual(hp.kovalamaca_name_hits(t), [])
-
 
 if __name__ == "__main__":
     unittest.main()

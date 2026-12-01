@@ -40,7 +40,9 @@ ALLOWED_PHRASES = ("the camera never pans, turns or follows",)
 # 1 Ara 2026 (3), Bahadır: 🚓 Kovalamaca + Hortum (deneme) metinlerinde "thrown" (F1) ve "tips it onto its side" (M1)
 # bilinçli onaylı. YALNIZ bu olayda yok sayılır; başka olayda aynı ifade normal kurallarla taranır.
 KOVALAMACA = "Police chase races a tornado down a highway"   # core.hit_prompts.KOVALAMACA_EVENT
-EVENT_ALLOWED_PHRASES = {KOVALAMACA: ("is thrown off the road into the field", "tips it onto its side")}
+# 1 Ara 2026 (6), Bahadır: v3 metinlerindeki "concrete overpasses" (açılış, G1, G2) birebir talimat, aynı şekilde onaylı.
+EVENT_ALLOWED_PHRASES = {KOVALAMACA: ("is thrown off the road into the field", "tips it onto its side",
+                                      "concrete overpasses")}
 
 
 def term_hits(text: str, event: str | None = None) -> list[str]:
@@ -104,6 +106,11 @@ def kovalamaca_items() -> list[tuple[str, str, str]]:
     # 1 Ara (5): v2 açılış + kamera + M3 + F4 (v1 metinleri yukarıda, pasif F3 dahil)
     out += [("acilis", "v2", hp.KOVALAMACA_V2_OPENING), ("beat", "M3", hp.KOVALAMACA_M3),
             ("beat", "F4", hp.KOVALAMACA_F4), ("kamera", "v2", hp.KOVALAMACA_V2_CAMERA + " " + hp.KOVALAMACA_STYLE)]
+    # 1 Ara (6): v3 (şehir otoyolu, kuş bakışı) açılış + kamera + M1-M2 + F1-F3 + G1-G3
+    out += [("acilis", "v3", hp.KOVALAMACA_V3_OPENING),
+            ("kamera", "v3", hp.KOVALAMACA_V3_CAMERA + " " + hp.KOVALAMACA_STYLE)]
+    out += [("beat", f"v3 {k}", v) for k, v in {**hp.KOVALAMACA_V3_MIDS, **hp.KOVALAMACA_V3_FINALS}.items()]
+    out += [("ortam", f"v3 {k}", v["text"]) for k, v in hp.KOVALAMACA_V3_GEOS.items()]
     return out
 
 
