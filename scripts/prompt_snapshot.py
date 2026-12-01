@@ -44,6 +44,8 @@ def reset_memory() -> None:
     for mem in (sk._VIEW_MEMORY, es._BEAT_MEMORY, es._ENV_MEMORY, es._EQ_ENV_MEMORY, es._FIRE_TOR_ENV_MEMORY,
                 es._VOLC_ENV_MEMORY, es._VOLC_SPOT_MEMORY, es._AXES_MEMORY):   # 21 Eki: eksen hafızası
         mem.clear()
+    import core.marina_axes as ma
+    ma._MEMORY.clear()   # 2 Ara: marina iskelet hafızası
 
 
 async def _fake_gpt(*args, **kwargs):

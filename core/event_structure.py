@@ -809,6 +809,10 @@ PROMPT_CHARS_BY_EVENT: dict[str, int] = {}
 
 
 def max_prompt_words(event: str) -> int:
+    if event == MARINA_TORNADO:   # 2 Ara (madde 2): marina v2 (kamera noktası + Setting satırı) 190; v1 175 aynen
+        import core.marina_axes as ma
+        if ma.MARINA_SURUM == "v2":
+            return ma.MAX_WORDS
     return PROMPT_WORDS_BY_EVENT.get(event, VOLC_MAX_PROMPT_WORDS)
 
 

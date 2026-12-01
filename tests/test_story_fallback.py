@@ -367,12 +367,15 @@ class TestFlow(unittest.TestCase):
     def test_marina_opening_c_never_gets_truck_vehicle(self):
         # 23 Eki, Bahadır (hortum denetimi): marina açılış C "drags a pickup truck along the quay" ile kamyon türü araç
         # seçilmez (araç açılıştan sonra yeniden seçilir)
+        # 2 Ara: marina v2'de açılış iskelet kuralıyla seçilir (C rotasyonda yok); bu test v1 davranışını kilitler
+        import core.marina_axes as ma
         import core.opening_axis as ox
         bad = {"slice_1_rest": "x y z w v u t.", "slice_2": "nothing.", "slice_3": "nothing."}
         seen = set()
         for _ in range(8):
             es._BEAT_MEMORY.clear()
-            with patch.object(es, "choose_beats", lambda *a, **k: ("Y1", "Z1")), \
+            with patch.object(ma, "MARINA_SURUM", "v1"), \
+                    patch.object(es, "choose_beats", lambda *a, **k: ("Y1", "Z1")), \
                     patch.object(ox, "choose", lambda *a, **k: ("C", [])), \
                     patch.object(es, "choose_event_vehicle", side_effect=self._truck_first()):
                 scene, _ = self.run_scene("coastal_tornado_landfall", es.MARINA_TORNADO, [bad])

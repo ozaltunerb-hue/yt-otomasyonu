@@ -1,0 +1,203 @@
+"""
+🌪️ Hortum marina rıhtımını geçer: çeşitlilik (2 Ara 2026, Bahadır, toplu düzeltme madde 2).
+
+- Kamera noktası K1-K3: kamera cümlesindeki yer ("filmed on {K}, high vantage; ...") değişir, kamera kilidi (sabit,
+  yüksek, dönmez, ön plan, tek çekim) aynen. K1 = 1 Ara'ya kadarki balkon (birebir). Kütüphane kadrajı (marina oteli
+  çatısı) bu sürümde seçilmez.
+- Coğrafya G1-G4: "Setting: ..." satırının tamamı (Bahadır'ın metni birebir). Eski ortam A (Setting satırı yok) ve B
+  (lüks marina) PASİF. Coğrafya son 2 üretimde tekrar etmez.
+- İskelet anahtarı = (kamera noktası, açılış TÜRÜ, orta TÜRÜ, final TÜRÜ). Tür: "tekne" = açılış B ve Y9 (tekne
+  çarpışması), "ofis" = Z4 ve Z9 (marina ofisi), diğer her öğe kendi türü. Anahtar son 5 üretimde tekrar etmez; ayrıca
+  K1 + tekne çarpışması + marina ofisi aynı üretimde gelmez (22 Kasım iskeleti).
+- Geçmiş: Notion kayıtlarından İPTAL olmayanlar (1 Ara'daki iki iptal üretim sayılmaz) + 22 Kasım tohumu (Notion
+  420d048d625e814bba76c1c41b4d0de9: K1, açılış B, Y1, Z4) en başta. Notion yoksa süreç hafızası.
+- Ana rastgele akış tüketilmez (ayrı akışlar): beat seçimi (es.choose_beats) ve diğer olaylar aynen.
+
+MARINA_SURUM = "v1" ile 1 Ara davranışı bayt bayt geri gelir (kilit testi: tests/test_marina_2ara.py).
+"""
+from __future__ import annotations
+
+import random
+
+MARINA = "Tornado crosses a marina quay"
+MARINA_SURUM = "v2"            # "v1" = 1 Ara 2026 davranışı (pasif, birebir)
+MARINA_SPOT = "High marina balcony"
+
+CAMERA_POINTS = {
+    "K1": "a high balcony overlooking the marina",   # mevcut (1 Ara'ya kadarki kamera noktası, birebir)
+    "K2": ("a rooftop terrace on the opposite corner of the marina, looking across the moored boats toward the "
+           "quay"),
+    "K3": "the top floor of a building at the end of the breakwater, looking back across the marina toward the town",
+}
+CAMERA_LABELS = {"K1": "yüksek balkon (mevcut)", "K2": "karşı köşedeki çatı terası",
+                 "K3": "dalgakıran ucundaki binanın üst katı"}
+GEOS = {   # "Setting: " + metin + "." = Bahadır'ın satırı birebir
+    "G1": ("a Mediterranean marina below white stone houses with terracotta roofs, sailing yachts and small fishing "
+           "boats"),
+    "G2": "a Caribbean marina lined with colorful wooden houses, palm trees and catamarans",
+    "G3": "an Australian marina below glass apartment towers, motor yachts and speedboats",
+    "G4": "a Norwegian harbor marina with red wooden boathouses, white houses and small sailboats",
+}
+GEO_LABELS = {"G1": "Akdeniz", "G2": "Karayipler", "G3": "Avustralya", "G4": "Norveç"}
+# Kelime tavanı (v2): en uzun stil eki 112 kelime (K3 + G1 + korkuluk) + GPT toplamı en fazla 75 + 3 etiket = 190.
+# Kod yedeği tüm kombinasyonlarda en fazla 170 kelime / 1022 karakter. v1 175 aynen. (230 / 1400 sınırının altında)
+MAX_WORDS = 190
+GEO_BLOCK = 2
+SKELETON_BLOCK = 5
+FG_BLOCK = 1
+TYPES = {"B": "tekne", "Y9": "tekne", "Z4": "ofis", "Z9": "ofis"}
+TYPE_LABELS = {"tekne": "tekne çarpışması", "ofis": "marina ofisi"}
+# 22 Kasım üretimi (Notion 420d048d625e814bba76c1c41b4d0de9): K1, açılış B, Y1, Z4
+SEED = [{"kamera": "K1", "acilis": "B", "orta": "Y1", "final": "Z4", "date": "2026-11-22T17:25:00.000+00:00"}]
+CANCELLED = "❌ İptal"
+COMPLETED_PREFIX = "✅ Tamamlandı"
+_MEMORY: list[dict] = []   # Notion okunamazsa (süreç hafızası): {"iskelet", "kamera", "ortam"}
+
+
+def active(event: str | None) -> bool:
+    return event == MARINA and MARINA_SURUM == "v2"
+
+
+def type_of(item: str | None) -> str:
+    return TYPES.get(item or "", item or "-")
+
+
+def skeleton_key(camera: str, opening: str | None, mid: str, final: str) -> str:
+    return "|".join((camera, type_of(opening or "A"), type_of(mid), type_of(final)))
+
+
+def forbidden(key: str) -> bool:
+    """K1 + tekne çarpışması + marina ofisi (22 Kasım iskeleti) aynı üretimde gelmez."""
+    k, o, m, f = key.split("|")
+    types = {o, m, f}
+    return k == "K1" and "tekne" in types and "ofis" in types
+
+
+def key_label(key: str) -> str:
+    k, o, m, f = key.split("|")
+    return " · ".join([k] + [TYPE_LABELS.get(x, x) for x in (o, m, f)])
+
+
+def _record_key(axes: dict) -> str | None:
+    """Notion kaydının iskelet anahtarı: yeni kayıtta "iskelet"; eski kayıtta kamera noktası + açılış + beat'ler."""
+    if axes.get("iskelet"):
+        return axes["iskelet"]
+    beats = axes.get("beats") or ""
+    if "+" not in beats:
+        return None
+    cam = "K1" if axes.get("kamera_noktasi") == MARINA_SPOT else "K-otel"   # eski kütüphane kadrajı (marina oteli)
+    b2, b3 = beats.split("+", 1)
+    return skeleton_key(cam, axes.get("acilis") or "A", b2, b3)
+
+
+def history(hist: dict | None) -> dict:
+    """{"keys": [...], "kamera": [...], "ortam": [...], "last_done": (anahtar, tarih) | None, "source": str}.
+    Kaynak: Notion (iptaller hariç) ya da süreç hafızası; 22 Kasım tohumu en başta."""
+    seed_keys = [skeleton_key(s["kamera"], s["acilis"], s["orta"], s["final"]) for s in SEED]
+    full = (hist or {}).get("event_full")
+    out = {"keys": list(seed_keys), "kamera": [s["kamera"] for s in SEED], "ortam": [], "last_done": None}
+    if full is None:   # Notion yok: süreç hafızası
+        out["keys"] += [m["iskelet"] for m in _MEMORY]
+        out["kamera"] += [m["kamera"] for m in _MEMORY]
+        out["ortam"] += [m["ortam"] for m in _MEMORY]
+        out["source"] = "bellek"
+        out["last_done"] = (seed_keys[-1], SEED[-1]["date"])   # tamamlanma bilgisi yok: bilinen son tamamlanan
+        return out
+    out["source"] = "notion"
+    for rec in full:
+        if rec.get("status") == CANCELLED:
+            continue
+        axes = rec.get("axes") or {}
+        key = _record_key(axes)
+        if key:
+            out["keys"].append(key)
+            if (rec.get("status") or "").startswith(COMPLETED_PREFIX):
+                out["last_done"] = (key, rec.get("date") or "")
+        cam = axes.get("kamera") or ("K1" if axes.get("kamera_noktasi") == MARINA_SPOT else None)
+        if cam:
+            out["kamera"].append(cam)
+        if axes.get("ortam") in GEOS:
+            out["ortam"].append(axes["ortam"])
+    if out["last_done"] is None:
+        out["last_done"] = (seed_keys[-1], SEED[-1]["date"])
+    return out
+
+
+def remember(entry: dict) -> None:
+    _MEMORY.append(entry)
+    del _MEMORY[:-20]
+
+
+def _lru(options: list, used: list, depth: int) -> tuple[list, list]:
+    recent = set([u for u in used if u][-depth:]) if depth else set()
+    left = [o for o in options if o not in recent]
+    return (left, [o for o in options if o in recent]) if left else (list(options), [])
+
+
+def choose_geo(seen: list[str], rng: random.Random) -> tuple[str, list]:
+    cands, gone = _lru(list(GEOS), seen, GEO_BLOCK)
+    return rng.choice(cands), gone
+
+
+def candidates(event: str, view, spot: str, env: str) -> list[tuple[str, str, str, str]]:
+    """(kamera, açılış, orta, final) adayları: izinli beat çiftleri × rotasyondaki uyumlu açılışlar × K1-K3, yasak
+    iskelet hariç."""
+    import core.event_structure as es
+    import core.opening_axis as ox
+    import core.proven_axes as pa
+    out = []
+    for b2, b3 in es.allowed_pairs(event, view, spot):
+        for o in pa.openings(event, ox.allowed(event, env, b2, b3)):
+            for k in CAMERA_POINTS:
+                if not forbidden(skeleton_key(k, o, b2, b3)):
+                    out.append((k, o, b2, b3))
+    return out
+
+
+def resolve(event: str, view, spot: str, env: str, camera: str, opening: str, b2: str, b3: str,
+            recent_keys: list[str], rng: random.Random) -> tuple[tuple[str, str, str, str], list[str]]:
+    """İlk seçim (kamera, açılış, beat çifti) iskelet kuralına uyuyorsa aynen; uymuyorsa en az değişiklikle uyan aday
+    (önce kamera, sonra beat çifti, en son açılış değişir). Dönüş: (seçim, elenen anahtarlar)."""
+    blocked = set([k for k in recent_keys if k][-SKELETON_BLOCK:])
+    first = (camera, opening, b2, b3)
+    cands = candidates(event, view, spot, env)
+    ok = [c for c in cands if skeleton_key(*c) not in blocked]
+    if not ok:   # kademeli: son 1 (aday kalmazsa yalnız yasak iskelet elenir)
+        blocked = set([k for k in recent_keys if k][-1:])
+        ok = [c for c in cands if skeleton_key(*c) not in blocked] or cands
+    gone = sorted({skeleton_key(*c) for c in cands} & blocked)
+    if first in ok:
+        return first, gone
+
+    def cost(c):
+        return (c[1] != opening) * 4 + (c[2:] != (b2, b3)) * 2 + (c[0] != camera)
+    best = min(cost(c) for c in ok)
+    return rng.choice(sorted(c for c in ok if cost(c) == best)), gone
+
+
+def camera_pos(camera: str) -> str:
+    """Kamera cümlesindeki yer ifadesi (frame_axis generic_camera 'pos')."""
+    return f"on {CAMERA_POINTS[camera]}"
+
+
+def compare_lines(prev: tuple[str, str] | None, key: str) -> list[str]:
+    """Onay iskelet karşılaştırması (2 Ara madde 5; yalnız gösterim)."""
+    return skeleton_compare_lines(prev, key, key_label)
+
+
+def skeleton_compare_lines(prev: tuple[str, str] | None, key: str, label=None) -> list[str]:
+    """Ortak Onay satırları: "Önceki üretim iskeleti: <anahtar> (<tarih>)" + "Bu üretim iskeleti: <anahtar>"; ikisi
+    aynıysa ya da 2'den fazla öğe ortaksa başına "⚠️ BENZER İSKELET"."""
+    label = label or (lambda k: k)
+    if prev:
+        pk, date = prev
+        prev_line = f"Önceki üretim iskeleti: {label(pk)} ({date[:16].replace('T', ' ') or 'tarih yok'})"
+    else:
+        pk, prev_line = None, "Önceki üretim iskeleti: yok (bu modda tamamlanan üretim yok)"
+    now = f"Bu üretim iskeleti: {label(key)}"
+    if pk:
+        a, b = pk.split("|"), key.split("|")
+        common = sum(1 for x, y in zip(a, b) if x == y)
+        if pk == key or common > 2:
+            now = "⚠️ BENZER İSKELET " + now
+    return [prev_line, now]

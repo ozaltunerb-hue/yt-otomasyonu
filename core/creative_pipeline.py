@@ -889,7 +889,8 @@ async def load_axes_history(domain: str, event: str, axes_loader) -> dict:
                 group = (es.AVALANCHE_EVENTS if event in es.AVALANCHE_EVENTS
                          else es.EARTHQUAKE_EVENTS if event in es.EARTHQUAKE_EVENTS else (event,))
                 return {"event": ah.event_history(parsed, event), "category": ah.category_history(parsed, group),
-                        "source": "notion", "warning": None}
+                        "source": "notion", "warning": None,
+                        "event_full": ah.event_records(parsed, event)}   # 2 Ara: durum + tarih (marina iskeleti)
         except Exception as e:   # noqa: BLE001 - okuma hatası üretimi durdurmaz
             log.warning(f"⚠️ Eksen geçmişi Notion'dan okunamadı, süreç hafızasıyla devam: {e}")
             warning = HISTORY_WARNING
@@ -1055,6 +1056,43 @@ async def build_creative_scene(domain: str | None, event: str | None, history: l
             "axes_json": ah.axes_json(event, axes)}
 
 
+def _marina_select(event, view, spot, b2, b3, hist, excluded) -> dict:
+    """2 Ara (madde 2): coğrafya (son 2), açılış (mevcut kural), kamera noktası, iskelet kuralı (son 5 + 22 Kas yasağı).
+    Ayrı akışlar: ana akış (beat, araç, kişi, kod yedeği) tüketilmez."""
+    import core.axes_history as ah
+    import core.marina_axes as ma
+    import core.opening_axis as ox
+    import core.scene_env as sv
+    mh = ma.history(hist)
+    geo, excluded["ortam"] = ma.choose_geo(mh["ortam"], sv.side_rng("marina_cografya"))
+    opening, excluded["acilis"] = ox.choose(event, geo, b2, b3, ah.values(hist["event"], "acilis"),
+                                            sv.side_rng("acilis"))
+    camera = sv.side_rng("marina_kamera").choice(list(ma.CAMERA_POINTS))
+    (camera, opening, b2, b3), excluded["iskelet"] = ma.resolve(event, view, spot, geo, camera, opening or "A", b2, b3,
+                                                                mh["keys"], sv.side_rng("marina_iskelet"))
+    return {"geo": geo, "opening": opening, "camera": camera, "b2": b2, "b3": b3,
+            "key": ma.skeleton_key(camera, opening, b2, b3), "prev": mh["last_done"], "source": mh["source"]}
+
+
+def _marina_frame(camera: str, ev_hist: list) -> tuple[dict, dict]:
+    import core.axes_history as ah
+    import core.marina_axes as ma
+    import core.scene_env as sv
+    fgs, gone = ma._lru(["korkuluk", "boş"], ah.values(ev_hist, "on_plan"), ma.FG_BLOCK)
+    fg = sv.side_rng("marina_onplan").choice(fgs)
+    return ({"type": "balkon", "pos_spot": ma.MARINA_SPOT, "fg": fg, "mode": "B", "marina_k": camera},
+            {"on_plan": gone})
+
+
+def _marina_lines(marina: dict) -> list[str]:
+    import core.marina_axes as ma
+    return ([f"Kamera noktası: {marina['camera']} {ma.CAMERA_LABELS[marina['camera']]}",
+             f"Coğrafya: {marina['geo']} {ma.GEO_LABELS[marina['geo']]} (son {ma.GEO_BLOCK} elenir)",
+             f"İskelet kuralı: son {ma.SKELETON_BLOCK} üretimde tekrar etmez, K1 + tekne çarpışması + marina ofisi "
+             f"birlikte gelmez (geçmiş: {marina['source']}, iptaller sayılmaz)"]
+            + ma.compare_lines(marina["prev"], marina["key"]))
+
+
 async def _build_structured_scene(domain, event, ship, spot, view, view_source, weather, place, recent, history,
                                   call_gpt, volc_env: str | None = None, hist: dict | None = None,
                                   excluded: dict | None = None, caption_ctx: dict | None = None) -> dict:
@@ -1066,6 +1104,11 @@ async def _build_structured_scene(domain, event, ship, spot, view, view_source, 
     excluded = dict(excluded or {})
     ev_hist, cat_hist = hist["event"], hist["category"]
     b2, b3 = es.choose_beats(event, view, spot, history)
+    import core.marina_axes as ma
+    marina = None
+    if ma.active(event):   # 2 Ara (madde 2): marina iskeleti (kamera noktası, açılış, orta, final türü) + coğrafya
+        marina = _marina_select(event, view, spot, b2, b3, hist, excluded)
+        b2, b3 = marina["b2"], marina["b3"]
     # Görünümü olmayan olayda (heyelan, TASLAK) araç olayın kendi listesinden; araçsız olayda (13 Eki: lav, kül
     # bulutu) araç seçilmez. 21 Eki: araç ve kişi sayısında son 2 elenir
     used_vehicle = ah.values(ev_hist, "vehicle")
@@ -1137,13 +1180,17 @@ async def _build_structured_scene(domain, event, ship, spot, view, view_source, 
     risky = set(beats_cfg.get(b2, set())) | set(beats_cfg.get(b3, set()))
     # 21 Eki (Aşama 5): ortam ekseni (9 olay). Seçilen spotla uyumlu ortamlardan, son 2 hariç, ayrı akıştan
     scene_env = None
-    if event in sv.SCENE_ENVS:
+    if marina:   # 2 Ara: coğrafya G1-G4 (Setting satırı), eski ortam A/B pasif
+        scene_env = marina["geo"]
+    elif event in sv.SCENE_ENVS:
         scene_env, excluded["ortam"] = sv.choose_env(event, spot, ah.values(ev_hist, "ortam"), sv.side_rng("ortam"))
     # 21 Eki (Aşama 6): açılış ekseni (18 olay). Ortamla ve seçilen beat'lerle çelişmeyenlerden, son 2 hariç, ayrı akıştan.
     # Aday kalmazsa ortam A'ya döner (A ortamında bugünkü kilit cümle her zaman uyumlu)
     import core.opening_axis as ox
     opening = None
-    if event in ox.OPENINGS:
+    if marina:   # 2 Ara: açılış iskelet seçiminde belirlendi
+        opening = marina["opening"]
+    elif event in ox.OPENINGS:
         opening, excluded["acilis"] = ox.choose(event, scene_env, b2, b3, ah.values(ev_hist, "acilis"),
                                                 sv.side_rng("acilis"))
         if opening is None:
@@ -1161,6 +1208,8 @@ async def _build_structured_scene(domain, event, ship, spot, view, view_source, 
     blocked = sv.excluded_positions(event, scene_env)
     frame_rng = fx.side_rng()
     frame, frame_excluded = fx.choose_frame(event, spot, pool, risky, ev_hist, frame_rng, blocked)
+    if marina:   # 2 Ara: kadraj her zaman sabit balkon kalıbı (mod B), yer = kamera noktası K1-K3; ön plan son 1
+        frame, frame_excluded = _marina_frame(marina["camera"], ev_hist)
     excluded.update(frame_excluded)
     # 3 Kas (sel su kontrolü): sel ve dev dalgada seçilen ışık Setting satırına birebir girer
     # 4 Kas (B7): Özgürlük Anıtı ışığı da birebir (Setting satırında)
@@ -1196,7 +1245,7 @@ async def _build_structured_scene(domain, event, ship, spot, view, view_source, 
                 excluded["ortam_sığmadı"] = [f"{old[0]}/{old[1]}"]
                 log.info(f"☄️ Meteor ortamı sığmadı ({old[0]}, {old[1]}), yerine: {met_env}, {weather}")
                 break
-    if not es.fallback_candidates(spec):   # K5 sığma koruması: kod yedeği 175'e sığmıyorsa sığan bir kadraj varyantı
+    if not marina and not es.fallback_candidates(spec):   # K5 sığma koruması (2 Ara: marina tavanı tüm kombinasyonlara göre): kod yedeği 175'e sığmıyorsa sığan bir kadraj varyantı
         alternatives = [(scene_env, f) for f in fx.all_frames(event, spot, pool, risky, blocked) if f != frame]
         if scene_env not in (None, sv.ENV_A):   # en son: ortam A (bugünkü görünüm, Setting satırı yok)
             alternatives += [(sv.ENV_A, f) for f in fx.all_frames(event, spot, pool, risky)]
@@ -1235,6 +1284,9 @@ async def _build_structured_scene(domain, event, ship, spot, view, view_source, 
             "key": spec.get("fire_env") or "default", "beats": tag,
             "kadraj": frame["type"], "on_plan": frame.get("fg"), "kamera_modu": frame.get("mode"),
             "kamera_noktasi": frame.get("pos_spot"), "ortam": scene_env, "acilis": opening}
+    if marina:   # 2 Ara: kamera noktası + iskelet anahtarı (Notion "Eksenler"; sonraki üretimin geçmişi)
+        axes["kamera"], axes["iskelet"] = marina["camera"], marina["key"]
+        ma.remember({"iskelet": marina["key"], "kamera": marina["camera"], "ortam": marina["geo"]})
     if event in es.PEOPLE_AXIS_EVENTS:   # 3 Kas (Aşama 3): insan cümlesi ekseni (sel, dev dalga); ayrı akış
         axes["insan"], excluded["insan"] = es.choose_people_line(spec, ah.values(ev_hist, "insan"),
                                                                  sv.side_rng("insan"))
@@ -1243,6 +1295,8 @@ async def _build_structured_scene(domain, event, ship, spot, view, view_source, 
             spec["people_line"] = axes["insan"]
     es.remember_axes(event, axes)
     axes_line = _axes_line(axes, excluded, hist["source"], hist["warning"])
+    if marina:
+        axes_line += "\n" + "\n".join(_marina_lines(marina))
     lo, hi = count_range(event, ship)
     trace = {"pipeline": "creative", "structured": True, "domain": domain, "event": event, "ship": ship or "None",
              "camera": SKELETON_CAMERA, "spot": spot, "view": view, "view_source": view_source, "place": place,

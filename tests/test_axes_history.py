@@ -214,10 +214,12 @@ class TestNotionSuccess(_Quiet):
         data = json.loads(scene["structure"]["axes_json"])
         self.assertEqual(data["event"], es.EARTHQUAKE_OLD_STREET)
         # 3 Kas (Aşama 3): "insan" ekseni sadece sel / dev dalgada (es.PEOPLE_AXIS_EVENTS)
-        self.assertEqual(set(data["axes"]), set(ah.AXIS_KEYS) - {"insan"})
+        self.assertEqual(set(data["axes"]), set(ah.AXIS_KEYS) - {"insan", "kamera", "iskelet"})   # 2 Ara: kamera/iskelet yalnız marina
         self.assertIn("excluded", data)
         parsed = ah.parse_record({"eksenler": scene["axes_json"]})["axes"]
         self.assertIsNone(parsed.pop("insan"))   # 3 Kas: insan ekseni olmayan olayda boş
+        self.assertIsNone(parsed.pop("kamera"))   # 2 Ara: marina dışında boş
+        self.assertIsNone(parsed.pop("iskelet"))
         self.assertEqual(parsed, data["axes"])
 
 

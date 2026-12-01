@@ -503,6 +503,9 @@ def _frame_camera(event: str, spot: str, frame: dict, volc_env: str | None = Non
         scene = GENERIC_SCENE.get(event, scene)
     if pos_spot:
         _, _, pos, perch = native(event, pos_spot)
+        if frame.get("marina_k"):   # 2 Ara (madde 2): marina kamera noktası K1-K3 (K1 = bu yer metni, birebir)
+            from core.marina_axes import camera_pos
+            pos = camera_pos(frame["marina_k"])
     else:
         pos, perch = data.get("lib", {}).get(ftype, LIB_POS[ftype])
         pos = pos.format(scene=scene or "")

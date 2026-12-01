@@ -29,7 +29,8 @@ AXIS_KEYS = ("spot", "view", "env", "light", "vehicle", "people", "key", "beats"
              "kadraj", "on_plan", "kamera_modu", "kamera_noktasi",
              "ortam",   # 21 Eki (Aşama 5): 9 olayın ortam ekseni (A-E); eski kayıtta boş
              "acilis",  # 21 Eki (Aşama 6): açılış ekseni (A-D); eski kayıtta boş   # 21 Eki (Aşama 4): kadraj ekseni; eski kayıtta boş
-             "insan")   # 3 Kas (Aşama 3): sel / dev dalga insan cümlesi (I1-I6); diğer olaylarda yok
+             "insan",   # 3 Kas (Aşama 3): sel / dev dalga insan cümlesi (I1-I6); diğer olaylarda yok
+             "kamera", "iskelet")   # 2 Ara: marina kamera noktası (K1-K3) ve iskelet anahtarı; diğer olaylarda yok
 
 _EVENTS_LOWER = {e.lower(): e for e in EVENT_SKELETONS}
 _VOLC_LABEL = {v["label"]: k for k, v in VOLC_ENVS.items()}
@@ -117,8 +118,21 @@ def parse_record(rec: dict) -> dict | None:
 
 
 def build_history(records: list[dict]) -> list[dict]:
-    """Ham kayıtlar (eskiden yeniye) -> ayrıştırılmış kayıtlar (ayrıştırılamayanlar atılır)."""
-    return [p for p in (parse_record(r) for r in records) if p]
+    """Ham kayıtlar (eskiden yeniye) -> ayrıştırılmış kayıtlar (ayrıştırılamayanlar atılır). 2 Ara: durum ve tarih de
+    taşınır (marina iskeleti iptalleri saymaz; Onay "son tamamlanan")."""
+    out = []
+    for r in records:
+        p = parse_record(r)
+        if p:
+            p["status"], p["date"] = (r or {}).get("status") or "", (r or {}).get("date") or ""
+            out.append(p)
+    return out
+
+
+def event_records(parsed: list[dict], event: str, limit: int = HISTORY_LIMIT) -> list[dict]:
+    """2 Ara: olayın son `limit` kaydı, durum ve tarihle ({"axes", "status", "date"}; eskiden yeniye)."""
+    return [{"axes": p["axes"], "status": p.get("status", ""), "date": p.get("date", "")}
+            for p in parsed if p["event"] == event][-limit:]
 
 
 def event_history(parsed: list[dict], event: str, limit: int = HISTORY_LIMIT) -> list[dict]:

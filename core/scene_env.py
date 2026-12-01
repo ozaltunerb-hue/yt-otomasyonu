@@ -110,6 +110,9 @@ KEY_VISUAL_CONFLICTS = {AVENUE: {"B", "C", "E"}, MARINA: {"E"}, FACADE: {"C"}}
 def env_text(event: str, letter: str | None) -> str | None:
     if not letter or letter == ENV_A:
         return None
+    if event == MARINA and letter.startswith("G"):   # 2 Ara (madde 2): marina coğrafyası G1-G4
+        from core.marina_axes import GEOS
+        return GEOS[letter]
     return SCENE_ENVS[event][letter]
 
 
