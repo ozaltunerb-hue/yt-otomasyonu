@@ -241,8 +241,12 @@ HKA_GEOS = {"H2": "tin-roof houses on stilts among gum trees, utes", "H3": "gran
 HKA_FINALS = {"F_EV": "the fire whirl hits a two-storey house, its roof bursts into flames and caves in",
               "F_ARAC": "the fire whirl crosses the road, lifts a burning car and throws it against a house",
               "F_AGAC": "a row of roadside trees ignite one after another as the fire whirl passes"}
-HKA_FIXTURE = os.path.join(FIXTURES, "hit_kopya_ates_v4_runs_40.json")
-HKA_V4_SHA256 = "a336df6cf96d108263bffefc5ca54bb65046f8cc70c369e69d01ee38543fe19c"
+# 1 Ara (2): orta ekseni eklendi; ilk v4 kilidi hit_kopya_ates_v4_runs_40.json (a336df6c) tarihçe olarak duruyor
+HKA_FIXTURE = os.path.join(FIXTURES, "hit_kopya_ates_v4_runs_40_1ara2.json")
+HKA_V4_SHA256 = "92e1be11b7770f2d058dc6e141dc99bfce3973b5860be671d5ebba4facfa13e8"
+HKA_MIDS = {"M_HIT": "The {vehicle} is shoved sideways as the huge base of the fire tornado sweeps past right behind it.",
+            "M_AGAC": "A huge burning tree crashes across the road right behind the fleeing pickup truck.",
+            "M_EV": "The fire whirl brushes the house across the street and its whole roof bursts into flames."}
 
 
 class TestHitKopyaAtesV4(_DiversityChecks, _Quiet):
@@ -327,6 +331,28 @@ class TestHitKopyaAtesV4(_DiversityChecks, _Quiet):
             self.assertEqual(runs, json.load(fh))
         self.assertEqual(snapshot_hash(runs), HKA_V4_SHA256)
 
+    def test_mid_pool_1ara2(self):
+        """Orta havuzu: hit'in kendi ortası (shoved sideways) pasife alınmadı; M_AGAC + M_EV birebir eklendi."""
+        self.assertEqual({m: v["text"] for m, v in hp.HIT_KOPYA_ATES_V4["mids"].items()}, HKA_MIDS)
+        self.assertEqual(hp.hit_kopya_v4_mids(), ["M_HIT", "M_AGAC", "M_EV"])
+        self.assertTrue(hp.HIT_KOPYA_ATES_V4["mids"]["M_HIT"]["hit"])
+        story = hp._hit_kopya_split()[0]
+        self.assertIn("4-9s: " + HKA_MIDS["M_HIT"], story)   # hit metninin kendi ortası
+        combos = list(hp.hit_kopya_v4_combos(with_mid=True))
+        self.assertEqual(len(combos), 4 * 2 * 4 * 4 * 3)
+        self.assertLessEqual((max(len(p.split()) for _, p in combos), max(len(p) for _, p in combos)), (208, 1224))
+        for (g, k, f, li, m), p in combos:
+            self.assertIn("4-9s: " + HKA_MIDS[m].format(vehicle="pickup truck") + " 9-15s: ", p)
+            if m == "M_HIT":
+                self.assertEqual(p, hp.hit_kopya_v4_prompt(g, k, f, li))
+        seq = self.sequence(n=20)
+        self.assertEqual({a["orta"] for a in seq}, set(HKA_MIDS))
+        for i in range(1, len(seq)):
+            self.assertNotEqual(seq[i]["orta"], seq[i - 1]["orta"], i)
+        seq = self.sequence(n=12, records=True)
+        for i in range(1, len(seq)):
+            self.assertNotEqual(seq[i]["orta"], seq[i - 1]["orta"], i)
+
 
 # ── 3) 🌍 Yer yarılması v7 ────────────────────────────────────────────────────────────────────────────────────────
 YY_V6_REST = (": a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, "
@@ -334,8 +360,9 @@ YY_V6_REST = (": a wide, jagged earthquake fissure cuts across the street from l
 YY_CITIES = {"C1": ("Lisbon", "tiled facades and tram tracks"), "C2": ("Mexico City", "colonial stone facades"),
              "C3": ("Naples", "laundry-hung old apartment blocks"), "C4": ("Cape Town", "painted houses and palm trees"),
              "C5": ("New York", "brick buildings and yellow taxis"), "C6": ("Zurich", "stone buildings and tram tracks")}
-YY_FIXTURE = os.path.join(FIXTURES, "yer_yarilmasi_v7_runs_40.json")
-YY_V7_SHA256 = "b109d3f8076f1fa331a7dfbb56e1e0004fef7e5aead2b7d7194509f8832b5e5d"
+# 1 Ara (2): kısa açılış; ilk v7 kilidi yer_yarilmasi_v7_runs_40.json (b109d3f8) tarihçe olarak duruyor
+YY_FIXTURE = os.path.join(FIXTURES, "yer_yarilmasi_v7_runs_40_1ara2.json")
+YY_V7_SHA256 = "9d0005dd605150c3f69711f86859a1612cfb4957b7b9c56cc199854eb1c8aa83"
 
 
 class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
@@ -356,9 +383,10 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
         for c, (city, ch) in YY_CITIES.items():
             for s_ in ("S1", "S2", "S3"):
                 lay = hp.YER_YARILMASI_V7["layouts"][s_]
+                t = lay["text"]
                 self.assertEqual(hp.yer_yarilmasi_v7_opening(c, s_),
-                                 f"From the very first frame {lay['text']} in {city}, lined with {ch}, is breaking "
-                                 f"apart, a long fissure tearing open from {lay['yon']}" + YY_V6_REST)
+                                 f"{t[0].upper()}{t[1:]} in {city}, lined with {ch}" + YY_V6_REST)
+                self.assertNotIn(lay["yon"], hp.yer_yarilmasi_v7_opening(c, s_))   # {yön} pasif
             self.assertEqual("O_TRAM" in hp.yer_yarilmasi_v7_mids(c), c in ("C1", "C6"))
         self.assertNotIn("S3", [sk.split("|")[1] for sk in hp.yer_yarilmasi_v7_skeletons() if sk.endswith("|F2")])
 
@@ -373,11 +401,10 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
     def test_limits_and_fit_guard(self):
         allc = list(hp.yer_yarilmasi_v7_all_combos())
         ok = list(hp.yer_yarilmasi_v7_combos())
-        self.assertEqual((len(allc), len(ok)), (704, 352))
-        self.assertEqual(max(len(p.split()) for _, p in allc), 240)   # sığma korumasından önce
-        self.assertEqual(max(len(p.split()) for _, p in ok), 230)
-        self.assertLessEqual(max(len(p) for _, p in ok), MAX_CHARS)
-        self.assertEqual(len({(k[1], k[2], k[4]) for k, _ in ok}), 12)
+        self.assertEqual((len(allc), len(ok)), (704, 704))   # 1 Ara (2): kısa açılışla hepsi sığar
+        self.assertEqual(max(len(p.split()) for _, p in allc), 223)
+        self.assertEqual(max(len(p) for _, p in allc), 1269)
+        self.assertEqual(len({(k[1], k[2], k[4]) for k, _ in ok}), 22)
         for seed in range(1, 41):
             reset()
             random.seed(seed)
@@ -385,12 +412,14 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
             self.assertLessEqual(len(p.split()), MAX_WORDS, seed)
 
     def test_final_block_2(self):
-        """Final son 2 tekrar etmez; sığma korumasından sonra yalnız F3/F4 kaldığı için kural son 1'e iner."""
+        """1 Ara (2): F1 köşe binası ve F2 üst geçit yeniden seçilebilir; final son 2 tekrar etmez."""
         fitting = {sk.split("|")[2] for sk in hp.yer_yarilmasi_v7_skeletons() if hp.yer_yarilmasi_v7_fit_options(sk)}
-        self.assertEqual(fitting, {"F3", "F4"})
-        seq = self.sequence(n=20)
-        for i in range(1, len(seq)):
-            self.assertNotEqual(seq[i]["final"], seq[i - 1]["final"], i)
+        self.assertEqual(fitting, {"F1", "F2", "F3", "F4"})
+        for records in (False, True):
+            seq = self.sequence(n=24, records=records)
+            self.assertEqual({a["final"] for a in seq}, {"F1", "F2", "F3", "F4"})
+            for i in range(1, len(seq)):
+                self.assertNotIn(seq[i]["final"], [p["final"] for p in seq[max(0, i - 2):i]], (records, i))
 
     def test_menu_bot_flow(self):
         import bot

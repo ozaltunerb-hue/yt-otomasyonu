@@ -1,0 +1,1282 @@
+{
+ "1": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F1",
+    "cografya": "C5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F1",
+    "isik": "L1",
+    "iskelet": "K1|S2|F1",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F1|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far right edge, big in frame, tilts and collapses into the fissure in a roar of dust. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far right edge, big in frame, tilts and collapses into the fissure in a roar of dust.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "10": {
+  "axes": {
+   "axes": {
+    "beats": "O_TRAM+F4",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F4",
+    "isik": "L4",
+    "iskelet": "K2|S2|F4",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_TRAM",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_TRAM+F4|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "11": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F4",
+    "isik": "L4",
+    "iskelet": "K2|S1|F4",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "12": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F1",
+    "cografya": "C3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F1",
+    "isik": "L3",
+    "iskelet": "K2|S2|F1",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F1|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far left edge, big in frame, tilts and collapses into the fissure in a roar of dust. Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far left edge, big in frame, tilts and collapses into the fissure in a roar of dust.",
+  "suffix": "Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "13": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F1",
+    "cografya": "C3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F1",
+    "isik": "L2",
+    "iskelet": "K1|S3|F1",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F1|bystander_handheld",
+  "prompt": "0-4s: A city square in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far right edge, big in frame, tilts and collapses into the fissure in a roar of dust. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far right edge, big in frame, tilts and collapses into the fissure in a roar of dust.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "14": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F4",
+    "isik": "L2",
+    "iskelet": "K1|S1|F4",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "15": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F3",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F3",
+    "isik": "L1",
+    "iskelet": "K1|S2|F3",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F3|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "16": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F1",
+    "cografya": "C4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F1",
+    "isik": "L4",
+    "iskelet": "K2|S1|F1",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F1|bystander_handheld",
+  "prompt": "0-4s: An intersection in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far left edge, big in frame, tilts and collapses into the fissure in a roar of dust. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far left edge, big in frame, tilts and collapses into the fissure in a roar of dust.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "17": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F2",
+    "cografya": "C4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F2",
+    "isik": "L3",
+    "iskelet": "K2|S2|F2",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F2|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust. Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust.",
+  "suffix": "Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "18": {
+  "axes": {
+   "axes": {
+    "beats": "O_TRAM+F2",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F2",
+    "isik": "L4",
+    "iskelet": "K1|S2|F2",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_TRAM",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_TRAM+F2|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "19": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F4",
+    "isik": "L1",
+    "iskelet": "K2|S3|F4",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: A city square in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "2": {
+  "axes": {
+   "axes": {
+    "beats": "O_TRAM+F2",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F2",
+    "isik": "L1",
+    "iskelet": "K1|S1|F2",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_TRAM",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_TRAM+F2|bystander_handheld",
+  "prompt": "0-4s: An intersection in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "20": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F4",
+    "isik": "L3",
+    "iskelet": "K2|S3|F4",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: A city square in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "21": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F2",
+    "cografya": "C4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F2",
+    "isik": "L4",
+    "iskelet": "K1|S2|F2",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F2|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "22": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F1",
+    "cografya": "C2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F1",
+    "isik": "L1",
+    "iskelet": "K1|S2|F1",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F1|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far right edge, big in frame, tilts and collapses into the fissure in a roar of dust. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far right edge, big in frame, tilts and collapses into the fissure in a roar of dust.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "23": {
+  "axes": {
+   "axes": {
+    "beats": "O_TRAM+F3",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F3",
+    "isik": "L1",
+    "iskelet": "K1|S3|F3",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_TRAM",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_TRAM+F3|bystander_handheld",
+  "prompt": "0-4s: A city square in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "24": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F2",
+    "cografya": "C5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F2",
+    "isik": "L2",
+    "iskelet": "K2|S1|F2",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F2|bystander_handheld",
+  "prompt": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "25": {
+  "axes": {
+   "axes": {
+    "beats": "O_TRAM+F2",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F2",
+    "isik": "L2",
+    "iskelet": "K2|S1|F2",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_TRAM",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_TRAM+F2|bystander_handheld",
+  "prompt": "0-4s: An intersection in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "26": {
+  "axes": {
+   "axes": {
+    "beats": "O_TRAM+F3",
+    "cografya": "C6",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F3",
+    "isik": "L2",
+    "iskelet": "K1|S2|F3",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_TRAM",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_TRAM+F3|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Zurich, lined with stone buildings and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Zurich, lined with stone buildings and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "27": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F3",
+    "cografya": "C4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F3",
+    "isik": "L3",
+    "iskelet": "K2|S3|F3",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F3|bystander_handheld",
+  "prompt": "0-4s: A city square in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "28": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C6",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F4",
+    "isik": "L2",
+    "iskelet": "K1|S1|F4",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: An intersection in Zurich, lined with stone buildings and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in Zurich, lined with stone buildings and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "29": {
+  "axes": {
+   "axes": {
+    "beats": "O_TRAM+F3",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F3",
+    "isik": "L3",
+    "iskelet": "K2|S2|F3",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_TRAM",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_TRAM+F3|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "3": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F4",
+    "isik": "L2",
+    "iskelet": "K1|S2|F4",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "30": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F3",
+    "cografya": "C3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F3",
+    "isik": "L1",
+    "iskelet": "K2|S2|F3",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F3|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "31": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F1",
+    "cografya": "C4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F1",
+    "isik": "L1",
+    "iskelet": "K1|S1|F1",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F1|bystander_handheld",
+  "prompt": "0-4s: An intersection in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far right edge, big in frame, tilts and collapses into the fissure in a roar of dust. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far right edge, big in frame, tilts and collapses into the fissure in a roar of dust.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "32": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F3",
+    "cografya": "C2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F3",
+    "isik": "L2",
+    "iskelet": "K1|S1|F3",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F3|bystander_handheld",
+  "prompt": "0-4s: An intersection in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "33": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F4",
+    "isik": "L2",
+    "iskelet": "K2|S2|F4",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "34": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F2",
+    "cografya": "C3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F2",
+    "isik": "L1",
+    "iskelet": "K2|S2|F2",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F2|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The pedestrian overpass on the far edge, big in frame, snaps and collapses into the fissure in a roar of dust.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "35": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F3",
+    "cografya": "C3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F3",
+    "isik": "L2",
+    "iskelet": "K2|S2|F3",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F3|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Sunset light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "36": {
+  "axes": {
+   "axes": {
+    "beats": "O_TRAM+F4",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F4",
+    "isik": "L1",
+    "iskelet": "K1|S3|F4",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_TRAM",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_TRAM+F4|bystander_handheld",
+  "prompt": "0-4s: A city square in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "37": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F4",
+    "isik": "L1",
+    "iskelet": "K2|S3|F4",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: A city square in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "38": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F3",
+    "cografya": "C4",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F3",
+    "isik": "L4",
+    "iskelet": "K2|S3|F3",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F3|bystander_handheld",
+  "prompt": "0-4s: A city square in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in Cape Town, lined with painted houses and palm trees: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "39": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F3",
+    "cografya": "C3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F3",
+    "isik": "L4",
+    "iskelet": "K1|S2|F3",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F3|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The clock tower on the far side cracks and collapses into the fissure.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "4": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F4",
+    "isik": "L1",
+    "iskelet": "K1|S2|F4",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "40": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F4",
+    "isik": "L1",
+    "iskelet": "K2|S1|F4",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Midday sun. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "5": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F1",
+    "cografya": "C3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F1",
+    "isik": "L3",
+    "iskelet": "K2|S3|F1",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F1|bystander_handheld",
+  "prompt": "0-4s: A city square in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far left edge, big in frame, tilts and collapses into the fissure in a roar of dust. Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The corner building on the far left edge, big in frame, tilts and collapses into the fissure in a roar of dust.",
+  "suffix": "Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "6": {
+  "axes": {
+   "axes": {
+    "beats": "O_TRAM+F4",
+    "cografya": "C1",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F4",
+    "isik": "L4",
+    "iskelet": "K2|S2|F4",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_TRAM",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_TRAM+F4|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Lisbon, lined with tiled facades and tram tracks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "7": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C2",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S3",
+    "final": "F4",
+    "isik": "L4",
+    "iskelet": "K1|S3|F4",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: A city square in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A city square in Mexico City, lined with colonial stone facades: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "8": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C3",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S2",
+    "final": "F4",
+    "isik": "L4",
+    "iskelet": "K1|S2|F4",
+    "kamera": "K1",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: A long boulevard in Naples, lined with laundry-hung old apartment blocks: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Overcast light. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing right, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ },
+ "9": {
+  "axes": {
+   "axes": {
+    "beats": "O_BUS+F4",
+    "cografya": "C5",
+    "cografya_kaynak": "rastgele",
+    "duzen": "S1",
+    "final": "F4",
+    "isik": "L3",
+    "iskelet": "K2|S1|F4",
+    "kamera": "K2",
+    "kategori": "Yer yarılması",
+    "light": null,
+    "mod": "yer_yarilmasi",
+    "orta": "O_BUS",
+    "people": 5,
+    "spot": "rooftop terrace of a corner building",
+    "surum": "v7",
+    "vehicle": null,
+    "view": null
+   },
+   "event": "Earthquake fissure splits a city avenue",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "fissure_disasters|none|earthquake fissure splits a city avenue|rooftop terrace of a corner building##O_BUS+F4|bystander_handheld",
+  "prompt": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure. Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed.",
+  "story": "0-4s: An intersection in New York, lined with brick buildings and yellow taxis: a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, asphalt slabs dropping into it as it keeps widening. People sprint away from its edges. 4-9s: A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road breaks off. 9-15s: The whole facade of an apartment block peels away into the fissure.",
+  "suffix": "Rain-wet asphalt. Handheld footage shot by a person standing on the rooftop terrace of a corner building diagonally across the street, facing left, normal lens; slight hand shake, the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure. The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment. Real earthquake footage: irregular broken asphalt, soil and rock, never thin drawn cracks, never glossy or CGI; no lava, no fire, no glowing light, no explosions. No readable signs or text. Everything moves in real time, never in slow motion, people run at full speed."
+ }
+}

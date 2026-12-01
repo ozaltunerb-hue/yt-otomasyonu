@@ -7009,6 +7009,9 @@ def dalga24_v2_issues(dz: dict, info: dict) -> list[str]:
 # terası) / K2 (aynı yükseklikte yolun karşı tarafı, ayna), ışık L1-L4 (stil ekinin önüne tek cümle), final (9-15s):
 # F_GARAJ (hit'in garaj finali) + F_EV + F_ARAC + F_AGAC. Düzen ekseni bu modda yok (hit'in tek düzeni: "S0").
 # v3 config "hit_kopya_ates_surum": "v3" ile aynen çalışır (testler).
+# 1 Ara (2), Bahadır: orta (4-9s) ekseni. Havuzda yalnız hit'in kendi orta cümlesi vardı (M_HIT, "shoved sideways";
+# hit öğesi olduğu için pasife alınmadı). Güçlü orta 2'nin altında kaldığı için M_AGAC ve M_EV birebir eklendi.
+# Orta son 1 tekrar etmez (iskelet anahtarı değişmedi: K|S0|F).
 HIT_KOPYA_ATES_SURUM_AKTIF = "v4"
 HIT_KOPYA_ATES_SURUM_KEY = "hit_kopya_ates_surum"
 HIT_KOPYA_ATES_V4 = {
@@ -7041,8 +7044,19 @@ HIT_KOPYA_ATES_V4 = {
         "F_ARAC": "The fire whirl crosses the road, lifts a burning car and throws it against a house.",
         "F_AGAC": "A row of roadside trees ignite one after another as the fire whirl passes.",
     },
+    # 4-9s orta: M_HIT hit'in kendi cümlesi (birebir, {vehicle} = pickup truck); "active": False = pasif
+    "mids": {
+        "M_HIT": {"active": True, "hit": True,
+                  "text": "The {vehicle} is shoved sideways as the huge base of the fire tornado sweeps past right "
+                          "behind it."},
+        "M_AGAC": {"active": True, "hit": False,
+                   "text": "A huge burning tree crashes across the road right behind the fleeing pickup truck."},
+        "M_EV": {"active": True, "hit": False,
+                 "text": "The fire whirl brushes the house across the street and its whole roof bursts into flames."},
+    },
     "layout": "S0",
 }
+HIT_KOPYA_ATES_V4_MID_BLOCK = 1
 _HKA4 = HIT_KOPYA_ATES_V4
 _HKA4_MEMORY: list = []
 _HKA4_HIT_SPOT = "a rooftop terrace above a wooded residential area"
@@ -7061,17 +7075,23 @@ def hit_kopya_v4_skeletons() -> list[str]:
     return [div_skeleton_key(k, _HKA4["layout"], f) for k in _HKA4["cameras"] for f in _HKA4["finals"]]
 
 
-def _hit_kopya_v4_parts(geo: str, camera: str, final: str) -> tuple[str, str]:
+def hit_kopya_v4_mids(active_only: bool = True) -> list[str]:
+    return [m for m, v in _HKA4["mids"].items() if v["active"] or not active_only]
+
+
+def _hit_kopya_v4_parts(geo: str, camera: str, final: str, mid: str = "M_HIT") -> tuple[str, str]:
     story, tail = _hit_kopya_split()
+    hit_mid = _HKA4["mids"]["M_HIT"]["text"]
     assert story.count(_HKA4_HIT_FINAL) == 1 and tail.count("filmed on " + _HKA4_HIT_SPOT + ",") == 1
-    story = story.replace(_HKA4_HIT_FINAL, _HKA4["finals"][final]).format(place=_HKA4["geos"][geo]["place"],
-                                                                         vehicle="pickup truck")
+    assert story.count(hit_mid) == 1
+    story = (story.replace(_HKA4_HIT_FINAL, _HKA4["finals"][final]).replace(hit_mid, _HKA4["mids"][mid]["text"])
+             .format(place=_HKA4["geos"][geo]["place"], vehicle="pickup truck"))
     tail = tail.replace("filmed on " + _HKA4_HIT_SPOT + ",", "filmed on " + _HKA4["cameras"][camera]["spot"] + ",")
     return story, tail
 
 
-def hit_kopya_v4_story(geo: str, camera: str, final: str) -> str:
-    return _hit_kopya_v4_parts(geo, camera, final)[0]
+def hit_kopya_v4_story(geo: str, camera: str, final: str, mid: str = "M_HIT") -> str:
+    return _hit_kopya_v4_parts(geo, camera, final, mid)[0]
 
 
 def hit_kopya_v4_tail(camera: str, light: str) -> str:
@@ -7079,17 +7099,22 @@ def hit_kopya_v4_tail(camera: str, light: str) -> str:
     return _HKA4["lights"][light] + " " + _hit_kopya_v4_parts("H2", camera, "F_GARAJ")[1]
 
 
-def hit_kopya_v4_prompt(geo: str, camera: str, final: str, light: str) -> str:
+def hit_kopya_v4_prompt(geo: str, camera: str, final: str, light: str, mid: str = "M_HIT") -> str:
     from core.creative_engine import join_story_and_style
-    return join_story_and_style(hit_kopya_v4_story(geo, camera, final), hit_kopya_v4_tail(camera, light))
+    return join_story_and_style(hit_kopya_v4_story(geo, camera, final, mid), hit_kopya_v4_tail(camera, light))
 
 
-def hit_kopya_v4_combos():
+def hit_kopya_v4_combos(with_mid: bool = False):
+    """with_mid=False: eski anahtar (g, k, f, li), orta M_HIT. with_mid=True: (g, k, f, li, m), bütün aktif ortalar."""
     for sk in hit_kopya_v4_skeletons():
         k, _, f = sk.split("|")
         for g in hit_kopya_v4_geos():
             for li in _HKA4["lights"]:
-                yield (g, k, f, li), hit_kopya_v4_prompt(g, k, f, li)
+                if not with_mid:
+                    yield (g, k, f, li), hit_kopya_v4_prompt(g, k, f, li)
+                    continue
+                for m in hit_kopya_v4_mids():
+                    yield (g, k, f, li, m), hit_kopya_v4_prompt(g, k, f, li, m)
 
 
 def hit_kopya_v4_lines(tb: dict) -> str:
@@ -7097,12 +7122,15 @@ def hit_kopya_v4_lines(tb: dict) -> str:
     g = tb["geo"]
     lines = [
         f"Mod: {HIT_KOPYA_MODE_LABEL}",
-        "Sürüm: ateş hortumu hit kopyası v4 (çeşitlilik: coğrafya, kamera noktası, ışık, final)",
+        HIT_KOPYA_V4_VERSION_LINE,
         f"Coğrafya: {g} {_HKA4['geos'][g]['name']} «{_HKA4['geos'][g]['place']}» ({tb.get('geo_source', 'rastgele')})",
         f"Kamera noktası: {tb['camera']} ({_HKA4['cameras'][tb['camera']]['desc']}), sabit",
         f"Işık: {tb['light']} ({_HKA4['lights'][tb['light']]})",
+        f"Orta (4-9s): {tb['mid']} «{_HKA4['mids'][tb['mid']]['text'].format(vehicle=tb['vehicle'])}»"
+        + (" (hit)" if _HKA4["mids"][tb["mid"]]["hit"] else ""),
         f"Final: {tb['final']} «{_HKA4['finals'][tb['final']]}»",
-        f"İskelet: {tb['iskelet']} (son {DIV_SKELETON_BLOCK} üretimde tekrar etmez)",
+        f"İskelet: {tb['iskelet']} (son {DIV_SKELETON_BLOCK} üretimde tekrar etmez; orta son "
+        f"{HIT_KOPYA_ATES_V4_MID_BLOCK})",
         f"Araç: {tb['vehicle']}",
         HIT_KOPYA_SOURCE,
         f"Kelime: {len(text.split())} (en fazla {HIT_KOPYA_MAX_WORDS}) · karakter: {len(text)} "
@@ -7130,19 +7158,21 @@ def hit_kopya_v4_build_scene(domain: str | None, event: str | None, history: lis
         hist = list(_HKA4_MEMORY)
     sk, g, light = div_choose(hit_kopya_v4_skeletons(), hit_kopya_v4_geos(), list(_HKA4["lights"]), hist, r, geo=geo)
     camera, layout, final = sk.split("|")
+    mid = _block_pick(hit_kopya_v4_mids(), [h.get("orta") for h in hist if h.get("orta")],
+                      HIT_KOPYA_ATES_V4_MID_BLOCK, r)   # 1 Ara (2): orta son 1
     geo_source = "menü" if geo is not None else "rastgele"
     vehicle = "pickup truck"
-    div_remember(_HKA4_MEMORY, {"iskelet": sk, "cografya": g, "isik": light})
-    story = hit_kopya_v4_story(g, camera, final)
+    div_remember(_HKA4_MEMORY, {"iskelet": sk, "cografya": g, "isik": light, "orta": mid})
+    story = hit_kopya_v4_story(g, camera, final, mid)
     tail = hit_kopya_v4_tail(camera, light)
-    prompt = hit_kopya_v4_prompt(g, camera, final, light)
+    prompt = hit_kopya_v4_prompt(g, camera, final, light, mid)
     a, b, c = es.SLICE_LABELS
     opening = story.split(f"{b}: ")[0][len(f"{a}: "):].strip()
     mid_text = story.split(f"{b}: ")[1].split(f" {c}: ")[0]
     final_text = story.split(f"{c}: ")[1]
     plain = " ".join([opening, mid_text, final_text])
     repeat = (f"iskelet son {DIV_SKELETON_BLOCK} · coğrafya son {DIV_GEO_BLOCK} (yalnız rastgele) · ışık son "
-              f"{DIV_LIGHT_BLOCK} (geçmiş: {history_source})")
+              f"{DIV_LIGHT_BLOCK} · orta son {HIT_KOPYA_ATES_V4_MID_BLOCK} (geçmiş: {history_source})")
     base_trace = {"pipeline": "creative", "structured": True, "domain": HIT_KOPYA_DOMAIN, "event": FIRE_TORNADO,
                   "ship": "None", "camera": SKELETON_CAMERA, "view": None, "view_source": None,
                   "place": _HKA4["geos"][g]["place"], "count_range": None, "people_running": None, "outcome": "-",
@@ -7150,20 +7180,20 @@ def hit_kopya_v4_build_scene(domain: str | None, event: str | None, history: lis
     trace, axes_line = mode_display(
         {"trace": base_trace}, {}, mode=HIT_KOPYA_MODE_LABEL,
         camera=f"hit kamerası (the camera stays fixed); {_HKA4['cameras'][camera]['desc']}, high vantage",
-        opening=opening, mid=("T4", mid_text), final=(final, final_text), plain=plain, vehicle=vehicle,
+        opening=opening, mid=(mid, mid_text), final=(final, final_text), plain=plain, vehicle=vehicle,
         spot=_HKA4["cameras"][camera]["spot"], weather=_HKA4["lights"][light],
         axes={"sürüm": "v4", "coğrafya": f"{g} {_HKA4['geos'][g]['name']} ({geo_source})", "kamera noktası": camera,
-              "ışık": light, "final": final, "araç": vehicle, "kamera modu": "elde, sabit (hit)"},
+              "ışık": light, "orta": mid, "final": final, "araç": vehicle, "kamera modu": "elde, sabit (hit)"},
         repeat=repeat)
     trace = {**trace, "mode": HIT_KOPYA_MOD, "surum": "v4", "cografya": g, "axes_source": history_source}
     tb = {"event": FIRE_TORNADO, "surum": "v4", "geo": g, "geo_source": geo_source, "vehicle": vehicle,
-          "camera": camera, "light": light, "final": final, "iskelet": sk, "story": story, "suffix": tail,
+          "camera": camera, "light": light, "mid": mid, "final": final, "iskelet": sk, "story": story, "suffix": tail,
           "prompt": prompt, "axes_line": axes_line}
     tb["lines"] = hit_kopya_v4_lines(tb)
     axes = {"spot": _HKA4["cameras"][camera]["spot"], "view": None, "light": None, "vehicle": vehicle,
             "people": None, "beats": f"HK:{g}", "mod": HIT_KOPYA_MOD, "surum": "v4", "cografya": g,
             "cografya_kaynak": geo_source, "arac": vehicle, "kamera": camera, "duzen": layout, "final": final,
-            "isik": light, "iskelet": sk}
+            "orta": mid, "isik": light, "iskelet": sk}
     axes_json = ah.axes_json(FIRE_TORNADO, axes, {"cografya": []})
     structure = {HIT_KOPYA_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
                  "story_source": f"Hikâye: kod (birebir) · {HIT_KOPYA_MODE_LABEL} v4", "story_source_kind": "code",
@@ -7185,12 +7215,15 @@ def hit_kopya_v4_issues(tb: dict, info: dict) -> list[str]:
     for part, key in (("cameras", "camera"), ("lights", "light"), ("finals", "final")):
         if tb.get(key) not in _HKA4[part]:
             return [f"{key} geçersiz ({tb.get(key)})"]
+    mid = tb.get("mid", "M_HIT")   # 1 Ara (2) öncesi kayıtlarda orta yok = hit'in ortası
+    if mid not in hit_kopya_v4_mids():
+        return [f"orta aktif seçenek değil ({mid})"]
     out = []
     if info.get("style_suffix") != hit_kopya_v4_tail(tb["camera"], tb["light"]):
         out.append("stil eki v4 kalıbı değil")
-    if info.get("story") != hit_kopya_v4_story(tb["geo"], tb["camera"], tb["final"]):
+    if info.get("story") != hit_kopya_v4_story(tb["geo"], tb["camera"], tb["final"], mid):
         out.append("hikâye v4 kalıbıyla yeniden kurulanla birebir aynı değil")
-    if info.get("prompt") != hit_kopya_v4_prompt(tb["geo"], tb["camera"], tb["final"], tb["light"]):
+    if info.get("prompt") != hit_kopya_v4_prompt(tb["geo"], tb["camera"], tb["final"], tb["light"], mid):
         out.append("prompt v4 kalıbıyla yeniden kurulanla birebir aynı değil")
     text = info.get("prompt", "") or ""
     low = text.lower()
@@ -7232,10 +7265,12 @@ def hit_kopya_menu_text(geo: str) -> str:
     return hit_kopya_geo_text(geo)
 
 
-HIT_KOPYA_V4_VERSION_LINE = "Sürüm: ateş hortumu hit kopyası v4 (çeşitlilik: coğrafya, kamera noktası, ışık, final)"
+HIT_KOPYA_V4_VERSION_LINE = ("Sürüm: ateş hortumu hit kopyası v4 (çeşitlilik: coğrafya, kamera noktası, ışık, orta, "
+                             "final)")
 HIT_KOPYA_V4_CONFIRM_DESC = ("6 Kas hitinin Kie prompt'u (v3: kalabalık ve kaçan arabalar) aynen; hortum cümlesi ve "
                              "kamera kilidi değişmez. Eksenler: coğrafya H2-H5 (H1 pasif), kamera noktası K1/K2 (yolun "
-                             "karşı tarafı, aynı yükseklik), ışık L1-L4, final (garaj / iki katlı ev / yanan araba / "
+                             "karşı tarafı, aynı yükseklik), ışık L1-L4, orta (hit'in kamyoneti / yola devrilen yanan "
+                             "ağaç / karşıdaki evin çatısı), final (garaj / iki katlı ev / yanan araba / "
                              "ağaç sırası). İskelet son 5 üretimde tekrar etmez. Sabit kamera. Kelime sayısı ✋ Onay "
                              "mesajında. Hikâye için GPT çağrılmaz.")
 
@@ -7248,6 +7283,9 @@ HIT_KOPYA_V4_CONFIRM_DESC = ("6 Kas hitinin Kie prompt'u (v3: kalabalık ve kaç
 # düzen S1 kavşak / S2 uzun bulvar / S3 şehir meydanı ({yön} düzene bağlı), şehir C1-C6 (tramvay ortası yalnız C1/C6),
 # ışık L1-L4, final F1 köşe binası {taraf} / F2 yaya üst geçidi (S3'te yok) / F3 saat kulesi / F4 apartman cephesi.
 # Final son 2 tekrar etmez (iskelet son 5'e ek). Orta (O_BUS / O_TRAM) v6 metni aynen, LRU son 1.
+# 1 Ara (2), Bahadır: açılış ön eki kısaldı: "{Düzen} in {şehir}, lined with {karakter}" + v6 devamı aynen (": a wide,
+# jagged earthquake fissure ..."). {yön} ve "is breaking apart, a long fissure tearing open from" PASİF (veri duruyor,
+# _YY7_OPENING_PASIF). Böylece 704 kombinasyonun hepsi sığar; F1 köşe binası ve F2 üst geçit yeniden seçilebilir.
 YER_YARILMASI_V7_SURUM = "v7"
 YER_YARILMASI_AKTIF_SURUM = "v7"
 YER_YARILMASI_V7_MODE_LABEL = "Yer yarılması · kod hikâye (v7: çeşitlilik)"
@@ -7256,7 +7294,7 @@ YER_YARILMASI_V7_VERSION_LINE = ("Sürüm: yer_yar v7 (hit kopyası v6 + çeşit
 YER_YARILMASI_V7 = {
     "cameras": {"K1": {"desc": "sağa bakan", "side": "facing right", "taraf": "right"},
                 "K2": {"desc": "sola bakan", "side": "facing left", "taraf": "left"}},
-    # {yön} kısa tutuldu (230 kelime sınırı)
+    # {yön} 1 Ara (2)'den beri PASİF: açılışta kullanılmıyor (eski kalıp _YY7_OPENING_PASIF)
     "layouts": {"S1": {"desc": "kavşak", "text": "an intersection", "yon": "the far corner"},
                 "S2": {"desc": "uzun bulvar", "text": "a long boulevard", "yon": "the far end"},
                 "S3": {"desc": "şehir meydanı", "text": "a city square", "yon": "the far side"}},
@@ -7286,12 +7324,15 @@ YER_YARILMASI_V7_CONFIRM_DESC = ("Hit kopyası v6'nın açılış devamı, kamer
                                  "(sağa/sola bakan köşe çatı terası), düzen, şehir (C1-C6), ışık, final (köşe binası, "
                                  "yaya üst geçidi, saat kulesi, apartman cephesi). Ortada şehir otobüsü (Lizbon ve "
                                  "Zürih'te tramvay da olabilir) yarığa devrilir. Lav yok, ateş yok, patlama yok.")
-YER_YARILMASI_V7_REQUIRED = tuple(x for x in YER_YARILMASI_REQUIRED if x != "big in frame")
+# 1 Ara (2): kısa açılışta "very first frame" yok (açılış ön eki Bahadır'ın verdiği kalıp)
+YER_YARILMASI_V7_REQUIRED = tuple(x for x in YER_YARILMASI_REQUIRED if x not in ("big in frame", "very first frame"))
 YER_YARILMASI_V7_FINAL_REQUIRED = {"F1": "corner building on the far", "F2": "pedestrian overpass on the far edge",
                                    "F3": "clock tower on the far side", "F4": "facade of an apartment block"}
 _YY7 = YER_YARILMASI_V7
 _YY7_MEMORY: list = []
 _YY7_V6_HEAD = "From the very first frame {place} is breaking apart"
+_YY7_OPENING_PASIF = ("From the very first frame {duzen} in {sehir}, lined with {karakter}, is breaking apart, "
+                      "a long fissure tearing open from {yon}")   # 1 Ara'daki ilk v7 açılışı (pasif)
 _YY7_TAIL_SLOT = "diagonally across the street, normal lens;"
 
 
@@ -7311,9 +7352,8 @@ def yer_yarilmasi_v7_mids(city: str) -> dict[str, str]:
 def yer_yarilmasi_v7_opening(city: str, layout: str) -> str:
     base = _YY["opening"]
     assert base.startswith(_YY7_V6_HEAD)
-    c, lay = _YY7["cities"][city], _YY7["layouts"][layout]
-    return (f"From the very first frame {lay['text']} in {c['city']}, lined with {c['character']}, is breaking apart, "
-            f"a long fissure tearing open from {lay['yon']}" + base[len(_YY7_V6_HEAD):])
+    c, t = _YY7["cities"][city], _YY7["layouts"][layout]["text"]
+    return f"{t[0].upper()}{t[1:]} in {c['city']}, lined with {c['character']}" + base[len(_YY7_V6_HEAD):]
 
 
 def yer_yarilmasi_v7_final(camera: str, final: str) -> str:
@@ -7346,6 +7386,7 @@ def yer_yarilmasi_v7_fits(city: str, camera: str, layout: str, mid: str, final: 
     """Sığma koruması: v7 açılışı + ışık + kamera tarafı hit metnine eklenince bazı kombinasyonlar 230 kelimeyi aşar
     (en uzun 240). Aşan kombinasyon seçilmez (hit metni ve açılış kalıbı kısaltılmaz)."""
     p = yer_yarilmasi_v7_prompt(city, camera, layout, mid, final, light)
+    # 1 Ara (2): kısa açılışla 704 kombinasyonun hepsi sığar (en uzun 223); koruma güvenlik için duruyor
     return len(p.split()) <= YER_YARILMASI_MAX_WORDS and len(p) <= YER_YARILMASI_MAX_CHARS
 
 
