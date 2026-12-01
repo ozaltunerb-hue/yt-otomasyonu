@@ -278,6 +278,11 @@ def event_keyboard(di: int) -> InlineKeyboardMarkup:
         rows.append([InlineKeyboardButton(HIT_KOPYA_SEL_BUTTON, callback_data=f"{CALLBACK_PREFIX}hks")])
     if hit_kopya_kul_available(DOMAIN_KEYS[di]):   # 24 Kas: ⭐ Hit kopyası (kül bulutu), yalnız Volkan
         rows.append([InlineKeyboardButton(HIT_KOPYA_KUL_BUTTON, callback_data=f"{CALLBACK_PREFIX}hkk")])
+    if hit_kopya_hortum_available(DOMAIN_KEYS[di]):   # 2 Ara (madde 4): ⭐ Hit kopyası (hortum), yalnız Kıyı Hortumu
+        hp_ = _hp()
+        eid = domain_events(DOMAIN_KEYS[di]).index(hp_.HIT_KOPYA_HORTUM_EVENTS[0])
+        rows.append([InlineKeyboardButton(hp_.HIT_KOPYA_HORTUM_BUTTON,
+                                          callback_data=f"{CALLBACK_PREFIX}hkh:{di}:{eid}")])
     if kovalamaca_available(DOMAIN_KEYS[di]):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme), yalnız Kıyı Hortumu
         rows.append([InlineKeyboardButton(_hp().KOVALAMACA_BUTTON, callback_data=f"{CALLBACK_PREFIX}kv")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
@@ -799,6 +804,14 @@ def hortum_confirm_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
 # ── ⭐ Hit kopyası (hortum) (1 Ara 2026, Bahadır): 1 Kas liman kasabası hitinin Kie prompt'u birebir, eksenler
 # değişir. Adımlar: hkh (G1-G6 + 🎲 Rastgele + 🔙 Geri) → hkh:<di>:<eid>:<Gx|r> (onay metni) → hkhok:<di>:<eid>:<Gx|r>
 # (üretim). Kie yine ✋ Onay'a bağlı
+# 2 Ara 2026 (madde 4): düğme yalnız "Hortum karaya vurur" onay ekranındaydı (olay seçilmeden görünmüyordu); artık
+# 🌪️ Kıyı Hortumu olay menüsünde de ayrı satır (callback aynı: hkh:<di>:<eid>, eid = karaya vurur sırası)
+def hit_kopya_hortum_available(domain: str) -> bool:
+    hp = _hp()
+    return (domain == hp.HIT_KOPYA_HORTUM_DOMAIN and domain_active(domain)
+            and hp.HIT_KOPYA_HORTUM_EVENTS[0] in domain_events(domain))
+
+
 def parse_hit_kopya_hortum_geo(gid: str) -> tuple[bool, str | None]:
     if gid == RANDOM_ID:
         return True, None

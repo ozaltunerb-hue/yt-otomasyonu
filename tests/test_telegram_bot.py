@@ -267,9 +267,10 @@ class TestKeyboard(unittest.TestCase):
                     self.assertEqual(rows[-2][0].text, "⭐ Hit kopyası (ani sel)")
                     self.assertEqual(rows[-2][0].callback_data, "uret:hks")
                     rows = rows[:-2] + rows[-1:]
-                if d == "coastal_tornado_landfall":   # 1 Ara (3): Rastgele ile Geri arasında 🚓 Kovalamaca + Hortum
-                    self.assertEqual(rows[-2][0].text, "🚓 Kovalamaca + Hortum (deneme)")
-                    self.assertEqual(rows[-2][0].callback_data, "uret:kv")
+                if d == "coastal_tornado_landfall":   # 2 Ara: Rastgele ile Geri arasında ⭐ Hit kopyası (hortum)
+                    # (1 Ara (3)'teki 🚓 Kovalamaca + Hortum düğmesi 2 Ara'da menüden kalktı)
+                    self.assertEqual(rows[-2][0].text, "⭐ Hit kopyası (hortum)")
+                    self.assertEqual(rows[-2][0].callback_data, f"uret:hkh:{di}:0")
                     rows = rows[:-2] + rows[-1:]
                 if d == "volcano_disasters":   # 24 Kas: Rastgele ile Geri arasında ⭐ Hit kopyası (kül bulutu)
                     self.assertEqual(rows[-2][0].text, "⭐ Hit kopyası (kül bulutu)")
