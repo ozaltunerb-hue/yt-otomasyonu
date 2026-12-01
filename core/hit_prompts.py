@@ -6947,6 +6947,7 @@ def dalga24_v2_apply(scene: dict, history: list[str] | None = None, rng=None, re
           "light": light, "iskelet": sk, "follow": False, "story": story, "suffix": tail, "prompt": prompt,
           "history_source": source}
     dz["lines"] = dalga24_v2_lines(dz)
+    dz["lines"] = div_append_compare(dz["lines"], records, event, "dalga24", sk)   # 2 Ara (madde 5)
     problems = dalga24_issues({**st, "dalga24": dz}, {"prompt": prompt, "story": story, "style_suffix": tail})
     if problems:
         raise es.StructureError(f"{DALGA24_MODE_LABEL} son denetimden geçmedi: " + "; ".join(problems))
@@ -7194,6 +7195,7 @@ def hit_kopya_v4_build_scene(domain: str | None, event: str | None, history: lis
           "camera": camera, "light": light, "mid": mid, "final": final, "iskelet": sk, "story": story, "suffix": tail,
           "prompt": prompt, "axes_line": axes_line}
     tb["lines"] = hit_kopya_v4_lines(tb)
+    tb["lines"] = div_append_compare(tb["lines"], records, FIRE_TORNADO, HIT_KOPYA_MOD, sk)   # 2 Ara (madde 5)
     axes = {"spot": _HKA4["cameras"][camera]["spot"], "view": None, "light": None, "vehicle": vehicle,
             "people": None, "beats": f"HK:{g}", "mod": HIT_KOPYA_MOD, "surum": "v4", "cografya": g,
             "cografya_kaynak": geo_source, "arac": vehicle, "kamera": camera, "duzen": layout, "final": final,
@@ -7510,6 +7512,7 @@ def yer_yarilmasi_v7_build_scene(domain: str | None, event: str | None, history:
           "camera": camera, "layout": layout, "light": light, "mid": mid, "final": final, "iskelet": sk,
           "story": story, "suffix": tail, "prompt": prompt, "axes_line": axes_line}
     tb["lines"] = yer_yarilmasi_v7_lines(tb)
+    tb["lines"] = div_append_compare(tb["lines"], records, YER_YARILMASI_EVENT, YER_YARILMASI_MOD, sk)   # 2 Ara (5)
     axes = {"spot": YER_YARILMASI_SPOT, "view": None, "light": None, "vehicle": None, "people": 5, "beats": tag,
             "mod": YER_YARILMASI_MOD, "kategori": YER_YARILMASI_NOTION_CATEGORY, "cografya": city,
             "cografya_kaynak": geo_source, "surum": YER_YARILMASI_V7_SURUM, "kamera": camera, "duzen": layout,
@@ -7773,6 +7776,11 @@ def div_compare_lines(records: list | None, event: str, mod: str, key: str, seed
     if prev is None or prev == ("", ""):   # tamamlanan yok: varsa tohum (bilinen son tamamlanan)
         prev = seed
     return skeleton_compare_lines(prev, key)
+
+
+def div_append_compare(lines: str, records: list | None, event: str, mod: str, key: str) -> str:
+    """2 Ara (madde 5): mevcut Onay satırlarının sonuna iskelet karşılaştırması (yalnız gösterim)."""
+    return lines + "\n" + "\n".join(div_compare_lines(records, event, mod, key))
 
 
 def hit_kopya_kul_v10_lines(tb: dict) -> str:
@@ -8052,6 +8060,7 @@ def baraj_v3_build_scene(domain: str | None, event: str | None, history: list[st
     tb = {"event": BARAJ_EVENT, "surum": "v3", "geo": g_id, "geo_source": geo_source, "mid": mid, "final": final,
           "light": light, "iskelet": sk, "story": story, "suffix": tail, "prompt": prompt, "axes_line": axes_line}
     tb["lines"] = baraj_v3_lines(tb)
+    tb["lines"] = div_append_compare(tb["lines"], records, BARAJ_EVENT, BARAJ_MOD, sk)   # 2 Ara (madde 5)
     axes = {"spot": BARAJ_SPOT, "view": None, "light": None, "vehicle": None, "people": None, "beats": tag,
             "mod": BARAJ_MOD, "surum": "v3", "kategori": BARAJ_NOTION_CATEGORY, "olay": BARAJ_NOTION_EVENT,
             "cografya": g_id, "cografya_kaynak": geo_source, "orta": mid, "final": final, "isik": light,
@@ -8294,6 +8303,7 @@ def hit_kopya_hortum_build_scene(domain: str | None, event: str | None, history:
           "camera": camera, "light": light, "final": final, "iskelet": sk, "story": story, "suffix": tail,
           "prompt": prompt, "axes_line": axes_line}
     tb["lines"] = hit_kopya_hortum_lines(tb)
+    tb["lines"] = div_append_compare(tb["lines"], records, es.LANDFALL, HIT_KOPYA_HORTUM_MOD, sk)   # 2 Ara (madde 5)
     axes = {"spot": HIT_KOPYA_HORTUM_SPOT, "view": None, "light": None, "vehicle": "pickup truck", "people": 5,
             "beats": f"HKH:{final}", "mod": HIT_KOPYA_HORTUM_MOD, "surum": HIT_KOPYA_HORTUM_SURUM, "cografya": g,
             "cografya_kaynak": geo_source, "kamera": camera, "duzen": layout, "final": final, "isik": light,
