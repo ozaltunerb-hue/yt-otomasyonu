@@ -115,7 +115,8 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                        hit_kopya_kul: bool = False, hit_kopya_kul_geo: str | None = None,
                        yer_yarilmasi_geo: str | None = None, hit_kopya_ates_geo: str | None = None,
                        baraj: bool = False, baraj_geo: str | None = None,
-                       hit_kopya_hortum: bool = False, hit_kopya_hortum_geo: str | None = None):
+                       hit_kopya_hortum: bool = False, hit_kopya_hortum_geo: str | None = None,
+                       kovalamaca: bool = False, kovalamaca_geo: str | None = None):
     """
     Tam otonom video üretim pipeline'ı.
 
@@ -149,6 +150,8 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
     yer_yarilmasi_geo: 25 Kas, coğrafya menüsünden seçilen G1-G6 (None = 🎲 Rastgele, son 3 elenir).
     baraj: 27 Kas, 💧 Baraj kategorisi (tek olay "Baraj yıkılır", hikâye koddan, GPT yok).
     baraj_geo: 27 Kas, 💧 Baraj coğrafya menüsünden seçilen B1-B6 (None = 🎲 Rastgele, son 2 elenir).
+    kovalamaca: 1 Ara (3), 🚓 Kovalamaca + Hortum (deneme), hikâye koddan, GPT yok.
+    kovalamaca_geo: 1 Ara (3), coğrafya menüsünden seçilen G1-G3 (None = 🎲 Rastgele, son 1 elenir).
     hit_kopya_orman: 20 Kas, ⭐ Hit kopyası (orman yangını) v2: 9 Eki hit iskeleti, coğrafya + araç + engel (GPT yok).
     hit_kopya_sel: 21 Kas, ⭐ Hit kopyası (ani sel) v1: 5 Kas hit iskeleti, görünüm + araç + M + F + kişi + ışık (GPT yok).
     """
@@ -222,6 +225,8 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                 **({"hit_kopya_hortum": True} if hit_kopya_hortum else {}),
                 **({"hit_kopya_hortum_geo": hit_kopya_hortum_geo} if hit_kopya_hortum and hit_kopya_hortum_geo
                    else {}),
+                **({"kovalamaca": True} if kovalamaca else {}),
+                **({"kovalamaca_geo": kovalamaca_geo} if kovalamaca and kovalamaca_geo else {}),
             )
             return result
         except (ContentFilterError, PreflightError) as err:
@@ -282,6 +287,8 @@ async def _execute_pipeline(
     baraj_geo: str | None = None,
     hit_kopya_hortum: bool = False,
     hit_kopya_hortum_geo: str | None = None,
+    kovalamaca: bool = False,
+    kovalamaca_geo: str | None = None,
 ) -> dict:
     """
     Pipeline'ın asıl implementasyonu.
@@ -330,6 +337,8 @@ async def _execute_pipeline(
         **({"baraj_geo": baraj_geo} if baraj and baraj_geo else {}),   # 27 Kas: menü B
         **({"hit_kopya_hortum": True} if hit_kopya_hortum else {}),   # 1 Ara: ⭐ Hit kopyası (hortum)
         **({"hit_kopya_hortum_geo": hit_kopya_hortum_geo} if hit_kopya_hortum and hit_kopya_hortum_geo else {}),
+        **({"kovalamaca": True} if kovalamaca else {}),   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
+        **({"kovalamaca_geo": kovalamaca_geo} if kovalamaca and kovalamaca_geo else {}),   # menü G
         # 21 Eki (Gece 1 / Aşama 3): seçimden önce kategorinin eksen geçmişi Notion'dan (iptaller dahil)
         "axes_loader": tracker.get_axes_records,
         # 21 Eki (Aşama 7): caption geçmişi (Paylaşımlar + son 20 üretilmiş caption)
@@ -471,6 +480,8 @@ async def _execute_pipeline(
                 info["hit_lines"] = structure["baraj"]["lines"]
             if structure and structure.get("hit_kopya_hortum"):   # 1 Ara: ⭐ Hit kopyası (hortum) onay satırları
                 info["hit_lines"] = structure["hit_kopya_hortum"]["lines"]
+            if structure and structure.get("kovalamaca"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum onay satırları
+                info["hit_lines"] = structure["kovalamaca"]["lines"]
             meta.update({"final_prompt": info["prompt"], "story": info.get("story", ""),
                          "style_suffix": info.get("style_suffix", ""), "preflight": info.get("preflight") or {}})
             await asyncio.to_thread(tracker.record_final_prompt, info["prompt"], selection, commit)

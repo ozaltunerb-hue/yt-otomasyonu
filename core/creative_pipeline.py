@@ -726,6 +726,9 @@ async def rewrite_structured(structure: dict, reason: str, call_gpt) -> str:
     if structure.get("baraj"):   # 27 Kas: 💧 Baraj, GPT yok, spec yok; aynı hikâye (yeni yazım yok)
         entry["result"] = "💧 Baraj: yeniden yazım yok, aynı hikâye"
         return structure["baraj"]["story"]
+    if structure.get("kovalamaca"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme), GPT yok, spec yok; aynı hikâye
+        entry["result"] = "🚓 Kovalamaca + Hortum: yeniden yazım yok, aynı hikâye"
+        return structure["kovalamaca"]["story"]
     if structure.get("hit_kopya_hortum"):   # 1 Ara: ⭐ Hit kopyası (hortum), GPT yok, spec yok; aynı hikâye
         entry["result"] = "⭐ Hit kopyası (hortum): yeniden yazım yok, aynı hikâye"
         return structure["hit_kopya_hortum"]["story"]
@@ -807,6 +810,9 @@ def submit_issues(structure: dict, info: dict) -> list[str]:
     if structure.get("baraj"):   # 27 Kas: 💧 Baraj, kendi yeniden kurulumu + zorunlu/yasak ifadeler
         import core.hit_prompts as hp
         return hp.baraj_issues(structure, info)
+    if structure.get("kovalamaca"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme), birebir + zorunlu + kurum adı yok
+        import core.hit_prompts as hp
+        return hp.kovalamaca_issues(structure, info)
     if structure.get("hit_kopya_hortum"):   # 1 Ara: ⭐ Hit kopyası (hortum), birebir + zorunlu ifadeler
         import core.hit_prompts as hp
         return hp.hit_kopya_hortum_issues(structure, info)

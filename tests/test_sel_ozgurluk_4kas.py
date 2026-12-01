@@ -240,6 +240,7 @@ class TestB1Structure(_Quiet):
         import bot
         di = bot.DOMAIN_KEYS.index("coastal_tornado_landfall")
         rows = bot.event_keyboard(di).inline_keyboard
+        rows = [r for r in rows if r[0].text != "🚓 Kovalamaca + Hortum (deneme)"]   # 1 Ara (3): ayrı satır
         self.assertEqual([r[0].text for r in rows[:-2]], ["🌪️ Hortum karaya vurur", "🌪️ Hortum marina rıhtımını geçer",
                                                           "🌪️ Hortum sahil caddesini süpürür",
                                                           "🗽 Özgürlük Anıtı hortumu"])

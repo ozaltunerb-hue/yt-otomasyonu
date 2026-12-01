@@ -8047,3 +8047,270 @@ def hit_kopya_hortum_issues(structure: dict, info: dict) -> list[str]:
     if len(text) > HIT_KOPYA_HORTUM_MAX_CHARS:
         out.append(f"prompt {len(text)} karakter (en fazla {HIT_KOPYA_HORTUM_MAX_CHARS})")
     return out
+
+
+# ── 🚓 Kovalamaca + Hortum (deneme) (1 Ara 2026 (3), Bahadır): YENİ DENEME OLAYI ─────────────────────────────────────
+# 🌪️ Kıyı Hortumu olay menüsünde ayrı satır. Hikâye tamamen koddan, birebir (GPT yok, insan cümlesi yok, normal hat
+# yok). Prompt düzeni: "0-4s: {AÇILIŞ} 4-9s: {M} 9-15s: {F} {KAMERA} {STİL} {COĞRAFYA}", metinler Bahadır'ın
+# talimatından birebir. Coğrafya G1-G3 (menü; 🎲 Rastgele'de son 1 elenir), orta M1/M2 (son 1), final F1-F3 (son 2).
+# Olay normal havuzda (DOMAIN_ATTRIBUTES / EVENT_BEATS) yok: diğer olayların seçimleri ve snapshot'ları değişmez.
+# "thrown" (F1) ve "tips it onto its side" (M1) bilinçli onaylı (core/pool_word_gate.py EVENT_ALLOWED_PHRASES).
+KOVALAMACA_MOD = "kovalamaca"                                        # config bayrağı, structure anahtarı, Notion axes.mod
+KOVALAMACA_SURUM = "v1"
+KOVALAMACA_MODE_LABEL = "Kovalamaca + Hortum · kod hikâye (deneme v1)"
+KOVALAMACA_VERSION_LINE = "Sürüm: kovalamaca v1 (deneme: haber helikopteri, otoyolda kovalamaca + hortum)"
+KOVALAMACA_BUTTON = "🚓 Kovalamaca + Hortum (deneme)"                  # Telegram: 🌪️ Kıyı Hortumu olay menüsü
+KOVALAMACA_MENU_DOMAIN = "coastal_tornado_landfall"                  # düğmenin göründüğü kategori (🌪️ Kıyı Hortumu)
+KOVALAMACA_DOMAIN = "tornado_chase_highway"                          # Combo Key'in ilk parçası (Notion eksen sorgusu)
+KOVALAMACA_EVENT = "Police chase races a tornado down a highway"     # iç anahtar
+KOVALAMACA_NOTION_CATEGORY = "Hortum"                                # Notion: Eksenler "kategori"
+KOVALAMACA_NOTION_EVENT = "Kovalamaca + Hortum"                      # Notion üretim kaydı "Olay"
+KOVALAMACA_GEO_KEY = "kovalamaca_geo"                                # config: menüden seçilen G (yoksa 🎲 Rastgele)
+KOVALAMACA_MAX_WORDS = 230
+KOVALAMACA_MAX_CHARS = 1400
+KOVALAMACA_GEO_BLOCK = 1
+KOVALAMACA_MID_BLOCK = 1
+KOVALAMACA_FINAL_BLOCK = 2
+KOVALAMACA_SPOT = "news helicopter high above a highway"            # combo + Eksenler spot
+KOVALAMACA_OPENING = ("News helicopter footage from high above a wide multi-lane highway: a dark sedan races between "
+                      "the cars with three police cruisers, lights flashing, right behind it, while a huge dark tornado "
+                      "tears across the plain just ahead, filling the right half of the frame.")
+KOVALAMACA_MIDS = {
+    "M1": ("Ahead, the tornado hits a semi-truck on the highway and tips it onto its side across the lanes; the sedan "
+           "swerves around it with the police cruisers right behind."),
+    "M2": ("The tornado rips the whole roof off a farmhouse beside the highway in one piece as the chase races past "
+           "it."),
+}
+KOVALAMACA_FINALS = {
+    "F1": ("The tornado crosses the highway right in front of the sedan; the sedan disappears into the debris cloud and "
+           "is thrown off the road into the field, while the police cruisers brake hard and stop."),
+    "F2": ("The tornado hits a gas station beside the highway and its steel canopy collapses onto the sedan as it races "
+           "underneath, while the police cruisers brake hard and stop."),
+    "F3": ("The tornado tears a roadside warehouse apart, its metal walls collapse across the lanes and the sedan "
+           "crashes into the wreckage, while the police cruisers brake hard and stop."),
+}
+KOVALAMACA_CAMERA = ("Filmed from a news helicopter high above, wide angle; the camera stays high, slowly tracking the "
+                     "chase along the highway, never descending, no zoom, one continuous shot, no news text or logos "
+                     "on screen.")
+KOVALAMACA_STYLE = ("Everything moves in real time, never in slow motion, natural daylight under a dark storm sky, real "
+                    "footage, never CGI, no readable signs, text or flags.")
+KOVALAMACA_GEOS = {
+    "G1": {"name": "Oklahoma", "text": ("Setting: an Oklahoma-style highway across flat plains with grain silos, farm "
+                                        "buildings and pickup trucks.")},
+    "G2": {"name": "Teksas", "text": ("Setting: a Texas suburban highway lined with single-storey brick houses, blank "
+                                      "billboard posts and SUVs.")},
+    "G3": {"name": "Kansas", "text": ("Setting: a Kansas small-town highway with wooden farmhouses, power lines and "
+                                      "pickup trucks.")},
+}
+KOVALAMACA_GEO_BUTTONS = {"G1": "Oklahoma", "G2": "Teksas", "G3": "Kansas"}
+KOVALAMACA_NAMES = {"M1": "hortum tırı devirir, sedan etrafından kaçar",
+                    "M2": "hortum otoyol kenarındaki çiftlik evinin çatısını tek parça söker",
+                    "F1": "hortum sedanın önünden geçer, sedan tarlaya fırlar",
+                    "F2": "benzin istasyonunun çelik sundurması sedanın üstüne çöker",
+                    "F3": "depo parçalanır, sedan enkaza çarpar"}
+KOVALAMACA_CAMERA_LINE = ("Kamera: haber helikopteri, yüksekten geniş açı, kovalamacayı otoyol boyunca yavaşça izler, "
+                          "hiç alçalmaz, zoom yok, tek plan")
+KOVALAMACA_CHECK = ("⚠️ Kontrol: ilk karede sedan ve arkasında üç polis aracı var mı, hortum kadrajın sağ yarısında mı, "
+                    "kamera yüksekte kalıyor mu, ekranda haber yazısı ya da logo var mı?")
+KOVALAMACA_WEATHER = "gündüz, koyu fırtına gökyüzü (stil ekinde)"
+KOVALAMACA_CONFIRM_DESC = ("Haber helikopterinden geniş otoyol: koyu bir sedan arabaların arasından kaçar, hemen arkasında "
+                           "ışıkları yanan üç polis aracı; hemen önde dev koyu bir hortum ovayı geçer, kadrajın sağ "
+                           "yarısını kaplar. Ortada hortum bir tırı devirir ya da çiftlik evinin çatısını söker. Finalde "
+                           "sedan hortuma girip tarlaya fırlar, ya da benzin istasyonunun sundurması üstüne çöker, ya da "
+                           "yıkılan deponun enkazına çarpar; polis araçları sert fren yapıp durur. Coğrafya (G1-G3), "
+                           "orta (M1-M2), final (F1-F3), kelime sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
+# Kie öncesi son kontrol (büyük/küçük harf fark etmez)
+KOVALAMACA_REQUIRED = ("News helicopter footage from high above", "three police cruisers", "filling the right half of "
+                       "the frame", "the camera stays high", "never descending", "no zoom, one continuous shot",
+                       "no news text or logos on screen", "never in slow motion", "never CGI")
+# Gerçek kurum ve haber kanalı adları hiçbir metinde geçmez (kelime sınırıyla, büyük/küçük harf fark etmez)
+KOVALAMACA_FORBIDDEN_NAMES = ("police department", "sheriff", "FBI", "highway patrol", "state patrol", "trooper",
+                              "troopers", "marshal", "marshals", "DEA", "ATF", "SWAT", "DPS", "NYPD", "LAPD", "OHP",
+                              "PD", "CNN", "Fox", "NBC", "ABC", "CBS", "MSNBC", "KFOR", "KOCO", "KWTV", "WFAA", "KWCH",
+                              "News 9", "News 4", "Channel")
+_KOVALAMACA_FORBIDDEN_RE = re.compile(r"\b(?:" + "|".join(re.escape(n) for n in KOVALAMACA_FORBIDDEN_NAMES) + r")\b",
+                                      re.IGNORECASE)
+_KOVALAMACA_MEMORY: list = []
+
+
+def kovalamaca_is_active(event: str | None) -> bool:
+    return event == KOVALAMACA_EVENT
+
+
+def kovalamaca_story(mid: str, final: str) -> str:
+    """0-4s AÇILIŞ + 4-9s M + 9-15s F (birebir)."""
+    if mid not in KOVALAMACA_MIDS:
+        raise es.StructureError(f"{KOVALAMACA_MODE_LABEL}: {mid} yok (orta {'/'.join(KOVALAMACA_MIDS)})")
+    if final not in KOVALAMACA_FINALS:
+        raise es.StructureError(f"{KOVALAMACA_MODE_LABEL}: {final} yok (final {'/'.join(KOVALAMACA_FINALS)})")
+    a, b, c = es.SLICE_LABELS
+    return f"{a}: {KOVALAMACA_OPENING} {b}: {KOVALAMACA_MIDS[mid]} {c}: {KOVALAMACA_FINALS[final]}"
+
+
+def kovalamaca_tail(geo: str) -> str:
+    """KAMERA + STİL + COĞRAFYA (Kie'ye stil eki olarak ayrı gider)."""
+    if geo not in KOVALAMACA_GEOS:
+        raise es.StructureError(f"{KOVALAMACA_MODE_LABEL}: {geo} yok (coğrafya G1-G3)")
+    return f"{KOVALAMACA_CAMERA} {KOVALAMACA_STYLE} {KOVALAMACA_GEOS[geo]['text']}"
+
+
+def kovalamaca_prompt(geo: str, mid: str, final: str) -> str:
+    """"0-4s: {AÇILIŞ} 4-9s: {M} 9-15s: {F} {KAMERA} {STİL} {COĞRAFYA}" (join_story_and_style ile aynı sonuç)."""
+    return f"{kovalamaca_story(mid, final)} {kovalamaca_tail(geo)}"
+
+
+def kovalamaca_combos():
+    for g in KOVALAMACA_GEOS:
+        for m in KOVALAMACA_MIDS:
+            for f in KOVALAMACA_FINALS:
+                yield (g, m, f), kovalamaca_prompt(g, m, f)
+
+
+def kovalamaca_axes_history(records: list | None) -> list[dict] | None:
+    """Notion "Eksenler" ham kayıtlarından (eskiden yeniye) bu olayın eksenleri; okunamadıysa None."""
+    import json
+    if records is None:
+        return None
+    out = []
+    for rec in records:
+        try:
+            data = json.loads((rec or {}).get("eksenler") or "")
+        except (TypeError, ValueError, AttributeError):
+            continue
+        axes = data.get("axes") if isinstance(data, dict) else None
+        if isinstance(axes, dict) and data.get("event") == KOVALAMACA_EVENT and axes.get("mod") == KOVALAMACA_MOD:
+            out.append(axes)
+    return out
+
+
+def kovalamaca_lines(tb: dict) -> str:
+    """✋ Onay satırları (boş satır yok)."""
+    text = tb["prompt"]
+    g = KOVALAMACA_GEOS[tb["geo"]]
+    lines = [
+        f"Mod: {KOVALAMACA_MODE_LABEL}",
+        KOVALAMACA_VERSION_LINE,
+        f"Coğrafya: {tb['geo']} {g['name']} «{g['text']}» ({tb['geo_source']})",
+        f"Orta (4-9s): {tb['mid']} «{KOVALAMACA_MIDS[tb['mid']]}»",
+        f"Final (9-15s): {tb['final']} «{KOVALAMACA_FINALS[tb['final']]}»",
+        KOVALAMACA_CAMERA_LINE,
+        f"Kelime: {len(text.split())} (en fazla {KOVALAMACA_MAX_WORDS}) · karakter: {len(text)} "
+        f"(en fazla {KOVALAMACA_MAX_CHARS})",
+    ]
+    if tb.get("axes_line"):
+        lines.append(tb["axes_line"])
+    lines.append(KOVALAMACA_CHECK)
+    return "\n".join(x for x in lines if x and x.strip())
+
+
+def kovalamaca_build_scene(domain: str | None, event: str | None, history: list[str] | None = None,
+                           records: list | None = None, rng=None, history_source: str = "bellek",
+                           geo: str | None = None) -> dict:
+    """🚓 Kovalamaca + Hortum (deneme): GPT yok, normal hat yok. records = Notion "Eksenler" ham kayıtları (None =
+    okunamadı: süreç hafızası). geo = menüden seçilen G (None = 🎲 Rastgele, son 1 elenir). Orta son 1, final son 2."""
+    import core.axes_history as ah
+    import random
+    from core.skeleton_pipeline import SKELETON_CAMERA
+    label = KOVALAMACA_MODE_LABEL
+    if domain not in (None, KOVALAMACA_DOMAIN) or not kovalamaca_is_active(event):
+        raise es.StructureError(f"{label} kurulamadı: {domain} / {event}")
+    if geo is not None and geo not in KOVALAMACA_GEOS:
+        raise es.StructureError(f"{label}: {geo} yok (coğrafya G1-G3)")
+    r = rng or random
+    hist = kovalamaca_axes_history(records)
+    if hist is None:
+        hist = list(_KOVALAMACA_MEMORY)
+    seen = {k: [h.get(k) for h in hist if h.get(k)] for k in ("cografya", "orta", "final")}
+    geo_source = "menü" if geo is not None else "rastgele"
+    if geo is None:
+        geo = _block_pick(list(KOVALAMACA_GEOS), seen["cografya"], KOVALAMACA_GEO_BLOCK, r)
+        excluded = {"cografya": [x for x in KOVALAMACA_GEOS if x in seen["cografya"][-KOVALAMACA_GEO_BLOCK:]]}
+    else:
+        excluded = {"cografya": []}
+    mid = _block_pick(list(KOVALAMACA_MIDS), seen["orta"], KOVALAMACA_MID_BLOCK, r)
+    final = _block_pick(list(KOVALAMACA_FINALS), seen["final"], KOVALAMACA_FINAL_BLOCK, r)
+    _KOVALAMACA_MEMORY.append({"cografya": geo, "orta": mid, "final": final})   # seçim anı (iptal da sayılır)
+    del _KOVALAMACA_MEMORY[:-12]
+    tag = es.beat_tag(mid, final)
+    story = kovalamaca_story(mid, final)
+    tail = kovalamaca_tail(geo)
+    prompt = kovalamaca_prompt(geo, mid, final)
+    g = KOVALAMACA_GEOS[geo]
+    plain = " ".join([KOVALAMACA_OPENING, KOVALAMACA_MIDS[mid], KOVALAMACA_FINALS[final]])
+    geo_repeat = (f"coğrafya menüden ({geo})" if geo_source == "menü"
+                  else f"coğrafya son {KOVALAMACA_GEO_BLOCK} elendi")
+    repeat = (f"{geo_repeat} · orta son {KOVALAMACA_MID_BLOCK} · final son {KOVALAMACA_FINAL_BLOCK} "
+              f"(geçmiş: {history_source})")
+    base_trace = {"pipeline": "creative", "structured": True, "domain": KOVALAMACA_DOMAIN, "event": KOVALAMACA_EVENT,
+                  "ship": "None", "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": g["text"],
+                  "outcome": "-", "recent_count": 0}
+    trace, axes_line = mode_display(
+        {"trace": base_trace}, {}, mode=label,
+        camera="haber helikopteri, yüksekten geniş açı, kovalamacayı yavaşça izler (the camera stays high, never "
+               "descending, no zoom)",
+        opening=KOVALAMACA_OPENING, mid=(mid, KOVALAMACA_MIDS[mid]), final=(final, KOVALAMACA_FINALS[final]),
+        plain=plain, vehicle=None, spot="Haber helikopteri, otoyolun çok üstünde", weather=KOVALAMACA_WEATHER,
+        axes={"sürüm": KOVALAMACA_SURUM, "coğrafya": f"{geo} {g['name']} ({geo_source})", "orta": mid,
+              "final": final, "kamera modu": "helikopter, yüksek, yavaş takip"},
+        repeat=repeat)
+    trace = {**trace, "mode": KOVALAMACA_MOD, "surum": KOVALAMACA_SURUM, "cografya": geo,
+             "axes_source": history_source, "no_vehicle_axis": True, "no_people_axis": True}
+    tb = {"event": KOVALAMACA_EVENT, "surum": KOVALAMACA_SURUM, "geo": geo, "geo_source": geo_source, "mid": mid,
+          "final": final, "story": story, "suffix": tail, "prompt": prompt, "axes_line": axes_line}
+    tb["lines"] = kovalamaca_lines(tb)
+    axes = {"spot": KOVALAMACA_SPOT, "view": None, "light": None, "vehicle": None, "people": None, "beats": tag,
+            "mod": KOVALAMACA_MOD, "surum": KOVALAMACA_SURUM, "kategori": KOVALAMACA_NOTION_CATEGORY,
+            "olay": KOVALAMACA_NOTION_EVENT, "cografya": geo, "cografya_kaynak": geo_source, "orta": mid,
+            "final": final}
+    axes_json = ah.axes_json(KOVALAMACA_EVENT, axes, excluded)
+    structure = {KOVALAMACA_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
+                 "story_source": f"Hikâye: kod (birebir) · {label}", "story_source_kind": "code",
+                 "caption_info": {"opening": KOVALAMACA_OPENING, "people": None, "kadraj": None,
+                                  "beat_2": donma_caption_beat(KOVALAMACA_MIDS[mid]),
+                                  "beat_3": donma_caption_beat(KOVALAMACA_FINALS[final])},
+                 "caption_candidates": None}
+    problems = kovalamaca_issues(structure, {"prompt": prompt, "story": story, "style_suffix": tail})
+    if problems:
+        raise es.StructureError(f"{label} son denetimden geçmedi: " + "; ".join(problems))
+    combo = f"{KOVALAMACA_DOMAIN}|none|{KOVALAMACA_EVENT.lower()}|{KOVALAMACA_SPOT}##{tag}|{SKELETON_CAMERA}"
+    return {"domain": KOVALAMACA_DOMAIN, "event": KOVALAMACA_EVENT, "ship": None, "spot": KOVALAMACA_SPOT,
+            "story": story, "plain_story": plain, "style_suffix": tail, "prompt": prompt, "combo_key": combo,
+            "trace": trace, "structure": structure, "axes_json": axes_json, "notion_event": KOVALAMACA_NOTION_EVENT}
+
+
+def kovalamaca_name_hits(text: str) -> list[str]:
+    """Metinde geçen gerçek kurum / haber kanalı adları (boş = temiz)."""
+    return sorted({m.group(0) for m in _KOVALAMACA_FORBIDDEN_RE.finditer(text or "")})
+
+
+def kovalamaca_issues(structure: dict, info: dict) -> list[str]:
+    """Kie'den hemen önce: gönderilecek metin koddan yeniden kurulanla birebir aynı mı. Boş = gönder."""
+    tb = structure[KOVALAMACA_MOD]
+    for part, key in ((KOVALAMACA_GEOS, "geo"), (KOVALAMACA_MIDS, "mid"), (KOVALAMACA_FINALS, "final")):
+        if tb.get(key) not in part:
+            return [f"{key} geçersiz ({tb.get(key)})"]
+    out = []
+    if info.get("style_suffix") != kovalamaca_tail(tb["geo"]):
+        out.append("stil eki Kovalamaca kalıbı değil")
+    if info.get("story") != kovalamaca_story(tb["mid"], tb["final"]):
+        out.append("hikâye kalıpla yeniden kurulanla birebir aynı değil")
+    if info.get("prompt") != kovalamaca_prompt(tb["geo"], tb["mid"], tb["final"]):
+        out.append("prompt kalıpla yeniden kurulanla birebir aynı değil")
+    text = info.get("prompt", "") or ""
+    low = text.lower()
+    for need in KOVALAMACA_REQUIRED:
+        if need.lower() not in low:
+            out.append(f'"{need}" eksik')
+    places = [k for k, v in KOVALAMACA_GEOS.items() if v["text"] in text]
+    if places != [tb["geo"]]:
+        out.append(f"yer metni seçilen coğrafya değil ({tb['geo']}: {places})")
+    for name in kovalamaca_name_hits(text):
+        out.append(f"gerçek kurum / kanal adı var: {name}")
+    for lab in es.SLICE_LABELS:
+        if f"{lab}: " not in text:
+            out.append(f"zaman etiketi eksik: {lab}")
+    if len(text.split()) > KOVALAMACA_MAX_WORDS:
+        out.append(f"prompt {len(text.split())} kelime (en fazla {KOVALAMACA_MAX_WORDS})")
+    if len(text) > KOVALAMACA_MAX_CHARS:
+        out.append(f"prompt {len(text)} karakter (en fazla {KOVALAMACA_MAX_CHARS})")
+    return out

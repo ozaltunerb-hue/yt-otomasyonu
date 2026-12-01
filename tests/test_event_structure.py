@@ -177,8 +177,9 @@ class TestLockedData(unittest.TestCase):
             # 4 Eki, TASLAK (Bahadır hazırlığı, onay bekliyor): hortum
             es.LANDFALL: "A violent tornado makes landfall on the waterfront, tearing roofs and signs into the air.",
             # 4 Eki, Bahadır: marina yeniden tasarımı
-            es.MARINA_TORNADO: "A violent tornado tears in from the sea onto the marina quay, ripping palms and "
-                               "umbrellas off the ground.",
+            # 1 Ara 2026 (3), Bahadır: "and umbrellas" çıktı
+            es.MARINA_TORNADO: "A violent tornado tears in from the sea onto the marina quay, ripping palms off the "
+                               "ground.",
             es.AVENUE: "A violent tornado sweeps down a palm-lined coastal avenue, hurling signs, branches and debris "
                        "along the road.",
             # 8 Eki, TASLAK: yangın kilit cümleleri (Bahadır'ın metni birebir; TestFireStructure ayrıca kilitler)
@@ -1449,6 +1450,8 @@ class TestTornadoStructure(unittest.TestCase):
             "Z7": "the tornado lifts the café's heavy dark wooden pergola off the terrace and smashes it across the road",
             # 1 Ara 2026: Z8 (⭐ Hit kopyası (hortum) F2 metni)
             "Z8": "the tornado tears the roofs off a row of harbor-front houses and their walls collapse",
+            # 1 Ara 2026 (3): Z9 (Z6 pasif yerine)
+            "Z9": "the tornado hits the two-storey marina office and its upper floor collapses onto the quay",
         }, {("Y7", "Z4"), ("Y7", "Z1"), ("Y7", "Z3"), ("Y7", "Z7"), ("Y8", "Z2"), ("Y8", "Z6"), ("Y3", "Z4"),
             ("Y3", "Z2"), ("Y5", "Z3")}, {}),   # 29 Eki (4): Y5+Z3 (marina suyu iki kez)
         es.AVENUE: ({
@@ -1616,7 +1619,7 @@ class TestTornadoStructure(unittest.TestCase):
         # 29 Eki (4): marina 27 × 4 (Y5+Z3 dışlandı)
         # 11 Kas (2): karaya vurma C2 C5 E4 E5 pasif, C7 C8 E8 yeni, 2 hariç çift: 3 x 14 x 4
         # 1 Ara 2026: marina Y1 Y3 Y7 Z2 Z3 Z4 pasif, Y9 Z8 yeni: 3 × 3 - (Y8, Z6) = 8 çift
-        self.assertEqual(n, 156 + 32 + 228)   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
+        self.assertEqual(n, 156 + 32 + 232)   # 1 Ara (3): marina Z6 pasif (Y8+Z6 dışlıydı), Z9 aktif: +4   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
         self.assertLess(longest, es.MAX_PROMPT_CHARS)
 
     def test_excluded_spots(self):
@@ -1626,7 +1629,7 @@ class TestTornadoStructure(unittest.TestCase):
         for spot in sk.view_spots(es.LANDFALL, None):
             self.assertEqual(d3(es.LANDFALL, spot), {"E1", "E2", "E7", "E8"})   # 11 Kas (2): E4 E5 pasif, E8
         self.assertEqual(sk.view_spots(es.MARINA_TORNADO, None), ["High marina balcony"])
-        self.assertEqual(d3(es.MARINA_TORNADO, "High marina balcony"), {"Z1", "Z6", "Z8"})   # 1 Ara: Z2 Z3 Z4 pasif, Z8
+        self.assertEqual(d3(es.MARINA_TORNADO, "High marina balcony"), {"Z1", "Z8", "Z9"})   # 1 Ara (3): Z6 pasif, Z9   # 1 Ara: Z2 Z3 Z4 pasif, Z8
         # 10 Eki, Bahadır: cadde kamerası yüksek balkonda, her madde üç noktada da seçilebilir (17 Eki: Q5 çıktı)
         for spot in self.SPOTS[es.AVENUE]:
             self.assertEqual(d3(es.AVENUE, spot), {"Q1", "Q2", "Q3", "Q4", "Q6"})
@@ -1777,8 +1780,9 @@ class TestMarinaRedesign(unittest.TestCase):
     def test_key_visual_rules(self):
         import core.creative_pipeline as cp
         key = es.EVENT_KEY_VISUAL[es.MARINA_TORNADO]
-        self.assertEqual(key, "A violent tornado tears in from the sea onto the marina quay, ripping palms and umbrellas "
-                              "off the ground.")
+        # 1 Ara 2026 (3), Bahadır: "and umbrellas" çıktı
+        self.assertEqual(key, "A violent tornado tears in from the sea onto the marina quay, ripping palms off the "
+                              "ground.")
         found = {i["rule"] for i in cp.story_rule_issues(es.MARINA_TORNADO, None, key)}
         self.assertFalse(found & {"a_trigger_first", "e_event_and_ship_named", "required"})
 

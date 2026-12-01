@@ -278,6 +278,8 @@ def event_keyboard(di: int) -> InlineKeyboardMarkup:
         rows.append([InlineKeyboardButton(HIT_KOPYA_SEL_BUTTON, callback_data=f"{CALLBACK_PREFIX}hks")])
     if hit_kopya_kul_available(DOMAIN_KEYS[di]):   # 24 Kas: ⭐ Hit kopyası (kül bulutu), yalnız Volkan
         rows.append([InlineKeyboardButton(HIT_KOPYA_KUL_BUTTON, callback_data=f"{CALLBACK_PREFIX}hkk")])
+    if kovalamaca_available(DOMAIN_KEYS[di]):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme), yalnız Kıyı Hortumu
+        rows.append([InlineKeyboardButton(_hp().KOVALAMACA_BUTTON, callback_data=f"{CALLBACK_PREFIX}kv")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
     return InlineKeyboardMarkup(rows)
 
@@ -838,6 +840,59 @@ def hit_kopya_hortum_produce_keyboard(di: str, eid: str, gid: str = RANDOM_ID) -
     ]])
 
 
+# ── 🚓 Kovalamaca + Hortum (deneme) (1 Ara 2026 (3), Bahadır): 🌪️ Kıyı Hortumu olay menüsünde ayrı satır. Hikâye
+# koddan birebir, GPT yok. Adımlar: kv (G1-G3 + 🎲 Rastgele + 🔙 Geri) → kv:<Gx|r> (onay metni) → kvok:<Gx|r> (üretim).
+# Kie yine ✋ Onay'a bağlı. Kıyı Hortumu'nun diğer olayları değişmez
+def kovalamaca_available(domain: str) -> bool:
+    return domain == _hp().KOVALAMACA_MENU_DOMAIN and domain_active(domain)
+
+
+def parse_kovalamaca_geo(gid: str) -> tuple[bool, str | None]:
+    if gid == RANDOM_ID:
+        return True, None
+    if gid in _hp().KOVALAMACA_GEOS:
+        return True, gid
+    return False, None
+
+
+def kovalamaca_geo_keyboard() -> InlineKeyboardMarkup:
+    hp = _hp()
+    di = DOMAIN_KEYS.index(hp.KOVALAMACA_MENU_DOMAIN)
+    rows = [[InlineKeyboardButton(f"{g} {hp.KOVALAMACA_GEO_BUTTONS[g]}", callback_data=f"{CALLBACK_PREFIX}kv:{g}")]
+            for g in hp.KOVALAMACA_GEOS]
+    rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}kv:{RANDOM_ID}")])
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}d:{di}")])
+    return InlineKeyboardMarkup(rows)
+
+
+def kovalamaca_geo_text(geo: str | None) -> str:
+    hp = _hp()
+    return (f"{geo} {hp.KOVALAMACA_GEO_BUTTONS[geo]}" if geo
+            else f"🎲 Rastgele (son {hp.KOVALAMACA_GEO_BLOCK} coğrafya elenir)")
+
+
+def kovalamaca_produce_keyboard(gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([[
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}kvok:{gid}"),
+        InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
+    ]])
+
+
+def kovalamaca_confirm_text(cfg: dict | None = None, geo: str | None = None) -> str:
+    """Onay metni: boş satır yok (1 Ara (3), Bahadır)."""
+    hp = _hp()
+    cfg = cfg or {}
+    lines = [f"Kategori: {DOMAIN_LABELS[hp.KOVALAMACA_MENU_DOMAIN]}",
+             f"Olay: {hp.KOVALAMACA_BUTTON}",
+             f"Coğrafya: {kovalamaca_geo_text(geo)}",
+             f"Mod: {mode_label(cfg.get('mode', MODE_TEST))}",
+             f"Hikâye: {hp.KOVALAMACA_MODE_LABEL}",
+             hp.KOVALAMACA_VERSION_LINE,
+             hp.KOVALAMACA_CAMERA_LINE,
+             hp.KOVALAMACA_CONFIRM_DESC]
+    return "\n".join(x for x in lines if x and x.strip())
+
+
 def hortum_produce_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([[
         InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}tyok:{di}:{eid}"),
@@ -909,11 +964,13 @@ BARAJ_CATEGORY_BUTTON = "💧 Baraj"   # 27 Kas
 CODE_DOMAIN_LABELS = {"frozen_storm_disasters": DONMA_CATEGORY_BUTTON,
                       "hurricane_disasters": KASIRGA_CATEGORY_BUTTON,   # 15 Kas (4): + 🌀 Kasırga
                       "fissure_disasters": YER_YARILMASI_CATEGORY_BUTTON,   # 17 Kas: + 🌍 Yer yarılması
-                      "dam_disasters": BARAJ_CATEGORY_BUTTON}   # 27 Kas: + 💧 Baraj
+                      "dam_disasters": BARAJ_CATEGORY_BUTTON,   # 27 Kas: + 💧 Baraj
+                      "tornado_chase_highway": "🌪️ Kıyı Hortumu"}   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
 CODE_EVENT_LABELS = {"Storm's eye freezes the city": "❄️ Buz fırtınası şehri dondurur",   # 15 Kas (3): sadece etiket
                      "Hurricane winds batter a coastal town": "🌀 Kasırga kıyı kasabasını döver",   # 15 Kas (4)
                      "Earthquake fissure splits a city avenue": "🌍 Cadde yarılır",   # 17 Kas
-                     "Dam wall bursts above a town": "💧 Baraj yıkılır"}   # 27 Kas
+                     "Dam wall bursts above a town": "💧 Baraj yıkılır",   # 27 Kas
+                     "Police chase races a tornado down a highway": "🚓 Kovalamaca + Hortum (deneme)"}   # 1 Ara (3)
 
 
 def donma_event_keyboard() -> InlineKeyboardMarkup:
@@ -1407,6 +1464,9 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action in ("ya", "yav", "yaok"):   # 12 Kas (3): ⭐ Hit kalıbı · Yaklaşma (16 Kas: menüde yok, adımlar duruyor)
         await _on_approach(query, context, action, args, cfg)
         return
+    if action in ("kv", "kvok"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
+        await _on_kovalamaca(query, context, action, args, cfg)
+        return
     if action in ("hkh", "hkhok"):   # 1 Ara: ⭐ Hit kopyası (hortum)
         await _on_hit_kopya_hortum(query, context, action, args, cfg)
         return
@@ -1593,6 +1653,37 @@ async def _on_hit_kopya(query, context, action: str, args: list[str], cfg: dict)
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), domain, event, cfg=run_cfg, bot_data=context.bot_data,
                       hit_kopya_ates=True, hit_kopya_ates_geo=geo)
+
+
+async def _on_kovalamaca(query, context, action: str, args: list[str], cfg: dict) -> None:
+    """🚓 Kovalamaca + Hortum (deneme) adımları: kv (coğrafya menüsü) → kv:<Gx|r> (onay metni) → kvok:<Gx|r> (üretim)."""
+    hp = _hp()
+    if not kovalamaca_available(hp.KOVALAMACA_MENU_DOMAIN):
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    if action == "kv" and not args:
+        await query.edit_message_text(f"{hp.KOVALAMACA_BUTTON}\nHangi coğrafya?", reply_markup=kovalamaca_geo_keyboard())
+        return
+    ok, geo = parse_kovalamaca_geo(args[0]) if len(args) == 1 else (False, None)
+    if not ok:
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    if action == "kv":
+        await query.edit_message_text(kovalamaca_confirm_text(cfg, geo), reply_markup=kovalamaca_produce_keyboard(args[0]))
+        return
+    run_cfg = dict(cfg)
+    async with _production_lock:
+        started = (f"🚀 Üretim başladı: {DOMAIN_LABELS[hp.KOVALAMACA_MENU_DOMAIN]} / {hp.KOVALAMACA_BUTTON} / "
+                   f"{kovalamaca_geo_text(geo)}\n"
+                   f"Mod: {mode_label(run_cfg['mode'])}\n"
+                   + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
+                      else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
+        try:
+            await tg_retry(lambda: query.edit_message_text(started))
+        except Exception as e:
+            log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
+        await produce(context.bot, _allowed_chat(context), hp.KOVALAMACA_DOMAIN, hp.KOVALAMACA_EVENT, cfg=run_cfg,
+                      bot_data=context.bot_data, kovalamaca=True, kovalamaca_geo=geo)
 
 
 async def _on_hit_kopya_hortum(query, context, action: str, args: list[str], cfg: dict) -> None:
@@ -2121,7 +2212,8 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
                   hit_kopya_kul_geo: str | None = None, yer_yarilmasi_geo: str | None = None,
                   hit_kopya_ates_geo: str | None = None, baraj: bool = False,
                   baraj_geo: str | None = None, hit_kopya_hortum: bool = False,
-                  hit_kopya_hortum_geo: str | None = None) -> None:
+                  hit_kopya_hortum_geo: str | None = None, kovalamaca: bool = False,
+                  kovalamaca_geo: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -2175,6 +2267,10 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
         kwargs["hit_kopya_hortum"] = True
         if hit_kopya_hortum_geo:   # coğrafya menüsü (None = Rastgele)
             kwargs["hit_kopya_hortum_geo"] = hit_kopya_hortum_geo
+    if kovalamaca:   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
+        kwargs["kovalamaca"] = True
+        if kovalamaca_geo:   # coğrafya menüsü (None = Rastgele)
+            kwargs["kovalamaca_geo"] = kovalamaca_geo
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True
         if baraj_geo:   # coğrafya menüsü (None = Rastgele)

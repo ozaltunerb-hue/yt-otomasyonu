@@ -166,7 +166,7 @@ BEAT_BLOCK_FALLBACK_EVENTS = (EARTHQUAKE_APARTMENT, EARTHQUAKE_OLD_STREET, LANDF
                               VILLAGE, HELICOPTER,
                               # 11 Kas (3): ateş hortumu bütçe dışlamasıyla 4-9s'te fiilen T2, T7 (T4, T8 sığmıyor)
                               FIRE_TORNADO,
-                              # 1 Ara 2026 (büyük çeşitlilik): marina dilim başına 3 (Y2 Y8 Y9 / Z1 Z6 Z8)
+                              # 1 Ara 2026 (büyük çeşitlilik): marina dilim başına 3 (Y2 Y8 Y9 / Z1 Z8 Z9; 1 Ara (3) Z6 yerine Z9)
                               MARINA_TORNADO)
 
 # ── Kilit görsel (0-4s'nin ilk cümlesi, kod yazar) ──────────────────────────────────────────────────────────
@@ -199,8 +199,9 @@ EVENT_KEY_VISUAL = {
     # deck chairs and dock boxes across the quay."
     # 4 Eki, Bahadır: marina yeniden tasarımı (yüksek teras, rıhtım ve kafe sahneleri). Önceki canlı metin:
     # "A violent tornado slams into the marina, ripping covers off the yachts and hurling debris across the quay."
-    MARINA_TORNADO: "A violent tornado tears in from the sea onto the marina quay, ripping palms and umbrellas off the "
-                    "ground.",
+    # 1 Ara 2026 (3), Bahadır: yalnız "and umbrellas" çıktı. Önceki: "A violent tornado tears in from the sea onto the
+    # marina quay, ripping palms and umbrellas off the ground."
+    MARINA_TORNADO: "A violent tornado tears in from the sea onto the marina quay, ripping palms off the ground.",
     AVENUE: "A violent tornado sweeps down a palm-lined coastal avenue, hurling signs, branches and debris along the "
             "road.",
     # TASLAK (8 Eki, Bahadır): yangın kilit cümleleri, Bahadır'ın metni birebir
@@ -1555,6 +1556,10 @@ EVENT_BEATS = {
                    "terms": [("roof", "roofs", "roofing"),
                              ("house", "houses", "home", "homes", "building", "buildings", "row"),
                              _TORNADO_RIP + ("collapse", "cave", "crumble", "fall", "fell", "topple")]},
+            # 1 Ara 2026 (3), Bahadır: Z6 (dükkân cephesi) pasif, yerine yeni final (birebir)
+            "Z9": {"text": "the tornado hits the two-storey marina office and its upper floor collapses onto the quay",
+                   "terms": [_MARINA_OFFICE + ("upper floor", "top floor", "second floor", "two-storey"),
+                             _COLLAPSE + ("cave", "cave in", "caves in", "crash", "smash")]},
         },
         # Aynı nesne iki kez: kutu (Y5/Z5), sandık (Y4/Z5)
         # 17 Eki: Y4 ve Z5 çıktı. 18 Eki (2): çatı iki kez (Y7: Z4), kafe iki kez (Y7: Z1, Z3, Z7), rıhtım binası cephesi
@@ -2551,7 +2556,8 @@ DISABLED_BEATS: dict[str, set[str]] = {
     # 1 Ara 2026 (büyük çeşitlilik, Bahadır): kayan araç Y1, Y3; eş anlamlı nokta (kafe çatısı / ofis çatısı / ofis
     # önü) Y7, Z4 (Z1 "whole roof" kalır), Z2 (ofis önü + uçan mobilya); uçan masa/sandalye Z3. Yerine Y9, Z8
     # (dilim başına 3 öğe: MARINA_TORNADO BEAT_BLOCK_FALLBACK_EVENTS'te).
-    MARINA_TORNADO: {"Y5", "Z7", "Y1", "Y3", "Y7", "Z2", "Z3", "Z4"},
+    # 1 Ara 2026 (3), Bahadır: Z6 (dükkân cephesi) pasif, yerine Z9 (iki katlı marina ofisinin üst katı çöker)
+    MARINA_TORNADO: {"Y5", "Z7", "Y1", "Y3", "Y7", "Z2", "Z3", "Z4", "Z6"},
     # Hortum cadde P5 (araç havalanır, fırlar), P7 (kamyon fırlatılır). P6 AKTİF: 17 Eki 684K hitinde kullanılmış (Bahadır kararı)
     AVENUE: {"P5", "P7"},
     # 6 Kas (2): Meteor W2 ("flips the cars") PASİF: 4-9s'e W5, W6 eklendi, 4 öğe kaldı
@@ -2757,7 +2763,8 @@ OBJECT_GROUPS = {
     SLOPE: {"S7": 0, "S2": 0, "S3": 0, "S4": 0, "S5": 1},
     VILLAGE: {"L7": 0, "L1": 0, "L3": 0, "L4": 0, "L5": 0, "L6": 0},
     LANDFALL: {"E7": 0, "E1": 0, "E2": 0, "E4": 0, "E5": 0, "C8": 0, "C7": 0, "E8": 0},   # 11 Kas (2): balkonlar, kafe, ev
-    MARINA_TORNADO: {"Z7": 0, "Y8": 0, "Y7": 0, "Z1": 0, "Z2": 0, "Z3": 0, "Z4": 0, "Z6": 0, "Z8": 1, "Y9": 0},
+    MARINA_TORNADO: {"Z7": 0, "Y8": 0, "Y7": 0, "Z1": 0, "Z2": 0, "Z3": 0, "Z4": 0, "Z6": 0, "Z8": 1, "Y9": 0,
+                     "Z9": 0},   # 1 Ara (3): Z9 marina ofisi
     AVENUE: {"P7": 0, "Q1": 0, "Q2": 0, "Q3": 0, "Q4": 0, "Q6": 0},
     WILDFIRE: {"L7": 0, "K8": 1, "K7": 1, "L1": 1, "L3": 1, "L4": 1, "L5": 0, "L8": 0, "L9": 0},   # 11 Kas (2): ev, garaj
     FACADE_FIRE: {"M11": 1, "M10": 1, "M9": 1, "M8": 1, "M7": 1, "N1": 1, "N3": 1, "N4": 0, "N5": 0, "N7": 1},   # 31 Eki (3): N1 çatı

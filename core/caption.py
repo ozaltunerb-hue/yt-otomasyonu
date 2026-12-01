@@ -115,6 +115,7 @@ DONMA = "Storm's eye freezes the city"   # 15 Kas: ❄️ Donduran fırtına (co
 KASIRGA = "Hurricane winds batter a coastal town"   # 15 Kas (4): 🌀 Kasırga (core.hit_prompts.KASIRGA_EVENT)
 YER_YARILMASI = "Earthquake fissure splits a city avenue"   # 17 Kas: 🌍 Yer yarılması (core.hit_prompts)
 BARAJ = "Dam wall bursts above a town"   # 27 Kas: 💧 Baraj (core.hit_prompts.BARAJ_EVENT)
+KOVALAMACA = "Police chase races a tornado down a highway"   # 1 Ara (3): 🚓 (core.hit_prompts.KOVALAMACA_EVENT)
 
 # Paylaşımlar "Kategori" select (21 Eki eşlemesi)
 SHARE_CATEGORY = {FLOOD: "Sel", TIDAL: "Dev dalga", MUDSLIDE: "Heyelan", SLOPE: "Heyelan", VILLAGE: "Heyelan",
@@ -126,7 +127,8 @@ SHARE_CATEGORY = {FLOOD: "Sel", TIDAL: "Dev dalga", MUDSLIDE: "Heyelan", SLOPE: 
                   DONMA: "Donduran fırtına",   # 15 Kas: Notion select seçeneği ilk yazımda oluşur
                   KASIRGA: "Kasırga",   # 15 Kas (4): Notion select seçeneği ilk yazımda oluşur
                   YER_YARILMASI: "Yer yarılması",   # 17 Kas: Notion select seçeneği ilk yazımda oluşur
-                  BARAJ: "Baraj"}   # 27 Kas: Notion select seçeneği ilk yazımda oluşur
+                  BARAJ: "Baraj",   # 27 Kas: Notion select seçeneği ilk yazımda oluşur
+                  KOVALAMACA: "Hortum"}   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
 _POOL = {
     "sel": (("#extremeweather", "#naturepower", "#disaster", "#severeweather"),
             ("#flashflood", "#flood", "#floodwater", "#flooding", "#rainstorm", "#stormdamage", "#weatherwatch")),
@@ -165,7 +167,8 @@ TAG_POOL = {FLOOD: "sel", TIDAL: "dalga", MUDSLIDE: "heyelan", SLOPE: "heyelan",
             HELICOPTER: "yangın", PYRO: "volkan", BOMBS: "volkan", AVA_V: "çığ", AVA_S: "çığ", AVA_F: "çığ",
             EQ_A: "deprem", EQ_O: "deprem", METEOR: "meteor", LIBERTY: "hortum", DONMA: "donma",
             KASIRGA: "kasirga", YER_YARILMASI: "yer_yarilmasi",   # 17 Kas: + 🌍 Yer yarılması
-            BARAJ: "baraj"}   # 27 Kas: + 💧 Baraj
+            BARAJ: "baraj",   # 27 Kas: + 💧 Baraj
+            KOVALAMACA: "hortum"}   # 1 Ara (3): + 🚓 Kovalamaca + Hortum
 # Olaya özgü etiketler sadece kendi olayında (ör. #firetornado sadece ateş hortumu)
 TAG_ONLY = {"#firetornado": {FIRE_TORNADO}, "#aerialfirefighting": {HELICOPTER}, "#waterspout": {MARINA, LANDFALL},
             "#skiresort": {AVA_S}, "#mountainroad": {SLOPE}, "#pyroclasticflow": {PYRO}, "#lavabombs": {BOMBS},
@@ -219,6 +222,7 @@ VARS = {
     KASIRGA: ("Hurricane", "a Coastal Town", "🌀", "Rooftops", "in a Coastal Town"),   # 15 Kas (4): 🌀 Kasırga
     YER_YARILMASI: ("Earthquake Fissure", "a City Avenue", "🌍", "Parked Cars", "on a City Avenue"),   # 17 Kas
     BARAJ: ("Dam Burst", "a Small Town", "💧", "Town Houses", "Below the Dam"),   # 27 Kas: 💧 Baraj
+    KOVALAMACA: ("Tornado", "a Highway Chase", "🌪️", "Highway Cars", "on the Highway"),   # 1 Ara (3): 🚓
 }
 PLURAL_THREATS = {BOMBS}   # fiil uyumu: "Volcanic Bombs Tear", "Flash Flood Tears"
 WITNESS = {"balkon": "the Balcony", "çatı": "the Rooftop", "pencere": "an Upper Window", "tepe": "the Hillside",

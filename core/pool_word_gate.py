@@ -37,12 +37,17 @@ _EVENT_BANNED_RE = {e: {k: re.compile(rf"\b(?:{v})\b", re.IGNORECASE) for k, v i
 # Bahadır'ın 6 Kas'ta dev dalga için yazdırdığı kamera cümlesi "follows" içerir ama takibi YASAKLAR: kapı bu tam ifadeyi
 # yok sayar. Başka "follow" geçen metin takılır.
 ALLOWED_PHRASES = ("the camera never pans, turns or follows",)
+# 1 Ara 2026 (3), Bahadır: 🚓 Kovalamaca + Hortum (deneme) metinlerinde "thrown" (F1) ve "tips it onto its side" (M1)
+# bilinçli onaylı. YALNIZ bu olayda yok sayılır; başka olayda aynı ifade normal kurallarla taranır.
+KOVALAMACA = "Police chase races a tornado down a highway"   # core.hit_prompts.KOVALAMACA_EVENT
+EVENT_ALLOWED_PHRASES = {KOVALAMACA: ("is thrown off the road into the field", "tips it onto its side")}
 
 
 def term_hits(text: str, event: str | None = None) -> list[str]:
-    """Metinde geçen yasak kökler (etiketleriyle). event: olaya özel ek kökler (EVENT_BANNED_TERMS, 11 Kas)."""
+    """Metinde geçen yasak kökler (etiketleriyle). event: olaya özel ek kökler (EVENT_BANNED_TERMS, 11 Kas) ve olaya
+    özel izinli ifadeler (EVENT_ALLOWED_PHRASES, 1 Ara (3))."""
     low = text or ""
-    for phrase in ALLOWED_PHRASES:
+    for phrase in ALLOWED_PHRASES + EVENT_ALLOWED_PHRASES.get(event, ()):
         low = low.replace(phrase, " ")
     rxs = {**_BANNED_RE, **_EVENT_BANNED_RE.get(event, {})}
     return [k for k, rx in rxs.items() if rx.search(low)]
@@ -86,6 +91,24 @@ def scan(events, camera_seeds=range(1, 9)) -> dict[tuple[str, str, str, str], st
         for kind, key, text in _items(event, camera_seeds):
             for term in term_hits(text, event):
                 found.setdefault((event, kind, key, term), text)
+    return found
+
+
+def kovalamaca_items() -> list[tuple[str, str, str]]:
+    """🚓 Kovalamaca + Hortum (deneme): normal havuzda olmayan kod olayının aktif metinleri (tür, kimlik, metin)."""
+    import core.hit_prompts as hp
+    out = [("acilis", "-", hp.KOVALAMACA_OPENING)]
+    out += [("beat", k, v) for k, v in {**hp.KOVALAMACA_MIDS, **hp.KOVALAMACA_FINALS}.items()]
+    out += [("ortam", k, v["text"]) for k, v in hp.KOVALAMACA_GEOS.items()]
+    out += [("kamera", "-", hp.KOVALAMACA_CAMERA + " " + hp.KOVALAMACA_STYLE)]
+    return out
+
+
+def scan_kovalamaca() -> dict[tuple[str, str, str, str], str]:
+    found: dict[tuple[str, str, str, str], str] = {}
+    for kind, key, text in kovalamaca_items():
+        for term in term_hits(text, KOVALAMACA):
+            found.setdefault((KOVALAMACA, kind, key, term), text)
     return found
 
 

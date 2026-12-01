@@ -229,7 +229,8 @@ class TestWeakPassive(_Quiet):
                                              # 6 Kas (2): kalan havuz temizliği (tests/test_havuz_6kas_2.py)
                                              es.PYROCLASTIC: {"Q2", "P6", "Q6", "P1", "P3", "P5"},   # 11 Kas (A4)
                                              # 1 Ara 2026 (büyük çeşitlilik): + Y1 Y3 Y7 Z2 Z3 Z4
-                                             es.MARINA_TORNADO: {"Y5", "Z7", "Y1", "Y3", "Y7", "Z2", "Z3", "Z4"},
+                                             es.MARINA_TORNADO: {"Y5", "Z7", "Y1", "Y3", "Y7", "Z2", "Z3", "Z4",
+                                                                    "Z6"},   # 1 Ara (3): Z6 pasif
                                              es.METEOR: {"W2"}, es.MUDSLIDE: {"H3"}, es.SLOPE: {"R3", "R6"}})
         self.assertEqual(es.TRIAL_BEATS, {es.FLOOD: {"D10", "V9", "V10", "V11", "V12", "D12", "D13", "D14", "D15",
                                                      "D16", "D17", "D18"},
