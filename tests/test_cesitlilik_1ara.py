@@ -480,5 +480,58 @@ class TestHitKopyaKulV9(_Quiet):
             self.assertEqual(runs[k]["prompt"], v8[k]["prompt"].replace(HKK_OLD, HKK_NEW), k)
 
 
+# ── 5) 💧 Baraj v3 ─────────────────────────────────────────────────────────────────────────────────────────────────
+BJ_OPENING = ("Behind {geo}, a towering concrete dam fills the upper half of the frame; from the very first frame a "
+              "section of its wall bursts open and a wall of foaming floodwater pours out, while people run down the "
+              "street below past cars parked along the roadside.")
+BJ_FIXTURE = os.path.join(FIXTURES, "baraj_v3_runs_40.json")
+BJ_V3_SHA256 = "0ef7c6ec908d8574c4adef49884959396ede86fb729d7ff79a243e9e5eca9990"
+
+
+class TestBarajV3(_DiversityChecks, _Quiet):
+    CONFIG = {"domain": "dam_disasters", "event": "Dam wall bursts above a town", "baraj": True}
+    EVENT = "Dam wall bursts above a town"
+
+    def check_blocks(self, seq):   # 3 final: iskelet kademeli (son 2), coğrafya son 3, ışık son 1
+        for i, a in enumerate(seq):
+            self.assertNotIn(a["iskelet"], [p["iskelet"] for p in seq[max(0, i - 2):i]], i)
+            self.assertNotIn(a["cografya"], [p["cografya"] for p in seq[max(0, i - 3):i]], i)
+            if i:
+                self.assertNotEqual(a["isik"], seq[i - 1]["isik"], i)
+                self.assertNotEqual(a["orta"], seq[i - 1]["orta"], i)
+
+    def test_texts(self):
+        self.assertEqual(hp.BARAJ_AKTIF_SURUM, "v3")
+        for g, v in hp.BARAJ_GEOS.items():
+            self.assertTrue(hp.baraj_v3_story(g, "M1", "F1").startswith("0-4s: " + BJ_OPENING.format(geo=v["place"]) + " 4-9s: "))
+        self.assertEqual(hp.BARAJ_V3_LIGHTS["L4"], "Rain squall.")
+        for (g, m, f, li), p in hp.baraj_v3_combos():
+            self.assertTrue(p.endswith(hp.BARAJ_STYLE))   # stil eki aynen
+            self.assertIn(hp.BARAJ_MIDS[m], p)
+            self.assertIn(hp.BARAJ_FINALS[f], p)
+            self.assertIn(" " + hp.BARAJ_V3_LIGHTS[li] + hp.BARAJ_STYLE, p)
+
+    def test_limits(self):
+        c = list(hp.baraj_v3_combos())
+        self.assertEqual(len(c), 144)
+        self.assertEqual((max(len(p.split()) for _, p in c), max(len(p) for _, p in c)), (208, 1189))
+
+    def test_issues(self):
+        reset()
+        random.seed(3)
+        d = gen(self.CONFIG)
+        sc = d["scenes"][0]
+        info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+        self.assertEqual(d["structure"]["baraj"]["surum"], "v3")
+        self.assertEqual(hp.baraj_issues(d["structure"], info), [])
+        self.assertTrue(hp.baraj_issues(d["structure"], {**info, "prompt": info["prompt"] + " fire"}))
+
+    def test_fixture_lock(self):
+        runs = runs_40(self.CONFIG)
+        with open(BJ_FIXTURE, encoding="utf-8") as fh:
+            self.assertEqual(runs, json.load(fh))
+        self.assertEqual(snapshot_hash(runs), BJ_V3_SHA256)
+
+
 if __name__ == "__main__":
     unittest.main()

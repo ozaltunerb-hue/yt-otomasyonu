@@ -1374,7 +1374,8 @@ async def generate_creative_prompts(config: dict) -> dict:
                 records, source = None, "bellek"
         scene = hp.baraj_build_scene(config.get("domain") or None, config.get("event") or hp.BARAJ_EVENT, history,
                                      records, history_source=source,
-                                     geo=config.get(hp.BARAJ_GEO_KEY) or None)   # menü B (None = 🎲)
+                                     geo=config.get(hp.BARAJ_GEO_KEY) or None,   # menü B (None = 🎲)
+                                     surum=config.get(hp.BARAJ_SURUM_KEY))   # 1 Ara: v3 (None = aktif)
     elif config.get("hit_kopya_ates"):   # 16 Kas: ⭐ Hit kopyası (ateş hortumu). Hit prompt'u birebir, GPT yok
         import core.hit_prompts as hp
         records, source, raw_loader = None, "yok", config.get("axes_loader")

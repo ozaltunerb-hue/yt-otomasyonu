@@ -1088,10 +1088,11 @@ def baraj_confirm_text(cfg: dict | None = None, geo: str | None = None) -> str:
             "Tahmini maliyet: ~175 Kie kredisi + 1 danışman preflight GPT çağrısı (hikâye için GPT yok)\n\n"
             "Üretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
-            + f"\n\nMod: {hp.BARAJ_MODE_LABEL}\n"
-            + hp.BARAJ_VERSION_LINE + "\n"
+            + f"\n\nMod: {hp.BARAJ_V3_MODE_LABEL if hp.baraj_surum() == 'v3' else hp.BARAJ_MODE_LABEL}\n"   # 1 Ara
+            + (hp.BARAJ_V3_VERSION_LINE if hp.baraj_surum() == "v3" else hp.BARAJ_VERSION_LINE) + "\n"
             + hp.BARAJ_CAMERA_LINE
-            + "\n" + hp.BARAJ_CONFIRM_DESC
+            + "\n" + (hp.BARAJ_V3_CONFIRM_DESC if hp.baraj_surum() == "v3" else hp.BARAJ_CONFIRM_DESC)
+            + (" Işık (L1-L4)," if hp.baraj_surum() == "v3" else "")
             + " Orta (M1 / M2), final (F1 / F2 / F3), kelime sayısı ve tam prompt ✋ Onay mesajında.")
 
 
