@@ -79,6 +79,7 @@ def mids_for(g: str) -> dict:
 def gen(**extra) -> dict:
     with patch.object(pg, "_call_gpt", AsyncMock(side_effect=AssertionError("GPT"))):
         return asyncio.run(pg.generate_creative_prompts({"domain": DOMAIN, "event": EVENT, "yer_yarilmasi": True,
+                                                         "yer_yarilmasi_surum": "v6",   # 1 Ara: aktif v7
                                                          "used_combos": [], "recent_topics": [], **extra}))
 
 
@@ -370,6 +371,11 @@ class TestScene(ty._Quiet):
 
 
 class TestPipelineAndBot(ty._Quiet):
+    def setUp(self):   # 1 Ara 2026: aktif sürüm v7 (tests/test_cesitlilik_1ara.py); bu sınıf v6 akışını test eder
+        p = patch.object(hp, "YER_YARILMASI_AKTIF_SURUM", "v6")
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_pipeline_passes_geo_and_sends_prompt(self):
         import main
         from test_tur29_infra import TestPipelineTur29, _Reporter

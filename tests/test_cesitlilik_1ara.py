@@ -328,5 +328,104 @@ class TestHitKopyaAtesV4(_DiversityChecks, _Quiet):
         self.assertEqual(snapshot_hash(runs), HKA_V4_SHA256)
 
 
+# ── 3) 🌍 Yer yarılması v7 ────────────────────────────────────────────────────────────────────────────────────────
+YY_V6_REST = (": a wide, jagged earthquake fissure cuts across the street from left to right in front of the camera, "
+              "asphalt slabs dropping into it as it keeps widening. People sprint away from its edges.")
+YY_CITIES = {"C1": ("Lisbon", "tiled facades and tram tracks"), "C2": ("Mexico City", "colonial stone facades"),
+             "C3": ("Naples", "laundry-hung old apartment blocks"), "C4": ("Cape Town", "painted houses and palm trees"),
+             "C5": ("New York", "brick buildings and yellow taxis"), "C6": ("Zurich", "stone buildings and tram tracks")}
+YY_FIXTURE = os.path.join(FIXTURES, "yer_yarilmasi_v7_runs_40.json")
+YY_V7_SHA256 = "b109d3f8076f1fa331a7dfbb56e1e0004fef7e5aead2b7d7194509f8832b5e5d"
+
+
+class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
+    CONFIG = {"domain": "fissure_disasters", "event": "Earthquake fissure splits a city avenue", "yer_yarilmasi": True}
+    EVENT = "Earthquake fissure splits a city avenue"
+
+    def test_axes_and_opening(self):
+        self.assertEqual(hp.YER_YARILMASI_AKTIF_SURUM, "v7")
+        self.assertEqual({k: (v["city"], v["character"]) for k, v in hp.YER_YARILMASI_V7["cities"].items()}, YY_CITIES)
+        self.assertEqual({k: v["side"] for k, v in hp.YER_YARILMASI_V7["cameras"].items()},
+                         {"K1": "facing right", "K2": "facing left"})
+        self.assertEqual(hp.YER_YARILMASI_V7["lights"], {"L1": "Midday sun.", "L2": "Sunset light.",
+                                                         "L3": "Rain-wet asphalt.", "L4": "Overcast light."})
+        self.assertEqual(hp.YER_YARILMASI_V7["finals"]["F3"],
+                         "The clock tower on the far side cracks and collapses into the fissure.")
+        self.assertEqual(hp.YER_YARILMASI_V7["finals"]["F4"],
+                         "The whole facade of an apartment block peels away into the fissure.")
+        for c, (city, ch) in YY_CITIES.items():
+            for s_ in ("S1", "S2", "S3"):
+                lay = hp.YER_YARILMASI_V7["layouts"][s_]
+                self.assertEqual(hp.yer_yarilmasi_v7_opening(c, s_),
+                                 f"From the very first frame {lay['text']} in {city}, lined with {ch}, is breaking "
+                                 f"apart, a long fissure tearing open from {lay['yon']}" + YY_V6_REST)
+            self.assertEqual("O_TRAM" in hp.yer_yarilmasi_v7_mids(c), c in ("C1", "C6"))
+        self.assertNotIn("S3", [sk.split("|")[1] for sk in hp.yer_yarilmasi_v7_skeletons() if sk.endswith("|F2")])
+
+    def test_hit_tail_kept(self):
+        for k in ("K1", "K2"):
+            for li, light in hp.YER_YARILMASI_V7["lights"].items():
+                tail = hp.yer_yarilmasi_v7_tail(k, li)
+                side = hp.YER_YARILMASI_V7["cameras"][k]["side"]
+                self.assertEqual(tail.replace(f", {side}, normal lens;", ", normal lens;"),
+                                 light + " " + hp.yer_yarilmasi_tail())
+
+    def test_limits_and_fit_guard(self):
+        allc = list(hp.yer_yarilmasi_v7_all_combos())
+        ok = list(hp.yer_yarilmasi_v7_combos())
+        self.assertEqual((len(allc), len(ok)), (704, 352))
+        self.assertEqual(max(len(p.split()) for _, p in allc), 240)   # sığma korumasından önce
+        self.assertEqual(max(len(p.split()) for _, p in ok), 230)
+        self.assertLessEqual(max(len(p) for _, p in ok), MAX_CHARS)
+        self.assertEqual(len({(k[1], k[2], k[4]) for k, _ in ok}), 12)
+        for seed in range(1, 41):
+            reset()
+            random.seed(seed)
+            p = gen(self.CONFIG)["scenes"][0]["prompt"]
+            self.assertLessEqual(len(p.split()), MAX_WORDS, seed)
+
+    def test_final_block_2(self):
+        """Final son 2 tekrar etmez; sığma korumasından sonra yalnız F3/F4 kaldığı için kural son 1'e iner."""
+        fitting = {sk.split("|")[2] for sk in hp.yer_yarilmasi_v7_skeletons() if hp.yer_yarilmasi_v7_fit_options(sk)}
+        self.assertEqual(fitting, {"F3", "F4"})
+        seq = self.sequence(n=20)
+        for i in range(1, len(seq)):
+            self.assertNotEqual(seq[i]["final"], seq[i - 1]["final"], i)
+
+    def test_menu_bot_flow(self):
+        import bot
+        from test_tur29_infra import _context, _update
+        upd = _update(data="uret:yye")
+        asyncio.run(bot.on_callback(upd, _context()))
+        menu = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
+        self.assertEqual([b.callback_data for r in menu.inline_keyboard for b in r][:6],
+                         [f"uret:yyg:C{i}" for i in range(1, 7)])
+        upd = _update(data="uret:yyg:C5")
+        asyncio.run(bot.on_callback(upd, _context()))
+        text = upd.callback_query.edit_message_text.await_args.args[0]
+        self.assertIn(hp.YER_YARILMASI_V7_VERSION_LINE, text)
+        self.assertIn("C5 🇺🇸 New York", text)
+        reset()
+        random.seed(2)
+        d = gen({**self.CONFIG, "yer_yarilmasi_geo": "C5"})
+        self.assertEqual(d["structure"]["yer_yarilmasi"]["geo"], "C5")
+        self.assertIn("in New York, lined with brick buildings and yellow taxis", d["scenes"][0]["prompt"])
+
+    def test_issues(self):
+        reset()
+        random.seed(9)
+        d = gen(self.CONFIG)
+        sc = d["scenes"][0]
+        info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+        self.assertEqual(hp.yer_yarilmasi_issues(d["structure"], info), [])
+        self.assertTrue(hp.yer_yarilmasi_issues(d["structure"], {**info, "prompt": info["prompt"] + " balcony"}))
+
+    def test_fixture_lock(self):
+        runs = runs_40(self.CONFIG)
+        with open(YY_FIXTURE, encoding="utf-8") as fh:
+            self.assertEqual(runs, json.load(fh))
+        self.assertEqual(snapshot_hash(runs), YY_V7_SHA256)
+
+
 if __name__ == "__main__":
     unittest.main()

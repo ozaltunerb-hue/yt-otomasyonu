@@ -1350,7 +1350,12 @@ async def generate_creative_prompts(config: dict) -> dict:
                                                     config.get("event") or hp.YER_YARILMASI_EVENT, history, records,
                                                     history_source=source,
                                                     geo=config.get(hp.YER_YARILMASI_GEO_KEY) or None)
-        else:   # 26 Kas: v6 hit kopyası (aktif); coğrafya menüsü Y1-Y6 (None = 🎲)
+        elif hp.yer_yarilmasi_surum(config.get(hp.YER_YARILMASI_SURUM_KEY)) == "v7":   # 1 Ara: v7 (aktif)
+            scene = hp.yer_yarilmasi_v7_build_scene(config.get("domain") or None,
+                                                    config.get("event") or hp.YER_YARILMASI_EVENT, history, records,
+                                                    history_source=source,
+                                                    geo=config.get(hp.YER_YARILMASI_GEO_KEY) or None)
+        else:   # 26 Kas: v6 hit kopyası (1 Ara'dan beri pasif: "yer_yarilmasi_surum": "v6"); menü Y1-Y6 (None = 🎲)
             scene = hp.yer_yarilmasi_v6_build_scene(config.get("domain") or None,
                                                     config.get("event") or hp.YER_YARILMASI_EVENT, history, records,
                                                     history_source=source,
