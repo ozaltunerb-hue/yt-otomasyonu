@@ -1453,7 +1453,7 @@ class TestTornadoStructure(unittest.TestCase):
             # 1 Ara 2026 (3): Z9 (Z6 pasif yerine)
             "Z9": "the tornado hits the two-storey marina office and its upper floor collapses onto the quay",
         }, {("Y7", "Z4"), ("Y7", "Z1"), ("Y7", "Z3"), ("Y7", "Z7"), ("Y8", "Z2"), ("Y8", "Z6"), ("Y3", "Z4"),
-            ("Y3", "Z2"), ("Y5", "Z3")}, {}),   # 29 Eki (4): Y5+Z3 (marina suyu iki kez)
+            ("Y3", "Z2"), ("Y5", "Z3"), ("Y8", "Z9")}, {}),   # 29 Eki (4): Y5+Z3 (marina suyu iki kez); 1 Ara (4): Y8+Z9
         es.AVENUE: ({
             # 30 Eki, Bahadır (23 Eki önerileri): P1, P2, P5; Q3, Q4, Q6 yeni metin (Q2 altyazı sayı kuralına takıldı)
             "P1": "the tornado shoves the {vehicle} sideways across the avenue into the opposite curb",
@@ -1619,7 +1619,7 @@ class TestTornadoStructure(unittest.TestCase):
         # 29 Eki (4): marina 27 × 4 (Y5+Z3 dışlandı)
         # 11 Kas (2): karaya vurma C2 C5 E4 E5 pasif, C7 C8 E8 yeni, 2 hariç çift: 3 x 14 x 4
         # 1 Ara 2026: marina Y1 Y3 Y7 Z2 Z3 Z4 pasif, Y9 Z8 yeni: 3 × 3 - (Y8, Z6) = 8 çift
-        self.assertEqual(n, 156 + 32 + 232)   # 1 Ara (3): marina Z6 pasif (Y8+Z6 dışlıydı), Z9 aktif: +4   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
+        self.assertEqual(n, 156 + 32 + 228)   # 1 Ara (3): Z6 pasif, Z9 aktif; 1 Ara (4): Y8+Z9 dışlı (Y8+Z6 gibi)   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
         self.assertLess(longest, es.MAX_PROMPT_CHARS)
 
     def test_excluded_spots(self):
@@ -3794,7 +3794,7 @@ class TestTornadoAudit23Oct(unittest.TestCase):
         self.assertEqual(ox.beat_conflicts(es.LANDFALL, "C"), ox.candidate_beat_conflicts(es.LANDFALL, "C"))
         m = es.EVENT_BEATS[es.MARINA_TORNADO]["excluded_pairs"]
         self.assertTrue({("Y3", "Z4"), ("Y3", "Z2"), ("Y5", "Z3")} <= m)   # 29 Eki (4): + Y5+Z3
-        self.assertEqual(len(m), 9)
+        self.assertEqual(len(m), 10)   # 1 Ara (4): + Y8+Z9
 
     def test_marina_opening_c_vehicle(self):
         import core.opening_axis as ox

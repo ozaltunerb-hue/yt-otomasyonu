@@ -1569,7 +1569,8 @@ EVENT_BEATS = {
         # (Y3: Z2, Z4)
         # 29 Eki (4), Bahadır: marina suyuna fırlatma iki kez (Y5 araç: Z3 masalar)
         "excluded_pairs": {("Y7", "Z4"), ("Y7", "Z1"), ("Y7", "Z3"), ("Y7", "Z7"), ("Y8", "Z2"), ("Y8", "Z6"),
-                           ("Y3", "Z4"), ("Y3", "Z2"), ("Y5", "Z3")},
+                           ("Y3", "Z4"), ("Y3", "Z2"), ("Y5", "Z3"),
+                           ("Y8", "Z9")},   # 1 Ara (4), Bahadır: rıhtım binası + marina ofisi iki kez (Y8+Z6 gibi)
         "excluded_views": {},
         "excluded_spots": {},
     },

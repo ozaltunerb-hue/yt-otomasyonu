@@ -260,6 +260,7 @@ class TestMarina(unittest.TestCase):
         finals = [b for b in beats["slice_3"] if b not in off]
         self.assertEqual((mids, finals), (["Y2", "Y9", "Y8"], ["Z1", "Z8", "Z9"]))
         self.assertGreaterEqual(len(finals), 3)
+        self.assertIn(("Y8", "Z9"), beats["excluded_pairs"])   # 1 Ara (4): Y8+Z6 engeli gibi
         self.assertTrue(es.missing_term_groups(beats["slice_3"]["Z9"]["terms"],
                                                "The shop stands dark in the storm."))
         self.assertFalse(es.missing_term_groups(beats["slice_3"]["Z9"]["terms"], beats["slice_3"]["Z9"]["text"]))
