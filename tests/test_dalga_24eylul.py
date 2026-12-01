@@ -54,7 +54,9 @@ def reset():
 
 
 def gen(**extra) -> dict:
+    # 1 Ara 2026: aktif sürüm v2 (çeşitlilik); bu dosya v1 kalıbını test eder
     return asyncio.run(pg.generate_creative_prompts({"domain": DOMAIN, "event": TIDAL, "dalga24": True,
+                                                     "dalga24_surum": "v1",
                                                      "used_combos": [], "recent_topics": [], **extra}))
 
 
@@ -350,7 +352,9 @@ class TestDalgaPipelineAndBot(_Quiet):
         approve = [c[1] for c in rep.calls if c[0] == "approve"]
         self.assertEqual(len(approve), 1)
         info = approve[0]
-        self.assertTrue(info["hit_lines"].startswith("Mod: ⭐ Hit kalıbı · 24 Eylül\nCoğrafya: D"))
+        # 1 Ara 2026: üretim yolu aktif sürümü (v2, çeşitlilik) kullanır
+        self.assertTrue(info["hit_lines"].startswith("Mod: ⭐ Hit kalıbı · 24 Eylül (v2, çeşitlilik)\nCoğrafya: D"))
+        self.assertIn("the camera stays fixed", info["prompt"])
         self.assertNotIn("0-4s", info["prompt"])
         self.assertEqual(t.create.await_args.args[1], info["prompt"])   # Kie'ye giden = onaydaki
 

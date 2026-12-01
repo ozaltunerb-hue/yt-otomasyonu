@@ -1226,7 +1226,9 @@ async def generate_creative_prompts(config: dict) -> dict:
         scene = await build_creative_scene(config.get("domain") or None, config.get("event"), history, topics,
                                            hp.no_gpt, axes_loader=capture_loader if raw_loader else None,
                                            caption_ctx=caption_ctx if loader is not None else None)
-        scene = hp.dalga24_apply(scene, history, geo_used=hp.dalga24_geo_history(seen_records.get("records")))
+        scene = hp.dalga24_apply(scene, history, geo_used=hp.dalga24_geo_history(seen_records.get("records")),
+                                 surum=config.get(hp.DALGA24_SURUM_KEY),   # 1 Ara: v2 çeşitlilik (None = aktif)
+                                 records=seen_records.get("records"))
     elif config.get("kul_yaklasma"):   # 12 Kas (6): ⭐ Hit kalıbı · Yaklaşma (kül bulutu, Telegram). GPT yok
         import core.hit_prompts as hp
         raw_loader, seen_records = config.get("axes_loader"), {}

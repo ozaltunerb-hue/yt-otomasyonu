@@ -207,7 +207,7 @@ def others_snapshot() -> dict:
            "modes": {}}
     modes = [(f"hit:{e}", {"hit_env": e}, es.FIRE_TORNADO) for e in hp.HIT_ENVS[es.FIRE_TORNADO]]
     modes += [(f"yaklasma:{e}", {"approach_env": e}, es.FIRE_TORNADO) for e in hp.yaklasma_envs(es.FIRE_TORNADO)]
-    modes += [("dalga24", {"dalga24": True}, es.TIDAL), ("kul", {"kul_yaklasma": True}, es.PYROCLASTIC),
+    modes += [("dalga24", {"dalga24": True, "dalga24_surum": "v1"}, es.TIDAL), ("kul", {"kul_yaklasma": True}, es.PYROCLASTIC),
               ("orman", {"orman_yaklasma": True}, es.WILDFIRE), ("heli", {"heli_yaklasma": True}, es.HELICOPTER),
               ("hortum", {"hortum_yaklasma": True}, es.LANDFALL), ("cadde", {"cadde_yaklasma": True}, es.AVENUE)]
     for name, flags, ev in modes:

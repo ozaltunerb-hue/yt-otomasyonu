@@ -1,0 +1,239 @@
+# 1 Ara 2026, Bahadır: "büyük çeşitlilik talimatı". Hit kopyalarında hit metni aynen, eksenler (coğrafya, kamera
+# noktası, düzen, ışık, final) değişir; iskelet anahtarı (kamera, düzen, final) son 5 üretimde tekrar etmez, coğrafya son
+# 3, ışık son 1. Ağ yok: GPT, Kie, Notion sahte. Eski sürümler config sürüm anahtarıyla aynen çalışır (kendi testleri).
+import asyncio
+import hashlib
+import json
+import logging
+import os
+import random
+import re
+import sys
+import unittest
+from unittest.mock import AsyncMock, patch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for p in (ROOT, os.path.join(ROOT, "scripts"), os.path.dirname(os.path.abspath(__file__))):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+import core.event_structure as es   # noqa: E402
+import core.creative_pipeline as cp   # noqa: E402
+import core.hit_prompts as hp   # noqa: E402
+import core.prompt_generator as pg   # noqa: E402
+import prompt_snapshot as ps   # noqa: E402
+
+FIXTURES = os.path.join(ROOT, "tests", "fixtures")
+MAX_WORDS, MAX_CHARS = 230, 1400
+
+
+class _Quiet(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        logging.disable(logging.WARNING)
+        cls._rec = patch.object(cp, "record_story_source", lambda entry: None)
+        cls._rec.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._rec.stop()
+        logging.disable(logging.NOTSET)
+
+
+def reset():
+    ps.reset_memory()
+    for name in dir(hp):
+        v = getattr(hp, name)
+        if name.startswith("_") and name.endswith("_MEMORY") and isinstance(v, (list, dict)):
+            v.clear()
+
+
+def gen(config: dict) -> dict:
+    with patch.object(pg, "_call_gpt", AsyncMock(side_effect=AssertionError("GPT"))):
+        return asyncio.run(pg.generate_creative_prompts({"used_combos": [], "recent_topics": [], **config}))
+
+
+def axes_of(d: dict) -> dict:
+    return json.loads(d["axes_json"])["axes"]
+
+
+def runs_40(config: dict) -> dict:
+    runs = {}
+    for s in range(1, 41):
+        reset()
+        random.seed(s)
+        d = gen(config)
+        sc = d["scenes"][0]
+        axes = json.loads(d["axes_json"])
+        axes.pop("caption", None)
+        runs[str(s)] = {"prompt": sc["prompt"], "story": sc["story"], "suffix": sc["style_suffix"],
+                        "combo": d["combo_key"], "axes": axes}
+    return runs
+
+
+def snapshot_hash(data: dict) -> str:
+    return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def records_of(event: str, axes_list: list[dict]) -> list[dict]:
+    return [{"eksenler": json.dumps({"event": event, "axes": a})} for a in axes_list]
+
+
+class _DiversityChecks:
+    """Ortak denetimler: CONFIG, EVENT, sıralı üretimde iskelet son 5 / coğrafya son 3 / ışık son 1 tekrar etmez."""
+    CONFIG: dict = {}
+    EVENT: str = ""
+
+    def sequence(self, n=24, seed=5, records=False):
+        reset()
+        random.seed(seed)
+        out, recs = [], []
+        for _ in range(n):
+            cfg = dict(self.CONFIG)
+            if records:
+                cfg["axes_loader"] = lambda dom, r=records_of(self.EVENT, recs): r
+            d = gen(cfg)
+            a = axes_of(d)
+            out.append(a)
+            recs.append(a)
+            if records:   # Notion yolu: süreç hafızası kullanılmaz
+                for name in dir(hp):
+                    v = getattr(hp, name)
+                    if name.startswith("_") and name.endswith("_MEMORY") and isinstance(v, list):
+                        v.clear()
+        return out
+
+    def check_blocks(self, seq):
+        for i, a in enumerate(seq):
+            prev = seq[max(0, i - hp.DIV_SKELETON_BLOCK):i]
+            self.assertNotIn(a["iskelet"], [p["iskelet"] for p in prev], (i, a["iskelet"]))
+            if a.get("cografya_kaynak") != "menü":
+                prev3 = seq[max(0, i - hp.DIV_GEO_BLOCK):i]
+                self.assertNotIn(a["cografya"], [p["cografya"] for p in prev3], (i, a["cografya"]))
+            if i:
+                self.assertNotEqual(a["isik"], seq[i - 1]["isik"], i)
+
+    def test_blocks_process_memory(self):
+        self.check_blocks(self.sequence())
+
+    def test_blocks_notion_history(self):
+        self.check_blocks(self.sequence(records=True))
+
+
+# ── 1) 🌊 Dev dalga ⭐ Hit kalıbı · 24 Eylül v2 ──────────────────────────────────────────────────────────────────────
+DZ_HIT_TAIL_FIXED = (
+    "Handheld phone footage filmed from a high balcony of a seafront building looking along the street, the balcony "
+    "railing visible in the foreground; slight hand shake, the camera stays fixed; one continuous shot, no zoom, no "
+    "cuts, no face close to the camera. Civilians in everyday clothes, never CGI. Raw natural overcast light under a "
+    "grey sky, never glossy or cinematic; muddy brown water with real foam and debris. Real time, never slow motion, "
+    "people run at full speed. No readable signs, text or flags.")
+DZ_A1 = "A colossal tidal wave rises behind {shops} across the street in {place} and crashes over their roofs into the street."
+DZ_A2 = ("A colossal tidal wave surges in from the sea at the far end of the street in {place} and rushes down it toward "
+         "the camera, between {shops} on both sides.")
+DZ_PLACES = {
+    "D1": "a Portuguese seaside town of whitewashed houses with terracotta roofs, small fishing boats and hatchback cars, wide seafront road",
+    "D2": "a Caribbean seafront town of colorful wooden houses with tin roofs, palm trees and pickup trucks, wide seafront road",
+    "D3": "an Australian beach suburb of brick houses with red tile roofs, Norfolk pines and SUVs, wide seafront road",
+    "D4": "a Mexican Pacific town of pink and yellow concrete houses, palm trees, old Beetles and pickups, wide seafront road",
+    "D5": "a Greek island seafront of white cube houses with blue shutters, scooters and small cars, wide seafront road",
+    "D6": "a US Gulf Coast town of raised wooden houses on stilts, power lines and pickup trucks, wide seafront road",
+}
+DZ_FINALS = {"F1": "the wave smashes the front wall of a seafront house and pours inside.",
+             "F2": "the ground floors of a row of shops are swallowed and a roof caves in.",
+             "F3": "a fishing boat is carried into the street and slams into the parked cars."}
+DZ_LIGHTS = {"L1": "Overcast light.", "L2": "Midday sun.", "L3": "Late afternoon golden light.", "L4": "Rain squall."}
+DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_runs_40.json")
+DZ_V2_SHA256 = "38c0a00af5d63c00f986b4436d74889dfcff344fa3db682612c0c81108b0fb7a"   # 40 tohum (🎲 Rastgele), v2
+
+
+class TestDalga24V2(_DiversityChecks, _Quiet):
+    CONFIG = {"domain": "urban_city_disasters", "event": es.TIDAL, "dalga24": True}
+    EVENT = es.TIDAL
+
+    def test_active_version_and_menu(self):
+        self.assertEqual(hp.DALGA24_SURUM, "v2")
+        self.assertEqual({g: v["place"] for g, v in hp.DALGA24_V2["geos"].items()}, DZ_PLACES)
+        self.assertEqual({k: v["text"] for k, v in hp.DALGA24_V2["lights"].items()}, DZ_LIGHTS)
+        for f, t in DZ_FINALS.items():
+            self.assertTrue(hp.DALGA24_V2["finals"][f].endswith(t), f)
+        for g, place in DZ_PLACES.items():
+            self.assertEqual(hp.div_geo_issues(place), [], g)
+        names = {v["name"] for v in hp.DALGA24_V2["geos"].values()}
+        self.assertFalse(names & {"Japonya", "Endonezya"})
+        # v1 aynen duruyor
+        self.assertEqual(list(hp.DALGA_24EYLUL["geos"]), ["D1", "D2", "D3", "D4", "D5", "D6"])
+        self.assertEqual(hp.DALGA_24EYLUL["geos"]["D3"]["name"], "Japonya")
+
+    def test_hit_text_kept_only_axes_change(self):
+        """Kamera noktası ve ışık yuvası hit'e döndürülünce stil eki hit'in (sabit kamera) stil ekiyle bayt bayt aynı;
+        açılış hit'in A1/A2 cümlesi (yalnız {place}/{shops} yuvası); insan + çekirdek aksiyon aynen."""
+        n = 0
+        for (g, k, s, f, li), p in hp.dalga24_v2_combos():
+            n += 1
+            tail = hp.dalga24_v2_tail(k, li)
+            back = (tail.replace(hp.DALGA24_V2["cameras"][k]["spot"], hp._DZ2_HIT_TAIL_SPOT)
+                        .replace(hp.DALGA24_V2["lights"][li]["tail"], hp._DZ2_HIT_TAIL_LIGHT))
+            self.assertEqual(back, DZ_HIT_TAIL_FIXED)
+            lay = hp.DALGA24_V2["layouts"][s]
+            tmpl = DZ_A1 if lay["opening"] == "A1" else DZ_A2
+            self.assertTrue(p.startswith(tmpl.format(place=DZ_PLACES[g], shops=lay["shops"]) + " "), (g, s))
+            self.assertIn(" " + hp._DZ["people"] + " " + hp._DZ["core"] + " Right below the ", p)
+            self.assertTrue(p.endswith(" " + tail))
+            self.assertIn(DZ_FINALS[f], p)
+            self.assertIn("the camera stays fixed", p)
+            self.assertNotIn("turns slightly to follow", p)
+            self.assertIn(s, hp.DALGA24_V2["camera_layouts"][k])
+        self.assertEqual(n, 432)
+        self.assertEqual(len(hp.dalga24_v2_skeletons()), 18)
+        self.assertEqual(hp.dalga24_v2_tail("K1", "L1"), DZ_HIT_TAIL_FIXED)
+
+    def test_limits_all_combos(self):
+        words = max(len(p.split()) for _, p in hp.dalga24_v2_combos())
+        chars = max(len(p) for _, p in hp.dalga24_v2_combos())
+        self.assertLessEqual(words, MAX_WORDS)
+        self.assertLessEqual(chars, MAX_CHARS)
+        self.assertEqual((words, chars), (209, 1218))
+
+    def test_issues_catch_tamper(self):
+        reset()
+        random.seed(3)
+        d = gen(self.CONFIG)
+        st = d["structure"]
+        sc = d["scenes"][0]
+        info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+        self.assertEqual(hp.dalga24_issues(st, info), [])
+        self.assertTrue(hp.dalga24_issues(st, {**info, "prompt": info["prompt"] + " X"}))
+        bad = {**st, "dalga24": {**st["dalga24"], "camera": "K3", "layout": "S1"}}
+        self.assertTrue(hp.dalga24_issues(bad, info))
+        self.assertEqual(cp.submit_issues(st, info) if hasattr(cp, "submit_issues") else [], [])
+
+    def test_onay_lines(self):
+        reset()
+        random.seed(4)
+        d = gen(self.CONFIG)
+        lines = d["structure"]["dalga24"]["lines"]
+        for head in ("Mod: ⭐ Hit kalıbı · 24 Eylül (v2, çeşitlilik)", "Coğrafya: D", "Kamera noktası: K", "Düzen: S",
+                     "Işık: L", "Final: F", "İskelet: K"):
+            self.assertIn(head, lines)
+        a = axes_of(d)
+        self.assertEqual((a["mod"], a["surum"]), ("dalga24", "v2"))
+        self.assertEqual(a["iskelet"], f"{a['kamera']}|{a['duzen']}|{a['final']}")
+
+    def test_v1_selectable_and_unchanged_shape(self):
+        reset()
+        random.seed(2)
+        d = gen({**self.CONFIG, "dalga24_surum": "v1"})
+        self.assertNotIn("surum", d["structure"]["dalga24"])
+        self.assertIn("turns slightly to follow the water", d["scenes"][0]["prompt"])
+
+    def test_fixture_lock(self):
+        runs = runs_40(self.CONFIG)
+        with open(DZ_FIXTURE, encoding="utf-8") as fh:
+            self.assertEqual(runs, json.load(fh))
+        self.assertEqual(snapshot_hash(runs), DZ_V2_SHA256)
+        for r in runs.values():
+            self.assertLessEqual(len(r["prompt"].split()), MAX_WORDS)
+
+
+if __name__ == "__main__":
+    unittest.main()

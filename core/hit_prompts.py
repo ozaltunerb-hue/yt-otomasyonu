@@ -800,10 +800,13 @@ def _dalga24_axes(js, tag: str, geo: str):
 
 
 def dalga24_apply(scene: dict, history: list[str] | None = None, rng=None, follow: bool | None = None,
-                  geo_used: list[str] | None = None) -> dict:
+                  geo_used: list[str] | None = None, surum: str | None = None, records: list | None = None) -> dict:
     """Normal hattın kurduğu dev dalga sahnesinden (görünüm ve kayıt aynı) 24 Eylül kalıbı prompt'unu kurar. Coğrafya
     D1-D6 (son 3 elenir, D1 tohum), açılış A1/A2 (son 2 elenir, A2 tohum: ilk üretim A1), final F1-F4 (son 2 elenir).
-    structure["dalga24"] Kie öncesi son denetimin (submit_issues) ve yeniden yazımın kaynağıdır."""
+    structure["dalga24"] Kie öncesi son denetimin (submit_issues) ve yeniden yazımın kaynağıdır.
+    1 Ara 2026: surum (None = DALGA24_SURUM) "v2" ise çeşitlilik sürümü (dalga24_v2_apply); "v1" bu fonksiyonun gövdesi."""
+    if dalga24_surum(surum) == "v2":
+        return dalga24_v2_apply(scene, history, rng, records)
     event = scene["event"]
     st = scene.get("structure") or {}
     spec = st.get("spec")
@@ -865,6 +868,17 @@ def dalga24_apply(scene: dict, history: list[str] | None = None, rng=None, follo
 def dalga24_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce: gönderilecek metin 24 Eylül kalıbıyla koddan yeniden kurulanla birebir aynı mı. Boş = gönder."""
     dz = structure["dalga24"]
+    if dz.get("surum") == "v2":   # 1 Ara 2026: çeşitlilik sürümü
+        out = dalga24_v2_issues(dz, info)
+        text = info.get("prompt", "")
+        for bad in ("0-4s", "4-9s", "9-15s", "Full action", "Until the last frame"):
+            if bad in text:
+                out.append(f"bu modda olmayan ifade var: {bad}")
+        if len(text.split()) > DALGA24_MAX_WORDS:
+            out.append(f"prompt {len(text.split())} kelime (en fazla {DALGA24_MAX_WORDS})")
+        if len(text) > DALGA24_MAX_CHARS:
+            out.append(f"prompt {len(text)} karakter (en fazla {DALGA24_MAX_CHARS})")
+        return out
     if dz.get("geo") not in _DZ["geos"]:
         return [f"coğrafya D1-D6 değil ({dz.get('geo')})"]
     if dz.get("opening") not in _DZ["openings"]:
@@ -6651,4 +6665,319 @@ def baraj_issues(structure: dict, info: dict) -> list[str]:
         out.append(f"prompt {len(text.split())} kelime (en fazla {BARAJ_MAX_WORDS})")
     if len(text) > BARAJ_MAX_CHARS:
         out.append(f"prompt {len(text)} karakter (en fazla {BARAJ_MAX_CHARS})")
+    return out
+
+
+# ══ ORTAK ÇEŞİTLİLİK ALTYAPISI (1 Ara 2026, Bahadır: "büyük çeşitlilik talimatı") ══════════════════════════════════════
+# Hit kopyası ana kuralı: hit'in prompt metni (tehdit cümlesi, kamera kilidi cümlesi, stil eki) olduğu gibi kalır;
+# değişen yalnızca eksenler: coğrafya, kamera noktası, sahne düzeni, ışık, final. Kamera bakış türü hit ile aynı
+# (yüksek, sabit), nokta/açı değişir.
+# İSKELET ANAHTARI = (kamera noktası, sahne düzeni, final türü): aynı anahtar o modun son DIV_SKELETON_BLOCK üretiminde
+# tekrar etmez; coğrafya son DIV_GEO_BLOCK, ışık son DIV_LIGHT_BLOCK içinde tekrar etmez. Geçmiş Notion "Eksenler"
+# kayıtlarından (iptaller dahil, mevcut tekrar önleme kaydı) okunur; okunamazsa süreç hafızası.
+# Coğrafya satırı her zaman 3 parçalı (yerel ev tipi + kimlik işareti + yerel araçlar), kısa ve "wide ... road" içerir;
+# koridor kelimeleri (dar sokak, kanal, tünel) yasak.
+DIV_SKELETON_BLOCK = 5
+DIV_GEO_BLOCK = 3
+DIV_LIGHT_BLOCK = 1
+DIV_CORRIDOR_WORDS = ("narrow street", "narrow lane", "narrow alley", "alley", "alleyway", "canal", "tunnel")
+DIV_WIDE_ROAD_RX = re.compile(r"\bwide (?:[a-z-]+ )?road\b")
+# Değişen modların havuz metninde taranan riskli ifadeler (rapor için; hit'in birebir metnine dokunulmaz)
+DIV_RISKY_PHRASES = ("follows", "always in frame", "eye level", "slides")
+DIV_FLYING_FURNITURE_RX = re.compile(r"\b(?:flying|hurls?|flings?|scatters?|lifts?|tosses?|throws?)\b[^.;]{0,60}?"
+                                     r"\b(?:furniture|tables?|chairs?|sofas?|umbrellas?|bins?|crates?|boxes)\b",
+                                     re.IGNORECASE)
+
+
+def div_skeleton_key(camera: str, layout: str, final: str) -> str:
+    return f"{camera}|{layout}|{final}"
+
+
+def div_geo_issues(text: str) -> list[str]:
+    """Coğrafya satırı kuralı: "wide ... road" var, koridor kelimesi yok."""
+    out = []
+    low = text.lower()
+    if not DIV_WIDE_ROAD_RX.search(low):
+        out.append(f"coğrafyada 'wide ... road' yok: {text}")
+    for w in DIV_CORRIDOR_WORDS:
+        if re.search(rf"\b{re.escape(w)}\b", low):
+            out.append(f"coğrafyada koridor kelimesi: {w}")
+    return out
+
+
+def div_risky_scan(texts: dict) -> list[str]:
+    """{etiket: metin} içinde riskli ifadeler (rapor)."""
+    out = []
+    for label, text in texts.items():
+        low = text.lower()
+        for p in DIV_RISKY_PHRASES:
+            if p in low:
+                out.append(f"{label}: '{p}'")
+        for m in DIV_FLYING_FURNITURE_RX.finditer(text):
+            out.append(f"{label}: uçan eşya '{m.group(0)}'")
+    return out
+
+
+def div_history(records: list | None, event: str, mod: str, surum: str) -> list[dict] | None:
+    """Notion "Eksenler" ham kayıtlarından (eskiden yeniye) bu modun bu sürümünün eksenleri; okunamadıysa None."""
+    import json
+    if records is None:
+        return None
+    out = []
+    for rec in records:
+        try:
+            data = json.loads((rec or {}).get("eksenler") or "")
+        except (TypeError, ValueError, AttributeError):
+            continue
+        axes = data.get("axes") if isinstance(data, dict) else None
+        if (isinstance(axes, dict) and data.get("event") == event and axes.get("mod") == mod
+                and axes.get("surum") == surum and axes.get("iskelet")):
+            out.append({"iskelet": axes.get("iskelet"), "cografya": axes.get("cografya"), "isik": axes.get("isik")})
+    return out
+
+
+def div_choose(skeletons: list[str], geos: list[str], lights: list[str], hist: list[dict], rng=None,
+               geo: str | None = None, extra_seen: dict | None = None) -> tuple[str, str, str]:
+    """(iskelet, coğrafya, ışık): iskelet son DIV_SKELETON_BLOCK, coğrafya son DIV_GEO_BLOCK, ışık son DIV_LIGHT_BLOCK
+    elenir (aday kalmazsa derinlik 1, sonra 0). geo verilirse (menü) o kullanılır. extra_seen: geçmişin başına eklenen
+    tohum kayıtları ({"iskelet": [...], ...}; örn. eski sürümün son üretimi)."""
+    seen = {k: list((extra_seen or {}).get(k, [])) + [h.get(k) for h in hist if h.get(k)]
+            for k in ("iskelet", "cografya", "isik")}
+    sk = _block_pick(skeletons, seen["iskelet"], DIV_SKELETON_BLOCK, rng)
+    g = geo if geo is not None else _block_pick(geos, seen["cografya"], DIV_GEO_BLOCK, rng)
+    li = _block_pick(lights, seen["isik"], DIV_LIGHT_BLOCK, rng)
+    return sk, g, li
+
+
+def div_remember(memory: list, entry: dict) -> None:
+    memory.append(entry)
+    del memory[:-20]
+
+
+def _div_axes(js, tag: str, fields: dict):
+    import json
+    try:
+        data = json.loads(js)
+    except (TypeError, ValueError):
+        return js
+    if isinstance(data.get("axes"), dict):
+        data["axes"]["beats"] = tag
+        data["axes"].update(fields)
+    return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+# ── 🌊 Dev dalga ⭐ Hit kalıbı · 24 Eylül v2 (1 Ara 2026, Bahadır): çeşitlilik ─────────────────────────────────────────
+# Hit metni (A1/A2 tehdit cümlesi, insan cümlesi, çekirdek aksiyon, stil eki) aynen; eksenler: coğrafya D1-D6 (3 parçalı,
+# "wide seafront road"), kamera noktası K1-K3 (stil ekindeki "filmed from ..." yuvası; K1 hit'in noktası), düzen S1-S3
+# (S1/S3 hit'in A1 açılışı, S2 hit'in A2 açılışı; {shops} yuvası düzene göre), ışık L1-L4 (stil ekindeki "overcast light
+# under a grey sky" yuvası; L1 hit'in ışığı), final F1-F3 ("Right below the {kamera}" hit kalıbı). Kamera her zaman
+# sabit (hit'in False seçeneği "the camera stays fixed"). v1 (D1-D6 eski coğrafya, A/F LRU, takip kamera) DALGA_24EYLUL
+# olarak aynen duruyor: config "dalga24_surum": "v1" ile seçilir (testler ve kilit zinciri), üretimde DALGA24_SURUM.
+DALGA24_SURUM = "v2"
+DALGA24_SURUM_KEY = "dalga24_surum"
+DALGA24_V2 = {
+    "geos": {
+        "D1": {"name": "Portekiz",
+               "place": "a Portuguese seaside town of whitewashed houses with terracotta roofs, small fishing boats and "
+                        "hatchback cars, wide seafront road"},
+        "D2": {"name": "Karayipler",
+               "place": "a Caribbean seafront town of colorful wooden houses with tin roofs, palm trees and pickup "
+                        "trucks, wide seafront road"},
+        "D3": {"name": "Avustralya",
+               "place": "an Australian beach suburb of brick houses with red tile roofs, Norfolk pines and SUVs, wide "
+                        "seafront road"},
+        "D4": {"name": "Meksika",
+               "place": "a Mexican Pacific town of pink and yellow concrete houses, palm trees, old Beetles and pickups, "
+                        "wide seafront road"},
+        "D5": {"name": "Yunanistan",
+               "place": "a Greek island seafront of white cube houses with blue shutters, scooters and small cars, wide "
+                        "seafront road"},
+        "D6": {"name": "ABD Körfez",
+               "place": "a US Gulf Coast town of raised wooden houses on stilts, power lines and pickup trucks, wide "
+                        "seafront road"},
+    },
+    # Kamera noktası: stil ekindeki "filmed from {spot}, the {noun} railing visible in the foreground" yuvası
+    "cameras": {
+        "K1": {"desc": "hit noktası (sahil binasının yüksek balkonu)", "noun": "balcony",
+               "spot": "a high balcony of a seafront building looking along the street, the balcony railing visible in "
+                       "the foreground"},
+        "K2": {"desc": "köşe çatı terası, sahil yoluna çapraz", "noun": "terrace",
+               "spot": "a corner rooftop terrace looking diagonally along the seafront road, the terrace railing "
+                       "visible in the foreground"},
+        "K3": {"desc": "denize inen caddede yüksek çatı, dümdüz suya", "noun": "rooftop",
+               "spot": "a high rooftop on a street running down to the sea, looking straight down the street toward "
+                       "the water, the rooftop railing visible in the foreground"},
+    },
+    # Düzen: hit'in iki açılışı (A1 binaların arkasından, A2 caddenin başından); {shops} yuvası düzene göre
+    "layouts": {
+        "S1": {"desc": "sahil yolu", "opening": "A1", "shops": "the row of seafront shops and houses"},
+        "S2": {"desc": "denize inen uzun cadde", "opening": "A2", "shops": "rows of shops and houses"},
+        "S3": {"desc": "liman meydanı", "opening": "A1", "shops": "the harbor-front buildings lining the harbor square"},
+    },
+    # Kamera × düzen uyumu: K2 sahil yoluna/meydana çapraz bakar, K3 yalnız denize inen caddede
+    "camera_layouts": {"K1": ("S1", "S2", "S3"), "K2": ("S1", "S3"), "K3": ("S2",)},
+    "lights": {
+        "L1": {"text": "Overcast light.", "tail": "overcast light under a grey sky"},   # hit'in ışığı
+        "L2": {"text": "Midday sun.", "tail": "midday sun"},
+        "L3": {"text": "Late afternoon golden light.", "tail": "late afternoon golden light"},
+        "L4": {"text": "Rain squall.", "tail": "light in a passing rain squall"},
+    },
+    "finals": {
+        "F1": "Right below the {noun}, the wave smashes the front wall of a seafront house and pours inside.",
+        "F2": "Right below the {noun}, the ground floors of a row of shops are swallowed and a roof caves in.",
+        "F3": "Right below the {noun}, a fishing boat is carried into the street and slams into the parked cars.",
+    },
+}
+# v1'in finalleri (F1-F4, araç/dükkân/kafe terası/ikinci dalga) ve coğrafyası (Japonya, Endonezya dahil) bu sürümde
+# pasif: DALGA_24EYLUL'da aynen duruyor, v2 hiçbirini kullanmaz.
+DALGA24_V2_PASIF = {"FINALS_V1": dict(DALGA_24EYLUL["finals"]), "GEOS_V1": dict(DALGA_24EYLUL["geos"])}
+_DZ2 = DALGA24_V2
+_DZ2_MEMORY: list = []
+_DZ2_HIT_TAIL_SPOT = ("a high balcony of a seafront building looking along the street, the balcony railing visible in "
+                      "the foreground")
+_DZ2_HIT_TAIL_LIGHT = "overcast light under a grey sky"
+
+
+def dalga24_surum(value: str | None = None) -> str:
+    return value if value in ("v1", "v2") else DALGA24_SURUM
+
+
+def dalga24_v2_skeletons() -> list[str]:
+    return [div_skeleton_key(k, s, f) for k, ss in _DZ2["camera_layouts"].items() for s in ss for f in _DZ2["finals"]]
+
+
+def dalga24_v2_tail(camera: str, light: str) -> str:
+    """Hit stil eki (v1, sabit kamera) birebir; yalnız kamera noktası ve ışık yuvası değişir."""
+    base = dalga24_tail(False)
+    assert base.count(_DZ2_HIT_TAIL_SPOT) == 1 and base.count(_DZ2_HIT_TAIL_LIGHT) == 1
+    return (base.replace(_DZ2_HIT_TAIL_SPOT, _DZ2["cameras"][camera]["spot"])
+                .replace(_DZ2_HIT_TAIL_LIGHT, _DZ2["lights"][light]["tail"]))
+
+
+def dalga24_v2_opening(geo: str, layout: str) -> str:
+    lay = _DZ2["layouts"][layout]
+    return _DZ["openings"][lay["opening"]]["text"].format(place=_DZ2["geos"][geo]["place"], shops=lay["shops"])
+
+
+def dalga24_v2_final(camera: str, final: str) -> str:
+    return _DZ2["finals"][final].format(noun=_DZ2["cameras"][camera]["noun"])
+
+
+def dalga24_v2_story(geo: str, camera: str, layout: str, final: str) -> str:
+    return " ".join([dalga24_v2_opening(geo, layout), _DZ["people"], _DZ["core"], dalga24_v2_final(camera, final)])
+
+
+def dalga24_v2_prompt(geo: str, camera: str, layout: str, final: str, light: str) -> str:
+    from core.creative_engine import join_story_and_style
+    return join_story_and_style(dalga24_v2_story(geo, camera, layout, final), dalga24_v2_tail(camera, light))
+
+
+def dalga24_v2_combos():
+    for sk in dalga24_v2_skeletons():
+        k, s, f = sk.split("|")
+        for g in _DZ2["geos"]:
+            for li in _DZ2["lights"]:
+                yield (g, k, s, f, li), dalga24_v2_prompt(g, k, s, f, li)
+
+
+def dalga24_v2_lines(dz: dict) -> str:
+    text = dz["prompt"]
+    cam, lay = _DZ2["cameras"][dz["camera"]], _DZ2["layouts"][dz["layout"]]
+    return "\n".join([
+        f"Mod: {DALGA24_MODE_LABEL} (v2, çeşitlilik)",
+        f"Coğrafya: {dz['geo']} {_DZ2['geos'][dz['geo']]['name']}",
+        f"Kamera noktası: {dz['camera']} ({cam['desc']}), sabit",
+        f"Düzen: {dz['layout']} ({lay['desc']}, hit açılışı {lay['opening']})",
+        f"Işık: {dz['light']} ({_DZ2['lights'][dz['light']]['text']})",
+        f"Final: {dz['final']} «{dalga24_v2_final(dz['camera'], dz['final'])}»",
+        f"İskelet: {dz['iskelet']} (son {DIV_SKELETON_BLOCK} üretimde tekrar etmez)",
+        f"Kelime: {len(text.split())} (en fazla {DALGA24_MAX_WORDS}) · karakter: {len(text)} "
+        f"(en fazla {DALGA24_MAX_CHARS})",
+        "Zaman etiketi: yok (24 Eyl hit prompt'unda da yoktu)",
+    ])
+
+
+def dalga24_v2_apply(scene: dict, history: list[str] | None = None, rng=None, records: list | None = None) -> dict:
+    """Normal hattın kurduğu dev dalga sahnesinden v2 prompt'unu kurar (eksen seçimi div_choose)."""
+    event = scene["event"]
+    st = scene.get("structure") or {}
+    spec = st.get("spec")
+    if not dalga24_is_active(event) or not spec:
+        raise es.StructureError(f"{DALGA24_MODE_LABEL} kurulamadı: {event}")
+    hist = div_history(records, event, "dalga24", "v2")
+    source = "notion" if hist is not None else "bellek"
+    if hist is None:
+        hist = list(_DZ2_MEMORY)
+    sk, geo, light = div_choose(dalga24_v2_skeletons(), list(_DZ2["geos"]), list(_DZ2["lights"]), hist, rng)
+    camera, layout, final = sk.split("|")
+    old_tag, new_tag = es.beat_tag(spec["beat_2"], spec["beat_3"]), es.beat_tag(layout, final)
+    with es._BEAT_LOCK:
+        mem = es._BEAT_MEMORY.get(event, [])
+        if mem and mem[-1] == old_tag:
+            mem[-1] = new_tag
+    div_remember(_DZ2_MEMORY, {"iskelet": sk, "cografya": geo, "isik": light})
+    story = dalga24_v2_story(geo, camera, layout, final)
+    tail = dalga24_v2_tail(camera, light)
+    prompt = dalga24_v2_prompt(geo, camera, layout, final, light)
+    dz = {"event": event, "surum": "v2", "geo": geo, "camera": camera, "layout": layout, "final": final,
+          "light": light, "iskelet": sk, "follow": False, "story": story, "suffix": tail, "prompt": prompt,
+          "history_source": source}
+    dz["lines"] = dalga24_v2_lines(dz)
+    problems = dalga24_issues({**st, "dalga24": dz}, {"prompt": prompt, "story": story, "style_suffix": tail})
+    if problems:
+        raise es.StructureError(f"{DALGA24_MODE_LABEL} son denetimden geçmedi: " + "; ".join(problems))
+    combo = scene.get("combo_key", "")
+    if f"#{old_tag}|" in combo:
+        combo = combo.replace(f"#{old_tag}|", f"#{new_tag}|")
+    name = _DZ2["geos"][geo]["name"]
+    opening = dalga24_v2_opening(geo, layout)
+    final_text = dalga24_v2_final(camera, final)
+    cap_info = {**(st.get("caption_info") or {}), "opening": opening, "beat_2": _DZ["core"][:-1],
+                "beat_3": final_text[:-1]}
+    fields = {"mod": "dalga24", "surum": "v2", "cografya": geo, "kamera": camera, "duzen": layout, "final": final,
+              "isik": light, "iskelet": sk}
+    structure = {**st, "dalga24": dz, "caption_info": cap_info,
+                 "environment": f"Coğrafya: {geo} {name} · kamera = {camera} {_DZ2['cameras'][camera]['desc']} (sabit)",
+                 "story_source": f"Hikâye: kod (birebir) · {DALGA24_MODE_LABEL} v2"}
+    if st.get("axes_json"):
+        structure["axes_json"] = _div_axes(st["axes_json"], new_tag, fields)
+    trace, axes_line = mode_display(
+        scene, structure, mode=DALGA24_MODE_LABEL + " (v2)",
+        camera=f"sabit (the camera stays fixed); {_DZ2['cameras'][camera]['desc']}",
+        opening=opening, mid=("çekirdek", _DZ["core"]), final=(final, final_text), plain=story,
+        labels=("Açılış", "Çekirdek aksiyon", "Final"), spot=_DZ2["cameras"][camera]["spot"],
+        weather=_DZ2["lights"][light]["text"],
+        axes={"coğrafya": f"{geo} {name}", "kamera noktası": camera, "düzen": layout, "ışık": light, "final": final,
+              "kamera modu": "sabit"},
+        repeat=f"iskelet son {DIV_SKELETON_BLOCK} · coğrafya son {DIV_GEO_BLOCK} · ışık son {DIV_LIGHT_BLOCK} "
+               f"(geçmiş: {source})")
+    trace = {**trace, "mode": "dalga24", "beats_tag": new_tag, "cografya": geo, "view": None, "view_source": None,
+             "count_range": ["-", "-"], "vehicle": None}
+    structure["axes_line"] = axes_line
+    out = {**scene, "story": story, "plain_story": story, "style_suffix": tail, "prompt": prompt,
+           "combo_key": combo, "structure": structure, "trace": trace}
+    if scene.get("axes_json"):
+        out["axes_json"] = _div_axes(scene["axes_json"], new_tag, fields)
+    return out
+
+
+def dalga24_v2_issues(dz: dict, info: dict) -> list[str]:
+    for part, key in (("geos", "geo"), ("cameras", "camera"), ("layouts", "layout"), ("finals", "final"),
+                      ("lights", "light")):
+        if dz.get(key) not in _DZ2[part]:
+            return [f"{key} geçersiz ({dz.get(key)})"]
+    if dz["layout"] not in _DZ2["camera_layouts"][dz["camera"]]:
+        return [f"kamera {dz['camera']} düzen {dz['layout']} ile uyumsuz"]
+    key = (dz["geo"], dz["camera"], dz["layout"], dz["final"])
+    out = []
+    if info.get("style_suffix") != dalga24_v2_tail(dz["camera"], dz["light"]):
+        out.append("stil eki v2 kalıbı değil")
+    if info.get("story") != dalga24_v2_story(*key):
+        out.append("hikâye v2 kalıbıyla yeniden kurulanla birebir aynı değil")
+    if info.get("prompt") != dalga24_v2_prompt(*key, dz["light"]):
+        out.append("prompt v2 kalıbıyla yeniden kurulanla birebir aynı değil")
+    text = info.get("prompt", "")
+    if "the camera stays fixed" not in text:
+        out.append("kamera sabit değil")
+    out += div_geo_issues(_DZ2["geos"][dz["geo"]]["place"])
     return out
