@@ -109,6 +109,7 @@ def reset():
 
 def gen(**extra) -> dict:
     return asyncio.run(pg.generate_creative_prompts({"domain": DOMAIN, "event": FT, "hit_kopya_ates": True,
+                                                     "hit_kopya_ates_surum": "v3",   # 1 Ara: aktif v4, bu dosya v3
                                                      "used_combos": [], "recent_topics": [], **extra}))
 
 

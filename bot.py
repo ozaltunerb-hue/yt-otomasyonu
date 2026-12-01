@@ -434,7 +434,7 @@ def parse_hit_kopya_geo(gid: str) -> tuple[bool, str | None]:
     """Kısa kod → (geçerli mi, H). 'r' = 🎲 Rastgele (None). Eski G1-G6 düğmeleri geçersiz."""
     if gid == RANDOM_ID:
         return True, None
-    if gid in _hp().hit_kopya_geos():
+    if gid in _hp().hit_kopya_menu_geos():   # 1 Ara v4: H2-H5
         return True, gid
     return False, None
 
@@ -442,8 +442,8 @@ def parse_hit_kopya_geo(gid: str) -> tuple[bool, str | None]:
 def hit_kopya_geo_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
     """v3: H1-H5 (okunur ad) + 🎲 Rastgele (son 2 coğrafya elenir) + 🔙 Geri (ateş hortumu onay ekranına)."""
     hp = _hp()
-    buttons = [InlineKeyboardButton(hp.HIT_KOPYA_GEO_BUTTONS[g], callback_data=f"{CALLBACK_PREFIX}hk:{di}:{eid}:{g}")
-               for g in hp.hit_kopya_geos()]
+    buttons = [InlineKeyboardButton(hp.hit_kopya_menu_label(g), callback_data=f"{CALLBACK_PREFIX}hk:{di}:{eid}:{g}")
+               for g in hp.hit_kopya_menu_geos()]   # 1 Ara v4: H2-H5
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}hk:{di}:{eid}:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}e:{di}:{eid}")])
@@ -452,6 +452,8 @@ def hit_kopya_geo_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
 
 def hit_kopya_geo_label(geo: str | None) -> str:
     hp = _hp()
+    if hp.hit_kopya_ates_surum() == "v4":   # 1 Ara: çeşitlilik sürümü
+        return hp.hit_kopya_menu_text(geo) if geo else f"🎲 Rastgele (son {hp.DIV_GEO_BLOCK} coğrafya elenir)"
     return hp.hit_kopya_geo_text(geo) if geo else f"🎲 Rastgele (son {hp.HIT_KOPYA_GEO_BLOCK} coğrafya elenir)"
 
 
@@ -473,10 +475,10 @@ def hit_kopya_confirm_text(domain: str, event: str, cfg: dict | None = None, geo
     hp = _hp()
     return (confirm_text(domain, event, cfg)
             + f"\n\nMod: {hp.HIT_KOPYA_MODE_LABEL}\n"
-            + hp.HIT_KOPYA_VERSION_LINE + "\n"
-            + f"Coğrafya: {hit_kopya_geo_label(geo)}\n"
+            + (hp.HIT_KOPYA_V4_VERSION_LINE if hp.hit_kopya_ates_surum() == "v4" else hp.HIT_KOPYA_VERSION_LINE)
+            + "\n" + f"Coğrafya: {hit_kopya_geo_label(geo)}\n"
             + hp.HIT_KOPYA_SOURCE
-            + "\n" + hp.HIT_KOPYA_CONFIRM_DESC)
+            + "\n" + (hp.HIT_KOPYA_V4_CONFIRM_DESC if hp.hit_kopya_ates_surum() == "v4" else hp.HIT_KOPYA_CONFIRM_DESC))
 
 
 # ── ⭐ Hit kalıbı · 24 Eylül (12 Kas 2026 (5), Bahadır): dev dalga, 24 Eyl hit kurgusu. Ortam sorulmaz (coğrafya LRU).

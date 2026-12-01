@@ -245,6 +245,11 @@ class TestScene(_Quiet):
 
 
 class TestPipelineAndBot(_Quiet):
+    def setUp(self):   # 1 Ara 2026: aktif sürüm v4 (tests/test_cesitlilik_1ara.py); bu sınıf v3 akışını test eder
+        p = patch.object(hp, "HIT_KOPYA_ATES_SURUM_AKTIF", "v3")
+        p.start()
+        self.addCleanup(p.stop)
+
     def _run(self, approve=True, geo=None):
         import main
         from test_tur29_infra import TestPipelineTur29, _Reporter

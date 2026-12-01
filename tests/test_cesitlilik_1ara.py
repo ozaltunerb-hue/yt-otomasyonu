@@ -235,5 +235,98 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
             self.assertLessEqual(len(r["prompt"].split()), MAX_WORDS)
 
 
+# ── 2) 🔥 ⭐ Hit kopyası (ateş hortumu) v4 ───────────────────────────────────────────────────────────────────────────
+HKA_GEOS = {"H2": "tin-roof houses on stilts among gum trees, utes", "H3": "granite houses with orange roofs among eucalyptus, small cars",
+            "H4": "white stone houses among olive groves, small cars and scooters", "H5": "wooden shingle houses among pines, pickup trucks"}
+HKA_FINALS = {"F_EV": "the fire whirl hits a two-storey house, its roof bursts into flames and caves in",
+              "F_ARAC": "the fire whirl crosses the road, lifts a burning car and throws it against a house",
+              "F_AGAC": "a row of roadside trees ignite one after another as the fire whirl passes"}
+HKA_FIXTURE = os.path.join(FIXTURES, "hit_kopya_ates_v4_runs_40.json")
+HKA_V4_SHA256 = "a336df6cf96d108263bffefc5ca54bb65046f8cc70c369e69d01ee38543fe19c"
+
+
+class TestHitKopyaAtesV4(_DiversityChecks, _Quiet):
+    CONFIG = {"domain": "fire_disasters", "event": es.FIRE_TORNADO, "hit_kopya_ates": True}
+    EVENT = es.FIRE_TORNADO
+
+    def test_axes(self):
+        self.assertEqual(hp.HIT_KOPYA_ATES_SURUM_AKTIF, "v4")
+        self.assertEqual(hp.hit_kopya_v4_geos(), ["H2", "H3", "H4", "H5"])
+        self.assertFalse(hp.HIT_KOPYA_ATES_V4["geos"]["H1"]["active"])
+        self.assertNotIn("Kolumbiyas", json.dumps(hp.HIT_KOPYA_ATES_V4, ensure_ascii=False).replace("Kolumbiyası", ""))
+        for g, t in HKA_GEOS.items():
+            place = hp.HIT_KOPYA_ATES_V4["geos"][g]["place"]
+            self.assertIn(t + ", wide road", place)
+            self.assertEqual(hp.div_geo_issues(place), [])
+        for f, t in HKA_FINALS.items():
+            self.assertEqual(hp.HIT_KOPYA_ATES_V4["finals"][f], t[0].upper() + t[1:] + ".")
+        self.assertEqual(hp.HIT_KOPYA_ATES_V4["lights"]["L4"], "Hazy smoke-filled light.")
+        self.assertGreaterEqual(len(hp.HIT_KOPYA_ATES_V4["finals"]), 3)
+        # v3 aynen
+        self.assertEqual(list(hp.HIT_KOPYA_ATES["geos"]), ["H1", "H2", "H3", "H4", "H5"])
+
+    def test_hit_text_kept(self):
+        """K1 + F_GARAJ + ışık cümlesi çıkarılıp coğrafya v3 yerine konunca v3 prompt'u bayt bayt; hortum cümlesi ve
+        kamera kilidi her kombinasyonda aynen."""
+        n = 0
+        for (g, k, f, li), p in hp.hit_kopya_v4_combos():
+            n += 1
+            self.assertIn("A colossal spinning fire tornado, a twisting funnel several times taller than the houses and "
+                          "trees, tears out of a burning forest into a residential area of ", p)
+            self.assertIn("high vantage, the tornado filling half the frame, top never cut off, people and cars fleeing "
+                          "below; slight hand shake, the camera stays fixed, an empty foreground;", p)
+            self.assertIn(" " + hp.HIT_KOPYA_ATES_V4["lights"][li] + " Handheld footage filmed on ", p)
+            if k == "K1" and f == "F_GARAJ":
+                back = (p.replace(hp.HIT_KOPYA_ATES_V4["geos"][g]["place"], hp.HIT_KOPYA_ATES["geos"][g]["place"])
+                         .replace(" " + hp.HIT_KOPYA_ATES_V4["lights"][li] + " ", " ", 1))
+                self.assertEqual(back, hp.hit_kopya_prompt(g))
+        self.assertEqual(n, 4 * 2 * 4 * 4)
+        self.assertEqual(len(hp.hit_kopya_v4_skeletons()), 8)
+
+    def test_limits_all_combos(self):
+        words = max(len(p.split()) for _, p in hp.hit_kopya_v4_combos())
+        chars = max(len(p) for _, p in hp.hit_kopya_v4_combos())
+        self.assertLessEqual((words, chars), (MAX_WORDS, MAX_CHARS))
+        self.assertLessEqual(chars, MAX_CHARS)
+        self.assertEqual((words, chars), (208, 1224))
+
+    def test_menu_bot_flow(self):
+        import bot
+        from test_tur29_infra import _context, _update
+        di, ei = str(bot.DOMAIN_KEYS.index("fire_disasters")), str(bot.domain_events("fire_disasters").index(es.FIRE_TORNADO))
+        upd = _update(data=f"uret:hk:{di}:{ei}")
+        asyncio.run(bot.on_callback(upd, _context()))
+        menu = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
+        self.assertEqual([[b.text for b in r] for r in menu.inline_keyboard],
+                         [["H2 Avustralya", "H3 Portekiz"], ["H4 Yunanistan", "H5 Şili"], ["🎲 Rastgele"], ["🔙 Geri"]])
+        upd = _update(data=f"uret:hk:{di}:{ei}:H1")   # pasif H1 geçersiz
+        asyncio.run(bot.on_callback(upd, _context()))
+        self.assertNotIn("Mod: ⭐ Hit kopyası", upd.callback_query.edit_message_text.await_args.args[0])
+        upd = _update(data=f"uret:hk:{di}:{ei}:H4")
+        asyncio.run(bot.on_callback(upd, _context()))
+        text = upd.callback_query.edit_message_text.await_args.args[0]
+        self.assertIn(hp.HIT_KOPYA_V4_VERSION_LINE, text)
+        self.assertIn("Coğrafya: H4 Yunanistan «Greece, white stone houses", text)
+
+    def test_menu_geo_and_issues(self):
+        reset()
+        random.seed(1)
+        d = gen({**self.CONFIG, "hit_kopya_ates_geo": "H5"})
+        tb = d["structure"]["hit_kopya_ates"]
+        self.assertEqual((tb["geo"], tb["surum"]), ("H5", "v4"))
+        sc = d["scenes"][0]
+        info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+        self.assertEqual(hp.hit_kopya_issues(d["structure"], info), [])
+        self.assertTrue(hp.hit_kopya_issues(d["structure"], {**info, "prompt": info["prompt"].replace("stays fixed", "pans")}))
+        with self.assertRaises(es.StructureError):
+            gen({**self.CONFIG, "hit_kopya_ates_geo": "H1"})
+
+    def test_fixture_lock(self):
+        runs = runs_40(self.CONFIG)
+        with open(HKA_FIXTURE, encoding="utf-8") as fh:
+            self.assertEqual(runs, json.load(fh))
+        self.assertEqual(snapshot_hash(runs), HKA_V4_SHA256)
+
+
 if __name__ == "__main__":
     unittest.main()

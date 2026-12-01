@@ -1384,7 +1384,8 @@ async def generate_creative_prompts(config: dict) -> dict:
                 records, source = None, "bellek"
         scene = hp.hit_kopya_build_scene(config.get("domain") or None, config.get("event") or hp.FIRE_TORNADO,
                                          history, records, history_source=source,
-                                         geo=config.get(hp.HIT_KOPYA_GEO_KEY) or None)   # 26 Kas v3: menü H
+                                         geo=config.get(hp.HIT_KOPYA_GEO_KEY) or None,   # 26 Kas v3: menü H
+                                         surum=config.get(hp.HIT_KOPYA_ATES_SURUM_KEY))   # 1 Ara: v4 (None = aktif)
     elif config.get("hit_kopya_orman"):   # 20 Kas: ⭐ Hit kopyası (orman yangını) v2. Hit iskeleti, GPT yok
         import core.hit_prompts as hp
         records, source, raw_loader = None, "yok", config.get("axes_loader")

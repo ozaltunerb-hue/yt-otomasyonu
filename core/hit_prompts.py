@@ -3747,10 +3747,12 @@ def hit_kopya_axes_json(geo: str, vehicle: str, excluded: dict | None = None) ->
 
 def hit_kopya_build_scene(domain: str | None, event: str | None, history: list[str] | None = None,
                           records: list | None = None, rng=None, history_source: str = "bellek",
-                          geo: str | None = None) -> dict:
+                          geo: str | None = None, surum: str | None = None) -> dict:
     """⭐ Hit kopyası (ateş hortumu) v3 sahnesi: GPT yok, normal hat yok. geo = menüden seçilen H (None = 🎲 Rastgele,
     son 2 elenir). records = Notion "Eksenler" ham kayıtları (None = okunamadı / yükleyici yok: süreç hafızası).
     structure["hit_kopya_ates"] Kie öncesi son denetimin (submit_issues) kaynağıdır."""
+    if hit_kopya_ates_surum(surum) == "v4":   # 1 Ara 2026: çeşitlilik sürümü (aktif)
+        return hit_kopya_v4_build_scene(domain, event, history, records, rng, history_source, geo)
     import random
     from core.skeleton_pipeline import SKELETON_CAMERA
     if domain not in (None, HIT_KOPYA_DOMAIN) or not hit_kopya_is_active(event):
@@ -3837,6 +3839,8 @@ def hit_kopya_camera_issues(text: str, geo: str | None = None) -> list[str]:
 def hit_kopya_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce: gönderilecek metin şablondan yeniden kurulanla birebir aynı mı. Boş = gönder."""
     tb = structure[HIT_KOPYA_MOD]
+    if tb.get("surum") == "v4":   # 1 Ara 2026: çeşitlilik sürümü
+        return hit_kopya_v4_issues(tb, info)
     if tb.get("geo") not in _HKA["geos"]:
         return [f"coğrafya H1-H5 değil ({tb.get('geo')})"]
     if tb.get("vehicle") not in _HKA["vehicles"]:
@@ -6981,3 +6985,240 @@ def dalga24_v2_issues(dz: dict, info: dict) -> list[str]:
         out.append("kamera sabit değil")
     out += div_geo_issues(_DZ2["geos"][dz["geo"]]["place"])
     return out
+
+
+# ── 🔥 ⭐ Hit kopyası (ateş hortumu) v4 (1 Ara 2026, Bahadır): çeşitlilik ─────────────────────────────────────────────
+# v3 şablonu (6 Kas hit + kalabalık/kaçan arabalar) aynen: hortum cümlesi ve kamera kilidi cümlesi değişmez. Eksenler:
+# coğrafya H2-H5 (3 parçalı, "wide road"; H1 British Columbia pasif: huni çıkmadı), kamera noktası K1 (hit'in çatı
+# terası) / K2 (aynı yükseklikte yolun karşı tarafı, ayna), ışık L1-L4 (stil ekinin önüne tek cümle), final (9-15s):
+# F_GARAJ (hit'in garaj finali) + F_EV + F_ARAC + F_AGAC. Düzen ekseni bu modda yok (hit'in tek düzeni: "S0").
+# v3 config "hit_kopya_ates_surum": "v3" ile aynen çalışır (testler).
+HIT_KOPYA_ATES_SURUM_AKTIF = "v4"
+HIT_KOPYA_ATES_SURUM_KEY = "hit_kopya_ates_surum"
+HIT_KOPYA_ATES_V4 = {
+    "geos": {
+        # H1 pasif (1 Ara: huni çıkmadı); ad kısaltıldı (menüde "Britanya Kolumbiyas" diye kesiliyordu)
+        "H1": {"name": "Kanada BC", "place": "British Columbia, log houses among tall firs, pickup trucks, wide road",
+               "active": False},
+        "H2": {"name": "Avustralya", "active": True,
+               "place": "the Australian bush, tin-roof houses on stilts among gum trees, utes, wide road"},
+        "H3": {"name": "Portekiz", "active": True,
+               "place": "central Portugal, granite houses with orange roofs among eucalyptus, small cars, wide road"},
+        "H4": {"name": "Yunanistan", "active": True,
+               "place": "Greece, white stone houses among olive groves, small cars and scooters, wide road"},
+        "H5": {"name": "Şili", "active": True,
+               "place": "southern Chile, wooden shingle houses among pines, pickup trucks, wide road"},
+    },
+    # Kamera noktası: stil ekindeki "filmed on a rooftop terrace above a wooded residential area" yuvası
+    "cameras": {
+        "K1": {"desc": "hit noktası (çatı terası)", "spot": "a rooftop terrace above a wooded residential area"},
+        "K2": {"desc": "aynı yükseklikte yolun karşı tarafı (ayna)",
+               "spot": "a rooftop terrace on the opposite side of the road at the same height, above a wooded "
+                       "residential area"},
+    },
+    "lights": {"L1": "Overcast light.", "L2": "Midday sun.", "L3": "Late afternoon golden light.",
+               "L4": "Hazy smoke-filled light."},
+    # 9-15s finali: F_GARAJ hit'in kendi finali (birebir)
+    "finals": {
+        "F_GARAJ": "A wooden garage beside a house across the street bursts apart, burning boards spiraling up.",
+        "F_EV": "The fire whirl hits a two-storey house, its roof bursts into flames and caves in.",
+        "F_ARAC": "The fire whirl crosses the road, lifts a burning car and throws it against a house.",
+        "F_AGAC": "A row of roadside trees ignite one after another as the fire whirl passes.",
+    },
+    "layout": "S0",
+}
+_HKA4 = HIT_KOPYA_ATES_V4
+_HKA4_MEMORY: list = []
+_HKA4_HIT_SPOT = "a rooftop terrace above a wooded residential area"
+_HKA4_HIT_FINAL = "A wooden garage beside a house across the street bursts apart, burning boards spiraling up."
+
+
+def hit_kopya_ates_surum(value: str | None = None) -> str:
+    return value if value in ("v3", "v4") else HIT_KOPYA_ATES_SURUM_AKTIF
+
+
+def hit_kopya_v4_geos(active_only: bool = True) -> list[str]:
+    return [g for g, v in _HKA4["geos"].items() if v["active"] or not active_only]
+
+
+def hit_kopya_v4_skeletons() -> list[str]:
+    return [div_skeleton_key(k, _HKA4["layout"], f) for k in _HKA4["cameras"] for f in _HKA4["finals"]]
+
+
+def _hit_kopya_v4_parts(geo: str, camera: str, final: str) -> tuple[str, str]:
+    story, tail = _hit_kopya_split()
+    assert story.count(_HKA4_HIT_FINAL) == 1 and tail.count("filmed on " + _HKA4_HIT_SPOT + ",") == 1
+    story = story.replace(_HKA4_HIT_FINAL, _HKA4["finals"][final]).format(place=_HKA4["geos"][geo]["place"],
+                                                                         vehicle="pickup truck")
+    tail = tail.replace("filmed on " + _HKA4_HIT_SPOT + ",", "filmed on " + _HKA4["cameras"][camera]["spot"] + ",")
+    return story, tail
+
+
+def hit_kopya_v4_story(geo: str, camera: str, final: str) -> str:
+    return _hit_kopya_v4_parts(geo, camera, final)[0]
+
+
+def hit_kopya_v4_tail(camera: str, light: str) -> str:
+    """Hit stil eki birebir (kamera noktası yuvası hariç); önünde ışık cümlesi."""
+    return _HKA4["lights"][light] + " " + _hit_kopya_v4_parts("H2", camera, "F_GARAJ")[1]
+
+
+def hit_kopya_v4_prompt(geo: str, camera: str, final: str, light: str) -> str:
+    from core.creative_engine import join_story_and_style
+    return join_story_and_style(hit_kopya_v4_story(geo, camera, final), hit_kopya_v4_tail(camera, light))
+
+
+def hit_kopya_v4_combos():
+    for sk in hit_kopya_v4_skeletons():
+        k, _, f = sk.split("|")
+        for g in hit_kopya_v4_geos():
+            for li in _HKA4["lights"]:
+                yield (g, k, f, li), hit_kopya_v4_prompt(g, k, f, li)
+
+
+def hit_kopya_v4_lines(tb: dict) -> str:
+    text = tb["prompt"]
+    g = tb["geo"]
+    lines = [
+        f"Mod: {HIT_KOPYA_MODE_LABEL}",
+        "Sürüm: ateş hortumu hit kopyası v4 (çeşitlilik: coğrafya, kamera noktası, ışık, final)",
+        f"Coğrafya: {g} {_HKA4['geos'][g]['name']} «{_HKA4['geos'][g]['place']}» ({tb.get('geo_source', 'rastgele')})",
+        f"Kamera noktası: {tb['camera']} ({_HKA4['cameras'][tb['camera']]['desc']}), sabit",
+        f"Işık: {tb['light']} ({_HKA4['lights'][tb['light']]})",
+        f"Final: {tb['final']} «{_HKA4['finals'][tb['final']]}»",
+        f"İskelet: {tb['iskelet']} (son {DIV_SKELETON_BLOCK} üretimde tekrar etmez)",
+        f"Araç: {tb['vehicle']}",
+        HIT_KOPYA_SOURCE,
+        f"Kelime: {len(text.split())} (en fazla {HIT_KOPYA_MAX_WORDS}) · karakter: {len(text)} "
+        f"(en fazla {HIT_KOPYA_MAX_CHARS})",
+    ]
+    if tb.get("axes_line"):
+        lines.append(tb["axes_line"])
+    lines.append(HIT_KOPYA_WARNING)
+    return "\n".join(lines)
+
+
+def hit_kopya_v4_build_scene(domain: str | None, event: str | None, history: list[str] | None = None,
+                             records: list | None = None, rng=None, history_source: str = "bellek",
+                             geo: str | None = None) -> dict:
+    import core.axes_history as ah
+    import random
+    from core.skeleton_pipeline import SKELETON_CAMERA
+    if domain not in (None, HIT_KOPYA_DOMAIN) or not hit_kopya_is_active(event):
+        raise es.StructureError(f"{HIT_KOPYA_MODE_LABEL} kurulamadı: {domain} / {event}")
+    if geo is not None and geo not in hit_kopya_v4_geos():
+        raise es.StructureError(f"{HIT_KOPYA_MODE_LABEL}: coğrafya bu modda yok ({geo})")
+    r = rng or random
+    hist = div_history(records, FIRE_TORNADO, HIT_KOPYA_MOD, "v4")
+    if hist is None:
+        hist = list(_HKA4_MEMORY)
+    sk, g, light = div_choose(hit_kopya_v4_skeletons(), hit_kopya_v4_geos(), list(_HKA4["lights"]), hist, r, geo=geo)
+    camera, layout, final = sk.split("|")
+    geo_source = "menü" if geo is not None else "rastgele"
+    vehicle = "pickup truck"
+    div_remember(_HKA4_MEMORY, {"iskelet": sk, "cografya": g, "isik": light})
+    story = hit_kopya_v4_story(g, camera, final)
+    tail = hit_kopya_v4_tail(camera, light)
+    prompt = hit_kopya_v4_prompt(g, camera, final, light)
+    a, b, c = es.SLICE_LABELS
+    opening = story.split(f"{b}: ")[0][len(f"{a}: "):].strip()
+    mid_text = story.split(f"{b}: ")[1].split(f" {c}: ")[0]
+    final_text = story.split(f"{c}: ")[1]
+    plain = " ".join([opening, mid_text, final_text])
+    repeat = (f"iskelet son {DIV_SKELETON_BLOCK} · coğrafya son {DIV_GEO_BLOCK} (yalnız rastgele) · ışık son "
+              f"{DIV_LIGHT_BLOCK} (geçmiş: {history_source})")
+    base_trace = {"pipeline": "creative", "structured": True, "domain": HIT_KOPYA_DOMAIN, "event": FIRE_TORNADO,
+                  "ship": "None", "camera": SKELETON_CAMERA, "view": None, "view_source": None,
+                  "place": _HKA4["geos"][g]["place"], "count_range": None, "people_running": None, "outcome": "-",
+                  "recent_count": 0}
+    trace, axes_line = mode_display(
+        {"trace": base_trace}, {}, mode=HIT_KOPYA_MODE_LABEL,
+        camera=f"hit kamerası (the camera stays fixed); {_HKA4['cameras'][camera]['desc']}, high vantage",
+        opening=opening, mid=("T4", mid_text), final=(final, final_text), plain=plain, vehicle=vehicle,
+        spot=_HKA4["cameras"][camera]["spot"], weather=_HKA4["lights"][light],
+        axes={"sürüm": "v4", "coğrafya": f"{g} {_HKA4['geos'][g]['name']} ({geo_source})", "kamera noktası": camera,
+              "ışık": light, "final": final, "araç": vehicle, "kamera modu": "elde, sabit (hit)"},
+        repeat=repeat)
+    trace = {**trace, "mode": HIT_KOPYA_MOD, "surum": "v4", "cografya": g, "axes_source": history_source}
+    tb = {"event": FIRE_TORNADO, "surum": "v4", "geo": g, "geo_source": geo_source, "vehicle": vehicle,
+          "camera": camera, "light": light, "final": final, "iskelet": sk, "story": story, "suffix": tail,
+          "prompt": prompt, "axes_line": axes_line}
+    tb["lines"] = hit_kopya_v4_lines(tb)
+    axes = {"spot": _HKA4["cameras"][camera]["spot"], "view": None, "light": None, "vehicle": vehicle,
+            "people": None, "beats": f"HK:{g}", "mod": HIT_KOPYA_MOD, "surum": "v4", "cografya": g,
+            "cografya_kaynak": geo_source, "arac": vehicle, "kamera": camera, "duzen": layout, "final": final,
+            "isik": light, "iskelet": sk}
+    axes_json = ah.axes_json(FIRE_TORNADO, axes, {"cografya": []})
+    structure = {HIT_KOPYA_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
+                 "story_source": f"Hikâye: kod (birebir) · {HIT_KOPYA_MODE_LABEL} v4", "story_source_kind": "code",
+                 "caption_info": {"opening": opening, "people": None, "kadraj": "çatı",
+                                  "beat_2": donma_caption_beat(mid_text), "beat_3": donma_caption_beat(final_text)},
+                 "caption_candidates": None}
+    problems = hit_kopya_issues(structure, {"prompt": prompt, "story": story, "style_suffix": tail})
+    if problems:
+        raise es.StructureError(f"{HIT_KOPYA_MODE_LABEL} son denetimden geçmedi: " + "; ".join(problems))
+    combo = f"{HIT_KOPYA_DOMAIN}|none|{FIRE_TORNADO.lower()}|{HIT_KOPYA_SPOT}##HK:{g}|{SKELETON_CAMERA}"
+    return {"domain": HIT_KOPYA_DOMAIN, "event": FIRE_TORNADO, "ship": None, "spot": HIT_KOPYA_SPOT, "story": story,
+            "plain_story": plain, "style_suffix": tail, "prompt": prompt, "combo_key": combo, "trace": trace,
+            "structure": structure, "axes_json": axes_json}
+
+
+def hit_kopya_v4_issues(tb: dict, info: dict) -> list[str]:
+    if tb.get("geo") not in hit_kopya_v4_geos():
+        return [f"coğrafya H2-H5 değil ({tb.get('geo')})"]
+    for part, key in (("cameras", "camera"), ("lights", "light"), ("finals", "final")):
+        if tb.get(key) not in _HKA4[part]:
+            return [f"{key} geçersiz ({tb.get(key)})"]
+    out = []
+    if info.get("style_suffix") != hit_kopya_v4_tail(tb["camera"], tb["light"]):
+        out.append("stil eki v4 kalıbı değil")
+    if info.get("story") != hit_kopya_v4_story(tb["geo"], tb["camera"], tb["final"]):
+        out.append("hikâye v4 kalıbıyla yeniden kurulanla birebir aynı değil")
+    if info.get("prompt") != hit_kopya_v4_prompt(tb["geo"], tb["camera"], tb["final"], tb["light"]):
+        out.append("prompt v4 kalıbıyla yeniden kurulanla birebir aynı değil")
+    text = info.get("prompt", "") or ""
+    low = text.lower()
+    for need in HIT_KOPYA_REQUIRED:
+        if need.lower() not in low:
+            out.append(f'"{need}" eksik')
+    if f"residential area of {_HKA4['geos'][tb['geo']]['place']}," not in text:
+        out.append("seçilen coğrafyanın yer metni yok")
+    for bad in HIT_KOPYA_FORBIDDEN:
+        if bad.lower() in low:
+            out.append(f"bu modda olmayan ifade var: {bad}")
+    if "the camera stays fixed" not in text:
+        out.append("kamera sabit değil")
+    out += div_geo_issues(_HKA4["geos"][tb["geo"]]["place"])
+    for lab in es.SLICE_LABELS:
+        if f"{lab}: " not in text:
+            out.append(f"zaman etiketi eksik: {lab}")
+    if len(text.split()) > HIT_KOPYA_MAX_WORDS:
+        out.append(f"prompt {len(text.split())} kelime (en fazla {HIT_KOPYA_MAX_WORDS})")
+    if len(text) > HIT_KOPYA_MAX_CHARS:
+        out.append(f"prompt {len(text)} karakter (en fazla {HIT_KOPYA_MAX_CHARS})")
+    return out
+
+
+def hit_kopya_menu_geos() -> list[str]:
+    """Telegram coğrafya menüsü: aktif sürümün aktif coğrafyaları (v4: H2-H5)."""
+    return hit_kopya_v4_geos() if hit_kopya_ates_surum() == "v4" else hit_kopya_geos()
+
+
+def hit_kopya_menu_label(geo: str) -> str:
+    if hit_kopya_ates_surum() == "v4":
+        return f"{geo} {_HKA4['geos'][geo]['name']}"
+    return HIT_KOPYA_GEO_BUTTONS[geo]
+
+
+def hit_kopya_menu_text(geo: str) -> str:
+    if hit_kopya_ates_surum() == "v4":
+        return f"{geo} {_HKA4['geos'][geo]['name']} «{_HKA4['geos'][geo]['place']}»"
+    return hit_kopya_geo_text(geo)
+
+
+HIT_KOPYA_V4_VERSION_LINE = "Sürüm: ateş hortumu hit kopyası v4 (çeşitlilik: coğrafya, kamera noktası, ışık, final)"
+HIT_KOPYA_V4_CONFIRM_DESC = ("6 Kas hitinin Kie prompt'u (v3: kalabalık ve kaçan arabalar) aynen; hortum cümlesi ve "
+                             "kamera kilidi değişmez. Eksenler: coğrafya H2-H5 (H1 pasif), kamera noktası K1/K2 (yolun "
+                             "karşı tarafı, aynı yükseklik), ışık L1-L4, final (garaj / iki katlı ev / yanan araba / "
+                             "ağaç sırası). İskelet son 5 üretimde tekrar etmez. Sabit kamera. Kelime sayısı ✋ Onay "
+                             "mesajında. Hikâye için GPT çağrılmaz.")
