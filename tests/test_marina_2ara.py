@@ -29,8 +29,10 @@ from core.skeleton_pipeline import count_range   # noqa: E402
 
 M = es.MARINA_TORNADO
 SPOT = ma.MARINA_SPOT
-# 1 Ara 2026 davranışı (v1), 40 tohum prompt_snapshot özeti (HEAD 9ae880a'da alındı)
-V1_DIGEST = "e46eef50a9051004b22af43576cd4843b1d0a8decbe686ab43287ff2012951f5"
+# 1 Ara 2026 davranışı (v1), 40 tohum prompt_snapshot özeti (HEAD 9ae880a'da alındı). 3 Ara 2026 (madde 2): beat
+# havuzu v1 ile ortak; Y2 pasif + Y10 olunca v1 özeti de değişti (v1 kamera/ortam kalıbı aynen). Önceki özet
+# e46eef50a9051004b22af43576cd4843b1d0a8decbe686ab43287ff2012951f5
+V1_DIGEST = "012bf35e0feac2df65c4ac9da9cd41e5b05178d44338bb1012aa586fd52d197d"
 SETTINGS = {
     "G1": ("Setting: a Mediterranean marina below white stone houses with terracotta roofs, sailing yachts and small "
            "fishing boats."),
@@ -133,8 +135,9 @@ class TestResolve(_Quiet):
             self.assertFalse(ma.forbidden(ma.skeleton_key(*got)))
 
     def test_keeps_first_choice_when_free(self):
-        got, _ = ma.resolve(M, None, SPOT, "G1", "K2", "A", "Y2", "Z1", ["K1|A|Y2|Z1"], random.Random(1))
-        self.assertEqual(got, ("K2", "A", "Y2", "Z1"))
+        # 3 Ara 2026 (madde 2): Y2 pasif, Y10 ile
+        got, _ = ma.resolve(M, None, SPOT, "G1", "K2", "A", "Y10", "Z1", ["K1|A|Y10|Z1"], random.Random(1))
+        self.assertEqual(got, ("K2", "A", "Y10", "Z1"))
 
     def test_forbidden_first_choice_changes_camera(self):
         got, _ = ma.resolve(M, None, SPOT, "G1", "K1", "A", "Y9", "Z9", [], random.Random(1))
@@ -171,14 +174,15 @@ class TestPrompts(_Quiet):
     def test_all_combinations_fit(self):
         """Tüm (kamera, açılış, çift, coğrafya, ön plan, araç, kişi) kombinasyonlarında kod yedeği sığar."""
         lo, hi = count_range(M, None)
-        veh = [v for v, _ in es.event_vehicles(M, None)]
+        # 3 Ara 2026 (madde 2): Y2 pasif, havuzda araçlı öğe yok (araç ekseni yok)
+        veh = [v for v, _ in es.event_vehicles(M, None)] if es.uses_vehicle(M) else [None]
         n, longest = 0, 0
         for k, o, b2, b3 in ma.candidates(M, None, SPOT, "G1"):
             for g in ma.GEOS:
                 for fg in ("korkuluk", "boş"):
                     frame = {"type": "balkon", "pos_spot": SPOT, "fg": fg, "mode": "B", "marina_k": k}
                     for v in veh:
-                        if v in es.clashing_vehicles(M, None, b2, b3, ox.text(M, o)):
+                        if v is not None and v in es.clashing_vehicles(M, None, b2, b3, ox.text(M, o)):
                             continue
                         for p in (lo, hi):
                             spec = es.build_spec(M, None, SPOT, None, b2, b3, v, p, None, None, frame, g, o, None)
@@ -187,8 +191,8 @@ class TestPrompts(_Quiet):
                             longest = max([longest] + [len(es.assemble_prompt(spec, x).split()) for x in c])
                             self.assertLessEqual(len(spec["suffix"].split()) + 75 + 3, ma.MAX_WORDS)
                             n += 1
-        self.assertLessEqual(longest, 170)
-        self.assertGreater(n, 1000)
+        self.assertLessEqual(longest, 175)   # 3 Ara (madde 2): Y10 ile 174 (tavan 190)
+        self.assertGreater(n, 500)   # 3 Ara (madde 2): araç ekseni yok (önceki > 1000, 4 araç)
 
     def test_v1_config_byte_identical(self):
         with patch.object(ma, "MARINA_SURUM", "v1"):

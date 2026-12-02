@@ -40,15 +40,23 @@ GEOS = {   # "Setting: " + metin + "." = Bahadır'ın satırı birebir
 }
 GEO_LABELS = {"G1": "Akdeniz", "G2": "Karayipler", "G3": "Avustralya", "G4": "Norveç"}
 # Kelime tavanı (v2): en uzun stil eki 112 kelime (K3 + G1 + korkuluk) + GPT toplamı en fazla 75 + 3 etiket = 190.
-# Kod yedeği tüm kombinasyonlarda en fazla 170 kelime / 1022 karakter. v1 175 aynen. (230 / 1400 sınırının altında)
+# Kod yedeği tüm kombinasyonlarda en fazla 170 kelime / 1022 karakter (3 Ara, Y10 ile 174). v1 175 aynen. (230 / 1400
+# sınırının altında)
 MAX_WORDS = 190
 GEO_BLOCK = 2
 SKELETON_BLOCK = 5
 FG_BLOCK = 1
 # 2 Ara (6): açılış A ("ripping palms off the ground") Norveç limanıyla (G4, palmiye yok) birlikte seçilmez.
 GEO_OPENING_FORBIDDEN = {("G4", "A")}
-TYPES = {"B": "tekne", "Y9": "tekne", "Z4": "ofis", "Z9": "ofis"}
-TYPE_LABELS = {"tekne": "tekne çarpışması", "ofis": "marina ofisi"}
+TYPES = {"B": "tekne", "Y9": "tekne", "Z4": "ofis", "Z9": "ofis",
+         # 3 Ara 2026, Bahadır (madde 2): Y10 bir tekne öğesi ama iskelet anahtarında Y9 (tekne çarpışması) ile aynı tür
+         # sayılmaz: kendi türü "tekne-rihtim" (tekne sudan kalkar, rıhtıma çarpar)
+         "Y10": "tekne-rihtim"}
+TYPE_LABELS = {"tekne": "tekne çarpışması", "ofis": "marina ofisi", "tekne-rihtim": "tekne rıhtıma çarpar"}
+# 3 Ara (madde 2): Y10 ile tekneli final (türü "tekne" ya da "tekne-rihtim" olan final) aynı üretimde gelmez. Bugün aktif
+# finallerde (Z1 Z8 Z9) tekne yok; kural ileride eklenecek tekneli finale karşı koruma.
+BOAT_TYPES = {"tekne", "tekne-rihtim"}
+BOAT_MID_NO_BOAT_FINAL = {"Y10"}
 # 22 Kasım üretimi (Notion 420d048d625e814bba76c1c41b4d0de9): K1, açılış B, Y1, Z4
 SEED = [{"kamera": "K1", "acilis": "B", "orta": "Y1", "final": "Z4", "date": "2026-11-22T17:25:00.000+00:00"}]
 CANCELLED = "❌ İptal"
@@ -69,9 +77,12 @@ def skeleton_key(camera: str, opening: str | None, mid: str, final: str) -> str:
 
 
 def forbidden(key: str) -> bool:
-    """K1 + tekne çarpışması + marina ofisi (22 Kasım iskeleti) aynı üretimde gelmez."""
+    """K1 + tekne çarpışması + marina ofisi (22 Kasım iskeleti) aynı üretimde gelmez. 3 Ara: Y10 (tekne rıhtıma çarpar)
+    + tekneli final aynı üretimde gelmez."""
     k, o, m, f = key.split("|")
     types = {o, m, f}
+    if m in {TYPES[x] for x in BOAT_MID_NO_BOAT_FINAL} and f in BOAT_TYPES:
+        return True
     return k == "K1" and "tekne" in types and "ofis" in types
 
 

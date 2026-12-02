@@ -662,7 +662,7 @@ class TestMarinaCleanup(_Quiet):
         b = es.EVENT_BEATS[es.MARINA_TORNADO]
         active2 = [k for k in b["slice_2"] if k not in off]
         active3 = [k for k in b["slice_3"] if k not in off]
-        self.assertEqual((active2, active3), (["Y2", "Y9", "Y8"], ["Z1", "Z8", "Z9"]))   # 1 Ara (3): Z6 pasif, Z9
+        self.assertEqual((active2, active3), (["Y9", "Y10", "Y8"], ["Z1", "Z8", "Z9"]))   # 1 Ara (3): Z6 pasif, Z9; 3 Ara: Y2 pasif, Y10
         for k in active2 + active3:
             text = b["slice_2" if k in active2 else "slice_3"][k]["text"]
             self.assertNotIn("slides", text)

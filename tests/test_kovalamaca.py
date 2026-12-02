@@ -265,7 +265,7 @@ class TestMarina(unittest.TestCase):
                          "the tornado hits the two-storey marina office and its upper floor collapses onto the quay")
         mids = [b for b in beats["slice_2"] if b not in off]
         finals = [b for b in beats["slice_3"] if b not in off]
-        self.assertEqual((mids, finals), (["Y2", "Y9", "Y8"], ["Z1", "Z8", "Z9"]))
+        self.assertEqual((mids, finals), (["Y9", "Y10", "Y8"], ["Z1", "Z8", "Z9"]))   # 3 Ara: Y2 pasif, Y10
         self.assertGreaterEqual(len(finals), 3)
         self.assertIn(("Y8", "Z9"), beats["excluded_pairs"])   # 1 Ara (4): Y8+Z6 engeli gibi
         self.assertTrue(es.missing_term_groups(beats["slice_3"]["Z9"]["terms"],

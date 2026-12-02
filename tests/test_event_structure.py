@@ -1439,6 +1439,8 @@ class TestTornadoStructure(unittest.TestCase):
             "Y7": "the tornado rips the roof off the café across the quay and hurls it away",
             # 1 Ara 2026: Y9 (⭐ Hit kopyası (hortum) F3 metni)
             "Y9": "the tornado crosses the quay and smashes the moored boats against each other",
+            # 3 Ara 2026 (madde 2): Y10 (Y2 pasif)
+            "Y10": "the tornado lifts a moored sailboat out of the water and smashes it down onto the quay",
             "Y8": "the tornado smashes into the quayside building and its front wall bursts outward",   # 17 Eki: Y4, Y6 çıktı
         }, {
             "Z1": "the tornado rips the whole roof off the harbor café and flings it across the quay",
@@ -1606,7 +1608,8 @@ class TestTornadoStructure(unittest.TestCase):
                 self.assertTrue(pairs, (e, spot))
                 for b2, b3 in pairs:
                     self.assertNotIn((b2, b3), es.EVENT_BEATS[e]["excluded_pairs"])
-                    for vehicle in self.VEHICLES:
+                    # 3 Ara 2026 (madde 2): marina Y2 pasif, havuzda araçlı öğe kalmadı (araç ekseni yok)
+                    for vehicle in (self.VEHICLES if es.uses_vehicle(e) else [None]):
                         spec, slices, prompt = self.build(e, b2, b3, spot, vehicle, people=3 + n % 4)
                         issues = es.final_prompt_issues(spec, slices, prompt, es.assemble_story(spec, slices))
                         if issues:
@@ -1620,7 +1623,8 @@ class TestTornadoStructure(unittest.TestCase):
         # 29 Eki (4): marina 27 × 4 (Y5+Z3 dışlandı)
         # 11 Kas (2): karaya vurma C2 C5 E4 E5 pasif, C7 C8 E8 yeni, 2 hariç çift: 3 x 14 x 4
         # 1 Ara 2026: marina Y1 Y3 Y7 Z2 Z3 Z4 pasif, Y9 Z8 yeni: 3 × 3 - (Y8, Z6) = 8 çift
-        self.assertEqual(n, 156 + 32 + 228)   # 1 Ara (3): Z6 pasif, Z9 aktif; 1 Ara (4): Y8+Z9 dışlı (Y8+Z6 gibi)   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
+        # 3 Ara 2026 (madde 2): marina Y2 pasif, Y10 yeni; araç ekseni yok: 8 çift × 1
+        self.assertEqual(n, 156 + 8 + 228)   # 1 Ara (3): Z6 pasif, Z9 aktif; 1 Ara (4): Y8+Z9 dışlı (Y8+Z6 gibi)   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
         self.assertLess(longest, es.MAX_PROMPT_CHARS)
 
     def test_excluded_spots(self):
@@ -1675,7 +1679,7 @@ class TestTornadoStructure(unittest.TestCase):
                 t = scene["trace"]
                 self.assertIsNone(t["view"])
                 self.assertIsNone(scene["ship"])
-                self.assertIn(t["vehicle"], self.VEHICLES)
+                self.assertIn(t["vehicle"], self.VEHICLES if es.uses_vehicle(e) else [None])   # 3 Ara: marina araçsız
                 self.assertIn(t["people_running"], (3, 4, 5, 6))
                 self.assertIn(f"|{t['spot'].lower()}##{t['beats']}|", scene["combo_key"])
                 self.assertIsNone(sk.view_of_combo(scene["combo_key"]))
@@ -1818,7 +1822,8 @@ class TestMarinaRedesign(unittest.TestCase):
         seen = set()
         for extra in range(0, 12):
             # 23 Eki: Z3 uzadı (hortum denetimi), sınırı iki taraftan denemek için Z4
-            n, rules = total_rules(es.MARINA_TORNADO, "High marina balcony", "Y2", "Z4", "SUV", extra)
+            # 3 Ara 2026 (madde 2): Y2 pasif, marina araçsız; Y8 ile
+            n, rules = total_rules(es.MARINA_TORNADO, "High marina balcony", "Y8", "Z4", None, extra)
             seen.add(n)
             with self.subTest(event="marina", words=n):
                 self.assertEqual("total_words" in rules, not 40 <= n <= 75)
