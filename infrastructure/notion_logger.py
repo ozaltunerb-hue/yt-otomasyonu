@@ -95,6 +95,32 @@ USED_COMBO_STATUSES = [STATUS_COMPLETED, STATUS_UPLOAD_FAILED, STATUS_TEST_DONE,
 RECENT_HISTORY_EXCLUDE_STATUSES = [STATUS_ERROR]
 
 
+_BODY_CHUNK = 1900   # 2 Ara (6): gövde paragrafı parçası, Notion'un saydığı UTF-16 birimiyle (emoji = 2)
+
+
+def _utf16_len(text: str) -> int:
+    return len(text.encode("utf-16-le")) // 2
+
+
+def _body_chunks(text: str, limit: int = _BODY_CHUNK) -> list[str]:
+    """2 Ara (6): gövde metnini Notion sınırının (2000) altında parçalara böler. Notion uzunluğu UTF-16 birimiyle
+    sayar; Python karakteriyle 2000'lik bölmede emoji/özel karakterli paragraf 2006 olup reddedilmişti. Parçalar
+    birleşince metin aynen geri gelir."""
+    text = text or ""
+    if not text:
+        return [""]
+    out, cur, n = [], [], 0
+    for ch in text:
+        w = 2 if ord(ch) > 0xFFFF else 1
+        if n + w > limit:
+            out.append("".join(cur))
+            cur, n = [], 0
+        cur.append(ch)
+        n += w
+    out.append("".join(cur))
+    return out
+
+
 def _rt(text: str) -> dict:
     return {"rich_text": [{"text": {"content": (text or "")[:_TEXT_LIMIT]}}]}
 
@@ -221,9 +247,9 @@ class NotionTracker:
         for title, text in sections:
             blocks.append({"object": "block", "type": "heading_3",
                            "heading_3": {"rich_text": [{"text": {"content": title[:200]}}]}})
-            for i in range(0, max(len(text or ""), 1), _TEXT_LIMIT):
+            for part in _body_chunks(text):   # 2 Ara (6): her parça 2000'in altında (UTF-16)
                 blocks.append({"object": "block", "type": "paragraph",
-                               "paragraph": {"rich_text": [{"text": {"content": (text or "")[i:i + _TEXT_LIMIT]}}]}})
+                               "paragraph": {"rich_text": [{"text": {"content": part}}]}})
         try:
             for i in range(0, len(blocks), 100):   # Notion istek başına en fazla 100 blok
                 _notion_request("PATCH", f"{NOTION_API_URL}/blocks/{self.page_id}/children",

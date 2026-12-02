@@ -45,6 +45,8 @@ MAX_WORDS = 190
 GEO_BLOCK = 2
 SKELETON_BLOCK = 5
 FG_BLOCK = 1
+# 2 Ara (6): açılış A ("ripping palms off the ground") Norveç limanıyla (G4, palmiye yok) birlikte seçilmez.
+GEO_OPENING_FORBIDDEN = {("G4", "A")}
 TYPES = {"B": "tekne", "Y9": "tekne", "Z4": "ofis", "Z9": "ofis"}
 TYPE_LABELS = {"tekne": "tekne çarpışması", "ofis": "marina ofisi"}
 # 22 Kasım üretimi (Notion 420d048d625e814bba76c1c41b4d0de9): K1, açılış B, Y1, Z4
@@ -149,6 +151,8 @@ def candidates(event: str, view, spot: str, env: str) -> list[tuple[str, str, st
     for b2, b3 in es.allowed_pairs(event, view, spot):
         for o in pa.openings(event, ox.allowed(event, env, b2, b3)):
             for k in CAMERA_POINTS:
+                if (env, o or "A") in GEO_OPENING_FORBIDDEN:
+                    continue
                 if not forbidden(skeleton_key(k, o, b2, b3)):
                     out.append((k, o, b2, b3))
     return out

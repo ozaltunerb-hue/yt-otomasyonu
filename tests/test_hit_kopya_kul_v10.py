@@ -33,6 +33,8 @@ K_TEXT = {
            "across the rooftops toward the erupting volcano"),
 }
 RAIL = {"K1": "the terrace railing", "K2": "the rooftop railing", "K3": "the roadside railing"}
+# 2 Ara (6): devam cümlesi; K1 hit metni aynen, K2/K3'te "on the terrace" yok
+FIXED = {"K1": "the camera stays fixed on the terrace", "K2": "the camera stays fixed", "K3": "the camera stays fixed"}
 S_TEXT = {"S1": "the far end of the wide main road",
           "S2": "the far side of the wide town square with a white church",
           "S3": "the far end of the wide riverside road with a stone bridge"}
@@ -50,6 +52,7 @@ def _expected(geo, k, s, f):
                        "from the first frame four villagers sprint toward the camera right below it, big in frame.")
             .replace(S_TEXT["S1"], S_TEXT[s]).replace(F_TEXT["F1"], F_TEXT[f]).replace(K_TEXT["K1"], K_TEXT[k])
             .replace("the terrace railing", RAIL[k])
+            .replace("the camera stays fixed on the terrace", FIXED[k])
             .replace("Bystanders wear civilian clothes, no hi-vis PPE; responders wear service uniforms.",
                      "Bystanders wear civilian clothes."))
 
@@ -69,7 +72,7 @@ class TestTexts(unittest.TestCase):
     def test_new_geos(self):
         self.assertEqual(hp.HIT_KOPYA_KUL_V10_HOUSES["V7"], "red clay-tiled Javanese houses")
         self.assertEqual(hp.HIT_KOPYA_KUL_V10_VEHICLES["V7"], "motorbikes and small vans")
-        self.assertEqual(hp.HIT_KOPYA_KUL_V10_HOUSES["V8"], "white adobe houses with a stone church")
+        self.assertEqual(hp.HIT_KOPYA_KUL_V10_HOUSES["V8"], "white adobe houses")   # 2 Ara (6)
         self.assertEqual(hp.HIT_KOPYA_KUL_V10_VEHICLES["V8"], "old pickups and small trucks")
         for g in ("V2", "V4", "V5", "V6"):
             self.assertEqual(hp.HIT_KOPYA_KUL_V10_HOUSES[g], hp.HIT_KOPYA_KUL_HOUSES[g])
@@ -89,15 +92,26 @@ class TestTexts(unittest.TestCase):
             n += 1
         self.assertEqual(n, 90)
 
-    def test_limits_and_single_overflow(self):
+    def test_limits_all_fit(self):
+        """2 Ara (6): K2/K3'te "on the terrace" çıkınca eski aşan V5 + K2|S2|F2 de sığar (228); 90 kombinasyon."""
         over = [(c, len(p.split())) for c, p in hp.hit_kopya_kul_v10_combos()
                 if len(p.split()) > 230 or len(p) > 1400]
-        self.assertEqual(over, [(("V5", "K2", "S2", "F2"), 231)])
-        self.assertFalse(hp.hit_kopya_kul_v10_fits("V5", "K2|S2|F2"))
+        self.assertEqual(over, [])
+        self.assertTrue(hp.hit_kopya_kul_v10_fits("V5", "K2|S2|F2"))
         fits = [len(p.split()) for (g, k, s, f), p in hp.hit_kopya_kul_v10_combos()
                 if hp.hit_kopya_kul_v10_fits(g, f"{k}|{s}|{f}")]
-        self.assertEqual(len(fits), 89)
+        self.assertEqual(len(fits), 90)
         self.assertEqual(max(fits), 230)
+
+    def test_church_and_terrace_counts(self):
+        """2 Ara (6): "church" en fazla 2 kez; K2/K3'te "terrace" hiç yok; K1 terası aynen."""
+        for (g, k, s, f), p in hp.hit_kopya_kul_v10_combos():
+            self.assertLessEqual(p.lower().count("church"), 2, (g, k, s, f))
+            if k == "K1":
+                self.assertIn("the camera stays fixed on the terrace, tilting", p)
+            else:
+                self.assertNotIn("terrace", p.lower(), (g, k, s, f))
+                self.assertIn("the camera stays fixed, tilting", p)
 
     def test_v9_config_unchanged(self):
         for g in hp.hit_kopya_kul_geos():

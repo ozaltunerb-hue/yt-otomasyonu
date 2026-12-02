@@ -7636,15 +7636,17 @@ HIT_KOPYA_KUL_SURUM_V10 = "v10"
 HIT_KOPYA_KUL_V10_CAMERA_HIT = ("Handheld footage shot by a person standing on a hillside terrace above the village, high "
                                 "vantage looking down over the village street toward the erupting volcano")
 HIT_KOPYA_KUL_V10_RAILING_HIT = "the terrace railing"
+# 2 Ara (6): devam cümlesi; K1 hit metni aynen, K2/K3'te "on the terrace" yok (kamera terasta değil)
+HIT_KOPYA_KUL_V10_FIXED_HIT = "the camera stays fixed on the terrace"
 HIT_KOPYA_KUL_V10_CAMERAS = {
     "K1": {"text": HIT_KOPYA_KUL_V10_CAMERA_HIT, "railing": HIT_KOPYA_KUL_V10_RAILING_HIT,
-           "desc": "hit noktası: köyün üstündeki yamaç terası"},
+           "fixed": HIT_KOPYA_KUL_V10_FIXED_HIT, "desc": "hit noktası: köyün üstündeki yamaç terası"},
     "K2": {"text": ("Handheld footage shot by a person standing on a rooftop at the entrance of the town, high vantage "
                     "looking up the main road toward the erupting volcano"),
-           "railing": "the rooftop railing", "desc": "kasaba girişinde çatı, ana yol boyunca volkana"},
+           "railing": "the rooftop railing", "fixed": "the camera stays fixed", "desc": "kasaba girişinde çatı, ana yol boyunca volkana"},
     "K3": {"text": ("Handheld footage shot by a person standing at a hillside road bend above the town, high vantage "
                     "looking across the rooftops toward the erupting volcano"),
-           "railing": "the roadside railing", "desc": "kasabanın üstünde yamaç yolu virajı, çatıların üstünden volkana"},
+           "railing": "the roadside railing", "fixed": "the camera stays fixed", "desc": "kasabanın üstünde yamaç yolu virajı, çatıların üstünden volkana"},
 }
 HIT_KOPYA_KUL_V10_LAYOUT_HIT = "the far end of the wide main road"
 HIT_KOPYA_KUL_V10_LAYOUTS = {
@@ -7666,7 +7668,7 @@ HIT_KOPYA_KUL_V10_STYLE_OLD = "Bystanders wear civilian clothes, no hi-vis PPE; 
 HIT_KOPYA_KUL_V10_STYLE_NEW = "Bystanders wear civilian clothes."
 HIT_KOPYA_KUL_V10_GEOS = ("V2", "V4", "V5", "V6", "V7", "V8")
 HIT_KOPYA_KUL_V10_HOUSES = {**{g: HIT_KOPYA_KUL_HOUSES[g] for g in ("V2", "V4", "V5", "V6")},
-                            "V7": "red clay-tiled Javanese houses", "V8": "white adobe houses with a stone church"}
+                            "V7": "red clay-tiled Javanese houses", "V8": "white adobe houses"}   # 2 Ara (6): "with a stone church" çıktı
 HIT_KOPYA_KUL_V10_VEHICLES = {**{g: HIT_KOPYA_KUL_VEHICLES[g] for g in ("V2", "V4", "V5", "V6")},
                               "V7": "motorbikes and small vans", "V8": "old pickups and small trucks"}
 HIT_KOPYA_KUL_GEO_BUTTONS_V10 = {**HIT_KOPYA_KUL_GEO_BUTTONS, "V7": "🇮🇩 Endonezya (Cava)", "V8": "🇪🇨 Ekvador"}
@@ -7718,6 +7720,7 @@ def hit_kopya_kul_v10_prompt(geo: str, camera: str, layout: str, final: str) -> 
                      (HIT_KOPYA_KUL_V10_FINAL_HIT, HIT_KOPYA_KUL_V10_FINALS[final]["text"]),
                      (HIT_KOPYA_KUL_V10_CAMERA_HIT, cam["text"]),
                      (HIT_KOPYA_KUL_V10_RAILING_HIT, cam["railing"]),
+                     (HIT_KOPYA_KUL_V10_FIXED_HIT, cam["fixed"]),
                      (HIT_KOPYA_KUL_V10_STYLE_OLD, HIT_KOPYA_KUL_V10_STYLE_NEW)):
         assert p.count(old) == 1, old
         p = p.replace(old, new)
@@ -7725,8 +7728,8 @@ def hit_kopya_kul_v10_prompt(geo: str, camera: str, layout: str, final: str) -> 
 
 
 def hit_kopya_kul_v10_fits(geo: str, sk: str) -> bool:
-    """230 kelime / 1400 karakter. Aşan tek kombinasyon V5 + K2|S2|F2 (231 kelime): metin kısaltılmadı (talimat),
-    kombinasyon seçilmez."""
+    """230 kelime / 1400 karakter. 2 Ara (6) sonrası 90 kombinasyonun hepsi sığar (eski aşan V5 + K2|S2|F2 artık 228);
+    koruma aşan olursa seçilmesin diye duruyor."""
     p = hit_kopya_kul_v10_prompt(geo, *sk.split("|"))
     return len(p.split()) <= HIT_KOPYA_KUL_MAX_WORDS and len(p) <= HIT_KOPYA_KUL_MAX_CHARS
 

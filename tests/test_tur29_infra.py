@@ -532,6 +532,18 @@ class TestNotion(unittest.TestCase):
         self.assertTrue(all(len(b["paragraph"]["rich_text"][0]["text"]["content"]) <= 2000 for b in children[1:]))
         self.assertEqual("".join(b["paragraph"]["rich_text"][0]["text"]["content"] for b in children[1:]), "x" * 4500)
 
+    def test_body_chunks_under_notion_limit_utf16(self):
+        """2 Ara (6): Notion uzunluğu UTF-16 birimiyle sayar; emojili 2006'lık paragraf reddediliyordu."""
+        text = ("🌋 " + "y" * 997) * 5
+        req = MagicMock(return_value={})
+        with patch.object(nl, "_notion_request", req):
+            nl.NotionTracker(page_id="pg").append_body([("Gövde", text)])
+        parts = [b["paragraph"]["rich_text"][0]["text"]["content"]
+                 for b in req.call_args.kwargs["json"]["children"][1:]]
+        self.assertTrue(all(len(p.encode("utf-16-le")) // 2 < 2000 for p in parts))
+        self.assertEqual("".join(parts), text)
+        self.assertEqual(nl._body_chunks(""), [""])
+
     def test_ensure_schema_adds_only_missing(self):
         req = MagicMock(side_effect=[{"properties": {"Durum": {}, "Mod": {}}}, {}])
         with patch.object(nl, "_notion_request", req):

@@ -77,8 +77,24 @@ class TestTexts(_Quiet):
     def test_skeleton_count(self):
         keys = {ma.skeleton_key(*c) for c in ma.candidates(M, None, SPOT, "G1")}
         self.assertEqual(len(keys), 37)   # 3 kamera × (A: 8 çift + B: 5 çift) − 2 yasak
-        for g in ma.GEOS:
+        for g in ("G2", "G3"):
             self.assertEqual(ma.candidates(M, None, SPOT, g), ma.candidates(M, None, SPOT, "G1"))
+        # 2 Ara (6): G4 Norveç + açılış A ("ripping palms") yok; G4'te yalnız B adayları (3 kamera × 5 çift − 1 yasak)
+        g4 = ma.candidates(M, None, SPOT, "G4")
+        self.assertEqual(g4, [c for c in ma.candidates(M, None, SPOT, "G1") if c[1] != "A"])
+        self.assertEqual(len(g4), 14)
+
+    def test_norway_never_opening_a(self):
+        """2 Ara (6): G4 + açılış A ilk seçimse açılış değişir; 40 tohumda Norveç promptunda ripping palms yok."""
+        rng = random.Random(5)
+        for trial in range(200):
+            k = rng.choice(list(ma.CAMERA_POINTS))
+            got, _ = ma.resolve(M, None, SPOT, "G4", k, "A", "Y2", "Z1", [], rng)
+            self.assertNotEqual(got[1], "A")
+        for s in range(1, 41):
+            p = ps.snapshot_event(M, s)["prompt"]
+            if SETTINGS["G4"] in p:
+                self.assertNotIn("ripping palms", p)
 
 
 class TestHistory(_Quiet):
