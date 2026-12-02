@@ -185,7 +185,7 @@ class TestFramesAndPairs(_Quiet):
         self.assertTrue({p for p in ft if p[0] == "T8"})
         ti = {p for v in es.structure_views(es.TIDAL) for s in sk.view_spots(es.TIDAL, v)
               for p in es.allowed_pairs(es.TIDAL, v, s)}
-        self.assertEqual(len({p[0] for p in ti}), 4)
+        self.assertEqual(len({p[0] for p in ti}), 3)   # 3 Ara 2026 (araç kuralı): T3 pasif
         for e, pairs in es.BUDGET_PAIRS_11KAS_3.items():
             for view in es.structure_views(e):
                 for spot in sk.view_spots(e, view):
@@ -249,7 +249,8 @@ class TestRound4(_Quiet):
                     allp |= set(ps_)
                     for m in {a for a, _ in ps_}:
                         self.assertGreaterEqual(len({d for a, d in ps_ if a == m}), 2, (e, s, m))
-            self.assertGreaterEqual(len({a for a, _ in allp}), 4, e)
+            # 3 Ara 2026 (araç kuralı): karaya vurur C4 pasif, 4-9s'te C1 C7 C8
+            self.assertGreaterEqual(len({a for a, _ in allp}), 3 if e == es.LANDFALL else 4, e)
             self.assertGreaterEqual(len({d for _, d in allp}), 4, e)
 
     def test_fit_guard_never_low_camera(self):
@@ -289,16 +290,17 @@ class TestTidalRound5(_Quiet):
                 allp |= set(ps_)
                 for m in {a for a, _ in ps_}:
                     self.assertGreaterEqual(len({d for a, d in ps_ if a == m}), 2, (s, m))
-        self.assertEqual(sorted({a for a, _ in allp}), ["T2", "T3", "T7", "T8"])
+        # 3 Ara 2026 (araç kuralı): T3 pasif; 3 x 4 = 12 çift
+        self.assertEqual(sorted({a for a, _ in allp}), ["T2", "T7", "T8"])
         self.assertEqual(sorted({d for _, d in allp}), ["W10", "W11", "W12", "W13"])
         self.assertEqual(sorted(d for a, d in allp if a == "T8"), ["W10", "W11", "W12", "W13"])
-        self.assertEqual(len(allp), 16)
+        self.assertEqual(len(allp), 12)
 
     def test_40_presses_no_short_cycle(self):
         """11 Kas (6): tekrar engeli 2 ile 40 basışta 16 çiftin hepsi görülür (önceki 3 ile 4 çiftlik döngü)."""
         import havuz_denetim as hd
         seq = [r["beats"] for r in hd.simulate(self.T, 40)]
-        self.assertEqual(len(set(seq)), 16)
+        self.assertEqual(len(set(seq)), 12)   # 3 Ara 2026 (araç kuralı): T3 pasif, 12 çiftin hepsi
 
     def test_people_round7(self):
         """11 Kas (7), Bahadır: I6 pasif (dalgaya doğru koşuyordu), I1 yeni metin."""

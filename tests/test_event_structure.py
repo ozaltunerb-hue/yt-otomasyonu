@@ -1008,7 +1008,8 @@ class TestTidal(unittest.TestCase):
         # 11 Kas (B3): W3, W4 pasif; W10-W12 (T8+W10 dışlı): 5 x 5 - 3 = 22 çift
         # 11 Kas (2) (0c): T5 pasif: 4 x 5 - 3 = 17 çift
         # 11 Kas (6): dışlama yok: 4 x 4 = 16 çift (11 Kas (5): 14)
-        self.assertEqual(n, 17 * 16 * 3)
+        # 3 Ara 2026 (araç kuralı): T3 pasif: 3 x 4 = 12 çift
+        self.assertEqual(n, 17 * 12 * 3)
         self.assertLess(longest, es.MAX_PROMPT_CHARS)
 
     def test_w6_never_on_seawall(self):
@@ -1317,7 +1318,8 @@ class TestLandslideStructure(unittest.TestCase):
         # 22 Eki: çamur 3 × 29 × 4 (H4+M6 bütçe); yol 2 × 24 × 4 (R2+S7, R2+S4, R2+S5); köy (31 + 31 + 21) × 3 (K5+L5
         # çıktı, K1+L5 ve K3+L6 eklendi). 22 Eki (2): yol 2 × 26 × 4 (R2 kısaldı, R2+S4 ve R2+S5 geri geldi)
         # 11 Kas (2): köy K2 K4 L3 L6 pasif: (13 + 13 + 7) x 3 (önceki 83 x 3)
-        self.assertEqual(n, 625 - 249 + 99)   # 31 Eki (3): 769; 6 Kas (2): sokak H3, yamaç R3 R6 pasif
+        # 3 Ara 2026 (araç kuralı): sokak H1 H5, yamaç R1 R5, köy K6 pasif: 241 (önceki 625 - 249 + 99 = 475)
+        self.assertEqual(n, 241)   # 31 Eki (3): 769; 6 Kas (2): sokak H3, yamaç R3 R6 pasif
         self.assertLess(longest, es.MAX_PROMPT_CHARS)
 
     def test_excluded_spots(self):
@@ -1624,7 +1626,8 @@ class TestTornadoStructure(unittest.TestCase):
         # 11 Kas (2): karaya vurma C2 C5 E4 E5 pasif, C7 C8 E8 yeni, 2 hariç çift: 3 x 14 x 4
         # 1 Ara 2026: marina Y1 Y3 Y7 Z2 Z3 Z4 pasif, Y9 Z8 yeni: 3 × 3 - (Y8, Z6) = 8 çift
         # 3 Ara 2026 (madde 2): marina Y2 pasif, Y10 yeni; araç ekseni yok: 8 çift × 1
-        self.assertEqual(n, 156 + 8 + 228)   # 1 Ara (3): Z6 pasif, Z9 aktif; 1 Ara (4): Y8+Z9 dışlı (Y8+Z6 gibi)   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
+        # 3 Ara 2026 (araç kuralı, madde 1): karaya vurur C4 pasif: 156 -> 108
+        self.assertEqual(n, 108 + 8 + 228)   # 1 Ara (3): Z6 pasif, Z9 aktif; 1 Ara (4): Y8+Z9 dışlı (Y8+Z6 gibi)   # 11 Kas (4): (C8, E7) dışlı, 13 çift   # 30 Eki (2): cadde (P5, Q3); 6 Kas: cadde P5 P7 pasif 19 çift; 6 Kas (2): marina Y5 Z7 pasif 18 çift
         self.assertLess(longest, es.MAX_PROMPT_CHARS)
 
     def test_excluded_spots(self):
@@ -2561,6 +2564,8 @@ class TestHelicopter(unittest.TestCase):
                 "slice_3": es.clean_slice(cap(es.beat_text(self.E, "slice_3", b3)))}
 
     def build(self, b2, b3, spot="Embankment above the village road", vehicle="SUV", people=5, **kw):
+        if not es.uses_vehicle(self.E):   # 3 Ara 2026 (araç kuralı): F6 pasif, helikopterde araçlı öğe kalmadı
+            vehicle = None
         spec = es.build_spec(self.E, None, spot, None, b2, b3, vehicle, people)
         sl = self.slices(b2, b3, vehicle, people, **kw)
         return spec, sl
@@ -2670,17 +2675,32 @@ class TestHelicopter(unittest.TestCase):
                 self.assertTrue(es.rain_words(t, True))
         # diğer yangın olaylarında "drench" hâlâ reddedilir (varsayılan davranış aynı)
         self.assertEqual(es.rain_words("A drenching cascade of water spills across the road."), ["drench"])
-        spec, sl = self.build("F6", "G1", vehicle="white van")
-        self.assertNotIn("fire_no_rain", self.codes(spec, sl))
-        rain = {**sl, "slice_3": es.clean_slice(sl["slice_3"].rstrip(".") + " in the heavy rain")}
-        self.assertIn("fire_no_rain", self.codes(spec, rain))
+        with self.old_vehicle_beats():   # 3 Ara: F6 pasif; kural testi eski araçlı öğeyle
+            spec, sl = self.build("F6", "G1", vehicle="white van")
+            self.assertNotIn("fire_no_rain", self.codes(spec, sl))
+            rain = {**sl, "slice_3": es.clean_slice(sl["slice_3"].rstrip(".") + " in the heavy rain")}
+            self.assertIn("fire_no_rain", self.codes(spec, rain))
         wf = es.build_spec(es.WILDFIRE, None, "Embankment above the village road", None, "K2", "L3", "SUV", 5)
         wsl = {"slice_1_rest": "Five people run from the flames.",
                "slice_2": "The SUV skids to a stop as flames leap across the road and lick its hood.",
                "slice_3": "The fire races across a garden, engulfing a trailer and a woodpile on the drenched lawn."}
         self.assertIn("fire_no_rain", {i["rule"] for i in es.slice_issues(wf, wsl)})
 
+    def old_vehicle_beats(self):
+        """3 Ara 2026 (araç kuralı): F3 ve F6 pasif, helikopterde araç ekseni yok. Kapı kuralı testleri eski araçlı
+        öğeleri geçici olarak aktif sayar (üretim davranışı değişmez)."""
+        from unittest.mock import patch
+        return patch.dict(es.DISABLED_BEATS, {self.E: es.DISABLED_BEATS[self.E] - {"F3", "F6"}})
+
+    def test_no_vehicle_axis_after_3ara(self):
+        self.assertFalse(es.uses_vehicle(self.E))
+        self.assertTrue({"F3", "F6"} <= es.disabled_beats(self.E))
+
     def test_vehicle_required_only_in_vehicle_beats(self):
+        with self.old_vehicle_beats():
+            self._vehicle_required_only_in_vehicle_beats()
+
+    def _vehicle_required_only_in_vehicle_beats(self):
         for b2 in ("F1", "F2", "F4", "F5"):
             spec, sl = self.build(b2, "G1", vehicle="pickup truck")
             with self.subTest(beat=b2):
@@ -2693,9 +2713,10 @@ class TestHelicopter(unittest.TestCase):
                 self.assertIn("beat_vehicle", self.codes(spec, no_vehicle))
 
     def test_no_lift(self):
-        spec, sl = self.build("F3", "G1")
-        lifted = {**sl, "slice_2": es.clean_slice(sl["slice_2"].rstrip(".") + ", lifted off its wheels")}
-        self.assertIn("fire_no_lift", self.codes(spec, lifted))
+        with self.old_vehicle_beats():   # 3 Ara: F3 pasif; kural testi eski araçlı öğeyle
+            spec, sl = self.build("F3", "G1")
+            lifted = {**sl, "slice_2": es.clean_slice(sl["slice_2"].rstrip(".") + ", lifted off its wheels")}
+            self.assertIn("fire_no_lift", self.codes(spec, lifted))
 
     def test_total_words_75(self):
         spec, sl = self.build("F2", "G2")
@@ -2717,18 +2738,19 @@ class TestHelicopter(unittest.TestCase):
         # 11 Kas (2): F3 G1 G5 pasif, G8 G9 yeni; (F2, G8) (F4, G8) (F4, G9) hariç. Balkon 3 x 4 - 2, set 5 x 5 - 6
         # 11 Kas (3): bütçe dışlaması (F6, G2) (F6, G8)
         # 11 Kas (4): bütçe dışlaması kalktı; (F2, G9) (F6, G3) dışlı ((F2, G6) uygulanmadı: F2'nin tek eşi kalırdı)
-        self.assertEqual(len(balcony), 3 * 4 - 2)
-        self.assertEqual(len(pairs("Embankment above the village road")), 25 - 6 - 2)
+        # 3 Ara 2026 (araç kuralı): F6 pasif; balkon 2 x 4 - 2 (F1, F4), set 4 x 5 - 7; araç ekseni yok
+        self.assertEqual(len(balcony), 2 * 4 - 2)
+        self.assertEqual(len(pairs("Embankment above the village road")), 13)
         n = 0
         for spot in self.SPOTS:
             for b2, b3 in pairs(spot):
-                for v in self.VEHICLES:
+                for v in (self.VEHICLES if es.uses_vehicle(self.E) else [None]):
                     spec, sl = self.build(b2, b3, spot=spot, vehicle=v, people=3 + n % 4)
                     issues = es.final_prompt_issues(spec, sl, es.assemble_prompt(spec, sl), es.assemble_story(spec, sl))
                     if issues:
                         self.fail(f"{spot}/{b2}+{b3}/{v}: {issues}")
                     n += 1
-        self.assertEqual(n, (10 + 17) * 4)   # 11 Kas (4)   # 11 Kas (2) (önceki 16 + 27; 30 Eki (2): G3 balkonda yok)
+        self.assertEqual(n, 6 + 13)   # 3 Ara (araç kuralı): araç ekseni yok. Önceki (10 + 17) * 4   # 11 Kas (4)   # 11 Kas (2) (önceki 16 + 27; 30 Eki (2): G3 balkonda yok)
         # 4-9s dışlaması helikopterden önceki olaylarda hiçbir şeyi değiştirmez (onların dışlamalarının hepsi 9-15s).
         # 10 Eki: volkanda da 4-9s kamera dışlaması var (TestVolcano)
         for e, b in es.EVENT_BEATS.items():

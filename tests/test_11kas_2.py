@@ -207,10 +207,13 @@ class TestBeats(_Quiet):
         self.assertFalse({"R4", "T2"} & es.disabled_beats(VB))
 
     def test_at_least_four_active_per_slice(self):
+        # 3 Ara 2026 (araç kuralı): karaya vurur C4, köy K6, dev dalga T3 pasif; bu olayların 4-9s'inde 3 kaldı
+        # (BEAT_BLOCK_FALLBACK_EVENTS'teler)
+        three = {(es.LANDFALL, "slice_2"), (es.VILLAGE, "slice_2"), (es.TIDAL, "slice_2")}
         for e in CHANGED:
             for slot in ("slice_2", "slice_3"):
                 with self.subTest(event=e, slot=slot):
-                    self.assertGreaterEqual(len(_active(e, slot)), 4)
+                    self.assertGreaterEqual(len(_active(e, slot)), 3 if (e, slot) in three else 4)
 
     def test_bombs_vehicle_middle_never_with_t2_t9(self):
         for spot in sk.view_spots(VB, None):

@@ -336,6 +336,11 @@ def choose(event: str, env: str | None, b2: str, b3: str, used: list, rng: rando
     used = list(OPENING_HISTORY_SEED.get(event, ())) + list(used or [])   # 1 Ara: marina 22 Kas tohumu
     # 31 Eki (3): A + koruma harfi: koruma en fazla %20, art arda gelmez; A tekrar edebilir (pa.guard_lru)
     g = pa.guards(event, "acilis")
+    # 3 Ara 2026: ortam yalnız koruma harfine izin veriyorsa (helikopter ortam C -> yalnız D) ve son üretim o harfse,
+    # koruma art arda gelmesin: aday yok döner, çağıran ortamı A'ya çeker (A ortamında A her zaman uyumlu)
+    last = [u for u in used if u not in (None, "", "-")][-1:]
+    if env not in (None, A) and g and set(cands) <= g and set(last) & set(cands):
+        return None, list(cands)
     guarded = pa.guard_lru(cands, used, 2, g)
     if guarded and event in OPENING_GUARD_BLOCK:   # 1 Ara: koruma harfi son N üretimde tekrar etmez
         recent = [u for u in used if u not in (None, "", "-")][-OPENING_GUARD_BLOCK[event]:]

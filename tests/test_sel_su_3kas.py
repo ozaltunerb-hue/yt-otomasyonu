@@ -154,11 +154,12 @@ class TestPassiveAndActive(_Quiet):
         self.assertEqual(es.DISABLED_BEATS[T], {"W2", "W6", "W8", "T6", "T4", "W9", "T1",   # 6 Kas (2): T1
                                                 "W3", "W4",   # 11 Kas (B3)
                                                 "T5",   # 11 Kas (2) (0c)
-                                                "W1", "W5"})   # 11 Kas (5)
+                                                "W1", "W5",   # 11 Kas (5)
+                                                "T3"})   # 3 Ara 2026 (araç kuralı)
         self.assertEqual(es.disabled_beats(T), es.DISABLED_BEATS[T])
         self.assertEqual(es.TRIAL_BEATS[T], {"W9"})
         self.assertIn("T4", es.EVENT_BEATS[T]["slice_2"])   # silinmedi
-        self.assertEqual(set(es.EVENT_BEATS[T]["slice_2"]) - es.DISABLED_BEATS[T], {"T2", "T3", "T7", "T8"})   # 11 Kas (2): T5 pasif
+        self.assertEqual(set(es.EVENT_BEATS[T]["slice_2"]) - es.DISABLED_BEATS[T], {"T2", "T7", "T8"})   # 11 Kas (2): T5 pasif; 3 Ara: T3 pasif
         self.assertEqual(set(es.EVENT_BEATS[T]["slice_3"]) - es.DISABLED_BEATS[T],
                          {"W10", "W11", "W12", "W13"})   # 11 Kas (B3): W3, W4 pasif; 11 Kas (5): W1, W5 pasif, W13
         for view in es.structure_views(T):

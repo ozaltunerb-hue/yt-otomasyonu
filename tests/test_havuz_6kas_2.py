@@ -83,7 +83,10 @@ class TestPools(_Quiet):
             for i in (0, 1):
                 # 11 Kas (3), Bahadır (5): dev dalga T8 bütçe dışlamasıyla (205) hiçbir finalle eşleşmiyor: 4-9s'te 3
                 # 1 Ara 2026 (büyük çeşitlilik): marina temizliği dilim başına 3 (BEAT_BLOCK_FALLBACK_EVENTS)
-                low = {(es.TIDAL, 0): 3, (es.MARINA_TORNADO, 0): 3, (es.MARINA_TORNADO, 1): 3}.get((event, i), 4)
+                # 3 Ara 2026 (araç kuralı): sokak H1 H5 pasif (H6 zaten seçilemiyor: 4-9s'te H2 H4), yamaç R1 R5 pasif
+                # (R2 R4)
+                low = {(es.TIDAL, 0): 3, (es.MARINA_TORNADO, 0): 3, (es.MARINA_TORNADO, 1): 3,
+                       (es.MUDSLIDE, 0): 2, (es.SLOPE, 0): 2}.get((event, i), 4)
                 self.assertGreaterEqual(len({p[i] for p in pairs}), low, (event, i))
 
     def test_meteor_active_slice2(self):

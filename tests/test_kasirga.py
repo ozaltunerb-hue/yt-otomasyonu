@@ -55,8 +55,8 @@ PEOPLE = {4: "Four people struggle along the sidewalk toward the camera, bent do
           5: "Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to "
              "railings, one knocked off his feet by a gust."}
 VEHICLES = ("pickup truck", "SUV", "small car")
+# 3 Ara 2026 (araç kuralı): O1 ("flips ... skidding") pasif, KASIRGA_PASIF O1_V3
 MIDS = {
-    "O1": "4-9s: A violent gust flips a parked {vehicle} onto its roof and sends it skidding across the wet road.",
     "O2": "4-9s: A shop awning rips loose and slams down onto a parked {vehicle}, smashing its windshield.",
     "O3": ("4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked {vehicle}, crushing "
            "its roof."),
@@ -95,6 +95,12 @@ PASIF = {
     "F2_V1": ("Right below the balcony, a tall palm tree snaps in half and crashes onto the parked cars, debris "
               "slamming into the balcony railing."),
     "VEHICLE_MIDS_V1": ("O1", "O2"),
+    "O1_V3": "A violent gust flips a parked {vehicle} onto its roof and sends it skidding across the wet road.",
+    "CONFIRM_DESC_V3": ("Kategori 5 kasırga rüzgârı ve sağanak yatay yağmur kıyı kasabasının caddesini döver: palmiyeler "
+                        "yatar, dallar, çatı sacları ve enkaz her yere uçar. İnsanlar rüzgâra karşı boğuşarak kameraya "
+                        "doğru ilerler, biri rüzgârla yere düşer; park halindeki araç devrilir, üstüne tente ve sac "
+                        "düşer ya da kökünden sökülen ağaç üstüne çöker; final caddenin karşısında. Huni yok, sel "
+                        "dalgası yok."),
     "CAMERA_V1": "heavy hand shake from the wind, rain streaking across the lens; no zoom, no cuts",
     "TAIL_V1": ("Handheld footage shot by a person standing on a high balcony across the street, eye level, normal "
                 "lens; heavy hand shake from the wind, rain streaking across the lens; no zoom, no cuts. No tornado "
@@ -148,7 +154,9 @@ FIXTURE_V3 = os.path.join(ROOT, "tests", "fixtures", "kasirga_v3_runs_40.json")
 # 🌀 Kasırga 40 tohum kaydı (🎲 Rastgele; prompt / hikâye / stil eki / combo / eksenler, caption hariç)
 KASIRGA_V1_SHA256 = "c96655d503dbad8716b754039b55ca1cf9f760c4dde22663edbc3c9fd16b21e6"   # 35411fc (v1, fixture)
 KASIRGA_V2_SHA256 = "c3ebc747253c64e6ad1e505016a154fc961796ffdaa2e7104f5135377a8a7840"   # 21 Kas (2) v2 (fixture)
-KASIRGA_SHA256 = "9e9b0103832b81e2b8afa1d0bc3c855c89981acd03800d156bad49c9665439db"      # 21 Kas (3) v3
+KASIRGA_SHA256 = "9e9b0103832b81e2b8afa1d0bc3c855c89981acd03800d156bad49c9665439db"      # 21 Kas (3) v3 (fixture)
+# 3 Ara 2026 (araç kuralı): O1 pasif, canlı 40 tohum
+KASIRGA_SHA256_3ARA = "e41085ae4b1d199636d8f68c89c4dc3e7cd57c44913e2acc2598d905c39bc891"
 # Diğer 19 olay (normal yol) + 12 mod + ❄️ Donduran fırtına, 40 tohum: değişiklikten ÖNCEKİ kodla (ed5a9ab) üretilen
 # kaydın SHA-256'sı
 OTHERS_SHA256 = "0f17e5f5bec700860e7bdff73111d8518d651936a1dd62e276dcbaa75f96f860"
@@ -245,7 +253,9 @@ def others_snapshot() -> dict:
                 out["modes"][name] = json.load(fh)
             continue
         out["modes"][name] = {str(s): mode_run(flags, ev, s, dom) for s in range(1, 41)}
-    return out
+    # 3 Ara 2026 (araç kuralı): bilerek değişen olay/modlar değişiklik öncesi kayıttan (tests/pre_3ara.py)
+    import pre_3ara
+    return pre_3ara.apply(out)
 
 
 def snapshot_hash(data: dict) -> str:
@@ -270,7 +280,7 @@ class TestTexts(_Quiet):
         self.assertEqual(KS["vehicles"], VEHICLES)
         self.assertEqual({k: f"{b}: {v}" for k, v in KS["mids"].items()}, MIDS)
         self.assertEqual({k: f"{c}: {v}" for k, v in KS["finals"].items()}, FINALS)
-        self.assertEqual(KS["vehicle_mids"], ("O1", "O2", "O3"))
+        self.assertEqual(KS["vehicle_mids"], ("O2", "O3"))   # 3 Ara: O1 pasif
         self.assertEqual(hp.kasirga_tail(), TAIL)
         self.assertEqual(KS["tail"], TAIL)
         self.assertIn(hp.kasirga_camera_text(), TAIL)
@@ -286,7 +296,12 @@ class TestTexts(_Quiet):
         self.assertEqual(hp.KASIRGA_NOTION_CATEGORY, "Kasırga")
         # sıra: açılış + insan + orta + final + stil eki
         self.assertEqual(hp.kasirga_prompt("G3", 5, "O2", "SUV", "F3"), expected("G3", 5, "SUV", "O2", "F3"))
-        self.assertEqual(hp.kasirga_prompt("G1", 4, "O1", "pickup truck", "F1"),
+        with self.assertRaises(es.StructureError):   # 3 Ara 2026 (araç kuralı): O1 pasif
+            hp.kasirga_prompt("G1", 4, "O1", "pickup truck", "F1")
+        self.assertEqual(hp.kasirga_prompt("G1", 4, "O2", "pickup truck", "F1").replace(
+                             "A shop awning rips loose and slams down onto a parked pickup truck, smashing its windshield.",
+                             "A violent gust flips a parked pickup truck onto its roof and sends it skidding across the "
+                             "wet road."),
                          "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Florida "
                          "beach town of low pastel houses, palm trees bent almost flat, one palm torn out by its roots "
                          "and hurled across the road, branches, roof sheets and debris flying everywhere in total "
@@ -336,7 +351,7 @@ class TestTexts(_Quiet):
                          ("CAMERA_V1", hp.kasirga_camera_text()), ("VEHICLE_MIDS_V1", KS["vehicle_mids"])):
             self.assertNotEqual(PASIF[old], new, old)
         # eski stil eki yeni Kie öncesi denetimden geçmez (heavy hand shake yasak, yeni zorunlular eksik)
-        p = hp.kasirga_prompt("G1", 4, "O1", "SUV", "F1").replace(TAIL, PASIF["TAIL_V1"])
+        p = hp.kasirga_prompt("G1", 4, "O2", "SUV", "F1").replace(TAIL, PASIF["TAIL_V1"])   # 3 Ara: O1 pasif
         issues = hp.kasirga_camera_issues(p, "G1")
         self.assertIn("bu kategoride olmayan ifade var: heavy hand shake", issues)
         self.assertIn('"stays fixed on the street" eksik', issues)
@@ -351,7 +366,7 @@ class TestTexts(_Quiet):
                 hp.kasirga_mid(m, None)
             with self.assertRaises(es.StructureError):
                 hp.kasirga_mid(m, "taxi")   # bu kategorinin havuzunda değil
-        for bad in ("O4", "P6", "C1"):
+        for bad in ("O1", "O4", "P6", "C1"):   # 3 Ara: O1 pasif
             with self.assertRaises(es.StructureError):
                 hp.kasirga_mid(bad, "SUV")
         for bad in ("F4", "Q3"):
@@ -390,8 +405,8 @@ class TestTexts(_Quiet):
             # her açılışta, eş anlamlı gerekmedi
             self.assertEqual(pg.event_fidelity_issues(EVENT, hp.kasirga_story(g, ppl, m, v, f)), [], key)
             self.assertEqual(pg.event_fidelity_issues(EVENT, p), [], key)
-        self.assertEqual(n, 6 * 2 * 3 * 3 * 3)
-        self.assertEqual(n, 324)
+        self.assertEqual(n, 6 * 2 * 3 * 2 * 3)   # 3 Ara 2026 (araç kuralı): O1 pasif (önceki 324)
+        self.assertEqual(n, 216)
         self.assertEqual(over, [])
         self.assertEqual(min(words)[0], 200)
         self.assertEqual(max(words)[0], 214)
@@ -511,7 +526,7 @@ class TestKasirgaScene(_Quiet):
             tb = d["structure"]["kasirga"]
             self.assertIn(tb["geo"], ("G4", "G5", "G6"))      # son 3 (G1, G2, G3) elenir
             self.assertEqual(tb["vehicle"], "small car")      # son 2 (pickup truck, SUV) elenir
-            self.assertIn(tb["mid"], ("O2", "O3"))            # son 1 (O1) elenir
+            self.assertIn(tb["mid"], ("O2", "O3"))            # son 1 (O1) elenir; 3 Ara: O1 zaten pasif
             self.assertIn(tb["final"], ("F1", "F2"))          # son 1 (F3) elenir
             axes = json.loads(d["axes_json"])
             self.assertEqual(axes["event"], EVENT)
@@ -533,7 +548,7 @@ class TestKasirgaScene(_Quiet):
             reset()
             tags = hp.kasirga_tags(hist)
             self.assertEqual(tags, ["O2+F2"])
-            self.assertIn(hp.kasirga_choose_mid(tags, random.Random(s)), ("O1", "O3"))
+            self.assertEqual(hp.kasirga_choose_mid(tags, random.Random(s)), "O3")   # 3 Ara: O1 pasif, O2 son 1
             self.assertIn(hp.kasirga_choose_final(tags, random.Random(s)), ("F1", "F3"))
         donma = [f"{hp.DONMA_DOMAIN}|none|{hp.DONMA_EVENT.lower()}|x##O1+F2|bystander_handheld"]
         self.assertEqual(hp.kasirga_tags(donma), [])   # donma kaydı bu kategoriyi etkilemez
@@ -627,7 +642,7 @@ class TestKasirgaScene(_Quiet):
             self.assertEqual(body.count("Eksenler (🌀 Kasırga)"), 1)
             self.assertIn(WARNING, body)
             self.assertIn("\n\n" + sc["prompt"], body)
-        self.assertEqual(seen, {"O1", "O2", "O3"})   # 15 Kas (5): O3 40 tohumda seçilebiliyor
+        self.assertEqual(seen, {"O2", "O3"})   # 15 Kas (5): O3 40 tohumda seçilebiliyor; 3 Ara: O1 pasif
 
     def test_notion_category_and_caption(self):
         """Notion üretim kaydında kategori "Eksenler" JSON'unda metin ("Kasırga"), donmadaki gibi; Paylaşımlar
@@ -775,9 +790,10 @@ class TestKasirgaPipelineAndBot(_Quiet):
         text = call.args[0]
         self.assertIn("Coğrafya: 🎲 Rastgele (son 3 coğrafya elenir)", text)
         for part in ("Kategori: 🌀 Kasırga", f"Olay: {EVENT_LABEL}", "Mod: 🌀 Kasırga", CAMERA_LINE, "✋ Onay",
-                     hp.KASIRGA_CONFIRM_DESC, "\n" + VERSION_LINE + "\n", "orta (O1-O3)"):
+                     hp.KASIRGA_CONFIRM_DESC, "\n" + VERSION_LINE + "\n", "orta (O2-O3)"):   # 3 Ara: O1 pasif
             self.assertIn(part, text)
         self.assertNotIn("O1-O2", text)   # 21 Kas (2): O3 15 Kas (5)'ten beri aktif
+        self.assertNotIn("O1-O3", text)
         self.assertNotIn("—", text)   # Türkçe içerik kuralı: em-dash yok
         self.assertEqual([b.text for r in call.kwargs["reply_markup"].inline_keyboard for b in r], ["✅ Üret", "❌ İptal"])
         self.assertEqual(call.kwargs["reply_markup"].inline_keyboard[0][0].callback_data, "uret:ksok:r")
@@ -932,7 +948,17 @@ class TestKasirgaV3Lock(_Quiet):
         with open(FIXTURE_V3, encoding="utf-8") as fh:
             v3 = json.load(fh)
         self.assertEqual(snapshot_hash(v3), KASIRGA_SHA256)
-        self.assertEqual(snapshot_hash(TestKasirgaV2Lock.live_runs()), KASIRGA_SHA256)
+        # 3 Ara 2026 (araç kuralı): O1 pasif, canlı hâl v3 fixture'dan ayrıldı (v3 fixture değişiklik öncesi kayıt)
+        self.assertEqual(snapshot_hash(TestKasirgaV2Lock.live_runs()), KASIRGA_SHA256_3ARA)
+
+    def test_live_3ara_differs_only_where_o1_was(self):
+        """3 Ara 2026: v3 fixture'da O1 seçilmeyen tohumlar da rastgele akış değiştiği için değişebilir; canlı hâlde O1
+        hiç yok, O2/O3 ve finaller v3 metinleriyle birebir."""
+        live = TestKasirgaV2Lock.live_runs()
+        for s, r in live.items():
+            self.assertNotIn("flips a parked", r["prompt"], s)
+            self.assertNotIn("O1+", r["axes"]["axes"]["beats"], s)
+            self.assertTrue(r["prompt"].endswith(" " + TAIL), s)
 
     def test_diff_only_tail_and_o2_same_selection(self):
         with open(FIXTURE_V2, encoding="utf-8") as fh:

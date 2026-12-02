@@ -224,7 +224,9 @@ def others_snapshot() -> dict:
                 out["modes"][name] = json.load(fh)
             continue
         out["modes"][name] = {str(s): mode_run(flags, ev, s) for s in range(1, 41)}
-    return out
+    # 3 Ara 2026 (araç kuralı): bilerek değişen olay/modlar değişiklik öncesi kayıttan (tests/pre_3ara.py)
+    import pre_3ara
+    return pre_3ara.apply(out)
 
 
 def snapshot_hash(data: dict) -> str:

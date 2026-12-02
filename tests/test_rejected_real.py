@@ -102,6 +102,15 @@ def rebuild(r):
 
 
 class TestRejectedReal(unittest.TestCase):
+    def setUp(self):
+        # 3 Ara 2026 (araç kuralı): helikopter F6 ve marina Y2 pasif olunca bu iki olayda araç ekseni kalktı. Kayıtlar eski
+        # araçlı havuzla yazıldı; kapı kuralı testi için o iki öğe geçici aktif sayılır (üretim davranışı değişmez)
+        from unittest.mock import patch
+        p = patch.dict(es.DISABLED_BEATS, {es.HELICOPTER: es.DISABLED_BEATS[es.HELICOPTER] - {"F6"},
+                                           es.MARINA_TORNADO: es.DISABLED_BEATS[es.MARINA_TORNADO] - {"Y2"}})
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_false_rejections_now_pass(self):
         data = load()["false_rejections"]
         self.assertGreaterEqual(len(data), 9)

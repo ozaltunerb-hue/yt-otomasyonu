@@ -141,7 +141,8 @@ class TestPoolCleanup(_Quiet):
         for event in self.PASSIVE:
             for slot in ("slice_2", "slice_3"):
                 # 1 Ara 2026 (büyük çeşitlilik): marina temizliği dilim başına 3 (BEAT_BLOCK_FALLBACK_EVENTS)
-                low = 3 if event == es.MARINA_TORNADO else 4
+                # 3 Ara 2026 (araç kuralı): dev dalga T3 pasif, 4-9s'te T2 T7 T8
+                low = 3 if event == es.MARINA_TORNADO or (event, slot) == (es.TIDAL, "slice_2") else 4
                 self.assertGreaterEqual(len(_active(event, slot)), low, (event, slot))
 
     def test_pyroclastic_fallback_only_on_dead_end(self):

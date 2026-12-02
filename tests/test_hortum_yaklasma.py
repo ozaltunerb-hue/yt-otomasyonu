@@ -59,6 +59,9 @@ PASIF = {
     "STIL_V1": OLD_SETTING,
     "O1_V1": "The tornado shoves the {vehicle} sideways across the street and slams it into the far curb.",
     "O3_V1": "The tornado rips the moored sailboats out of the water and flings them onto the quay.",
+    # 3 Ara 2026 (araç kuralı): 15 Kas O1 ("spins it through the air") pasif
+    "O1_V2": "The tornado lifts the {vehicle} off the street, spins it through the air and smashes it down onto the "
+             "quay.",
     "F1_V1": "Right across from the window, the tornado tears the roof off a colorful house, the pieces flying past the "
              "camera.",
     "F2_V1": "Right across from the window, the tornado rips the whole front wall off a colorful house, furniture "
@@ -68,8 +71,8 @@ OPENING = ("The tornado makes landfall from the sea at {place}, crosses the seaf
            "its side, then heads up the street toward the camera.")
 PEOPLE = {3: "Three people run away from the tornado.", 5: "Five people run away from the tornado."}
 VEHICLES = ("pickup truck", "delivery van", "SUV")
+# 3 Ara 2026 (araç kuralı): O1 pasif (HORTUM_PASIF O1_V2); aktif yalnız O2
 MIDS = {
-    "O1": "The tornado lifts the {vehicle} off the street, spins it through the air and smashes it down onto the quay.",
     "O2": "The tornado lifts the {vehicle} off the quay and hurls it, in one piece, into the harbor water.",
 }
 FINALS = {
@@ -92,6 +95,9 @@ O2_WARNING = "⚠️ Araç savurma ortası (O2): videoda aracın tek parça kal�
 # 15 Kas (2): yeni O1 de aracı havaya kaldırıyor; uyarı O1 ve O2'de (sadece Onay satırı, prompt metni aynı)
 WARNING = "⚠️ Araç ortası: videoda aracın tek parça kalıp kalmadığını kontrol et."
 VEHICLE_WORDS = ("pickup", "truck", "van", "SUV", "car", "vehicle", "{")
+# 3 Ara 2026 (araç kuralı): O1 pasif sonrası 40 tohum prompt özeti ve en uzun kombinasyon (kelime, karakter)
+HORTUM_40_SHA256_3ARA = "d4475419559609d8f5419c1aaff05d72d52ec4961c0d1ee52fe0634f2e63777e"
+LONGEST_3ARA = (191, 1127)   # G1 + pickup truck + O2 + F2
 TURKEY = ("Turkish", "Turkey", "Türk", "Istanbul", "İstanbul", "Izmir", "Bodrum")
 
 
@@ -150,7 +156,7 @@ class TestTexts(_Quiet):
         self.assertEqual(HT["vehicles"], VEHICLES)
         self.assertEqual(HT["mids"], MIDS)
         self.assertEqual(HT["finals"], FINALS)
-        self.assertEqual(HT["vehicle_mids"], ("O1", "O2"))
+        self.assertEqual(HT["vehicle_mids"], ("O2",))   # 3 Ara: O1 pasif
         for g in PLACES:
             self.assertEqual(hp.hortum_tail(g), tail(g))
             self.assertEqual(HT["geos"][g]["scene"], SCENES[g])
@@ -162,7 +168,7 @@ class TestTexts(_Quiet):
         self.assertEqual(hp.HORTUM_PASIF, PASIF)
         self.assertEqual(hp.HORTUM_O2_WARNING, O2_WARNING)   # pasif, kullanılmıyor
         self.assertEqual(hp.HORTUM_VEHICLE_WARNING, WARNING)
-        self.assertEqual(hp.HORTUM_WARNING_MIDS, ("O1", "O2"))
+        self.assertEqual(hp.HORTUM_WARNING_MIDS, ("O2",))   # 3 Ara: O1 pasif
         self.assertEqual(hp.HORTUM_GEO_SEED, ("G3",))
         self.assertEqual((hp.HORTUM_GEO_BLOCK, hp.HORTUM_VEHICLE_BLOCK, hp.HORTUM_MID_BLOCK, hp.HORTUM_FINAL_BLOCK),
                          (3, 2, 1, 1))
@@ -173,7 +179,8 @@ class TestTexts(_Quiet):
 
     def test_passive_not_active(self):
         """15 Kas: eski sabit sahne STIL_V1, eski O1 ve O3 sadece pasif kayıtta; aktif havuzda / stil ekinde yok."""
-        self.assertEqual(list(HT["mids"]), ["O1", "O2"])
+        self.assertEqual(list(HT["mids"]), ["O2"])   # 3 Ara: O1 pasif
+        self.assertNotIn(PASIF["O1_V2"], HT["mids"].values())
         self.assertNotIn("O3", HT["mids"])
         self.assertNotIn(PASIF["O1_V1"], HT["mids"].values())
         self.assertNotIn(PASIF["O3_V1"], HT["mids"].values())
@@ -188,19 +195,19 @@ class TestTexts(_Quiet):
             hp.hortum_mid("O3", "SUV")
 
     def test_vehicle_fill(self):
-        """{vehicle} O1/O2'de doğru dolu; iki ortada da araç var."""
+        """{vehicle} O2'de doğru dolu (3 Ara: O1 pasif)."""
         self.assertEqual(HT["vehicle_mids"], tuple(HT["mids"]))
         for v in VEHICLES:
-            for m in ("O1", "O2"):
+            for m in ("O2",):
                 self.assertEqual(hp.hortum_mid(m, v), MIDS[m].format(vehicle=v))
                 self.assertIn(f"the {v} ", hp.hortum_mid(m, v))
                 self.assertNotIn("{", hp.hortum_mid(m, v))
-        for m in ("O1", "O2"):
+        for m in ("O2",):
             with self.assertRaises(es.StructureError):
                 hp.hortum_mid(m, None)
             with self.assertRaises(es.StructureError):
                 hp.hortum_mid(m, "white van")   # bu modun havuzunda değil
-        for bad in ("O3", "O4", "C1", "H1"):
+        for bad in ("O1", "O3", "O4", "C1", "H1"):   # 3 Ara: O1 pasif
             with self.assertRaises(es.StructureError):
                 hp.hortum_mid(bad, "SUV")
         for bad in ("F4", "E1", "J1"):
@@ -236,8 +243,9 @@ class TestTexts(_Quiet):
             mid_part = p.split(" 4-9s: ")[1].split(" 9-15s: ")[0]
             self.assertIn(f"the {v} ", mid_part)
             self.assertEqual(sum(f"the {x} " in mid_part for x in VEHICLES), 1, key)
-        self.assertEqual(n, 6 * 2 * 3 * 2 * 3)   # 216 (coğrafya × kişi × araç × orta × final)
-        self.assertEqual(longest[:2], (193, 1139))   # G1 + pickup truck + O1 + F2
+        # 3 Ara 2026 (araç kuralı): O1 pasif, orta yalnız O2: 108. Önceki 216, en uzun 193/1139 (G1 + pickup truck + O1 + F2)
+        self.assertEqual(n, 6 * 2 * 3 * 1 * 3)
+        self.assertEqual(longest[:2], LONGEST_3ARA)
         self.assertEqual(over, [], f"en uzun: {longest}")
         self.assertLessEqual(longest[:2], (230, 1400))
 
@@ -291,7 +299,7 @@ class TestHortumMode(_Quiet):
         self.assertEqual(sum(x in prompt for x in SCENES.values()), 1)
         self.assertNotIn(OLD_SETTING, prompt)
         self.assertNotIn("colorful", prompt)
-        self.assertIn(tb["mid"], ("O1", "O2"))   # O3 hiç seçilmez
+        self.assertIn(tb["mid"], ("O2",))   # O3 hiç seçilmez; 3 Ara: O1 pasif
         self.assertIn(f"the {tb['vehicle']} ", prompt)   # her üretimde araç var
         self.assertLessEqual(len(prompt.split()), 230)
         self.assertLessEqual(len(prompt), 1400)
@@ -324,10 +332,10 @@ class TestHortumMode(_Quiet):
                 mids.add(r["mid"])
                 finals.add(r["final"])
                 geos.add(r["geo"])
-            for key in ("mid", "final"):
+            for key in ("final",):   # 3 Ara: orta tek (O2), tekrar önleme yalnız finalde
                 vals = [r[key] for r in runs]
                 self.assertTrue(all(a != b for a, b in zip(vals, vals[1:])), (seed, key, vals))
-        self.assertEqual(mids, {"O1", "O2"})
+        self.assertEqual(mids, {"O2"})   # 3 Ara: O1 pasif
         self.assertEqual(finals, {"F1", "F2", "F3"})
         self.assertEqual(geos, set(PLACES) - {"G3"})   # G3 tohum: ilk 3 üretimde gelmez
         self.assertIsNone(es.HIT_OVERRIDE.get())
@@ -342,7 +350,7 @@ class TestHortumMode(_Quiet):
             geos = ["G3"] + [r["geo"] for r in runs]   # G3 tohum
             for i in range(1, len(geos)):
                 self.assertNotIn(geos[i], geos[max(0, i - 3):i], (seed, geos))
-            for key in ("mid", "final"):
+            for key in ("final",):   # 3 Ara: orta tek (O2), tekrar önleme yalnız finalde
                 vals = [r[key] for r in runs]
                 for i in range(1, len(vals)):
                     self.assertNotEqual(vals[i], vals[i - 1], (seed, key, vals))
@@ -358,11 +366,10 @@ class TestHortumMode(_Quiet):
             return f"{DOMAIN}|none|{LF.lower()}|beachfront promenade##{tag}|bystander_handheld"
         reset()
         hist = [combo("O1+F1"), combo("C1+E1"), combo("O3+F2")]
-        for s in range(30):   # 15 Kas: geçmişteki eski O3 kaydı hata vermez (aktif havuzda yok, iki orta da serbest)
-            self.assertIn(hp.hortum_choose_mid(hist, random.Random(s)), ("O1", "O2"))
+        for s in range(30):   # 15 Kas: geçmişteki eski O3 kaydı hata vermez. 3 Ara: O1 pasif, orta yalnız O2
+            self.assertEqual(hp.hortum_choose_mid(hist, random.Random(s)), "O2")
             self.assertIn(hp.hortum_choose_final(hist, random.Random(s)), ("F1", "F3"))   # son 1: F2 elenir
-        self.assertEqual({hp.hortum_choose_mid(hist, random.Random(s)) for s in range(30)}, {"O1", "O2"})
-        hist2 = [combo("O2+F1"), combo("O1+F3")]   # eski O1 kaydı: O1 son 1 olarak elenir
+        hist2 = [combo("O1+F1"), combo("O2+F3")]   # son kayıt O2: tek orta olduğu için yine O2 (derinlik 0)
         for s in range(30):
             self.assertEqual(hp.hortum_choose_mid(hist2, random.Random(s)), "O2")
         recs = [{"eksenler": json.dumps({"event": LF, "axes": {"mod": "hortum_yaklasma", "cografya": g, "arac": v}})}
@@ -427,7 +434,7 @@ class TestHortumMode(_Quiet):
         self.assertTrue(hp.hortum_camera_issues(p0 + " Until the last frame, it rages.", tb["geo"]))
         for bad in ({"geo": "G7"}, {"geo": "L1"}, {"mid": "C1"}, {"final": "E1"}, {"people": 4}, {"mid": "O4"},
                     {"mid": "O3"},
-                    {"final": "F4"}, {"mid": "O1", "vehicle": None}):
+                    {"final": "F4"}, {"mid": "O2", "vehicle": None}, {"mid": "O1"}):   # 3 Ara: O1 pasif
             self.assertTrue(cp.submit_issues({**st, "hortum_yaklasma": {**tb, **bad}}, info), bad)
         self.assertTrue(cp.submit_issues(st, {**info, "style_suffix": "x"}))
         story = asyncio.run(cp.rewrite_structured(st, "test", AsyncMock(side_effect=AssertionError("GPT"))))
@@ -452,7 +459,7 @@ class TestHortumMode(_Quiet):
         self.assertEqual(lines[6], "Kamera: sabit (hafifçe eğilir, açık üst kat penceresi)")
         self.assertEqual(lines[7], f"Kelime: {len(sc['prompt'].split())} (en fazla 230) · karakter: "
                                    f"{len(sc['prompt'])} (en fazla 1400)")
-        self.assertIn(tb["mid"], ("O1", "O2"))
+        self.assertIn(tb["mid"], ("O2",))   # 3 Ara: O1 pasif
         self.assertEqual(lines[8], WARNING)   # 15 Kas (2): O1 ve O2'de
         self.assertEqual(len(lines), 9)
         self.assertNotIn(O2_WARNING, tb["lines"])
@@ -481,9 +488,9 @@ class TestHortumMode(_Quiet):
         seen = set()
         for seed in range(1, 40):
             seen.add(self._approval(build(seed)))
-            if seen == {"O1", "O2"}:
+            if seen == {"O2"}:
                 break
-        self.assertEqual(seen, {"O1", "O2"})
+        self.assertEqual(seen, {"O2"})   # 3 Ara: O1 pasif
 
     def test_warning_o1_o2_prompt_unchanged(self):
         """15 Kas (2): uyarı O1 ve O2'de; 40 tohumun prompt metni uyarı değişikliğinden önceki haliyle birebir."""
@@ -496,9 +503,9 @@ class TestHortumMode(_Quiet):
             self.assertTrue(tb["lines"].endswith("\n" + WARNING), (seed, tb["mid"]))
             self.assertNotIn(WARNING, d["scenes"][0]["prompt"])
             seen.add(tb["mid"])
-        self.assertEqual(seen, {"O1", "O2"})
-        self.assertEqual(hashlib.sha256("\n".join(prompts).encode()).hexdigest(),
-                         "dd4c4d78a0614c5b668d6a7214bcb6fd3ad3d76b38d3c2c55efdfec04c5e95ec")
+        self.assertEqual(seen, {"O2"})   # 3 Ara: O1 pasif
+        # 3 Ara 2026 (araç kuralı): O1 pasif, 40 tohum yeni hâl (önceki dd4c4d78a0614c5b...)
+        self.assertEqual(hashlib.sha256("\n".join(prompts).encode()).hexdigest(), HORTUM_40_SHA256_3ARA)
 
     def test_40_seeds_never_o3_and_vehicle_always(self):
         for seed in range(1, 41):

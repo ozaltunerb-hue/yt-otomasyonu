@@ -120,7 +120,8 @@ class TestFallbackEveryCombination(unittest.TestCase):
                              "en_uzun_prompt": longest}
             n_total += n
         # 4 Kas (A2/A6): selde 12 çift daha dışlı (35 -> 23), Özgürlük Anıtı eklendi: ~21100
-        self.assertGreater(n_total, 20000)   # 17 Eki: temizlik turu ve yedeği sığmayan çiftler hariç (16 Eki: > 30000)
+        # 3 Ara 2026: marina araçsız (madde 2) ve araç kuralı pasifleri (madde 1): 18876
+        self.assertGreater(n_total, 18000)   # 17 Eki: temizlik turu ve yedeği sığmayan çiftler hariç (16 Eki: > 30000)
         sys.stderr.write("\n🧩 YEDEK KOMBİNASYONLARI: " + json.dumps(report, ensure_ascii=False) + "\n")
 
     def test_every_people_sentence_passes_slice_one_rules(self):

@@ -46,6 +46,10 @@ BAD_3 = "Everything is lifted effortlessly as the roar of devastation spreads fu
 PASSIVE_11KAS_2 = {es.WILDFIRE: {"K1", "K5", "L3"}, es.HELICOPTER: {"F3", "G1", "G5"},
                  es.LANDFALL: {"C2", "C5", "E4", "E5"}, es.VOLCANIC_BOMBS: {"R3", "T7"},
                  es.VILLAGE: {"K2", "K4", "L3", "L6"}}
+# 3 Ara 2026, Bahadır (zayıf beat ve araç temizliği, madde 1): araç kuralıyla kilitli olaylarda da pasif (talimat:
+# kilit yalnız ⭐ Hit kopyası (ani sel) ve menüde olmayan olaylar)
+PASSIVE_3ARA = {es.WILDFIRE: set(), es.HELICOPTER: {"F6"}, es.LANDFALL: {"C4"}, es.VOLCANIC_BOMBS: set(),
+                es.VILLAGE: {"K6"}}
 
 
 class _Quiet(unittest.TestCase):
@@ -99,7 +103,8 @@ class TestLockedSnapshot(_Quiet):
         bombalar T5 pasif (TestLockPassiveException)."""
         for e in LOCKED:
             self.assertEqual(es.DISABLED_BEATS.get(e, set()),
-                             es.LOCKED_PASSIVE_EXCEPTION.get(e, set()) | PASSIVE_11KAS_2[e])   # 11 Kas (2)
+                             es.LOCKED_PASSIVE_EXCEPTION.get(e, set()) | PASSIVE_11KAS_2[e]   # 11 Kas (2)
+                             | PASSIVE_3ARA[e])   # 3 Ara (araç kuralı)
             self.assertNotIn(e, es.TRIAL_BEATS)
             self.assertIn(e, es.PEOPLE_AXIS_EVENTS)   # 11 Kas (2) (7): birebir insan ekseni
             self.assertIn(e, es.PEOPLE_ONLY_VERBATIM_EVENTS)
@@ -214,14 +219,16 @@ class TestWeakPassive(_Quiet):
                                                         "D9"}, es.TIDAL: {"W2", "W6", "W8", "T6", "T4", "W9", "T1",
                                                                           "W3", "W4",   # 11 Kas (B3)
                                                                           "T5",   # 11 Kas (2) (0c)
-                                                                          "W1", "W5"},   # 11 Kas (5)
+                                                                          "W1", "W5",   # 11 Kas (5)
+                                                                          "T3"},   # 3 Ara (araç kuralı)
                                              es.FACADE_FIRE: {"N4", "M6"},
-                                             es.HELICOPTER: {"G7"} | PASSIVE_11KAS_2[es.HELICOPTER],   # kilit istisnası
+                                             es.HELICOPTER: {"G7"} | PASSIVE_11KAS_2[es.HELICOPTER]   # kilit istisnası
+                                             | PASSIVE_3ARA[es.HELICOPTER],
                                              es.VOLCANIC_BOMBS: {"T5"} | PASSIVE_11KAS_2[es.VOLCANIC_BOMBS],
                                              # 11 Kas (2): kilitli olaylar bilerek değişti
                                              es.WILDFIRE: PASSIVE_11KAS_2[es.WILDFIRE],
-                                             es.LANDFALL: PASSIVE_11KAS_2[es.LANDFALL],
-                                             es.VILLAGE: PASSIVE_11KAS_2[es.VILLAGE],
+                                             es.LANDFALL: PASSIVE_11KAS_2[es.LANDFALL] | PASSIVE_3ARA[es.LANDFALL],
+                                             es.VILLAGE: PASSIVE_11KAS_2[es.VILLAGE] | PASSIVE_3ARA[es.VILLAGE],
                                              es.LIBERTY: {"B4", "B6"},   # 4 Kas (4): 4-9s'te araç yok
                                              # 6 Kas: havuz temizliği (tests/test_kilit_6kas.py)
                                              es.FIRE_TORNADO: {"T5", "T6", "U6", "U10", "T1"},   # 11 Kas (2): T1
@@ -230,8 +237,10 @@ class TestWeakPassive(_Quiet):
                                              es.PYROCLASTIC: {"Q2", "P6", "Q6", "P1", "P3", "P5"},   # 11 Kas (A4)
                                              # 1 Ara 2026 (büyük çeşitlilik): + Y1 Y3 Y7 Z2 Z3 Z4
                                              es.MARINA_TORNADO: {"Y5", "Z7", "Y1", "Y3", "Y7", "Z2", "Z3", "Z4",
-                                                                    "Z6"},   # 1 Ara (3): Z6 pasif
-                                             es.METEOR: {"W2"}, es.MUDSLIDE: {"H3"}, es.SLOPE: {"R3", "R6"}})
+                                                                    "Z6", "Y2"},   # 1 Ara (3): Z6 pasif; 3 Ara: Y2
+                                             # 3 Ara 2026 (araç kuralı): sokak H1 H5, yamaç R1 R5 (+ eşsiz kalan S7)
+                                             es.METEOR: {"W2"}, es.MUDSLIDE: {"H3", "H1", "H5"},
+                                             es.SLOPE: {"R3", "R6", "R1", "R5", "S7"}})
         self.assertEqual(es.TRIAL_BEATS, {es.FLOOD: {"D10", "V9", "V10", "V11", "V12", "D12", "D13", "D14", "D15",
                                                      "D16", "D17", "D18"},
                                           es.TIDAL: {"W9"}, es.FACADE_FIRE: {"N7", "M12"},
@@ -599,10 +608,11 @@ class TestLockPassiveException(_Quiet):
     def test_exception_exact(self):
         self.assertEqual(es.LOCKED_PASSIVE_EXCEPTION, {es.HELICOPTER: {"G7"}, es.VOLCANIC_BOMBS: {"T5"}})
         # 11 Kas (2): kilitli olaylarda Bahadır onaylı yeni pasifler (PASSIVE_11KAS_2); 3 Kas istisnası aynen
-        self.assertEqual(es.DISABLED_BEATS[es.HELICOPTER], {"G7"} | PASSIVE_11KAS_2[es.HELICOPTER])
+        self.assertEqual(es.DISABLED_BEATS[es.HELICOPTER], {"G7"} | PASSIVE_11KAS_2[es.HELICOPTER]
+                         | PASSIVE_3ARA[es.HELICOPTER])   # 3 Ara (araç kuralı)
         self.assertEqual(es.DISABLED_BEATS[es.VOLCANIC_BOMBS], {"T5"} | PASSIVE_11KAS_2[es.VOLCANIC_BOMBS])
         for e in (es.WILDFIRE, es.LANDFALL, es.VILLAGE):
-            self.assertEqual(es.DISABLED_BEATS[e], PASSIVE_11KAS_2[e])
+            self.assertEqual(es.DISABLED_BEATS[e], PASSIVE_11KAS_2[e] | PASSIVE_3ARA[e])
 
     def test_kept_in_pool(self):
         """Silinmedi: metin havuzda aynen duruyor."""

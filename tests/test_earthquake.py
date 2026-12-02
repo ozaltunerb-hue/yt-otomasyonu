@@ -519,7 +519,8 @@ class TestEarthquake(unittest.TestCase):
                                                               es.FACADE_FIRE, es.LIBERTY, es.PYROCLASTIC, es.TIDAL, es.MUDSLIDE,
                                                               es.VILLAGE, es.HELICOPTER,
                                                               es.FIRE_TORNADO,
-                                                              es.MARINA_TORNADO))   # 1 Ara 2026: marina 3 + 3   # 11 Kas (3): bütçe dışlaması   # 18 Eki (2): cephe yangını; 4 Kas (4): Özgürlük Anıtı; 11 Kas (2): köy, helikopter
+                                                              es.MARINA_TORNADO,
+                                                              es.SLOPE))   # 3 Ara 2026 (araç kuralı): yamaç R1 R5 pasif   # 1 Ara 2026: marina 3 + 3   # 11 Kas (3): bütçe dışlaması   # 18 Eki (2): cephe yangını; 4 Kas (4): Özgürlük Anıtı; 11 Kas (2): köy, helikopter
 
         def worst(e, spot, k):
             b, ps = es.EVENT_BEATS[e], es.allowed_pairs(e, None, spot)

@@ -197,7 +197,8 @@ class TestTidal(_Quiet):
         # 11 Kas (2) (0c), Bahadır: T5 PASİF (11 Kas'ta 13 Eki 247K adayı olduğu için bırakılmıştı); 4-9s'te 4 aktif
         self.assertIn("T5", es.DISABLED_BEATS[TI])
         self.assertIn("T5", es.EVENT_BEATS[TI]["slice_2"])   # silinmedi
-        self.assertEqual(sorted(_active(TI, "slice_2")), ["T2", "T3", "T7", "T8"])
+        # 3 Ara 2026 (araç kuralı): T3 ("shoved along") pasif; 4-9s'te 3 aktif
+        self.assertEqual(sorted(_active(TI, "slice_2")), ["T2", "T7", "T8"])
 
     def test_people_lines(self):
         pool = es.FALLBACK_PEOPLE[TI]

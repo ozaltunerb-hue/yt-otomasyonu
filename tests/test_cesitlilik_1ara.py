@@ -143,7 +143,9 @@ DZ_FINALS = {"F1": "the wave smashes the front wall of a seafront house and pour
              "F3": "a fishing boat is carried into the street and slams into the parked cars."}
 DZ_LIGHTS = {"L1": "Overcast light.", "L2": "Midday sun.", "L3": "Late afternoon golden light.", "L4": "Rain squall."}
 DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_runs_40.json")
-DZ_V2_SHA256 = "38c0a00af5d63c00f986b4436d74889dfcff344fa3db682612c0c81108b0fb7a"   # 40 tohum (🎲 Rastgele), v2
+# 3 Ara 2026 (araç kuralı): dev dalga T3 pasif, normal sahnenin rastgele akışı değişti; dalga24 v2 metinleri aynı, 40
+# tohumun 15'inde seçim farklı. Fixture yeniden yazıldı (önceki 38c0a00af5d63c00f986b4436d74889dfcff344fa3db682612c0c81108b0fb7a)
+DZ_V2_SHA256 = "290b072f7f5ab32afd8d74635c885dd23ac5e695d00949dbb5dfdad60028624f"   # 40 tohum (🎲 Rastgele), v2
 
 
 class TestDalga24V2(_DiversityChecks, _Quiet):

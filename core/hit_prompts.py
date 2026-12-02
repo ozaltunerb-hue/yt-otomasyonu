@@ -2080,9 +2080,8 @@ YAKLASMA_HORTUM = {
                5: "Five people run away from the tornado."},
     "vehicles": ("pickup truck", "delivery van", "SUV"),
     # 15 Kas: aktif ortalar O1 (yeni: araç havaya) + O2; ikisinde de araç var. Eski O1 ve O3 HORTUM_PASIF (O1_V1, O3_V1)
+    # 3 Ara 2026, Bahadır (araç kuralı, madde 1): O1 ("spins it through the air") PASİF, HORTUM_PASIF O1_V2. Aktif yalnız O2
     "mids": {
-        "O1": "The tornado lifts the {vehicle} off the street, spins it through the air and smashes it down onto the "
-              "quay.",
         "O2": "The tornado lifts the {vehicle} off the quay and hurls it, in one piece, into the harbor water.",
     },
     # 15 Kas: F1/F2'den "colorful" çıktı (eskiler HORTUM_PASIF F1_V1, F2_V1)
@@ -2093,7 +2092,7 @@ YAKLASMA_HORTUM = {
         "F3": "Right below the window, the tornado hits the row of houses, roofs and balconies peeling off one after "
               "another.",
     },
-    "vehicle_mids": ("O1", "O2"),
+    "vehicle_mids": ("O2",),   # 3 Ara: O1 pasif
     "camera": "the camera stays fixed, tilting only slightly",
     # 15 Kas: sabit "Setting: ..." cümlesi çıktı (HORTUM_PASIF STIL_V1); {scene} = seçilen coğrafyanın sahne cümlesi
     "tail": ("Handheld footage filmed through an open upper-floor window across from the harbor street, high vantage; "
@@ -2116,6 +2115,9 @@ HORTUM_PASIF = {
     "STIL_V1": "Setting: colorful houses along a stone quay with small sailboats.",
     "O1_V1": "The tornado shoves the {vehicle} sideways across the street and slams it into the far curb.",
     "O3_V1": "The tornado rips the moored sailboats out of the water and flings them onto the quay.",
+    # 3 Ara 2026 (araç kuralı): 15 Kas O1 ("spins it through the air")
+    "O1_V2": "The tornado lifts the {vehicle} off the street, spins it through the air and smashes it down onto the "
+             "quay.",
     "F1_V1": "Right across from the window, the tornado tears the roof off a colorful house, the pieces flying past "
              "the camera.",
     "F2_V1": "Right across from the window, the tornado rips the whole front wall off a colorful house, furniture "
@@ -2124,7 +2126,7 @@ HORTUM_PASIF = {
 HORTUM_O2_WARNING = "⚠️ Araç savurma ortası (O2): videoda aracın tek parça kalıp kalmadığını kontrol et."  # pasif (15 Kas (2) öncesi)
 # 15 Kas (2): yeni O1 de aracı havaya kaldırıyor; uyarı O1 ve O2'de (prompt metni değişmedi)
 HORTUM_VEHICLE_WARNING = "⚠️ Araç ortası: videoda aracın tek parça kalıp kalmadığını kontrol et."
-HORTUM_WARNING_MIDS = ("O1", "O2")
+HORTUM_WARNING_MIDS = ("O2",)   # 3 Ara: O1 pasif
 HORTUM_REQUIRED = ("high vantage", "open upper-floor window")
 HORTUM_FORBIDDEN = ("colorful houses along a stone quay", "Full action", "Until the last frame")
 _HT = YAKLASMA_HORTUM
@@ -2161,7 +2163,7 @@ def hortum_people(n: int) -> str:
 
 def hortum_mid(mid: str, vehicle: str | None) -> str:
     if mid not in _HT["mids"]:
-        raise es.StructureError(f"{HORTUM_MODE_LABEL}: {mid} bu modda yok (orta O1, O2)")
+        raise es.StructureError(f"{HORTUM_MODE_LABEL}: {mid} bu modda yok (orta O2; 3 Ara: O1 pasif)")
     if mid in _HT["vehicle_mids"] and vehicle not in _HT["vehicles"]:
         raise es.StructureError(f"{HORTUM_MODE_LABEL}: {mid} için araç yok ({vehicle})")
     return _HT["mids"][mid].format(vehicle=vehicle or "")
@@ -2257,7 +2259,7 @@ def _hortum_axes(js, tag: str, geo: str, vehicle: str | None, people: int):
 def hortum_apply(scene: dict, history: list[str] | None = None, rng=None, follow: bool | None = None,
                  geo_used: list[str] | None = None, vehicle_used: list[str] | None = None) -> dict:
     """Normal hattın kurduğu "hortum karaya vurur" sahnesinden (kayıt aynı) Yaklaşma (hortum) prompt'unu kurar.
-    Coğrafya G1-G6 (son 3 elenir, G3 tohum), araç (son 2), orta O1-O2 (son 1), final F1-F3 (son 1), kişi 3/5.
+    Coğrafya G1-G6 (son 3 elenir, G3 tohum), araç (son 2), orta O2 (3 Ara: O1 pasif), final F1-F3 (son 1), kişi 3/5.
     15 Kas: iki ortada da araç var, araç geçmişi her üretimde ilerler.
     structure["hortum_yaklasma"] Kie öncesi son denetimin (submit_issues) ve yeniden yazımın kaynağıdır."""
     import random
@@ -3170,8 +3172,8 @@ KASIRGA = {
                5: "Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging "
                   "to railings, one knocked off his feet by a gust."},
     "vehicles": ("pickup truck", "SUV", "small car"),
+    # 3 Ara 2026, Bahadır (araç kuralı, madde 1): O1 ("flips ... skidding", görünür güç yok: rüzgâr) PASİF, KASIRGA_PASIF O1_V3
     "mids": {
-        "O1": "A violent gust flips a parked {vehicle} onto its roof and sends it skidding across the wet road.",
         "O2": "A shop awning rips loose and slams down onto a parked {vehicle}, smashing its windshield.",   # 21 Kas (3) v3; eski O2_V3 pasif
         "O3": "A big tree is ripped out by its roots and crashes across the road onto a parked {vehicle}, crushing its "
               "roof.",
@@ -3183,7 +3185,7 @@ KASIRGA = {
                "wires whipping and sparking."),   # 21 Kas (2) v2; eski F2_V2 pasif
         "F3": "Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
     },
-    "vehicle_mids": ("O1", "O2", "O3"),
+    "vehicle_mids": ("O2", "O3"),   # 3 Ara: O1 pasif
     "camera": ("the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the "
                "lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts"),
     "tail": ("Handheld footage shot by a person standing on a high balcony across the street, eye level, normal lens; "
@@ -3200,9 +3202,9 @@ KASIRGA_WARNING = ("⚠️ Gerçekçilik: gökte huni yok mu, sel dalgası yok m
 KASIRGA_WEATHER = "kategori 5 kasırga rüzgârı ve sağanak yatay yağmur (stil ekinde dark grey sky in pouring rain)"
 KASIRGA_CONFIRM_DESC = ("Kategori 5 kasırga rüzgârı ve sağanak yatay yağmur kıyı kasabasının caddesini döver: "
                         "palmiyeler yatar, dallar, çatı sacları ve enkaz her yere uçar. İnsanlar rüzgâra karşı "
-                        "boğuşarak kameraya doğru ilerler, biri rüzgârla yere düşer; park halindeki araç devrilir, "
-                        "üstüne tente ve sac düşer ya da kökünden sökülen ağaç üstüne çöker; final caddenin "
-                        "karşısında. Huni yok, sel dalgası yok.")
+                        "boğuşarak kameraya doğru ilerler, biri rüzgârla yere düşer; park halindeki aracın üstüne "
+                        "tente düşer ya da kökünden sökülen ağaç üstüne çöker; final caddenin karşısında. Huni yok, "
+                        "sel dalgası yok.")   # 3 Ara 2026 (araç kuralı): O1 (araç devrilir) pasif
 # Kie öncesi son kontrol (büyük/küçük harf fark etmez). Yasak ifadeler, stil ekindeki "No tornado funnel, no flood
 # waves." cümlesi metinden çıkarıldıktan sonra aranır.
 KASIRGA_REQUIRED = ("Category 5", "torrential sideways rain", "normal lens", "stays fixed on the street", "pouring rain",
@@ -3255,6 +3257,13 @@ KASIRGA_PASIF = {
     "O2_V3": ("A shop awning and a sheet of metal roofing rip loose and slam down onto a parked {vehicle}, smashing its "
               "windows."),
     "VERSION_LINE_V3": "Sürüm: kasırga v2 (palmiye kökünden, F2 direk)",
+    # 3 Ara 2026 (araç kuralı): O1 araç takla + kayma; onay açıklamasındaki "araç devrilir"
+    "O1_V3": "A violent gust flips a parked {vehicle} onto its roof and sends it skidding across the wet road.",
+    "CONFIRM_DESC_V3": ("Kategori 5 kasırga rüzgârı ve sağanak yatay yağmur kıyı kasabasının caddesini döver: palmiyeler "
+                        "yatar, dallar, çatı sacları ve enkaz her yere uçar. İnsanlar rüzgâra karşı boğuşarak kameraya "
+                        "doğru ilerler, biri rüzgârla yere düşer; park halindeki araç devrilir, üstüne tente ve sac "
+                        "düşer ya da kökünden sökülen ağaç üstüne çöker; final caddenin karşısında. Huni yok, sel "
+                        "dalgası yok."),
 }
 KASIRGA_VERSION_LINE = "Sürüm: kasırga v3 (sabit korkuluk, O2 tente)"   # 21 Kas (3): ✋ Onay + bot onay metni
 # 21 Kas: Telegram coğrafya menüsü düğmeleri (okunur ad). Havuz metinleri değişmez; Onay satırı geos[..]["name"].
@@ -3291,7 +3300,7 @@ def kasirga_people(n: int) -> str:
 
 def kasirga_mid(mid: str, vehicle: str | None) -> str:
     if mid not in _KS["mids"]:
-        raise es.StructureError(f"{KASIRGA_MODE_LABEL}: {mid} bu kategoride yok (orta O1-O3)")
+        raise es.StructureError(f"{KASIRGA_MODE_LABEL}: {mid} bu kategoride yok (orta O2-O3; 3 Ara: O1 pasif)")
     if mid in _KS["vehicle_mids"] and vehicle not in _KS["vehicles"]:
         raise es.StructureError(f"{KASIRGA_MODE_LABEL}: {mid} için araç yok ({vehicle})")
     return _KS["mids"][mid].format(vehicle=vehicle or "")
@@ -3499,7 +3508,7 @@ def kasirga_issues(structure: dict, info: dict) -> list[str]:
     if tb.get("geo") not in _KS["geos"]:
         return [f"coğrafya G1-G6 değil ({tb.get('geo')})"]
     if tb.get("mid") not in _KS["mids"]:
-        return [f"orta O1-O3 değil ({tb.get('mid')})"]
+        return [f"orta O2-O3 değil ({tb.get('mid')})"]
     if tb.get("final") not in _KS["finals"]:
         return [f"final F1, F2, F3 değil ({tb.get('final')})"]
     try:

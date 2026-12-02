@@ -457,7 +457,10 @@ def others_snapshot() -> dict:
     (🎲 Rastgele); 40 tohum."""
     snap = ths.others_snapshot()
     snap["modes"]["hit_kopya_sel"] = ths.hks_snapshot()
-    snap["modes"]["kasirga_canli"] = tk.TestKasirgaV2Lock.live_runs()
+    # 3 Ara 2026 (araç kuralı): kasırga O1 pasif, canlı hâl değişti; bu kilit diğerleri için: değişiklik öncesi canlı
+    # kayıt (v3 fixture, KASIRGA_SHA256)
+    with open(tk.FIXTURE_V3, encoding="utf-8") as fh:
+        snap["modes"]["kasirga_canli"] = json.load(fh)
     return snap
 
 

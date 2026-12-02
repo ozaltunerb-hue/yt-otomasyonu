@@ -128,7 +128,7 @@ class TestMenuScene(tk._Quiet):
                 target[str(s)] = {"prompt": sc["prompt"], "story": sc["story"], "suffix": sc["style_suffix"],
                                   "combo": d["combo_key"], "axes": axes}
         self.assertEqual(runs, runs_none)
-        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256)   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture)
+        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256_3ARA)   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture); 3 Ara: O1 pasif
 
     def test_bad_geo(self):
         for bad in ("G7", "g1", "", "r"):

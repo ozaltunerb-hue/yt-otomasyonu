@@ -167,7 +167,9 @@ BEAT_BLOCK_FALLBACK_EVENTS = (EARTHQUAKE_APARTMENT, EARTHQUAKE_OLD_STREET, LANDF
                               # 11 Kas (3): ateş hortumu bütçe dışlamasıyla 4-9s'te fiilen T2, T7 (T4, T8 sığmıyor)
                               FIRE_TORNADO,
                               # 1 Ara 2026 (büyük çeşitlilik): marina dilim başına 3 (Y2 Y8 Y9 / Z1 Z8 Z9; 1 Ara (3) Z6 yerine Z9)
-                              MARINA_TORNADO)
+                              MARINA_TORNADO,
+                              # 3 Ara 2026 (araç kuralı): yamaç R1 R5 pasif, 4-9s'te R2 R4 kaldı
+                              SLOPE)
 
 # ── Kilit görsel (0-4s'nin ilk cümlesi, kod yazar) ──────────────────────────────────────────────────────────
 EVENT_KEY_VISUAL = {
@@ -2536,6 +2538,13 @@ FLOOD_4KAS_PASSIVE_WATER = "Water rises past the car windows and races toward th
 #   yetecek su yok), V6 ve V7 ("crumples": yerine V9, V10), V8 (tuğla duvar çöker; yerine V11), D3 (uproot), D9 ("bursts
 #   through": duvar delme) PASİF. D10 aktif (9-15s ikinci dalga çöküşü açıklıyor)
 # 3 Kas (sel doğrulama ayarı), Bahadır: dev dalga T4 PASİF (kaldırma + ezilme: araç şekil değiştiriyor); T8, W3, W9 aktif
+# 3 Ara 2026, Bahadır (zayıf beat ve araç temizliği, madde 1, GENEL ARAÇ KURALI): aktif modlarda bir araç ancak GÖRÜNÜR
+#   bir güçle hareket eder (su sürükler, zemin altından çöker, hortum/bulut/alev açıkça temas eder). shoved, pushed,
+#   slides, slide, skids, spins, flips, tips over, rolls, tossed, crashes into, swerves into fiilleriyle araç anlatan
+#   öğeler PASİF (sel hariç; hit metinlerinden gelenler aynen, raporlandı). Bu dosyada: karaya vurur C4 (slides), dev
+#   dalga T3 (shoved along), heyelan sokak H1 (shoved) H5 (tips over), yamaç R1 (shoved) R5 (tips over), köy K6 (shoved),
+#   helikopter F6 (swerves into). Kilitli olaylar (karaya vurur, köy, helikopter) bu talimatla bilerek değişti. Lint:
+#   tests/test_zayif_beat_3ara.py (VEHICLE_VERBS)
 DISABLED_BEATS: dict[str, set[str]] = {
     FLOOD: {"D2", "D4", "V4", "V3", "V5", "V6", "V7", "V8", "D3", "D8", "D9"},
     # 6 Kas: W9 (ikinci araç riski)
@@ -2546,12 +2555,15 @@ DISABLED_BEATS: dict[str, set[str]] = {
     # paylaşım-üretim bağı yok (karar Bahadır'da)
     # 11 Kas 2026 (2), Bahadır (0c): T5 PASİF (araç yan yatar; 13 Eki 247K eşleşmesi belirsizdi, karar Bahadır'ın)
     # 11 Kas (5), Bahadır: W1 (park araç sırası) ve W5 (otobüs) orta dilimin araç maddeleriyle aynı tür: PASİF
-    TIDAL: {"W2", "W6", "W8", "T6", "T4", "W9", "T1", "W3", "W4", "T5", "W1", "W5"},
+    TIDAL: {"W2", "W6", "W8", "T6", "T4", "W9", "T1", "W3", "W4", "T5", "W1", "W5",
+            "T3"},   # 3 Ara (araç kuralı)
     FACADE_FIRE: {"N4", "M6"},
     # 6 Kas (2), Bahadır (kalan havuz temizliği): sokak H3 (döner); yamaç R3, R6 (döner). Sokak H4 (ezer) AKTİF: H6 bütün aktif M
     # beatlerle dışlı, gerçekte seçilemiyor; H4 de gitse 4-9s gerçek havuz 3 kalırdı (en az 4 kuralı, cadde P4 emsali)
-    MUDSLIDE: {"H3"},
-    SLOPE: {"R3", "R6"},
+    MUDSLIDE: {"H3", "H1", "H5"},   # 3 Ara (araç kuralı): H1, H5
+    # 3 Ara (araç kuralı): R1, R5. S7 (taş ve çamur duran kamyonu iter) araç kuralına takılmaz ama R5 pasif olunca hiç
+    # eşi kalmadı ((R1,S7) (R2,S7) (R4,S7) "araç iki kez" dışlı): seçilemediği için pasif sayıldı
+    SLOPE: {"R3", "R6", "R1", "R5", "S7"},
     # 6 Kas 2026, Bahadır (havuz temizliği): dönen, takla atan, havaya kalkan, fırlatılan aracı Seedance şekil değiştirerek
     # çiziyor (3-5 Kas videoları); küçük final antiklimaks. Ateş hortumu T6 (araç döner), U10 (küçük final), T5 (ters döner),
     # U6 (römork savrulur). T5 ve U6 15 Eki 10,7K videosunda geçmiş olabilir, hit değil: Bahadır pasif dedi. Kilitten ÖNCE
@@ -2577,14 +2589,14 @@ DISABLED_BEATS: dict[str, set[str]] = {
     # 11 Kas 2026 (2), Bahadır (kilitli olaylar bilerek değişti, onaylı; hit'te kullanılmış olanlar dahil):
     #   helikopter F3 (araç kaçar, hasar yok), G1 ve G5 (alev geri döner, kalıcı hasar yok)
     #   bombalar R3 (tente: ince hedef), T7 (araç yan yatar)
-    HELICOPTER: {"G7", "F3", "G1", "G5"},
+    HELICOPTER: {"G7", "F3", "G1", "G5", "F6"},   # 3 Ara (araç kuralı): F6
     VOLCANIC_BOMBS: {"T5", "R3", "T7"},
     # 11 Kas (2): orman K1 (geri vites), K5 (U dönüşü), L3 (römork/odun yığını); karaya vurur C2 (yan yatar), C5 (havalanır),
     # E4 (ağaç havada), E5 (büfe havalanır); heyelan köy K2 (döner), K4 (yan yatar), L3 (ağaç yuvarlanır), L6 (araç
     # itilir); ateş hortumu T1 (araç havalanır). Orman L4, karaya vurur C1 / E1 / açılış C, bombalar R4 / T2 aynen
     WILDFIRE: {"K1", "K5", "L3"},
-    LANDFALL: {"C2", "C5", "E4", "E5"},
-    VILLAGE: {"K2", "K4", "L3", "L6"},
+    LANDFALL: {"C2", "C5", "E4", "E5", "C4"},   # 3 Ara (araç kuralı): C4
+    VILLAGE: {"K2", "K4", "L3", "L6", "K6"},   # 3 Ara (araç kuralı): K6
     # 4 Kas (4), Bahadır: 4-9s'te araç YOK. Hortum karaya ~11. sn'de ulaşıyor; B4 aracı 4-9s'te ittirdiği için Seedance
     # aracı suya koydu (önce tekne, karaya yaklaşınca araba; yoldaki araba da şekil değiştirdi, 04:56 videosu 3/10).
     # B4 (sedan seawall'a) ve B6 (otobüs terminale) PASİF. Araçlar sadece 9-15s'te (C3 kamyon, C6 sedan yalnız B5 ile).

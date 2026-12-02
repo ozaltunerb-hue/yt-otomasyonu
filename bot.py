@@ -1002,7 +1002,7 @@ def hortum_confirm_text(domain: str, event: str, cfg: dict | None = None) -> str
             + f"\n\nMod: {hp.HORTUM_MODE_LABEL}\n"
             "Kamera: sabit (hafifçe eğilir)"
             + "\nLiman caddesinin karşısındaki açık üst kat penceresi, pencere çerçevesi bir yanda; hortum denizden "
-            "karaya çıkar, sahil yolunu geçer, caddeden kameraya doğru gelir. Coğrafya (G1-G6), araç, orta (O1-O2), "
+            "karaya çıkar, sahil yolunu geçer, caddeden kameraya doğru gelir. Coğrafya (G1-G6), araç, orta (O2), "
             "final (F1-F3), kelime sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
 
 
@@ -1155,7 +1155,7 @@ def kasirga_confirm_text(cfg: dict | None = None, geo: str | None = None) -> str
             + hp.KASIRGA_VERSION_LINE + "\n"
             + hp.KASIRGA_CAMERA_LINE
             + "\n" + hp.KASIRGA_CONFIRM_DESC
-            + " Coğrafya (G1-G6), araç, orta (O1-O3), final (F1-F3), kişi sayısı, kelime sayısı ✋ Onay mesajında.")
+            + " Coğrafya (G1-G6), araç, orta (O2-O3), final (F1-F3), kişi sayısı, kelime sayısı ✋ Onay mesajında.")
 
 
 # ── 🌍 Yer yarılması (17 Kas 2026, Bahadır): kod hikâyeli yeni kategori, tek olay. Normal kategori havuzunda
