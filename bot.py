@@ -285,6 +285,10 @@ def event_keyboard(di: int) -> InlineKeyboardMarkup:
                                           callback_data=f"{CALLBACK_PREFIX}hkh:{di}:{eid}")])
     if kovalamaca_available(DOMAIN_KEYS[di]):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme), yalnız Kıyı Hortumu
         rows.append([InlineKeyboardButton(_hp().KOVALAMACA_BUTTON, callback_data=f"{CALLBACK_PREFIX}kv")])
+    for kind in ATES_TAHLIYE_ACTIONS.values():   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi, yalnız Yangın
+        if ates_tahliye_available(DOMAIN_KEYS[di], kind):
+            rows.append([InlineKeyboardButton(_at().MODES[kind]["button"],
+                                              callback_data=f"{CALLBACK_PREFIX}{ATES_TAHLIYE_CODES[kind]}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
     return InlineKeyboardMarkup(rows)
 
@@ -855,6 +859,72 @@ def hit_kopya_hortum_produce_keyboard(di: str, eid: str, gid: str = RANDOM_ID) -
         InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}hkhok:{di}:{eid}:{gid}"),
         InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
     ]])
+
+
+# ── 🔥 Mahalle tahliyesi + 🚁 Helikopter tahliyesi (2 Ara 2026 (7), Bahadır): Yangın olay menüsünde iki ayrı satır
+# (core/ates_tahliye.py). Hikâye koddan birebir, GPT yok. Adımlar: mt / ht (onay metni) → mtok / htok (üretim). Kie
+# yine ✋ Onay'a bağlı. Mevcut orman ve helikopter akışları (normal, Yaklaşma, Hit kopyası) değişmez
+ATES_TAHLIYE_ACTIONS = {"mt": "mahalle", "ht": "heli"}
+ATES_TAHLIYE_CODES = {v: k for k, v in ATES_TAHLIYE_ACTIONS.items()}
+
+
+def _at():
+    import core.ates_tahliye as at
+    return at
+
+
+def ates_tahliye_available(domain: str, kind: str) -> bool:
+    at = _at()
+    return (domain == at.DOMAIN and domain_active(domain) and kind in at.MODES
+            and at.MODES[kind]["event"] in domain_events(domain))
+
+
+def ates_tahliye_produce_keyboard(kind: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([[
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}{ATES_TAHLIYE_CODES[kind]}ok"),
+        InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
+    ]])
+
+
+def ates_tahliye_confirm_text(kind: str, cfg: dict | None = None) -> str:
+    at = _at()
+    m = at.MODES[kind]
+    cfg = cfg or default_cfg()
+    return (f"Kategori: {DOMAIN_LABELS[at.DOMAIN]}\n"
+            f"Olay: {m['button']} ({selection_label(m['event'])})\n"
+            f"Mod: {mode_label(cfg['mode'])}\n"
+            f"🔍 Ayrıntı: {_onoff(cfg['detail'])} · ✋ Onay: {_onoff(cfg['approval'])}\n"
+            "Tahmini maliyet: ~175 Kie kredisi (hikâye için GPT yok)\n\n"
+            "Üretim sadece ✅ Üret'e basınca başlar."
+            + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
+            + f"\n\nMod: {m['label']}\n"
+            + "Kamera: sabit, yüksek nokta (K1-K3), sokak boyunca yanan ormana bakar\n"
+            + m["confirm_desc"])
+
+
+async def _on_ates_tahliye(query, context, action: str, args: list[str], cfg: dict) -> None:
+    """🔥 Mahalle / 🚁 Helikopter tahliyesi adımları: mt|ht (onay metni) → mtok|htok (üretim)."""
+    at = _at()
+    kind = ATES_TAHLIYE_ACTIONS.get(action.removesuffix("ok"))
+    if kind is None or args or not ates_tahliye_available(at.DOMAIN, kind):
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    m = at.MODES[kind]
+    if not action.endswith("ok"):
+        await query.edit_message_text(ates_tahliye_confirm_text(kind, cfg), reply_markup=ates_tahliye_produce_keyboard(kind))
+        return
+    run_cfg = dict(cfg)
+    async with _production_lock:
+        started = (f"🚀 Üretim başladı: {DOMAIN_LABELS[at.DOMAIN]} / {m['button']}\n"
+                   f"Mod: {mode_label(run_cfg['mode'])}\n"
+                   + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
+                      else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
+        try:
+            await tg_retry(lambda: query.edit_message_text(started))
+        except Exception as e:
+            log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
+        await produce(context.bot, _allowed_chat(context), at.DOMAIN, m["event"], cfg=run_cfg,
+                      bot_data=context.bot_data, ates_tahliye=kind)
 
 
 # ── 🚓 Kovalamaca + Hortum (deneme) (1 Ara 2026 (3), Bahadır): 🌪️ Kıyı Hortumu olay menüsünde ayrı satır. Hikâye
@@ -1485,6 +1555,9 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     if action in ("kv", "kvok"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
         await _on_kovalamaca(query, context, action, args, cfg)
+        return
+    if action in ("mt", "mtok", "ht", "htok"):   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi
+        await _on_ates_tahliye(query, context, action, args, cfg)
         return
     if action in ("hkh", "hkhok"):   # 1 Ara: ⭐ Hit kopyası (hortum)
         await _on_hit_kopya_hortum(query, context, action, args, cfg)
@@ -2232,7 +2305,7 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
                   hit_kopya_ates_geo: str | None = None, baraj: bool = False,
                   baraj_geo: str | None = None, hit_kopya_hortum: bool = False,
                   hit_kopya_hortum_geo: str | None = None, kovalamaca: bool = False,
-                  kovalamaca_geo: str | None = None) -> None:
+                  kovalamaca_geo: str | None = None, ates_tahliye: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -2290,6 +2363,8 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
         kwargs["kovalamaca"] = True
         if kovalamaca_geo:   # coğrafya menüsü (None = Rastgele)
             kwargs["kovalamaca_geo"] = kovalamaca_geo
+    if ates_tahliye:   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi ("mahalle" / "heli")
+        kwargs["ates_tahliye"] = ates_tahliye
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True
         if baraj_geo:   # coğrafya menüsü (None = Rastgele)

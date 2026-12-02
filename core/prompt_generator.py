@@ -1470,6 +1470,22 @@ async def generate_creative_prompts(config: dict) -> dict:
                                           history, records, history_source=source,
                                           geo=config.get(hp.KOVALAMACA_GEO_KEY) or None,
                                           surum=config.get(hp.KOVALAMACA_SURUM_KEY))   # 1 Ara (5): v2 (None = aktif)
+    elif config.get("ates_tahliye"):   # 2 Ara (7): 🔥 Mahalle tahliyesi / 🚁 Helikopter tahliyesi. Kod hikâye, GPT yok
+        import core.ates_tahliye as at
+        kind = at.kind_of(config.get("ates_tahliye"))
+        if kind is None:
+            raise ValueError(f"ateş tahliye modu geçersiz: {config.get('ates_tahliye')!r}")
+        records, source, raw_loader = None, "yok", config.get("axes_loader")
+        if raw_loader:   # Notion "Eksenler" geçmişi (iptaller dahil); okunamazsa süreç hafızası, üretim durmaz
+            try:
+                records = await asyncio.to_thread(raw_loader, at.DOMAIN)
+                if records is not None and not isinstance(records, list):
+                    raise TypeError(f"eksen geçmişi liste değil: {type(records).__name__}")
+                source = "notion" if records is not None else "bellek"
+            except Exception as e:   # noqa: BLE001 - okuma hatası üretimi durdurmaz
+                log.warning(f"⚠️ Ateş tahliye eksen geçmişi okunamadı, süreç hafızasıyla devam: {e}")
+                records, source = None, "bellek"
+        scene = at.build_scene(kind, records, history_source=source)
     else:
         scene = await build_creative_scene(config.get("domain") or None, config.get("event") or None, history,
                                            topics, _call_gpt, view=config.get("view") or None,

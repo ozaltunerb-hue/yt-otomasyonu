@@ -122,6 +122,51 @@ def scan_kovalamaca() -> dict[tuple[str, str, str, str], str]:
     return found
 
 
+# 2 Ara 2026 (7), Bahadır: 🔥 Mahalle tahliyesi + 🚁 Helikopter tahliyesi (core.ates_tahliye). YALNIZ bu iki modda:
+# "explosion" kökü yalnız "no Hollywood explosions" içinde, "propane" yalnız mahalle F4'te geçebilir (ek yasak kökler);
+# kamera cümlesindeki "never pans, turns or follows" (takibi yasaklar) ve helikopter açılışındaki "flies low over a
+# hillside neighborhood" izinli. Genel yasaklar ("concrete" vb.) aynen. "fire", "flames", "burning" zaten yasak değil.
+MODE_BANNED_TERMS = {"explosion": r"explosions?", "explode": r"explod(?:e|es|ed|ing)", "propane": r"propane"}
+_MODE_BANNED_RE = {k: re.compile(rf"\b(?:{v})\b", re.IGNORECASE) for k, v in MODE_BANNED_TERMS.items()}
+MODE_ALLOWED_PHRASES = {
+    "mahalle_tahliye": ("no Hollywood explosions", "never pans, turns or follows"),
+    "heli_tahliye": ("no Hollywood explosions", "never pans, turns or follows", "flies low over a hillside neighborhood"),
+}
+MODE_ALLOWED_ITEMS = {("mahalle_tahliye", "F4"): ("propane",)}   # (mod, öğe) → o öğede izinli kökler
+
+
+def mode_term_hits(text: str, mod: str, item: str | None = None) -> list[str]:
+    """Ateş tahliye modlarında metinde geçen yasak kökler. item: metindeki final/öğe kimliği (F4 propane izni)."""
+    low = text or ""
+    for phrase in ALLOWED_PHRASES + MODE_ALLOWED_PHRASES.get(mod, ()):
+        low = low.replace(phrase, " ")
+    allowed = set(MODE_ALLOWED_ITEMS.get((mod, item), ()))
+    rxs = {**_BANNED_RE, **{k: v for k, v in _MODE_BANNED_RE.items() if k not in allowed}}
+    return [k for k, rx in rxs.items() if rx.search(low)]
+
+
+def tahliye_items() -> list[tuple[str, str, str, str]]:
+    """İki modun aktif metinleri: (mod, tür, kimlik, metin)."""
+    import core.ates_tahliye as at
+    out = []
+    for m in at.MODES.values():
+        mod = m["mod"]
+        out.append((mod, "acilis", "-", m["opening"]))
+        out += [(mod, "beat", k, v) for k, v in {**m["mids"], **m["finals"]}.items()]
+        out += [(mod, "ortam", k, v["text"]) for k, v in at.GEOS.items()]
+        out += [(mod, "isik", k, v) for k, v in at.LIGHTS.items()]
+        out += [(mod, "kamera", k, at.CAMERA.format(k=v) + " " + at.STYLE) for k, v in at.CAMERAS.items()]
+    return out
+
+
+def scan_tahliye() -> dict[tuple[str, str, str, str], str]:
+    found: dict[tuple[str, str, str, str], str] = {}
+    for mod, kind, key, text in tahliye_items():
+        for term in mode_term_hits(text, mod, key):
+            found.setdefault((mod, kind, key, term), text)
+    return found
+
+
 def unlocked_events() -> list[str]:
     import core.event_structure as es
     import prompt_snapshot as ps

@@ -116,7 +116,8 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                        yer_yarilmasi_geo: str | None = None, hit_kopya_ates_geo: str | None = None,
                        baraj: bool = False, baraj_geo: str | None = None,
                        hit_kopya_hortum: bool = False, hit_kopya_hortum_geo: str | None = None,
-                       kovalamaca: bool = False, kovalamaca_geo: str | None = None):
+                       kovalamaca: bool = False, kovalamaca_geo: str | None = None,
+                       ates_tahliye: str | None = None):
     """
     Tam otonom video üretim pipeline'ı.
 
@@ -152,6 +153,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
     baraj_geo: 27 Kas, 💧 Baraj coğrafya menüsünden seçilen B1-B6 (None = 🎲 Rastgele, son 2 elenir).
     kovalamaca: 1 Ara (3), 🚓 Kovalamaca + Hortum (deneme), hikâye koddan, GPT yok.
     kovalamaca_geo: 1 Ara (3), coğrafya menüsünden seçilen G1-G3 (None = 🎲 Rastgele, son 1 elenir).
+    ates_tahliye: 2 Ara (7), "mahalle" (🔥 Mahalle tahliyesi) / "heli" (🚁 Helikopter tahliyesi), kod hikâye, GPT yok.
     hit_kopya_orman: 20 Kas, ⭐ Hit kopyası (orman yangını) v2: 9 Eki hit iskeleti, coğrafya + araç + engel (GPT yok).
     hit_kopya_sel: 21 Kas, ⭐ Hit kopyası (ani sel) v1: 5 Kas hit iskeleti, görünüm + araç + M + F + kişi + ışık (GPT yok).
     """
@@ -227,6 +229,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                    else {}),
                 **({"kovalamaca": True} if kovalamaca else {}),
                 **({"kovalamaca_geo": kovalamaca_geo} if kovalamaca and kovalamaca_geo else {}),
+                **({"ates_tahliye": ates_tahliye} if ates_tahliye else {}),
             )
             return result
         except (ContentFilterError, PreflightError) as err:
@@ -289,6 +292,7 @@ async def _execute_pipeline(
     hit_kopya_hortum_geo: str | None = None,
     kovalamaca: bool = False,
     kovalamaca_geo: str | None = None,
+    ates_tahliye: str | None = None,
 ) -> dict:
     """
     Pipeline'ın asıl implementasyonu.
@@ -339,6 +343,7 @@ async def _execute_pipeline(
         **({"hit_kopya_hortum_geo": hit_kopya_hortum_geo} if hit_kopya_hortum and hit_kopya_hortum_geo else {}),
         **({"kovalamaca": True} if kovalamaca else {}),   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
         **({"kovalamaca_geo": kovalamaca_geo} if kovalamaca and kovalamaca_geo else {}),   # menü G
+        **({"ates_tahliye": ates_tahliye} if ates_tahliye else {}),   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi
         # 21 Eki (Gece 1 / Aşama 3): seçimden önce kategorinin eksen geçmişi Notion'dan (iptaller dahil)
         "axes_loader": tracker.get_axes_records,
         # 21 Eki (Aşama 7): caption geçmişi (Paylaşımlar + son 20 üretilmiş caption)
@@ -482,6 +487,8 @@ async def _execute_pipeline(
                 info["hit_lines"] = structure["hit_kopya_hortum"]["lines"]
             if structure and structure.get("kovalamaca"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum onay satırları
                 info["hit_lines"] = structure["kovalamaca"]["lines"]
+            if structure and structure.get("ates_tahliye"):   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi onay satırları
+                info["hit_lines"] = structure["ates_tahliye"]["lines"]
             meta.update({"final_prompt": info["prompt"], "story": info.get("story", ""),
                          "style_suffix": info.get("style_suffix", ""), "preflight": info.get("preflight") or {}})
             await asyncio.to_thread(tracker.record_final_prompt, info["prompt"], selection, commit)
