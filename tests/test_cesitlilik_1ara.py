@@ -518,8 +518,8 @@ BJ_FIXTURE = os.path.join(FIXTURES, "baraj_v3_runs_40.json")
 BJ_V3_SHA256 = "0ef7c6ec908d8574c4adef49884959396ede86fb729d7ff79a243e9e5eca9990"
 
 
-class TestBarajV3(_DiversityChecks, _Quiet):
-    CONFIG = {"domain": "dam_disasters", "event": "Dam wall bursts above a town", "baraj": True}
+class TestBarajV3(_DiversityChecks, _Quiet):   # 2 Ara: aktif v4 (tests/test_baraj_v4.py); v3 config ile bayt bayt aynı
+    CONFIG = {"domain": "dam_disasters", "event": "Dam wall bursts above a town", "baraj": True, "baraj_surum": "v3"}
     EVENT = "Dam wall bursts above a town"
 
     def check_blocks(self, seq):   # 3 final: iskelet kademeli (son 2), coğrafya son 3, ışık son 1
@@ -531,7 +531,7 @@ class TestBarajV3(_DiversityChecks, _Quiet):
                 self.assertNotEqual(a["orta"], seq[i - 1]["orta"], i)
 
     def test_texts(self):
-        self.assertEqual(hp.BARAJ_AKTIF_SURUM, "v3")
+        self.assertEqual(hp.baraj_surum("v3"), "v3")   # 2 Ara: aktif v4, v3 config ile
         for g, v in hp.BARAJ_GEOS.items():
             self.assertTrue(hp.baraj_v3_story(g, "M1", "F1").startswith("0-4s: " + BJ_OPENING.format(geo=v["place"]) + " 4-9s: "))
         self.assertEqual(hp.BARAJ_V3_LIGHTS["L4"], "Rain squall.")

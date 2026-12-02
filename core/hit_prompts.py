@@ -6573,7 +6573,9 @@ def baraj_build_scene(domain: str | None, event: str | None, history: list[str] 
     """💧 Baraj sahnesi: GPT yok, normal hat yok. records = Notion "Eksenler" ham kayıtları (None = okunamadı /
     yükleyici yok: süreç hafızası). geo = menüden seçilen B (tekrar önlemeye takılmaz; None = 🎲 Rastgele, son 2 B
     elenir). Orta ve final son 1. structure["baraj"] Kie öncesi son denetimin (submit_issues) kaynağıdır."""
-    if baraj_surum(surum) == "v3":   # 1 Ara 2026: v3 aktif
+    if baraj_surum(surum) == "v4":   # 2 Ara 2026: v4 aktif
+        return baraj_v4_build_scene(domain, event, history, records, rng, history_source, geo)
+    if baraj_surum(surum) == "v3":   # 1 Ara 2026: v3 (config)
         return baraj_v3_build_scene(domain, event, history, records, rng, history_source, geo)
     import random
     from core.skeleton_pipeline import SKELETON_CAMERA
@@ -6663,6 +6665,8 @@ def baraj_text_issues(text: str, geo: str) -> list[str]:
 def baraj_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce: gönderilecek metin kalıpla koddan yeniden kurulanla birebir aynı mı. Boş = gönder."""
     tb = structure[BARAJ_MOD]
+    if tb.get("surum") == "v4":   # 2 Ara 2026
+        return baraj_v4_issues(tb, info)
     if tb.get("surum") == "v3":   # 1 Ara 2026
         return baraj_v3_issues(tb, info)
     if tb.get("geo") not in BARAJ_GEOS:
@@ -7941,7 +7945,7 @@ def _div_pick(ids: list[str], seen: list[str], block: int, rng=None) -> str:
 # ışık ekseni L1-L4 (stil ekinin önüne tek cümle). Stil eki, M1/M2, F1-F3, B1-B6 aynen. İskelet (kamera sabit, düzen
 # sabit, final) son 5 (3 final: kademeli, pratikte son 2), coğrafya son 3, ışık son 1, orta son 1. v2 config
 # "baraj_surum": "v2" ile aynen çalışır.
-BARAJ_AKTIF_SURUM = "v3"
+BARAJ_AKTIF_SURUM = "v4"   # 2 Ara 2026: v4 (kamera noktası + iskelet); v3 config ile
 BARAJ_SURUM_KEY = "baraj_surum"
 BARAJ_V3_MODE_LABEL = "Baraj · kod hikâye (v3)"
 BARAJ_V3_VERSION_LINE = "Sürüm: baraj v3 (yeni açılış: baraj ilk karede yarılır + ışık ekseni L1-L4)"
@@ -7962,7 +7966,7 @@ _BARAJ_V3_MEMORY: list = []
 
 
 def baraj_surum(value: str | None = None) -> str:
-    return value if value in ("v2", "v3") else BARAJ_AKTIF_SURUM
+    return value if value in ("v2", "v3", "v4") else BARAJ_AKTIF_SURUM
 
 
 def baraj_v3_skeletons() -> list[str]:
@@ -8117,6 +8121,283 @@ def baraj_v3_issues(tb: dict, info: dict) -> list[str]:
         out.append(f"prompt {len(text)} karakter (en fazla {BARAJ_MAX_CHARS})")
     return out
 
+
+# ── 💧 Baraj v4 (2 Ara 2026, Bahadır): kamera noktası + iskelet anahtarı ─────────────────────────────────────────────
+# v3 metni aynen; stil ekinin kamera cümlesinde YALNIZ konum ifadesi değişir: K1 v3 noktası (bayt bayt aynı), K2
+# kasabanın üstündeki yamaç yolu, K3 kasabanın ucunda nehir kenarındaki binanın en üst katı. Kilit ifadeleri (the camera
+# stays fixed, never descending, one continuous shot, no zoom, no cuts) aynen; K2/K3'te teras kelimeleri noktaya
+# uyarlanır ("terrace railing" → "roadside railing" / "window frame"). Açılıştaki "fills the upper half of the frame"
+# üç noktada aynen. İskelet = (K, M, F) son 5 + 27 Kas paylaşılan üretim tohumu (İsviçre, K1, M2, F3); coğrafya son 3,
+# ışık son 1 (v3 + v4 kayıtları). v3 config "baraj_surum": "v3" ile bayt bayt aynı.
+BARAJ_V4_MODE_LABEL = "Baraj · kod hikâye (v4)"
+BARAJ_V4_VERSION_LINE = "Sürüm: baraj v4 (v3 + kamera noktası K1-K3, iskelet K|M|F son 5)"
+BARAJ_V4_CAMERAS = {
+    "K1": {"desc": "kasabadaki bir evin çatı terası (v3 noktası)", "kadraj": "teras",
+           "axes_spot": BARAJ_SPOT,
+           "spot": "the rooftop terrace of a house in the town, high vantage looking toward the dam",
+           "fixed": "on the terrace", "frame": "terrace railing", "line": BARAJ_CAMERA_LINE},
+    "K2": {"desc": "kasabanın üstündeki yamaç yolu, çatıların üzerinden baraja", "kadraj": "tepe",
+           "axes_spot": "hillside road above the town",
+           "spot": "a hillside road above the town, looking across the rooftops toward the dam",
+           "fixed": "at the roadside railing", "frame": "roadside railing",
+           "line": ("Kamera: kasabanın üstündeki yamaç yolu, çatıların üzerinden baraja bakar, sabit, hiç inmez, baraj "
+                    "hep kadrajın üst yarısında, yol korkuluğunun köşesi ön planda")},
+    "K3": {"desc": "kasabanın ucunda nehir kenarındaki binanın en üst katı, vadiden yukarı baraja", "kadraj": "pencere",
+           "axes_spot": "top floor of a building beside the river",
+           "spot": "the top floor of a building beside the river at the edge of town, looking up the valley toward "
+                   "the dam",
+           "fixed": "at the window frame", "frame": "window frame",
+           "line": ("Kamera: kasabanın ucunda nehir kenarındaki binanın en üst katı, vadiden yukarı baraja bakar, sabit, "
+                    "hiç inmez, baraj hep kadrajın üst yarısında, pencere çerçevesinin köşesi ön planda")},
+}
+# v3 stil ekindeki üç konum yuvası (her biri tam bir kez geçer)
+_BARAJ_V4_SLOT_SPOT = "the rooftop terrace of a house in the town, high vantage looking toward the dam"
+_BARAJ_V4_SLOT_FIXED = "the camera stays fixed on the terrace"
+_BARAJ_V4_SLOT_FRAME = "a corner of the terrace railing"
+_BARAJ_V4_CAMERA_REQUIRED = ("rooftop terrace of a house in the town", "the camera stays fixed on the terrace",
+                             "corner of the terrace railing")
+BARAJ_V4_FORBIDDEN_MOVED = ("terrace", "balcony")   # K2/K3: eski konuma ait kelime kalmaz
+BARAJ_V4_SEED = [{"iskelet": "K1|M2|F3", "cografya": "B1", "date": "2026-11-27"}]   # 27 Kas paylaşılan üretim
+BARAJ_V4_CONFIRM_DESC = ("Kasabanın arkasında dev beton baraj ilk kareden kadrajın üst yarısını kaplar ve ilk karede "
+                         "duvarının bir bölümü yarılır, köpüklü taşkın suyu duvar gibi çıkar; aşağıdaki sokakta insanlar "
+                         "park halindeki arabaların yanından koşar. Orta ve final v3 ile aynı. Kamera üç noktadan birinde "
+                         "sabit: K1 kasabadaki bir evin çatı terası, K2 kasabanın üstündeki yamaç yolu, K3 nehir "
+                         "kenarındaki binanın en üst katı. İskelet (kamera, orta, final) son 5 üretimde tekrar etmez. "
+                         "Patlama yok, ateş yok.")
+BARAJ_V4_CAMERA_MENU_LINE = "Kamera: K1 çatı terası / K2 yamaç yolu / K3 nehir kenarı binanın en üst katı (sabit, hiç inmez)"
+assert BARAJ_CHECK.count("kamera terasta sabit mi") == 1
+BARAJ_V4_CHECK = BARAJ_CHECK.replace("kamera terasta sabit mi", "kamera seçilen noktada sabit mi")
+_BARAJ_V4_MEMORY: list = []
+
+
+def baraj_v4_style(camera: str) -> str:
+    """v3 stil eki (BARAJ_STYLE, baştaki boşluk dahil); yalnız üç konum yuvası değişir. K1 = v3 bayt bayt."""
+    if camera not in BARAJ_V4_CAMERAS:
+        raise es.StructureError(f"{BARAJ_V4_MODE_LABEL}: {camera} bu kategoride yok (kamera K1-K3)")
+    c = BARAJ_V4_CAMERAS[camera]
+    s = BARAJ_STYLE
+    for old, new in ((_BARAJ_V4_SLOT_SPOT, c["spot"]), (_BARAJ_V4_SLOT_FIXED, "the camera stays fixed " + c["fixed"]),
+                     (_BARAJ_V4_SLOT_FRAME, "a corner of the " + c["frame"])):
+        assert s.count(old) == 1, old
+        s = s.replace(old, new)
+    return s
+
+
+def baraj_v4_required(camera: str) -> tuple:
+    c = BARAJ_V4_CAMERAS[camera]
+    return (tuple(x for x in BARAJ_V3_REQUIRED if x not in _BARAJ_V4_CAMERA_REQUIRED)
+            + (c["spot"], "the camera stays fixed " + c["fixed"], "corner of the " + c["frame"]))
+
+
+def baraj_v4_skeletons() -> list[str]:
+    return [div_skeleton_key(k, m, f) for k in BARAJ_V4_CAMERAS for m in BARAJ_MIDS for f in BARAJ_FINALS]
+
+
+def baraj_v4_tail(camera: str, light: str) -> str:
+    return BARAJ_V3_LIGHTS[light] + baraj_v4_style(camera)
+
+
+def baraj_v4_prompt(geo: str, camera: str, mid: str, final: str, light: str) -> str:
+    return baraj_v3_story(geo, mid, final) + " " + baraj_v4_tail(camera, light)
+
+
+def baraj_v4_combos():
+    for g in BARAJ_GEOS:
+        for sk in baraj_v4_skeletons():
+            k, m, f = sk.split("|")
+            for li in BARAJ_V3_LIGHTS:
+                yield (g, k, m, f, li), baraj_v4_prompt(g, k, m, f, li)
+
+
+def baraj_v4_history(records: list | None) -> list[dict] | None:
+    """Notion "Eksenler" (eskiden yeniye, iptaller dahil): v3 + v4 kayıtlarının coğrafya / ışığı, yalnız v4'ün iskeleti.
+    None = okunamadı."""
+    import json
+    if records is None:
+        return None
+    out = []
+    for rec in records:
+        try:
+            data = json.loads((rec or {}).get("eksenler") or "")
+        except (TypeError, ValueError, AttributeError):
+            continue
+        axes = data.get("axes") if isinstance(data, dict) else None
+        if (isinstance(axes, dict) and data.get("event") == BARAJ_EVENT and axes.get("mod") == BARAJ_MOD
+                and axes.get("surum") in ("v3", "v4")):
+            out.append({"iskelet": axes.get("iskelet") if axes.get("surum") == "v4" else None,
+                        "cografya": axes.get("cografya"), "isik": axes.get("isik")})
+    return out
+
+
+def baraj_v4_prev_done(records: list | None):
+    """Onay: Baraj'ın son TAMAMLANAN üretimi (iskelet, tarih). v1-v3 kaydı K1 noktasıdır: K1|orta|final.
+    None = Notion okunamadı; ("", "") = tamamlanan yok."""
+    import json
+    if records is None:
+        return None
+    for rec in reversed(records):
+        if not ((rec or {}).get("status") or "").startswith("✅ Tamamlandı"):
+            continue
+        try:
+            data = json.loads((rec or {}).get("eksenler") or "")
+        except (TypeError, ValueError, AttributeError):
+            continue
+        axes = data.get("axes") if isinstance(data, dict) else None
+        if not isinstance(axes, dict) or data.get("event") != BARAJ_EVENT or axes.get("mod") != BARAJ_MOD:
+            continue
+        if axes.get("surum") == "v4" and axes.get("iskelet"):
+            key = axes["iskelet"]
+        elif axes.get("orta") and axes.get("final"):
+            key = div_skeleton_key("K1", axes["orta"], axes["final"])
+        else:
+            key = f"{axes.get('surum') or '?'}: iskelet yok"
+        return key, rec.get("date") or ""
+    return "", ""
+
+
+def baraj_v4_compare_lines(records: list | None, key: str) -> list[str]:
+    from core.marina_axes import skeleton_compare_lines
+    prev = baraj_v4_prev_done(records)
+    if prev is None or prev == ("", ""):   # okunamadı / tamamlanan yok: 27 Kas tohumu (bilinen son tamamlanan)
+        prev = (BARAJ_V4_SEED[-1]["iskelet"], BARAJ_V4_SEED[-1]["date"])
+    return skeleton_compare_lines(prev, key)
+
+
+def baraj_v4_lines(tb: dict) -> str:
+    text = tb["prompt"]
+    g = BARAJ_GEOS[tb["geo"]]
+    c = BARAJ_V4_CAMERAS[tb["camera"]]
+    lines = [
+        f"Mod: {BARAJ_V4_MODE_LABEL}",
+        BARAJ_V4_VERSION_LINE,
+        f"Coğrafya: {tb['geo']} {g['name']} «{g['place']}» ({tb['geo_source']})",
+        f"Kamera noktası: {tb['camera']} ({c['desc']}), sabit",
+        f"Işık: {tb['light']} ({BARAJ_V3_LIGHTS[tb['light']]})",
+        f"Orta (4-9s): {tb['mid']} «{_baraj_sentence(baraj_mid(tb['mid']))}»",
+        f"Final (9-15s): {tb['final']} «{_baraj_sentence(baraj_final(tb['final']))}»",
+        f"İskelet: {tb['iskelet']} (kamera|orta|final, son {DIV_SKELETON_BLOCK} üretimde tekrar etmez)",
+        c["line"],
+        f"Kelime: {len(text.split())} (en fazla {BARAJ_MAX_WORDS}) · karakter: {len(text)} (en fazla {BARAJ_MAX_CHARS})",
+    ]
+    if tb.get("axes_line"):
+        lines.append(tb["axes_line"])
+    lines += tb.get("compare_lines") or []
+    lines.append(BARAJ_V4_CHECK)
+    return "\n".join(lines)
+
+
+def baraj_v4_build_scene(domain: str | None, event: str | None, history: list[str] | None = None,
+                         records: list | None = None, rng=None, history_source: str = "bellek",
+                         geo: str | None = None) -> dict:
+    import core.axes_history as ah
+    import random
+    from core.skeleton_pipeline import SKELETON_CAMERA
+    label = BARAJ_V4_MODE_LABEL
+    if domain not in (None, BARAJ_DOMAIN) or not baraj_is_active(event):
+        raise es.StructureError(f"{label} kurulamadı: {domain} / {event}")
+    if geo is not None and geo not in BARAJ_GEOS:
+        raise es.StructureError(f"{label}: {geo} bu kategoride yok (coğrafya B1-B6)")
+    r = rng or random
+    hist = baraj_v4_history(records)
+    if hist is None:
+        hist = list(_BARAJ_V4_MEMORY)
+    seen = {k: [s[k] for s in BARAJ_V4_SEED if s.get(k)] + [h.get(k) for h in hist if h.get(k)]
+            for k in ("iskelet", "cografya", "isik")}
+    sk = _div_pick(baraj_v4_skeletons(), seen["iskelet"], DIV_SKELETON_BLOCK, r)
+    camera, mid, final = sk.split("|")
+    geo_source = "menü" if geo is not None else "rastgele"
+    g_id = geo if geo is not None else _div_pick(list(BARAJ_GEOS), seen["cografya"], DIV_GEO_BLOCK, r)
+    light = _div_pick(list(BARAJ_V3_LIGHTS), seen["isik"], DIV_LIGHT_BLOCK, r)
+    tag = es.beat_tag(mid, final)
+    es.remember_beats(BARAJ_EVENT, tag)
+    div_remember(_BARAJ_V4_MEMORY, {"iskelet": sk, "cografya": g_id, "isik": light})
+    c = BARAJ_V4_CAMERAS[camera]
+    story = baraj_v3_story(g_id, mid, final)
+    tail = baraj_v4_tail(camera, light)
+    prompt = baraj_v4_prompt(g_id, camera, mid, final, light)
+    g = BARAJ_GEOS[g_id]
+    opening = _baraj_sentence(BARAJ_V3_OPENING.format(place=g["place"]))
+    mid_text, final_text = _baraj_sentence(baraj_mid(mid)), _baraj_sentence(baraj_final(final))
+    plain = " ".join([opening, mid_text, final_text])
+    repeat = (f"iskelet (kamera|orta|final) son {DIV_SKELETON_BLOCK} (27 Kas tohumu K1|M2|F3) · coğrafya son "
+              f"{DIV_GEO_BLOCK} (yalnız rastgele) · ışık son {DIV_LIGHT_BLOCK} (geçmiş: {history_source})")
+    base_trace = {"pipeline": "creative", "structured": True, "domain": BARAJ_DOMAIN, "event": BARAJ_EVENT,
+                  "ship": "None", "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": g["place"],
+                  "outcome": "-", "recent_count": 0}
+    trace, axes_line = mode_display(
+        {"trace": base_trace}, {}, mode=label,
+        camera=f"{camera} sabit (the camera stays fixed {c['fixed']}, never descending); {c['spot']}",
+        opening=opening, mid=(mid, mid_text), final=(final, final_text), plain=plain, vehicle=None,
+        spot=f"{c['axes_spot']} ({c['desc']}, baraj kadrajın üst yarısında)",
+        weather=BARAJ_V3_LIGHTS[light],
+        axes={"sürüm": "v4", "coğrafya": f"{g_id} {g['name']} ({geo_source})", "kamera noktası": camera,
+              "ışık": light, "orta": mid, "final": final, "kamera modu": "elde, sabit"},
+        repeat=repeat)
+    trace = {**trace, "mode": BARAJ_MOD, "surum": "v4", "cografya": g_id, "axes_source": history_source,
+             "no_vehicle_axis": True, "no_people_axis": True}
+    tb = {"event": BARAJ_EVENT, "surum": "v4", "geo": g_id, "geo_source": geo_source, "camera": camera, "mid": mid,
+          "final": final, "light": light, "iskelet": sk, "story": story, "suffix": tail, "prompt": prompt,
+          "axes_line": axes_line, "compare_lines": baraj_v4_compare_lines(records, sk)}
+    tb["lines"] = baraj_v4_lines(tb)
+    axes = {"spot": c["axes_spot"], "view": None, "light": None, "vehicle": None, "people": None, "beats": tag,
+            "mod": BARAJ_MOD, "surum": "v4", "kategori": BARAJ_NOTION_CATEGORY, "olay": BARAJ_NOTION_EVENT,
+            "cografya": g_id, "cografya_kaynak": geo_source, "orta": mid, "final": final, "isik": light,
+            "kamera": camera, "iskelet": sk}
+    axes_json = ah.axes_json(BARAJ_EVENT, axes, {"cografya": []})
+    structure = {BARAJ_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
+                 "story_source": f"Hikâye: kod (birebir) · {label}", "story_source_kind": "code",
+                 "caption_info": {"opening": opening, "people": None, "kadraj": c["kadraj"],
+                                  "beat_2": donma_caption_beat(mid_text), "beat_3": donma_caption_beat(final_text)},
+                 "caption_candidates": None}
+    problems = baraj_issues(structure, {"prompt": prompt, "story": story, "style_suffix": tail})
+    if problems:
+        raise es.StructureError(f"{label} son denetimden geçmedi: " + "; ".join(problems))
+    combo = f"{BARAJ_DOMAIN}|none|{BARAJ_EVENT.lower()}|{BARAJ_SPOT}##{tag}|{SKELETON_CAMERA}"
+    return {"domain": BARAJ_DOMAIN, "event": BARAJ_EVENT, "ship": None, "spot": BARAJ_SPOT, "story": story,
+            "plain_story": plain, "style_suffix": tail, "prompt": prompt, "combo_key": combo, "trace": trace,
+            "structure": structure, "axes_json": axes_json, "notion_event": BARAJ_NOTION_EVENT}
+
+
+def baraj_v4_issues(tb: dict, info: dict) -> list[str]:
+    if tb.get("geo") not in BARAJ_GEOS:
+        return [f"coğrafya B1-B6 değil ({tb.get('geo')})"]
+    if (tb.get("camera") not in BARAJ_V4_CAMERAS or tb.get("mid") not in BARAJ_MIDS
+            or tb.get("final") not in BARAJ_FINALS or tb.get("light") not in BARAJ_V3_LIGHTS):
+        return ["kamera/orta/final/ışık aktif seçenek değil"]
+    cam = tb["camera"]
+    out = []
+    if tb.get("iskelet") != div_skeleton_key(cam, tb["mid"], tb["final"]):
+        out.append("iskelet anahtarı eksenlerle aynı değil")
+    if info.get("style_suffix") != baraj_v4_tail(cam, tb["light"]):
+        out.append("stil eki Baraj v4 kalıbı değil")
+    if info.get("story") != baraj_v3_story(tb["geo"], tb["mid"], tb["final"]):
+        out.append("hikâye kalıpla yeniden kurulanla birebir aynı değil")
+    if info.get("prompt") != baraj_v4_prompt(tb["geo"], cam, tb["mid"], tb["final"], tb["light"]):
+        out.append("prompt kalıpla yeniden kurulanla birebir aynı değil")
+    text = info.get("prompt", "") or ""
+    low = text.lower()
+    for need in baraj_v4_required(cam):
+        if need.lower() not in low:
+            out.append(f'"{need}" eksik')
+    places = [k for k, v in BARAJ_GEOS.items() if v["place"] in text]
+    if places != [tb["geo"]]:
+        out.append(f"yer metni seçilen coğrafya değil ({tb['geo']}: {places})")
+    body = low.replace(baraj_v4_style(cam).lower(), " ")
+    for bad in BARAJ_FORBIDDEN:
+        if bad in body:
+            out.append(f"bu kategoride olmayan ifade var: {bad}")
+    if cam != "K1":
+        for bad in BARAJ_V4_FORBIDDEN_MOVED:
+            if bad in low:
+                out.append(f"{cam}: eski kamera noktasına ait kelime var: {bad}")
+    for lab in es.SLICE_LABELS:
+        if f"{lab}: " not in text:
+            out.append(f"zaman etiketi eksik: {lab}")
+    if len(text.split()) > BARAJ_MAX_WORDS:
+        out.append(f"prompt {len(text.split())} kelime (en fazla {BARAJ_MAX_WORDS})")
+    if len(text) > BARAJ_MAX_CHARS:
+        out.append(f"prompt {len(text)} karakter (en fazla {BARAJ_MAX_CHARS})")
+    return out
 
 # ── 🌪️ ⭐ Hit kopyası (hortum) (1 Ara 2026, Bahadır): YENİ MOD ──────────────────────────────────────────────────────
 # Kaynak: 1 Kas 2026 paylaşılan liman kasabası hortum hiti (kanal rekoru). Üretim 31 Eki 2026 09:52 UTC (Notion

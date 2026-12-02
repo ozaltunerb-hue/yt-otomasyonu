@@ -1280,11 +1280,14 @@ def baraj_confirm_text(cfg: dict | None = None, geo: str | None = None) -> str:
             "Tahmini maliyet: ~175 Kie kredisi + 1 danışman preflight GPT çağrısı (hikâye için GPT yok)\n\n"
             "Üretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
-            + f"\n\nMod: {hp.BARAJ_V3_MODE_LABEL if hp.baraj_surum() == 'v3' else hp.BARAJ_MODE_LABEL}\n"   # 1 Ara
-            + (hp.BARAJ_V3_VERSION_LINE if hp.baraj_surum() == "v3" else hp.BARAJ_VERSION_LINE) + "\n"
-            + hp.BARAJ_CAMERA_LINE
-            + "\n" + (hp.BARAJ_V3_CONFIRM_DESC if hp.baraj_surum() == "v3" else hp.BARAJ_CONFIRM_DESC)
-            + (" Işık (L1-L4)," if hp.baraj_surum() == "v3" else "")
+            + "\n\nMod: " + {"v4": hp.BARAJ_V4_MODE_LABEL, "v3": hp.BARAJ_V3_MODE_LABEL}.get(   # 1 Ara; 2 Ara v4
+                hp.baraj_surum(), hp.BARAJ_MODE_LABEL) + "\n"
+            + {"v4": hp.BARAJ_V4_VERSION_LINE, "v3": hp.BARAJ_V3_VERSION_LINE}.get(
+                hp.baraj_surum(), hp.BARAJ_VERSION_LINE) + "\n"
+            + (hp.BARAJ_V4_CAMERA_MENU_LINE if hp.baraj_surum() == "v4" else hp.BARAJ_CAMERA_LINE)
+            + "\n" + {"v4": hp.BARAJ_V4_CONFIRM_DESC, "v3": hp.BARAJ_V3_CONFIRM_DESC}.get(
+                hp.baraj_surum(), hp.BARAJ_CONFIRM_DESC)
+            + (" Işık (L1-L4)," if hp.baraj_surum() in ("v3", "v4") else "")
             + " Orta (M1 / M2), final (F1 / F2 / F3), kelime sayısı ve tam prompt ✋ Onay mesajında.")
 
 
