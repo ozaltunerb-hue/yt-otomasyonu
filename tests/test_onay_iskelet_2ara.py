@@ -61,7 +61,9 @@ class TestCompare(unittest.TestCase):
 
     def test_hortum_hit_lines_and_prompt_unchanged(self):
         recs = [_rec(hp.HIT_KOPYA_HORTUM_MOD, "K1|S0|F1")]
-        sc = hp.hit_kopya_hortum_build_scene(None, L, [], recs, rng=random.Random(4), history_source="notion")
+        # 3 Ara 2026: aktif v2; bu test v1 kalıbını kilitler (config "hit_kopya_hortum_surum": "v1")
+        sc = hp.hit_kopya_hortum_build_scene(None, L, [], recs, rng=random.Random(4), history_source="notion",
+                                             surum="v1")
         tb = sc["structure"]["hit_kopya_hortum"]
         self.assertIn("Önceki üretim iskeleti: K1|S0|F1 (2026-12-01 10:00)", tb["lines"])
         self.assertIn(f"Bu üretim iskeleti: {tb['iskelet']}", tb["lines"])

@@ -580,7 +580,9 @@ HKH_SHA256 = "96b56c449bda3b8eea62605282417f241da03673c685aed480bfd7b8f0b02bc2"
 
 
 class TestHitKopyaHortum(_DiversityChecks, _Quiet):
-    CONFIG = {"domain": "coastal_tornado_landfall", "event": es.LANDFALL, "hit_kopya_hortum": True}
+    # 3 Ara 2026: aktif v2 (tests/test_zayif_beat_3ara.py); bu sınıf v1 kalıbını kilitler (config ile bayt bayt)
+    CONFIG = {"domain": "coastal_tornado_landfall", "event": es.LANDFALL, "hit_kopya_hortum": True,
+              "hit_kopya_hortum_surum": "v1"}
     EVENT = es.LANDFALL
 
     def check_blocks(self, seq):   # 6 iskelet: kademeli son 5; coğrafya son 3; ışık son 1

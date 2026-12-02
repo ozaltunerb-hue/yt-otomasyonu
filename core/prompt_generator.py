@@ -1453,7 +1453,8 @@ async def generate_creative_prompts(config: dict) -> dict:
                 records, source = None, "bellek"
         scene = hp.hit_kopya_hortum_build_scene(config.get("domain") or None, config.get("event") or hp.es.LANDFALL,
                                                 history, records, history_source=source,
-                                                geo=config.get(hp.HIT_KOPYA_HORTUM_GEO_KEY) or None)
+                                                geo=config.get(hp.HIT_KOPYA_HORTUM_GEO_KEY) or None,
+                                                surum=config.get(hp.HIT_KOPYA_HORTUM_SURUM_KEY))   # 3 Ara: v2 (None = aktif)
     elif config.get("kovalamaca"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme). Hikâye koddan birebir, GPT yok
         import core.hit_prompts as hp
         records, source, raw_loader = None, "yok", config.get("axes_loader")

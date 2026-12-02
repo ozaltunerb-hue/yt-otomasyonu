@@ -91,7 +91,7 @@ def active_texts() -> dict[str, list[str]]:
     out["Yaklaşma (cadde)"] = _walk(hp.YAKLASMA_CADDE, [])
     out["Hit kopyası (orman)"] = _walk(hp.HIT_KOPYA_ORMAN, [])
     out["Hit kopyası (kül bulutu) v10"] = [p for _, p in hp.hit_kopya_kul_v10_combos()]
-    out["Hit kopyası (hortum)"] = [p for _, p in hp.hit_kopya_hortum_combos()]
+    out["Hit kopyası (hortum) v2"] = [p for _, p in hp.hit_kopya_hortum_v2_combos()]   # 3 Ara: v1 pasif
     out["Kasırga"] = _walk(hp.KASIRGA, [])
     out["Donduran fırtına"] = _walk(hp.DONMA_FIRTINA, [])
     out["Yer yarılması v7"] = [p for _, p in hp.yer_yarilmasi_v7_combos()]
@@ -225,6 +225,119 @@ class TestVehicleRule(_Quiet):
                     self.assertTrue(es.allowed_pairs(e, view, spot), (e, view, spot))
             if e in (es.SLOPE, es.MUDSLIDE, es.TIDAL, es.LANDFALL, es.VILLAGE):
                 self.assertIn(e, es.BEAT_BLOCK_FALLBACK_EVENTS)
+
+
+# ── Madde 3: ⭐ Hit kopyası (hortum) v2 ───────────────────────────────────────────────────────────────────────────
+HKH2_OPENING = "The tornado makes landfall and crosses the seafront road in a wall of spray and debris."
+HKH2_C2 = "The tornado slams into the first harbor-front house and its whole front wall bursts apart."
+HKH_OPENING_V1 = "The tornado makes landfall, crosses the seafront road and flips a parked car onto its side."
+HKH_C1 = "The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb."
+
+
+class TestHitKopyaHortumV2(_Quiet):
+    def setUp(self):
+        super().setUp()
+        hp._HKH2_MEMORY.clear()
+        hp._HKH_MEMORY.clear()
+
+    def test_active_version_and_texts(self):
+        self.assertEqual(hp.HIT_KOPYA_HORTUM_AKTIF_SURUM, "v2")
+        self.assertEqual(hp.hit_kopya_hortum_surum(), "v2")
+        self.assertEqual(hp.hit_kopya_hortum_surum("v1"), "v1")
+        v2 = hp.HIT_KOPYA_HORTUM_V2
+        self.assertEqual(v2["mids"], {"C2": HKH2_C2})
+        self.assertEqual(v2["lights"], {"L1": "Overcast light.", "L4": "Rain squall.", "L5": "Dark storm clouds."})
+        for k in ("K1", "K2"):
+            self.assertIn("the camera never pans, turns or follows", v2["cameras"][k]["text"])
+            self.assertNotIn("always in frame", v2["cameras"][k]["text"])
+            self.assertEqual(v2["cameras"][k]["text"].replace("the camera never pans, turns or follows",
+                                                             "the tornado always in frame"),
+                             hp.HIT_KOPYA_HORTUM["cameras"][k]["text"])
+        # v1 verisi aynen (pasif kalıp)
+        self.assertIn(HKH_OPENING_V1, hp.HIT_KOPYA_HORTUM_HIT_PROMPT)
+        self.assertIn(HKH_C1, hp.HIT_KOPYA_HORTUM_HIT_PROMPT)
+        self.assertEqual(set(hp.HIT_KOPYA_HORTUM["lights"]), {"L1", "L2", "L3", "L4"})
+        self.assertEqual(hp.HIT_KOPYA_HORTUM_V2_PASIF["C1"], HKH_C1)
+        self.assertEqual((hp.HIT_KOPYA_HORTUM_V2_PASIF["L2"], hp.HIT_KOPYA_HORTUM_V2_PASIF["L3"]),
+                         ("Midday sun.", "Late afternoon golden light."))
+
+    def test_all_combos(self):
+        n, longest = 0, (0, 0, None)
+        for (g, k, f, li, m), p in hp.hit_kopya_hortum_v2_combos():
+            n += 1
+            longest = max(longest, (len(p.split()), len(p), (g, k, f, li, m)))
+            self.assertTrue(p.startswith("0-4s: " + HKH2_OPENING + " Five people run away from the tornado. 4-9s: "
+                                         + HKH2_C2 + " 9-15s: "), (g, k, f, li))
+            for bad in (HKH_OPENING_V1, HKH_C1, "flips", "always in frame", "Midday sun.", "Late afternoon golden"):
+                self.assertNotIn(bad, p)
+            self.assertIn("the camera stays fixed", p)
+            self.assertIn("the camera never pans, turns or follows", p)
+            self.assertIn("high vantage", p)
+            self.assertIn(hp.HIT_KOPYA_HORTUM_V2["lights"][li] + " Handheld footage", p)
+            story = p.split(" Handheld footage")[0].rsplit(" ", 3)[0]
+            self.assertNotIn("{vehicle}", p)
+            self.assertFalse(VEHICLE_RX.search(p.split(" 9-15s: ")[0]), (g, k, f, li))   # açılış + orta araçsız
+            self.assertLessEqual(len(p.split()), 230)
+            self.assertLessEqual(len(p), 1400)
+            # v1'e dönüş: yalnız a-d değişiklikleri geri alınınca v1 kalıbıyla aynı (L5 hariç)
+            if li != "L5":
+                back = (p.replace(HKH2_OPENING, HKH_OPENING_V1).replace(HKH2_C2, HKH_C1)
+                         .replace("the camera never pans, turns or follows", "the tornado always in frame"))
+                self.assertEqual(back, hp.hit_kopya_hortum_prompt(g, k, f, li), (g, k, f, li))
+        self.assertEqual(n, 6 * 2 * 3 * 3 * 1)   # coğrafya × kamera × final × ışık × orta
+        self.assertEqual(longest[:2], (163, 984))
+
+    def test_scene_and_axes(self):
+        import json
+        seen_l, seen_f = set(), set()
+        for s in range(12):
+            sc = hp.hit_kopya_hortum_build_scene(None, es.LANDFALL, [], None, rng=__import__("random").Random(s))
+            tb = sc["structure"]["hit_kopya_hortum"]
+            self.assertEqual(tb["surum"], "v2")
+            self.assertEqual(tb["mid"], "C2")
+            info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+            self.assertEqual(hp.hit_kopya_hortum_issues(sc["structure"], info), [])
+            self.assertTrue(hp.hit_kopya_hortum_issues(sc["structure"], {**info, "prompt": sc["prompt"].replace(
+                HKH2_OPENING, HKH_OPENING_V1)}))
+            axes = json.loads(sc["axes_json"])["axes"]
+            self.assertIsNone(axes["vehicle"])
+            self.assertEqual((axes["surum"], axes["orta"]), ("v2", "C2"))
+            self.assertIn("Araç: yok", tb["lines"])
+            self.assertIn(hp.HIT_KOPYA_HORTUM_VERSION_LINE_V2, tb["lines"])
+            seen_l.add(tb["light"])
+            seen_f.add(tb["final"])
+        self.assertEqual(seen_l, {"L1", "L4", "L5"})
+        self.assertEqual(seen_f, {"F1", "F2", "F3"})
+
+    def test_history_only_v2(self):
+        import json
+
+        def rec(surum, sk, li):
+            return {"eksenler": json.dumps({"event": es.LANDFALL, "axes": {"mod": hp.HIT_KOPYA_HORTUM_MOD,
+                                                                            "surum": surum, "iskelet": sk,
+                                                                            "cografya": "G1", "isik": li}})}
+        recs = [rec("v1", "K1|S0|F1", "L1"), rec("v2", "K2|S0|F2", "L4")]
+        for s in range(20):
+            sc = hp.hit_kopya_hortum_build_scene(None, es.LANDFALL, [], recs, rng=__import__("random").Random(s))
+            tb = sc["structure"]["hit_kopya_hortum"]
+            self.assertNotEqual(tb["iskelet"], "K2|S0|F2")
+            self.assertNotEqual(tb["light"], "L4")
+
+    def test_v1_via_config_unchanged(self):
+        import random
+        a = hp.hit_kopya_hortum_build_scene(None, es.LANDFALL, [], None, rng=random.Random(7), surum="v1")
+        hp._HKH_MEMORY.clear()
+        self.assertEqual(a["structure"]["hit_kopya_hortum"]["surum"], "v1")
+        self.assertIn(HKH_OPENING_V1, a["prompt"])
+        self.assertIn(HKH_C1, a["prompt"])
+
+    def test_bot_confirm_text_v2(self):
+        import bot
+        text = bot.hit_kopya_hortum_confirm_text("coastal_tornado_landfall", es.LANDFALL, None, "G2")
+        self.assertIn(hp.HIT_KOPYA_HORTUM_VERSION_LINE_V2, text)
+        self.assertIn(hp.HIT_KOPYA_HORTUM_CONFIRM_DESC_V2, text)
+        self.assertNotIn("devirir", text)
+        self.assertNotIn("—", text)
 
 
 if __name__ == "__main__":

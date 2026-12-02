@@ -848,10 +848,13 @@ def hit_kopya_hortum_geo_label(geo: str | None) -> str:
 
 def hit_kopya_hortum_confirm_text(domain: str, event: str, cfg: dict | None = None, geo: str | None = None) -> str:
     hp = _hp()
+    v2 = hp.hit_kopya_hortum_surum() == "v2"   # 3 Ara 2026: v2 aktif (v1 yalnız config ile)
     return (confirm_text(domain, event, cfg)
             + f"\n\nMod: {hp.HIT_KOPYA_HORTUM_MODE_LABEL}\n"
+            + (hp.HIT_KOPYA_HORTUM_VERSION_LINE_V2 + "\n" if v2 else "")
             + f"Coğrafya: {hit_kopya_hortum_geo_label(geo)}\n"
-            + hp.HIT_KOPYA_HORTUM_SOURCE + "\n" + hp.HIT_KOPYA_HORTUM_CONFIRM_DESC)
+            + (hp.HIT_KOPYA_HORTUM_SOURCE_V2 if v2 else hp.HIT_KOPYA_HORTUM_SOURCE) + "\n"
+            + (hp.HIT_KOPYA_HORTUM_CONFIRM_DESC_V2 if v2 else hp.HIT_KOPYA_HORTUM_CONFIRM_DESC))
 
 
 def hit_kopya_hortum_produce_keyboard(di: str, eid: str, gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
