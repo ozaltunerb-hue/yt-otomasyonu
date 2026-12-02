@@ -1222,8 +1222,10 @@ def yer_yarilmasi_confirm_text(cfg: dict | None = None, geo: str | None = None) 
             + hp.yer_yarilmasi_menu_texts()[1] + "\n"
             + hp.YER_YARILMASI_CAMERA_LINE
             + "\n" + hp.yer_yarilmasi_menu_texts()[2]
-            + (" Kamera tarafı, düzen, ışık, orta (O_BUS / O_TRAM), final (F1-F4), kelime sayısı ve tam prompt ✋ Onay "
-               "mesajında." if hp.yer_yarilmasi_surum() == "v7"
+            + (" Kamera tarafı, düzen, ışık, orta (O_BUS / O_TRAM / O_SU / O_COKUS), final (F1-F4), kelime sayısı ve "
+               "tam prompt ✋ Onay mesajında." if hp.yer_yarilmasi_surum() == "v8"   # 3 Ara 2026: v8
+               else " Kamera tarafı, düzen, ışık, orta (O_BUS / O_TRAM), final (F1-F4), kelime sayısı ve tam prompt ✋ "
+               "Onay mesajında." if hp.yer_yarilmasi_surum() == "v7"
                else " Orta (O_BUS / O_TRAM), final (F_BINA / F_GECIT), kelime sayısı ve tam prompt ✋ Onay mesajında."))
 
 

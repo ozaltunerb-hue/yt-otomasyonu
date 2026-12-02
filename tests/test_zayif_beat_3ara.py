@@ -94,7 +94,7 @@ def active_texts() -> dict[str, list[str]]:
     out["Hit kopyası (hortum) v2"] = [p for _, p in hp.hit_kopya_hortum_v2_combos()]   # 3 Ara: v1 pasif
     out["Kasırga"] = _walk(hp.KASIRGA, [])
     out["Donduran fırtına"] = _walk(hp.DONMA_FIRTINA, [])
-    out["Yer yarılması v7"] = [p for _, p in hp.yer_yarilmasi_v7_combos()]
+    out["Yer yarılması v8"] = [p for _, p in hp.yer_yarilmasi_v8_combos()]   # 3 Ara: v7 pasif
     out["Baraj v4"] = [p for _, p in hp.baraj_v4_combos()]
     for kind in at.MODES:
         out[f"Ateş tahliye ({kind})"] = [p for _, p in at.combos(kind)]
@@ -338,6 +338,126 @@ class TestHitKopyaHortumV2(_Quiet):
         self.assertIn(hp.HIT_KOPYA_HORTUM_CONFIRM_DESC_V2, text)
         self.assertNotIn("devirir", text)
         self.assertNotIn("—", text)
+
+
+# ── Madde 4: 🌍 Yer yarılması v8 ─────────────────────────────────────────────────────────────────────────────────
+YY8_PEOPLE = "From the first frame a crowd sprints away from its edges toward the camera."
+YY8_O_SU = "A water main bursts from the torn asphalt and a fountain of muddy water shoots high along the fissure."
+YY8_O_COKUS = ("A whole section of the road on the near side drops a full storey into the fissure, taking the sidewalk "
+               "and street trees with it.")
+YY_EVENT = "Earthquake fissure splits a city avenue"
+
+
+class TestYerYarilmasiV8(_Quiet):
+    def setUp(self):
+        super().setUp()
+        hp._YY8_MEMORY.clear()
+        es._BEAT_MEMORY.clear()
+
+    def build(self, rng, records=None, geo=None):
+        return hp.yer_yarilmasi_v8_build_scene(None, YY_EVENT, [], records, rng=rng, geo=geo)
+
+    def test_texts(self):
+        self.assertEqual(hp.YER_YARILMASI_AKTIF_SURUM, "v8")
+        self.assertEqual(hp.yer_yarilmasi_surum(), "v8")
+        self.assertEqual(hp.yer_yarilmasi_surum("v7"), "v7")
+        self.assertEqual(hp.YER_YARILMASI_V8_NEW_MIDS, {"O_SU": YY8_O_SU, "O_COKUS": YY8_O_COKUS})
+        for c, info in hp.YER_YARILMASI_V7["cities"].items():
+            mids = hp.yer_yarilmasi_v8_mids(c)
+            self.assertEqual(set(mids), {"O_BUS", "O_SU", "O_COKUS"} | ({"O_TRAM"} if info["tram"] else set()))
+            for lay in hp.YER_YARILMASI_V7["layouts"]:
+                o8, o7 = hp.yer_yarilmasi_v8_opening(c, lay), hp.yer_yarilmasi_v7_opening(c, lay)
+                self.assertTrue(o8.endswith(" " + YY8_PEOPLE))
+                self.assertEqual(o8.replace(YY8_PEOPLE, "People sprint away from its edges."), o7)
+        self.assertEqual(hp.YER_YARILMASI_V8_MID_BLOCK, 3)
+        self.assertEqual([x["orta"] for x in hp.YER_YARILMASI_V8_SEED], ["O_BUS", "O_TRAM", "O_BUS"])
+        self.assertEqual(hp.YER_YARILMASI_V8_SEED[-1]["iskelet"], "K2|S2|O_BUS|F2")
+        self.assertEqual(hp.YER_YARILMASI_V8_SEED[-1]["cografya"], "C5")   # New York
+        self.assertEqual(hp.YER_YARILMASI_V8_SEED[-1]["date"][:16], "2026-12-02T17:34")
+
+    def test_combos_and_fit_guard(self):
+        allc = list(hp.yer_yarilmasi_v8_all_combos())
+        ok = list(hp.yer_yarilmasi_v8_combos())
+        self.assertEqual((len(allc), len(ok)), (1760, 1632))
+        self.assertEqual(max((len(p.split()), len(p)) for _, p in ok), (230, 1319))
+        for k, p in ok:
+            self.assertLessEqual(len(p.split()), 230)
+            self.assertLessEqual(len(p), 1400)
+            self.assertIn(YY8_PEOPLE, p)
+            self.assertNotIn("People sprint away from its edges.", p)
+        self.assertEqual(len(hp.yer_yarilmasi_v8_skeletons()), 88)
+        fitting = [sk for sk in hp.yer_yarilmasi_v8_skeletons() if hp.yer_yarilmasi_v8_fit_options(sk)]
+        self.assertEqual({sk.split("|")[2] for sk in fitting}, {"O_BUS", "O_TRAM", "O_SU", "O_COKUS"})
+        self.assertEqual({sk.split("|")[3] for sk in fitting}, {"F1", "F2", "F3", "F4"})
+
+    def test_first_run_respects_seed(self):
+        import random
+        for s in range(30):
+            hp._YY8_MEMORY.clear()
+            sc = self.build(random.Random(s))
+            tb = sc["structure"]["yer_yarilmasi"]
+            self.assertEqual(tb["surum"], "v8")
+            self.assertIn(tb["mid"], ("O_SU", "O_COKUS"))   # son 3: O_BUS, O_TRAM, O_BUS (tohum)
+            self.assertNotEqual(tb["final"], "F2")           # final son 2: tohumda F2
+            self.assertNotEqual(tb["geo"], "C5")             # şehir son 3: tohumda New York
+            self.assertEqual(tb["iskelet"], f"{tb['camera']}|{tb['layout']}|{tb['mid']}|{tb['final']}")
+
+    def _check_sequence(self, seq):
+        mids = ["O_BUS", "O_TRAM", "O_BUS"] + [t["mid"] for t in seq]
+        keys = ["K2|S2|O_BUS|F2"] + [t["iskelet"] for t in seq]
+        for i, t in enumerate(seq):
+            j = i + 3
+            self.assertNotIn(t["mid"], mids[j - 3:j], (i, mids))
+            k = i + 1
+            self.assertNotIn(t["iskelet"], keys[max(0, k - 5):k], (i, keys))
+
+    def test_sequence_memory_and_records(self):
+        import json
+        import random
+        rng = random.Random(11)
+        seq = []
+        for _ in range(20):
+            seq.append(self.build(rng)["structure"]["yer_yarilmasi"])
+        self._check_sequence(seq)
+        self.assertEqual({t["mid"] for t in seq}, {"O_BUS", "O_TRAM", "O_SU", "O_COKUS"})
+        recs, seq2 = [], []
+        rng = random.Random(5)
+        for _ in range(20):
+            hp._YY8_MEMORY.clear()
+            sc = self.build(rng, records=list(recs))
+            seq2.append(sc["structure"]["yer_yarilmasi"])
+            recs.append({"eksenler": sc["axes_json"]})
+        self._check_sequence(seq2)
+        # v7 kayıtları v8 geçmişine girmez
+        v7 = [{"eksenler": json.dumps({"event": YY_EVENT, "axes": {"mod": hp.YER_YARILMASI_MOD, "surum": "v7",
+                                                                    "iskelet": "K1|S1|F3", "orta": "O_SU"}})}]
+        self.assertEqual(hp.yer_yarilmasi_v8_history(v7), [])
+
+    def test_issues_and_axes(self):
+        import json
+        import random
+        sc = self.build(random.Random(3))
+        tb = sc["structure"]["yer_yarilmasi"]
+        info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+        self.assertEqual(hp.yer_yarilmasi_issues(sc["structure"], info), [])
+        self.assertTrue(hp.yer_yarilmasi_issues(sc["structure"], {**info, "prompt": info["prompt"].replace(
+            YY8_PEOPLE, "People sprint away from its edges.")}))
+        axes = json.loads(sc["axes_json"])["axes"]
+        self.assertEqual((axes["surum"], axes["orta"], axes["iskelet"]), ("v8", tb["mid"], tb["iskelet"]))
+        self.assertIn(hp.YER_YARILMASI_V8_VERSION_LINE, tb["lines"])
+
+    def test_menu_geo_tram_only_where_tram(self):
+        import random
+        for s in range(15):
+            hp._YY8_MEMORY.clear()
+            tb = self.build(random.Random(s), geo="C3")["structure"]["yer_yarilmasi"]
+            self.assertEqual(tb["geo"], "C3")
+            self.assertNotEqual(tb["mid"], "O_TRAM")
+
+    def test_bot_texts(self):
+        self.assertEqual(hp.yer_yarilmasi_menu_texts()[1], hp.YER_YARILMASI_V8_VERSION_LINE)
+        self.assertEqual(hp.yer_yarilmasi_menu_geos(), [f"C{i}" for i in range(1, 7)])
+        self.assertNotIn("—", hp.YER_YARILMASI_V8_CONFIRM_DESC)
 
 
 if __name__ == "__main__":

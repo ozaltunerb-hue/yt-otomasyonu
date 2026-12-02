@@ -368,11 +368,13 @@ YY_V7_SHA256 = "9d0005dd605150c3f69711f86859a1612cfb4957b7b9c56cc199854eb1c8aa83
 
 
 class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
-    CONFIG = {"domain": "fissure_disasters", "event": "Earthquake fissure splits a city avenue", "yer_yarilmasi": True}
+    # 3 Ara 2026: aktif v8 (tests/test_zayif_beat_3ara.py); bu sınıf v7'yi kilitler (config ile bayt bayt)
+    CONFIG = {"domain": "fissure_disasters", "event": "Earthquake fissure splits a city avenue", "yer_yarilmasi": True,
+              "yer_yarilmasi_surum": "v7"}
     EVENT = "Earthquake fissure splits a city avenue"
 
     def test_axes_and_opening(self):
-        self.assertEqual(hp.YER_YARILMASI_AKTIF_SURUM, "v7")
+        self.assertEqual(hp.YER_YARILMASI_AKTIF_SURUM, "v8")   # 3 Ara 2026: v8 aktif, v7 config ile
         self.assertEqual({k: (v["city"], v["character"]) for k, v in hp.YER_YARILMASI_V7["cities"].items()}, YY_CITIES)
         self.assertEqual({k: v["side"] for k, v in hp.YER_YARILMASI_V7["cameras"].items()},
                          {"K1": "facing right", "K2": "facing left"})
@@ -434,7 +436,7 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
         upd = _update(data="uret:yyg:C5")
         asyncio.run(bot.on_callback(upd, _context()))
         text = upd.callback_query.edit_message_text.await_args.args[0]
-        self.assertIn(hp.YER_YARILMASI_V7_VERSION_LINE, text)
+        self.assertIn(hp.YER_YARILMASI_V8_VERSION_LINE, text)   # 3 Ara 2026: bot aktif sürümü (v8) gösterir
         self.assertIn("C5 🇺🇸 New York", text)
         reset()
         random.seed(2)

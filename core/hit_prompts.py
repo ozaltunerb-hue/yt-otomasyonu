@@ -5871,6 +5871,8 @@ def yer_yarilmasi_camera_issues(text: str, geo: str | None = None) -> list[str]:
 def yer_yarilmasi_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce: gönderilecek metin bu kalıpla koddan yeniden kurulanla birebir aynı mı. Boş = gönder."""
     tb = structure[YER_YARILMASI_MOD]
+    if tb.get("surum") == "v8":   # 3 Ara 2026: v8 kaydı kendi kalıbıyla denetlenir
+        return yer_yarilmasi_v8_issues(structure, info)
     if tb.get("surum") == "v7":   # 1 Ara 2026: v7 (çeşitlilik) kaydı kendi kalıbıyla denetlenir
         return yer_yarilmasi_v7_issues(structure, info)
     if tb.get("surum") == YER_YARILMASI_V6_SURUM:   # 26 Kas: v6 (hit kopyası) kaydı kendi kalıbıyla denetlenir
@@ -7306,7 +7308,7 @@ HIT_KOPYA_V4_CONFIRM_DESC = ("6 Kas hitinin Kie prompt'u (v3: kalabalık ve kaç
 # jagged earthquake fissure ..."). {yön} ve "is breaking apart, a long fissure tearing open from" PASİF (veri duruyor,
 # _YY7_OPENING_PASIF). Böylece 704 kombinasyonun hepsi sığar; F1 köşe binası ve F2 üst geçit yeniden seçilebilir.
 YER_YARILMASI_V7_SURUM = "v7"
-YER_YARILMASI_AKTIF_SURUM = "v7"
+YER_YARILMASI_AKTIF_SURUM = "v8"   # 3 Ara 2026 (madde 4): v8; v7 config "yer_yarilmasi_surum": "v7" ile bayt bayt
 YER_YARILMASI_V7_MODE_LABEL = "Yer yarılması · kod hikâye (v7: çeşitlilik)"
 YER_YARILMASI_V7_VERSION_LINE = ("Sürüm: yer_yar v7 (hit kopyası v6 + çeşitlilik: kamera tarafı, düzen, şehir, ışık, "
                                  "final)")
@@ -7356,7 +7358,7 @@ _YY7_TAIL_SLOT = "diagonally across the street, normal lens;"
 
 
 def yer_yarilmasi_surum(value: str | None = None) -> str:
-    return value if value in ("v4", "v5", "v6", "v7") else YER_YARILMASI_AKTIF_SURUM
+    return value if value in ("v4", "v5", "v6", "v7", "v8") else YER_YARILMASI_AKTIF_SURUM
 
 
 def yer_yarilmasi_v7_skeletons() -> list[str]:
@@ -7585,22 +7587,297 @@ def yer_yarilmasi_v7_issues(structure: dict, info: dict) -> list[str]:
     return out
 
 
-# Telegram menüsü: aktif sürüme göre (v7: C1-C6, v6: Y1-Y6)
+# Telegram menüsü: aktif sürüme göre (v7 ve v8: C1-C6, v6: Y1-Y6)
 def yer_yarilmasi_menu_geos() -> list[str]:
-    return list(_YY7["cities"]) if yer_yarilmasi_surum() == "v7" else list(YER_YARILMASI_V6_GEOS)
+    return list(_YY7["cities"]) if yer_yarilmasi_surum() in ("v7", "v8") else list(YER_YARILMASI_V6_GEOS)
 
 
 def yer_yarilmasi_menu_buttons() -> dict:
-    return YER_YARILMASI_V7_GEO_BUTTONS if yer_yarilmasi_surum() == "v7" else YER_YARILMASI_V6_GEO_BUTTONS
+    return YER_YARILMASI_V7_GEO_BUTTONS if yer_yarilmasi_surum() in ("v7", "v8") else YER_YARILMASI_V6_GEO_BUTTONS
 
 
 def yer_yarilmasi_menu_texts() -> tuple[str, str, str]:
     """(mod etiketi, sürüm satırı, açıklama)."""
+    if yer_yarilmasi_surum() == "v8":   # 3 Ara 2026
+        return YER_YARILMASI_V8_MODE_LABEL, YER_YARILMASI_V8_VERSION_LINE, YER_YARILMASI_V8_CONFIRM_DESC
     if yer_yarilmasi_surum() == "v7":
         return YER_YARILMASI_V7_MODE_LABEL, YER_YARILMASI_V7_VERSION_LINE, YER_YARILMASI_V7_CONFIRM_DESC
     return YER_YARILMASI_V6_MODE_LABEL, YER_YARILMASI_V6_VERSION_LINE, YER_YARILMASI_V6_CONFIRM_DESC
 
 
+
+# ── 🌍 Yer yarılması v8 (3 Ara 2026, Bahadır; madde 4) ───────────────────────────────────────────────────────────────
+# v7 PASİF: config "yer_yarilmasi_surum": "v7" ile bayt bayt aynı (fixture kilidi). v8 = v7 + (metinler talimattan birebir):
+#   a) açılışın son cümlesi "People sprint away from its edges." -> "From the first frame a crowd sprints away from its
+#      edges toward the camera."
+#   b) orta havuzuna O_SU (su borusu patlar, çamurlu su fışkırır) ve O_COKUS (yakın taraftaki yol kaldırımla bir kat
+#      çöker); O_BUS her şehirde, O_TRAM yalnız tramvaylı şehirde (C1, C6) aynen
+#   c) orta son 3 üretimde tekrar etmez; geçmişe tohum 18 Kas (O_BUS), 26 Kas (O_TRAM), 2 Ara 17:34 UTC (O_BUS, New
+#      York, K2, S2, F2)
+#   d) iskelet anahtarı (kamera tarafı, düzen, ORTA, final) son 5 üretimde tekrar etmez
+# Final son 2, şehir son 3 (yalnız rastgele), ışık son 1, sığma koruması (230 kelime / 1400 karakter) v7 ile aynı.
+YER_YARILMASI_V8_SURUM = "v8"
+YER_YARILMASI_V8_MODE_LABEL = "Yer yarılması · kod hikâye (v8: kalabalık ilk karede, yeni ortalar)"
+YER_YARILMASI_V8_VERSION_LINE = ("Sürüm: yer_yar v8 (v7 + kalabalık ilk kareden kameraya doğru, orta O_SU / O_COKUS, "
+                                 "orta son 3, iskelet K|S|ORTA|F son 5)")
+_YY8_PEOPLE_OLD = "People sprint away from its edges."
+_YY8_PEOPLE_NEW = "From the first frame a crowd sprints away from its edges toward the camera."
+YER_YARILMASI_V8_NEW_MIDS = {
+    "O_SU": "A water main bursts from the torn asphalt and a fountain of muddy water shoots high along the fissure.",
+    "O_COKUS": ("A whole section of the road on the near side drops a full storey into the fissure, taking the sidewalk "
+                "and street trees with it."),
+}
+YER_YARILMASI_V8_MID_REQUIRED = {**YER_YARILMASI_V6_MID_REQUIRED, "O_SU": "water main bursts",
+                                 "O_COKUS": "drops a full storey"}
+YER_YARILMASI_V8_MID_BLOCK = 3
+YER_YARILMASI_V8_MID_NAMES = {"O_BUS": "şehir otobüsü yarığa devrilir", "O_TRAM": "tramvay yarığa devrilir",
+                              "O_SU": "su borusu patlar, çamurlu su fışkırır",
+                              "O_COKUS": "yakın taraftaki yol kaldırımla bir kat çöker"}
+# Geçmiş tohumu (eskiden yeniye): 18 Kas hit (v4, O3 = O_BUS), 26 Kas (v6, O_TRAM), 2 Ara 17:34 UTC (v7, New York)
+YER_YARILMASI_V8_SEED = [{"orta": "O_BUS", "date": "2026-11-18"},
+                         {"orta": "O_TRAM", "date": "2026-11-26"},
+                         {"iskelet": "K2|S2|O_BUS|F2", "orta": "O_BUS", "cografya": "C5",
+                          "date": "2026-12-02T17:34:00.000+00:00"}]
+YER_YARILMASI_V8_CONFIRM_DESC = ("v7 kalıbı: ilk karede kavşak, bulvar ya da meydan parçalanır, uzun bir yarık açılır; "
+                                 "ilk kareden bir kalabalık yarığın kenarlarından kameraya doğru koşar. Eksenler: kamera "
+                                 "tarafı (sağa/sola bakan köşe çatı terası), düzen, şehir (C1-C6), ışık, orta (şehir "
+                                 "otobüsü yarığa devrilir / Lizbon ve Zürih'te tramvay / su borusu patlar / yakın "
+                                 "taraftaki yol bir kat çöker), final (köşe binası, yaya üst geçidi, saat kulesi, "
+                                 "apartman cephesi). Orta son 3, iskelet son 5 üretimde tekrar etmez. Lav yok, ateş "
+                                 "yok, patlama yok.")
+_YY8_MEMORY: list = []
+
+
+def yer_yarilmasi_v8_mids(city: str) -> dict[str, str]:
+    return {**YER_YARILMASI_V6_MIDS, **(YER_YARILMASI_V6_TRAM_MIDS if _YY7["cities"][city]["tram"] else {}),
+            **YER_YARILMASI_V8_NEW_MIDS}
+
+
+def yer_yarilmasi_v8_all_mids() -> list[str]:
+    return list({m: None for c in _YY7["cities"] for m in yer_yarilmasi_v8_mids(c)})
+
+
+def yer_yarilmasi_v8_skeletons() -> list[str]:
+    return [f"{k}|{s}|{m}|{f}" for k in _YY7["cameras"] for s in _YY7["layouts"] for m in yer_yarilmasi_v8_all_mids()
+            for f in _YY7["finals"] if s in _YY7["final_layouts"].get(f, tuple(_YY7["layouts"]))]
+
+
+def yer_yarilmasi_v8_opening(city: str, layout: str) -> str:
+    base = yer_yarilmasi_v7_opening(city, layout)
+    assert base.count(_YY8_PEOPLE_OLD) == 1
+    return base.replace(_YY8_PEOPLE_OLD, _YY8_PEOPLE_NEW)
+
+
+def yer_yarilmasi_v8_story(city: str, camera: str, layout: str, mid: str, final: str) -> str:
+    a, b, c = es.SLICE_LABELS
+    mids = yer_yarilmasi_v8_mids(city)
+    if mid not in mids:
+        raise es.StructureError(f"{YER_YARILMASI_V8_MODE_LABEL}: {mid} {city} için yok")
+    return (f"{a}: {yer_yarilmasi_v8_opening(city, layout)} {b}: {mids[mid]} "
+            f"{c}: {yer_yarilmasi_v7_final(camera, final)}")
+
+
+def yer_yarilmasi_v8_prompt(city: str, camera: str, layout: str, mid: str, final: str, light: str) -> str:
+    from core.creative_engine import join_story_and_style
+    return join_story_and_style(yer_yarilmasi_v8_story(city, camera, layout, mid, final),
+                                yer_yarilmasi_v7_tail(camera, light))
+
+
+def yer_yarilmasi_v8_fits(city: str, camera: str, layout: str, mid: str, final: str, light: str) -> bool:
+    p = yer_yarilmasi_v8_prompt(city, camera, layout, mid, final, light)
+    return len(p.split()) <= YER_YARILMASI_MAX_WORDS and len(p) <= YER_YARILMASI_MAX_CHARS
+
+
+def yer_yarilmasi_v8_fit_options(sk: str, city: str | None = None) -> list[tuple[str, str]]:
+    """İskelet (K|S|M|F) için sığan (şehir, ışık) ikilileri (şehirde orta yoksa o şehir yok)."""
+    k, s, m, f = sk.split("|")
+    return [(c, li) for c in ([city] if city else _YY7["cities"]) if m in yer_yarilmasi_v8_mids(c)
+            for li in _YY7["lights"] if yer_yarilmasi_v8_fits(c, k, s, m, f, li)]
+
+
+def yer_yarilmasi_v8_all_combos():
+    """Sığma korumasından ÖNCE bütün kombinasyonlar (rapor)."""
+    for sk in yer_yarilmasi_v8_skeletons():
+        k, s, m, f = sk.split("|")
+        for c in _YY7["cities"]:
+            if m not in yer_yarilmasi_v8_mids(c):
+                continue
+            for li in _YY7["lights"]:
+                yield (c, k, s, m, f, li), yer_yarilmasi_v8_prompt(c, k, s, m, f, li)
+
+
+def yer_yarilmasi_v8_combos():
+    """Seçilebilen kombinasyonlar (sığma korumasından sonra)."""
+    for key, p in yer_yarilmasi_v8_all_combos():
+        if len(p.split()) <= YER_YARILMASI_MAX_WORDS and len(p) <= YER_YARILMASI_MAX_CHARS:
+            yield key, p
+
+
+def yer_yarilmasi_v8_history(records: list | None) -> list[dict] | None:
+    """Notion "Eksenler" v8 kayıtları (eskiden yeniye); okunamadıysa None. Tohum ayrıca başa eklenir."""
+    return div_history(records, YER_YARILMASI_EVENT, YER_YARILMASI_MOD, YER_YARILMASI_V8_SURUM)
+
+
+def yer_yarilmasi_v8_choose(hist: list[dict], geo: str | None, rng) -> tuple[str, str, str]:
+    """(iskelet, şehir, ışık). hist: tohum + v8 geçmişi (eskiden yeniye)."""
+    seen = {k: [h.get(k) for h in hist if h.get(k)] for k in ("iskelet", "cografya", "isik", "orta")}
+    past_finals = [x.split("|")[3] for x in seen["iskelet"]]
+    fitting = [s for s in yer_yarilmasi_v8_skeletons() if yer_yarilmasi_v8_fit_options(s, geo)]
+    if not fitting:
+        raise es.StructureError(f"{YER_YARILMASI_V8_MODE_LABEL}: {geo} için 230 kelimeye sığan kombinasyon yok")
+    sks = fitting
+    for depth in (YER_YARILMASI_V7_FINAL_BLOCK, 1):   # final son 2 (v7 kuralı); sığan final azsa son 1
+        left = [s for s in sks if s.split("|")[3] not in past_finals[-depth:]]
+        if left:
+            sks = left
+            break
+    for depth in (YER_YARILMASI_V8_MID_BLOCK, 2, 1):   # orta son 3; aday kalmazsa kademeli
+        left = [s for s in sks if s.split("|")[2] not in seen["orta"][-depth:]]
+        if left:
+            sks = left
+            break
+    sk = _block_pick(sks, seen["iskelet"], DIV_SKELETON_BLOCK, rng)
+    opts = yer_yarilmasi_v8_fit_options(sk, geo)
+    city = geo if geo is not None else _block_pick(sorted({o[0] for o in opts}), seen["cografya"], DIV_GEO_BLOCK, rng)
+    light = _block_pick(sorted({o[1] for o in opts if o[0] == city}), seen["isik"], DIV_LIGHT_BLOCK, rng)
+    return sk, city, light
+
+
+def yer_yarilmasi_v8_lines(tb: dict) -> str:
+    text = tb["prompt"]
+    c = _YY7["cities"][tb["geo"]]
+    lines = [
+        f"Mod: {YER_YARILMASI_V8_MODE_LABEL}",
+        YER_YARILMASI_V8_VERSION_LINE,
+        f"Şehir: {tb['geo']} {c['name']} «{c['city']}, lined with {c['character']}» ({tb['geo_source']})",
+        f"Kamera tarafı: {tb['camera']} ({_YY7['cameras'][tb['camera']]['side']}), sabit",
+        f"Düzen: {tb['layout']} ({_YY7['layouts'][tb['layout']]['desc']})",
+        f"Işık: {tb['light']} ({_YY7['lights'][tb['light']]})",
+        f"Orta (4-9s): {tb['mid']} ({YER_YARILMASI_V8_MID_NAMES[tb['mid']]}) «{yer_yarilmasi_v8_mids(tb['geo'])[tb['mid']]}»",
+        f"Final (9-15s): {tb['final']} «{yer_yarilmasi_v7_final(tb['camera'], tb['final'])}»",
+        f"İskelet: {tb['iskelet']} (son {DIV_SKELETON_BLOCK} üretimde tekrar etmez; orta son "
+        f"{YER_YARILMASI_V8_MID_BLOCK}; final son {YER_YARILMASI_V7_FINAL_BLOCK})",
+        YER_YARILMASI_CAMERA_LINE,
+        f"Kelime: {len(text.split())} (en fazla {YER_YARILMASI_MAX_WORDS}) · karakter: {len(text)} "
+        f"(en fazla {YER_YARILMASI_MAX_CHARS})",
+    ]
+    if tb.get("axes_line"):
+        lines.append(tb["axes_line"])
+    lines.append(YER_YARILMASI_WARNING)
+    return "\n".join(lines)
+
+
+def yer_yarilmasi_v8_build_scene(domain: str | None, event: str | None, history: list[str] | None = None,
+                                 records: list | None = None, rng=None, history_source: str = "bellek",
+                                 geo: str | None = None) -> dict:
+    """🌍 Yer yarılması v8 sahnesi (3 Ara 2026): GPT yok, normal hat yok. geo = menüden seçilen C (None = 🎲)."""
+    import core.axes_history as ah
+    import random
+    from core.skeleton_pipeline import SKELETON_CAMERA
+    label = YER_YARILMASI_V8_MODE_LABEL
+    surum = YER_YARILMASI_V8_SURUM
+    if domain not in (None, YER_YARILMASI_DOMAIN) or not yer_yarilmasi_is_active(event):
+        raise es.StructureError(f"{label} kurulamadı: {domain} / {event}")
+    if geo is not None and geo not in _YY7["cities"]:
+        raise es.StructureError(f"{label}: {geo} bu kategoride yok (şehir C1-C6)")
+    r = rng or random
+    hist = yer_yarilmasi_v8_history(records)
+    if hist is None:
+        hist = list(_YY8_MEMORY)
+    hist = [dict(x) for x in YER_YARILMASI_V8_SEED] + hist
+    sk, city, light = yer_yarilmasi_v8_choose(hist, geo, r)
+    camera, layout, mid, final = sk.split("|")
+    geo_source = "menü" if geo is not None else "rastgele"
+    tag = es.beat_tag(mid, final)
+    es.remember_beats(YER_YARILMASI_EVENT, tag)
+    div_remember(_YY8_MEMORY, {"iskelet": sk, "cografya": city, "isik": light, "orta": mid})
+    story = yer_yarilmasi_v8_story(city, camera, layout, mid, final)
+    tail = yer_yarilmasi_v7_tail(camera, light)
+    prompt = yer_yarilmasi_v8_prompt(city, camera, layout, mid, final, light)
+    c = _YY7["cities"][city]
+    opening = yer_yarilmasi_v8_opening(city, layout)
+    mid_text, final_text = yer_yarilmasi_v8_mids(city)[mid], yer_yarilmasi_v7_final(camera, final)
+    plain = " ".join([opening, mid_text, final_text])
+    repeat = (f"iskelet (K|S|ORTA|F) son {DIV_SKELETON_BLOCK} · orta son {YER_YARILMASI_V8_MID_BLOCK} · final son "
+              f"{YER_YARILMASI_V7_FINAL_BLOCK} · şehir son {DIV_GEO_BLOCK} (yalnız rastgele) · ışık son "
+              f"{DIV_LIGHT_BLOCK} (geçmiş: {history_source} + 18 Kas / 26 Kas / 2 Ara tohumu)")
+    base_trace = {"pipeline": "creative", "structured": True, "domain": YER_YARILMASI_DOMAIN,
+                  "event": YER_YARILMASI_EVENT, "ship": "None", "camera": SKELETON_CAMERA, "view": None,
+                  "view_source": None, "place": f"{c['city']}, {c['character']}", "count_range": [5, 6],
+                  "people_running": 5, "outcome": "-", "recent_count": 0}
+    trace, axes_line = mode_display(
+        {"trace": base_trace}, {}, mode=label,
+        camera=f"hit kamerası (the camera stays fixed on the fissure); köşe çatı terası, {_YY7['cameras'][camera]['side']}",
+        opening=opening, mid=(mid, mid_text), final=(final, final_text), plain=plain, vehicle=None,
+        spot=f"Rooftop terrace of a corner building, {_YY7['cameras'][camera]['side']}",
+        weather=_YY7["lights"][light],
+        axes={"sürüm": surum, "şehir": f"{city} {c['name']} ({geo_source})", "kamera tarafı": camera,
+              "düzen": layout, "ışık": light, "orta": mid, "final": final, "kamera modu": "elde, sabit"},
+        repeat=repeat)
+    trace = {**trace, "mode": YER_YARILMASI_MOD, "surum": surum, "cografya": city,
+             "axes_source": history_source, "no_vehicle_axis": True}
+    tb = {"event": YER_YARILMASI_EVENT, "surum": surum, "geo": city, "geo_source": geo_source,
+          "camera": camera, "layout": layout, "light": light, "mid": mid, "final": final, "iskelet": sk,
+          "story": story, "suffix": tail, "prompt": prompt, "axes_line": axes_line}
+    tb["lines"] = yer_yarilmasi_v8_lines(tb)
+    tb["lines"] = div_append_compare(tb["lines"], records, YER_YARILMASI_EVENT, YER_YARILMASI_MOD, sk)
+    axes = {"spot": YER_YARILMASI_SPOT, "view": None, "light": None, "vehicle": None, "people": 5, "beats": tag,
+            "mod": YER_YARILMASI_MOD, "kategori": YER_YARILMASI_NOTION_CATEGORY, "cografya": city,
+            "cografya_kaynak": geo_source, "surum": surum, "kamera": camera, "duzen": layout,
+            "final": final, "orta": mid, "isik": light, "iskelet": sk}
+    axes_json = ah.axes_json(YER_YARILMASI_EVENT, axes, {"cografya": []})
+    structure = {YER_YARILMASI_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
+                 "story_source": f"Hikâye: kod (birebir) · {label}", "story_source_kind": "code",
+                 "caption_info": {"opening": opening, "people": 5, "kadraj": "teras",
+                                  "beat_2": donma_caption_beat(mid_text), "beat_3": donma_caption_beat(final_text)},
+                 "caption_candidates": None}
+    problems = yer_yarilmasi_issues(structure, {"prompt": prompt, "story": story, "style_suffix": tail})
+    if problems:
+        raise es.StructureError(f"{label} son denetimden geçmedi: " + "; ".join(problems))
+    combo = (f"{YER_YARILMASI_DOMAIN}|none|{YER_YARILMASI_EVENT.lower()}|{YER_YARILMASI_SPOT}##{tag}|"
+             f"{SKELETON_CAMERA}")
+    return {"domain": YER_YARILMASI_DOMAIN, "event": YER_YARILMASI_EVENT, "ship": None, "spot": YER_YARILMASI_SPOT,
+            "story": story, "plain_story": plain, "style_suffix": tail, "prompt": prompt, "combo_key": combo,
+            "trace": trace, "structure": structure, "axes_json": axes_json}
+
+
+def yer_yarilmasi_v8_issues(structure: dict, info: dict) -> list[str]:
+    tb = structure[YER_YARILMASI_MOD]
+    for part, key in (("cities", "geo"), ("cameras", "camera"), ("layouts", "layout"), ("lights", "light"),
+                      ("finals", "final")):
+        if tb.get(key) not in _YY7[part]:
+            return [f"{key} geçersiz ({tb.get(key)})"]
+    if tb.get("mid") not in yer_yarilmasi_v8_mids(tb["geo"]):
+        return [f"orta aktif seçenek değil ({tb.get('mid')})"]
+    if tb["layout"] not in _YY7["final_layouts"].get(tb["final"], tuple(_YY7["layouts"])):
+        return [f"final {tb['final']} düzen {tb['layout']} ile uyumsuz"]
+    key = (tb["geo"], tb["camera"], tb["layout"], tb["mid"], tb["final"])
+    out = []
+    if info.get("style_suffix") != yer_yarilmasi_v7_tail(tb["camera"], tb["light"]):
+        out.append("stil eki v8 kalıbı değil")
+    if info.get("story") != yer_yarilmasi_v8_story(*key):
+        out.append("hikâye v8 kalıbıyla yeniden kurulanla birebir aynı değil")
+    if info.get("prompt") != yer_yarilmasi_v8_prompt(*key, tb["light"]):
+        out.append("prompt v8 kalıbıyla yeniden kurulanla birebir aynı değil")
+    text = info.get("prompt", "") or ""
+    low = text.lower()
+    for need in YER_YARILMASI_V7_REQUIRED + (YER_YARILMASI_V8_MID_REQUIRED[tb["mid"]],
+                                             YER_YARILMASI_V7_FINAL_REQUIRED[tb["final"]], _YY8_PEOPLE_NEW):
+        if need.lower() not in low:
+            out.append(f'"{need}" eksik')
+    for bad in YER_YARILMASI_V6_FORBIDDEN + (_YY8_PEOPLE_OLD,):
+        if bad.lower() in low:
+            out.append(f"bu kategoride olmayan ifade var: {bad}")
+    if "the camera stays fixed" not in text:
+        out.append("kamera sabit değil")
+    for lab in es.SLICE_LABELS:
+        if f"{lab}: " not in text:
+            out.append(f"zaman etiketi eksik: {lab}")
+    if len(text.split()) > YER_YARILMASI_MAX_WORDS:
+        out.append(f"prompt {len(text.split())} kelime (en fazla {YER_YARILMASI_MAX_WORDS})")
+    if len(text) > YER_YARILMASI_MAX_CHARS:
+        out.append(f"prompt {len(text)} karakter (en fazla {YER_YARILMASI_MAX_CHARS})")
+    return out
 
 # ── 🌋 ⭐ Hit kopyası (kül bulutu) v9 (1 Ara 2026, Bahadır): TEK değişiklik ───────────────────────────────────────────
 # v8 şablonunda yalnız insan cümlesi değişir; başka hiçbir şeye dokunulmaz. v8 config "hit_kopya_kul_surum": "v8" ile

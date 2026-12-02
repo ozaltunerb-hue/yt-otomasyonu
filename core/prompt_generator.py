@@ -1350,7 +1350,12 @@ async def generate_creative_prompts(config: dict) -> dict:
                                                     config.get("event") or hp.YER_YARILMASI_EVENT, history, records,
                                                     history_source=source,
                                                     geo=config.get(hp.YER_YARILMASI_GEO_KEY) or None)
-        elif hp.yer_yarilmasi_surum(config.get(hp.YER_YARILMASI_SURUM_KEY)) == "v7":   # 1 Ara: v7 (aktif)
+        elif hp.yer_yarilmasi_surum(config.get(hp.YER_YARILMASI_SURUM_KEY)) == "v8":   # 3 Ara: v8 (aktif)
+            scene = hp.yer_yarilmasi_v8_build_scene(config.get("domain") or None,
+                                                    config.get("event") or hp.YER_YARILMASI_EVENT, history, records,
+                                                    history_source=source,
+                                                    geo=config.get(hp.YER_YARILMASI_GEO_KEY) or None)
+        elif hp.yer_yarilmasi_surum(config.get(hp.YER_YARILMASI_SURUM_KEY)) == "v7":   # 1 Ara: v7 (3 Ara'dan beri pasif)
             scene = hp.yer_yarilmasi_v7_build_scene(config.get("domain") or None,
                                                     config.get("event") or hp.YER_YARILMASI_EVENT, history, records,
                                                     history_source=source,
