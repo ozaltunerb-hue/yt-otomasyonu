@@ -187,7 +187,10 @@ class TestWordGate(unittest.TestCase):
         self.assertEqual(gate.scan_kovalamaca(), {})
 
     def test_allowance_only_this_event(self):
-        self.assertEqual(set(gate.EVENT_ALLOWED_PHRASES), {hp.KOVALAMACA_EVENT})
+        # 3 Ara 2026 (madde 2): marina Y10 ("lifts a moored sailboat") da birebir talimat, ayrı kayıt
+        self.assertEqual(set(gate.EVENT_ALLOWED_PHRASES), {hp.KOVALAMACA_EVENT, es.MARINA_TORNADO})
+        self.assertEqual(gate.EVENT_ALLOWED_PHRASES[es.MARINA_TORNADO],
+                         ("the tornado lifts a moored sailboat out of the water",))
         self.assertEqual(gate.KOVALAMACA, hp.KOVALAMACA_EVENT)
         self.assertIn("thrown", FINALS["F1"])
         self.assertIn("tips it onto its side", MIDS["M1"])

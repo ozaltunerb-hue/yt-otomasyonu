@@ -372,9 +372,13 @@ class TestFlow(unittest.TestCase):
         import core.opening_axis as ox
         bad = {"slice_1_rest": "x y z w v u t.", "slice_2": "nothing.", "slice_3": "nothing."}
         seen = set()
+        # 3 Ara 2026 (madde 2): Y2 pasif, marina havuzunda araçlı öğe kalmadı (araç ekseni yok). Kural testi için Y2
+        # geçici olarak aktif sayılır (üretim davranışı değişmez)
+        off = es.DISABLED_BEATS[es.MARINA_TORNADO] - {"Y2"}
         for _ in range(8):
             es._BEAT_MEMORY.clear()
             with patch.object(ma, "MARINA_SURUM", "v1"), \
+                    patch.dict(es.DISABLED_BEATS, {es.MARINA_TORNADO: off}), \
                     patch.object(es, "choose_beats", lambda *a, **k: ("Y1", "Z1")), \
                     patch.object(ox, "choose", lambda *a, **k: ("C", [])), \
                     patch.object(es, "choose_event_vehicle", side_effect=self._truck_first()):

@@ -41,8 +41,11 @@ ALLOWED_PHRASES = ("the camera never pans, turns or follows",)
 # bilinçli onaylı. YALNIZ bu olayda yok sayılır; başka olayda aynı ifade normal kurallarla taranır.
 KOVALAMACA = "Police chase races a tornado down a highway"   # core.hit_prompts.KOVALAMACA_EVENT
 # 1 Ara 2026 (6), Bahadır: v3 metinlerindeki "concrete overpasses" (açılış, G1, G2) birebir talimat, aynı şekilde onaylı.
+# 3 Ara 2026, Bahadır (madde 2): marina Y10 metni birebir talimat ("lifts a moored sailboat"), aynı şekilde onaylı.
+MARINA = "Tornado crosses a marina quay"
 EVENT_ALLOWED_PHRASES = {KOVALAMACA: ("is thrown off the road into the field", "tips it onto its side",
-                                      "concrete overpasses")}
+                                      "concrete overpasses"),
+                         MARINA: ("the tornado lifts a moored sailboat out of the water",)}
 
 
 def term_hits(text: str, event: str | None = None) -> list[str]:
