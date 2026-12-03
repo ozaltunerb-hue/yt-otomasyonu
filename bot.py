@@ -734,7 +734,7 @@ def hit_kopya_kul_produce_keyboard(gid: str) -> InlineKeyboardMarkup:
 
 def hit_kopya_kul_geo_label(geo: str | None) -> str:
     hp = _hp()
-    v10 = hp.HIT_KOPYA_KUL_AKTIF_SURUM == "v10"   # 2 Ara: v10 coğrafya son 3, V7/V8 adları
+    v10 = hp.HIT_KOPYA_KUL_AKTIF_SURUM in ("v10", "v11")   # 2 Ara: v10 coğrafya son 3, V7/V8 adları (v11 aynen)
     if geo:
         return f"{geo} {hp.HIT_KOPYA_KUL_GEO_BUTTONS_V10[geo]}" if v10 else hp.hit_kopya_kul_geo_text(geo)
     return f"🎲 Rastgele (son {hp.HIT_KOPYA_KUL_V10_GEO_BLOCK if v10 else hp.HIT_KOPYA_KUL_GEO_BLOCK} coğrafya elenir)"
@@ -752,12 +752,14 @@ def hit_kopya_kul_confirm_text(geo: str | None, cfg: dict | None = None) -> str:
             "Üretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
             + f"\n\nMod: {hp.HIT_KOPYA_KUL_MODE_LABEL}\n"
-            + {"v10": hp.HIT_KOPYA_KUL_VERSION_LINE_V10,   # 2 Ara (madde 3): v10
+            + {"v11": hp.HIT_KOPYA_KUL_VERSION_LINE_V11,   # 3 Ara (4): v11
+               "v10": hp.HIT_KOPYA_KUL_VERSION_LINE_V10,   # 2 Ara (madde 3): v10
                "v9": hp.HIT_KOPYA_KUL_VERSION_LINE_V9}.get(hp.HIT_KOPYA_KUL_AKTIF_SURUM, hp.HIT_KOPYA_KUL_VERSION_LINE)
             + "\n" + hp.HIT_KOPYA_KUL_SOURCE + "\n"
-            + "Kamera: " + (hp.HIT_KOPYA_KUL_CAMERA_V10 if hp.HIT_KOPYA_KUL_AKTIF_SURUM == "v10"
+            + "Kamera: " + (hp.HIT_KOPYA_KUL_CAMERA_V10 if hp.HIT_KOPYA_KUL_AKTIF_SURUM in ("v10", "v11")
                             else hp.HIT_KOPYA_KUL_CAMERA) + "\n"
-            + {"v10": hp.HIT_KOPYA_KUL_CONFIRM_DESC_V10,
+            + {"v11": hp.HIT_KOPYA_KUL_CONFIRM_DESC_V11,   # 3 Ara (4)
+               "v10": hp.HIT_KOPYA_KUL_CONFIRM_DESC_V10,
                "v9": hp.HIT_KOPYA_KUL_CONFIRM_DESC_V9}.get(hp.HIT_KOPYA_KUL_AKTIF_SURUM, hp.HIT_KOPYA_KUL_CONFIRM_DESC))
 
 
@@ -904,7 +906,7 @@ def ates_tahliye_confirm_text(kind: str, cfg: dict | None = None) -> str:
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
             + f"\n\nMod: {m['label']}\n"
             + "Kamera: sabit, yüksek nokta (K1-K3), sokak boyunca yanan ormana bakar\n"
-            + m["confirm_desc"])
+            + at.texts(kind)["confirm_desc"])   # 3 Ara (4): aktif sürümün açıklaması (heli v2)
 
 
 async def _on_ates_tahliye(query, context, action: str, args: list[str], cfg: dict) -> None:

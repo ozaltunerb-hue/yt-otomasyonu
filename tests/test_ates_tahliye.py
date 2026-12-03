@@ -110,7 +110,7 @@ class TestTexts(unittest.TestCase):
     def test_all_combinations_layout_and_limits(self):
         counts = {}
         for kind, want in WANT.items():
-            rows = list(at.combos(kind))
+            rows = list(at.combos(kind, "v1"))   # 3 Ara (4): heli v1 pasif (config), v2 test_heli_v2.py
             counts[kind] = (len(rows), len(at.skeletons(kind)))
             for (k, m, f, li, g), p in rows:
                 with self.subTest(kind=kind, k=k, m=m, f=f, li=li, g=g):
@@ -122,8 +122,8 @@ class TestTexts(unittest.TestCase):
         self.assertEqual(counts, {"mahalle": (360, 24), "heli": (180, 12)})   # 3 Ara (3): heli F1 pasif
         self.assertEqual(max(len(p.split()) for _, p in at.combos("mahalle")), 221)
         self.assertEqual(max(len(p) for _, p in at.combos("mahalle")), 1308)
-        self.assertEqual(max(len(p.split()) for _, p in at.combos("heli")), 217)
-        self.assertEqual(max(len(p) for _, p in at.combos("heli")), 1317)
+        self.assertEqual(max(len(p.split()) for _, p in at.combos("heli", "v1")), 217)
+        self.assertEqual(max(len(p) for _, p in at.combos("heli", "v1")), 1317)
 
     def test_explosion_and_propane_only_where_allowed(self):
         for kind in at.MODES:
@@ -264,9 +264,9 @@ class TestPipeline(_Quiet):
                                                               "recent_topics": []}))
             sc = d["scenes"][0]
             st = d["structure"]
-            want = at.MODES[kind]
+            want = at.texts(kind)   # 3 Ara (4): aktif sürüm (heli v2)
             self.assertTrue(sc["prompt"].startswith(f"0-4s: {want['opening']} 4-9s: "))
-            self.assertIn(STYLE, sc["prompt"])
+            self.assertIn(want["style"], sc["prompt"])
             self.assertEqual(st["ates_tahliye"]["kind"], kind)
             self.assertEqual(cp.submit_issues(st, {"prompt": sc["prompt"], "story": sc["story"],
                                                    "style_suffix": sc["style_suffix"]}), [])
@@ -300,6 +300,7 @@ class TestBot(unittest.TestCase):
             cbs = [x.callback_data for r in b.ates_tahliye_produce_keyboard(kind).inline_keyboard for x in r]
             self.assertEqual(cbs, [f"uret:{b.ATES_TAHLIYE_CODES[kind]}ok", "uret:x"])
         self.assertIn("Göl/su alma sahnesi yok", b.ates_tahliye_confirm_text("heli"))
+        self.assertIn("kısa bir su bırakıp uzaklaşır", b.ates_tahliye_confirm_text("heli"))   # 3 Ara (4): v2
 
 
 if __name__ == "__main__":

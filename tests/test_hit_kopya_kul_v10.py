@@ -67,7 +67,7 @@ def _rec(axes, status="✅ Tamamlandı", date="2026-12-01T17:48:00.000+00:00"):
 
 class TestTexts(unittest.TestCase):
     def test_active(self):
-        self.assertEqual(hp.HIT_KOPYA_KUL_AKTIF_SURUM, "v10")
+        self.assertEqual(hp.HIT_KOPYA_KUL_AKTIF_SURUM, "v11")   # 3 Ara (4): v11 aktif; v10 config ile (bu dosya v10'u kilitler)
         self.assertEqual(hp.hit_kopya_kul_menu_geos(), ["V2", "V4", "V5", "V6", "V7", "V8"])
         self.assertEqual(hp.hit_kopya_kul_geos(), ["V2", "V4", "V5", "V6"])   # v8/v9 aynen
         self.assertEqual(list(hp.HIT_KOPYA_KUL_HOUSES), ["V1", "V2", "V3", "V4", "V5", "V6"])   # pasif sürümler aynen
@@ -129,6 +129,10 @@ class TestTexts(unittest.TestCase):
 class TestScene(unittest.TestCase):
     def setUp(self):
         hp._HKK_V10_MEMORY.clear()
+        # 3 Ara (4): aktif sürüm v11; bu sınıf v10'u (config "hit_kopya_kul_surum": "v10" ile aynı yol) kilitler
+        p = patch.object(hp, "HIT_KOPYA_KUL_AKTIF_SURUM", "v10")
+        p.start()
+        self.addCleanup(p.stop)
 
     def test_scene_and_issues(self):
         r = random.Random(7)
@@ -192,7 +196,8 @@ class TestBot(unittest.TestCase):
         self.assertEqual(self.bot.parse_hit_kopya_kul_geo("V1"), (False, None))
 
     def test_confirm_text(self):
-        t = self.bot.hit_kopya_kul_confirm_text("V7")
+        with patch.object(hp, "HIT_KOPYA_KUL_AKTIF_SURUM", "v10"):   # 3 Ara (4): v11 aktif, v10 metni burada
+            t = self.bot.hit_kopya_kul_confirm_text("V7")
         self.assertIn(hp.HIT_KOPYA_KUL_VERSION_LINE_V10, t)
         self.assertIn("V7 🇮🇩 Endonezya (Cava)", t)
 

@@ -133,7 +133,8 @@ MODE_BANNED_TERMS = {"explosion": r"explosions?", "explode": r"explod(?:e|es|ed|
 _MODE_BANNED_RE = {k: re.compile(rf"\b(?:{v})\b", re.IGNORECASE) for k, v in MODE_BANNED_TERMS.items()}
 MODE_ALLOWED_PHRASES = {
     "mahalle_tahliye": ("no Hollywood explosions", "never pans, turns or follows"),
-    "heli_tahliye": ("no Hollywood explosions", "never pans, turns or follows", "flies low over a hillside neighborhood"),
+    "heli_tahliye": ("no Hollywood explosions", "never pans, turns or follows", "flies low over a hillside neighborhood",
+                     "flies low over a burning hillside neighborhood"),   # 3 Ara (4): heli v2 açılışı
 }
 MODE_ALLOWED_ITEMS = {("mahalle_tahliye", "F4"): ("propane",)}   # (mod, öğe) → o öğede izinli kökler
 
@@ -152,14 +153,16 @@ def tahliye_items() -> list[tuple[str, str, str, str]]:
     """İki modun aktif metinleri: (mod, tür, kimlik, metin)."""
     import core.ates_tahliye as at
     out = []
-    for m in at.MODES.values():
+    for kind, m in at.MODES.items():
         mod = m["mod"]
-        out.append((mod, "acilis", "-", m["opening"]))
-        out += [(mod, "beat", k, v) for k, v in {**m["mids"], **m["finals"]}.items()]
-        out += [(mod, "ortam", k, v["text"]) for k, v in at.GEOS.items()]
-        out += [(mod, "isik", k, v) for k, v in at.LIGHTS.items()]
-        out += [(mod, "kamera", k, at.CAMERA.format(k=v) + " " + at.STYLE) for k, v in at.CAMERAS.items()]
-    return out
+        for sv in at.SURUMLER[kind]:   # 3 Ara (4): heli v1 (pasif) + v2 metinleri
+            t = at.texts(kind, sv)
+            out.append((mod, "acilis", "-", t["opening"]))
+            out += [(mod, "beat", k, v) for k, v in {**t["mids"], **t["finals"]}.items()]
+            out += [(mod, "ortam", k, v["text"]) for k, v in at.GEOS.items()]
+            out += [(mod, "isik", k, v) for k, v in at.LIGHTS.items()]
+            out += [(mod, "kamera", k, at.CAMERA.format(k=v) + " " + t["style"]) for k, v in at.CAMERAS.items()]
+    return list(dict.fromkeys(out))
 
 
 def scan_tahliye() -> dict[tuple[str, str, str, str], str]:

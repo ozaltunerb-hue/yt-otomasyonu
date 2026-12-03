@@ -1491,7 +1491,8 @@ async def generate_creative_prompts(config: dict) -> dict:
             except Exception as e:   # noqa: BLE001 - okuma hatası üretimi durdurmaz
                 log.warning(f"⚠️ Ateş tahliye eksen geçmişi okunamadı, süreç hafızasıyla devam: {e}")
                 records, source = None, "bellek"
-        scene = at.build_scene(kind, records, history_source=source)
+        scene = at.build_scene(kind, records, history_source=source,
+                               surum=config.get(at.SURUM_KEY) if kind == "heli" else None)   # 3 Ara (4): heli v1 config ile
     else:
         scene = await build_creative_scene(config.get("domain") or None, config.get("event") or None, history,
                                            topics, _call_gpt, view=config.get("view") or None,

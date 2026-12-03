@@ -134,6 +134,8 @@ def _people_part(trace: dict) -> str:
     """" · kişi aralığı: a-b" ya da (değer yoksa / kişi ekseni yoksa) boş. Yalnız gösterim."""
     if trace.get("no_people_axis"):
         return ""
+    if not _empty(trace.get("people_label")):   # 3 Ara (4): kül bulutu Hit kopyası v11 "kalabalık" (yalnız gösterim)
+        return f" · kişi aralığı: {trace['people_label']}"
     lo, hi = (trace.get("count_range") or [None, None])[:2]
     return "" if _empty(lo) or _empty(hi) else f" · kişi aralığı: {lo}-{hi}"
 
