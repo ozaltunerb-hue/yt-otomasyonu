@@ -681,9 +681,28 @@ class TestDonmaPipelineAndBot(_Quiet):
         self.assertEqual(runner.await_args.kwargs["reporter"].labels,
                          {"domain": "❄️ Donduran fırtına", "event": EVENT_LABEL})
 
+    def test_menu_passive_3ara(self):
+        """3 Ara 2026 (son küçük düzeltme, madde 1): kategori menüden kalktı; eski düğmeler geçersiz, kod duruyor."""
+        import bot
+        from test_tur29_infra import _context, _update
+        self.assertFalse(hp.DONMA_MENU_AKTIF)
+        kb = bot.domain_keyboard(bot.default_cfg())
+        self.assertNotIn("❄️ Donduran fırtına", [b.text for r in kb.inline_keyboard for b in r])
+        for data in ("uret:df", "uret:dfe", "uret:dfok"):
+            upd = _update(data=data)
+            runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
+            with patch.object(bot.pipeline, "run_pipeline", runner):
+                asyncio.run(bot.on_callback(upd, _context()))
+            self.assertIn("Geçersiz seçim", upd.callback_query.edit_message_text.await_args.args[0])
+            runner.assert_not_awaited()
+        self.assertTrue(callable(hp.donma_build_scene))
+
     def test_bot_button_and_flow(self):
         import bot
         from test_tur29_infra import _context, _update
+        menu_on = patch.object(hp, "DONMA_MENU_AKTIF", True)   # 3 Ara: menü pasif; akış açıkken aynen
+        menu_on.start()
+        self.addCleanup(menu_on.stop)
         kb = bot.domain_keyboard(bot.default_cfg())
         texts = [b.text for r in kb.inline_keyboard for b in r]
         self.assertEqual(texts.count("❄️ Donduran fırtına"), 1)

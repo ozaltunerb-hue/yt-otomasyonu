@@ -257,7 +257,9 @@ def domain_keyboard(cfg: dict | None = None) -> InlineKeyboardMarkup:
                for i, (d, label) in enumerate(DOMAIN_LABELS.items()) if domain_active(d)]   # 29 Eki: pasif yok
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     # 15 Kas: ❄️ Donduran fırtına, kod hikâyeli ayrı kategori (normal havuzda yok; sıra numaraları değişmez)
-    rows.append([InlineKeyboardButton(DONMA_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}df")])
+    # 3 Ara 2026 (son küçük düzeltme, madde 1): menüden kalktı (hp.DONMA_MENU_AKTIF False); kod pasif kalır
+    if _hp().DONMA_MENU_AKTIF:
+        rows.append([InlineKeyboardButton(DONMA_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}df")])
     # 15 Kas (4): 🌀 Kasırga, kod hikâyeli ayrı kategori (normal havuzda yok; sıra numaraları değişmez)
     rows.append([InlineKeyboardButton(KASIRGA_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}ks")])
     # 17 Kas: 🌍 Yer yarılması, kod hikâyeli ayrı kategori (normal havuzda yok; sıra numaraları değişmez)
@@ -2067,7 +2069,7 @@ async def _on_cadde(query, context, action: str, args: list[str], cfg: dict) -> 
 
 async def _on_donma(query, context, action: str, args: list[str], cfg: dict) -> None:
     """❄️ Donduran fırtına adımları: df (olay menüsü) → dfe (onay metni) → dfok (üretim). Kie yine ✋ Onay'a bağlı."""
-    if args:
+    if args or not _hp().DONMA_MENU_AKTIF:   # 3 Ara: menüden kalktı, eski düğme geçersiz
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
     hp = _hp()

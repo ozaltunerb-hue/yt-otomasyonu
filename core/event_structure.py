@@ -3871,6 +3871,27 @@ def rain_words(text: str, water_drop: bool = False) -> list[str]:
 # (find_terms). "people": True olan kuralın terimi koddan gelir: spec'teki N'in sayı kelimesi (kod N'i olayın kişi
 # aralığından seçer, GPT cümleye döker). "away_from": kaçılan şey (mesaj satırı ve geri bildirim). ───────────────
 NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}   # 15 Eki (2): ateş hortumu 2-3
+NUMBER_WORDS.update({7: "seven", 8: "eight", 9: "nine", 10: "ten"})   # 3 Ara: marina 6-10
+# 3 Ara 2026, Bahadır (son küçük düzeltme, madde 4): marinada GPT'nin 0-4s insan cümlesinde 6'dan az kişi sayısı
+# geçerse kapı reddeder (mevcut 2 deneme + kod yedeği akışı aynen). Sayı kelimesi/rakamı + en fazla iki kelime + kişi adı.
+MIN_PEOPLE_EVENTS = {MARINA_TORNADO: 6}
+_PERSON_NOUNS = (r"(?:people|persons?|onlookers?|men|man|women|woman|owners?|staff|workers?|sailors?|tourists?|"
+                 r"pedestrians?|residents?|bystanders?|visitors?|spectators?|guests?|locals?|figures?|crew|members?|"
+                 r"famil(?:y|ies)|children|child|kids?|yachtsmen|dockworkers?|fishermen)")
+_SMALL_COUNT_RE = re.compile(r"\b(?:two|three|four|five|[1-5]|a few|a couple|a pair|a handful)\b(?:\s+of)?"
+                             r"(?:\s+[a-z'-]+){0,2}?\s+" + _PERSON_NOUNS + r"\b", re.IGNORECASE)
+
+
+def min_people_issues(spec: dict, slices: dict[str, str]) -> list[dict]:
+    """Kişi alt sınırı olan olayda (marina) 0-4s insan cümlesinde alt sınırdan az kişi sayısı yazılamaz."""
+    lo = MIN_PEOPLE_EVENTS.get(spec["event"])
+    if lo is None:
+        return []
+    hit = _SMALL_COUNT_RE.search(slices.get("slice_1_rest", ""))
+    if not hit:
+        return []
+    return [_issue("people_min", f"0-4s: {lo}'dan az kişi ({hit.group(0)})",
+                   f"'slice_1_rest' says '{hit.group(0)}'; at least {lo} people run away, never fewer.")]
 _FLEE = ("run", "ran", "running", "flee", "fled", "fleeing", "sprint", "scatter", "dash", "bolt", "race",
          # 4 Eki, Bahadır: kuru provada "scramble", "darting" reddedildi. "rush" YOK (su da "rushes")
          "scramble", "dart", "hurry")
@@ -4430,10 +4451,13 @@ def slice_issues(spec: dict, slices: dict[str, str]) -> list[dict]:
     for r in SLICE_RULES.get(event, ()):
         word = people_word(spec)
         terms = (word,) if r.get("people") else r["terms"]
+        if r.get("people") and event in MIN_PEOPLE_EVENTS and word:   # 3 Ara: marinada "crowd" da sayılır (6+)
+            terms = (word, "crowd")
         if not (all(terms) and find_terms(terms, slices.get(r["field"], ""))):
             out.append(_issue(r["rule"], r["missing"].format(word=word), r["feedback"].format(word=word)))
     # 16 Eki, Bahadır (hibrit hikâye): beat kapısı yumuşak (sadece ana nesne; araçlı beat'te araç adı). Eski kapı
     # (araç adı + tüm terim grupları) strict_beat_issues'ta, sadece raporda.
+    out += min_people_issues(spec, slices)   # 3 Ara: marina 6'dan az kişi yok
     out += soft_beat_issues(spec, slices)
     out += hard_extra_issues(slices)   # 16 Eki: çekim kelimesi, ülke/bölge adı, can kaybı
     out += gpt_quality_issues(spec, slices)   # 31 Eki: çapa, yangın kökleri, insan + scatter, uydurma araç hareketi
@@ -4720,7 +4744,10 @@ FALLBACK_PEOPLE = {
     LANDFALL: ("{N} people sprint into the entrance of the building across the street.",
                "{N} pedestrians run up the steps of the nearest building.",
                "{N} people run off the waterfront into the side street behind the houses."),
-    MARINA_TORNADO: _FB_TORNADO, AVENUE: _FB_TORNADO,
+    # 3 Ara 2026, Bahadır (son küçük düzeltme, madde 4): marina kod yedeği tek insan cümlesi (kalabalık, sayı yok).
+    # Önceki havuz (_FB_TORNADO) FALLBACK_PEOPLE_RETIRED[MARINA_TORNADO]'da (pasif, silinmedi)
+    MARINA_TORNADO: ("A crowd of people runs off the quay toward the buildings.",),
+    AVENUE: _FB_TORNADO,
     WILDFIRE: ("{N} residents run down the street toward the parked cars at the bottom of the hill.",
                "{N} people run up the steps of the nearest house.",
                "{N} neighbors sprint down the road toward the town below.",
@@ -4765,7 +4792,7 @@ FALLBACK_PEOPLE = {
               "{N} people sprint across the park lawn toward the subway entrance.",
               "{N} people run into the lobby of the building below."),
 }
-PEOPLE_POOL_MIN_EXEMPT = {LIBERTY: 3, PYROCLASTIC: 3,
+PEOPLE_POOL_MIN_EXEMPT = {LIBERTY: 3, PYROCLASTIC: 3, MARINA_TORNADO: 1,   # 3 Ara: marina tek kalabalık cümlesi
                           # 11 Kas (2) (7): birebir insan ekseni, Bahadır'ın cümle sayısı (bilerek 6'dan az)
                           WILDFIRE: 4, HELICOPTER: 3, LANDFALL: 3, VOLCANIC_BOMBS: 3, VILLAGE: 3}
 # 11 Kas (2) (7): önceki yedek insan havuzları (pasif, silinmedi). Hortum marina ve cadde _FB_TORNADO ile aynen
@@ -4780,6 +4807,7 @@ FALLBACK_PEOPLE_RETIRED.update({
               "{N} villagers scramble up the stone steps.", "{N} villagers sprint away from the mud.",
               "{N} people flee from the mud.", "{N} residents dash away between the houses."),
 })
+FALLBACK_PEOPLE_RETIRED[MARINA_TORNADO] = _FB_TORNADO   # 3 Ara: marinanın önceki yedek insan cümleleri (pasif)
 FALLBACK_PEOPLE_RETIRED[PYROCLASTIC] = (   # 6 Kas: kül bulutunun önceki yedek insan cümleleri (pasif, silinmedi)
     "{N} residents run from the cloud down the street.", "{N} residents flee from the cloud between the houses.",
     "{N} people sprint away from the cloud.", "{N} residents scramble away from the cloud.",

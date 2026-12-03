@@ -761,7 +761,9 @@ class TestKasirgaPipelineAndBot(_Quiet):
         self.assertEqual(texts.count("🌀 Kasırga"), 1)
         row = next(r for r in kb.inline_keyboard if r[0].text == "🌀 Kasırga")
         self.assertEqual((len(row), row[0].callback_data), (1, "uret:ks"))
-        self.assertEqual(texts.index("🌀 Kasırga"), texts.index("❄️ Donduran fırtına") + 1)
+        # 3 Ara 2026 (son küçük düzeltme, madde 1): ❄️ Donduran fırtına menüden kalktı; Kasırga ilk kod kategorisi
+        self.assertNotIn("❄️ Donduran fırtına", texts)
+        self.assertEqual(texts.index("🌀 Kasırga"), texts.index("🌍 Yer yarılması") - 1)
         self.assertNotIn(DOMAIN, bot.DOMAIN_KEYS)   # normal kategori sıra numaraları değişmez
         self.assertNotIn(EVENT, bot.EVENT_LABELS)
         ctx = _context()

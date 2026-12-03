@@ -48,8 +48,11 @@ def _expected(geo, k, s, f):
     v9 = hp._HKK["template"].format(houses=hp.HIT_KOPYA_KUL_V10_HOUSES[geo],
                                     vehicles=hp.HIT_KOPYA_KUL_V10_VEHICLES[geo]).replace(hp.HIT_KOPYA_KUL_V9_OLD,
                                                                                          hp.HIT_KOPYA_KUL_V9_NEW)
+    # 3 Ara 2026 (son küçük düzeltme, madde 3): ilk karede kalabalık + "the volcano's cone"
     return (v9.replace("from the first frame four villagers sprint up the road just below the terrace.",
-                       "from the first frame four villagers sprint toward the camera right below it, big in frame.")
+                       "from the first frame a crowd of villagers sprints toward the camera right below it, big in "
+                       "frame.")
+            .replace("the volcano's visible cone", "the volcano's cone")
             .replace(S_TEXT["S1"], S_TEXT[s]).replace(F_TEXT["F1"], F_TEXT[f]).replace(K_TEXT["K1"], K_TEXT[k])
             .replace("the terrace railing", RAIL[k])
             .replace("the camera stays fixed on the terrace", FIXED[k])
@@ -93,14 +96,17 @@ class TestTexts(unittest.TestCase):
         self.assertEqual(n, 90)
 
     def test_limits_all_fit(self):
-        """2 Ara (6): K2/K3'te "on the terrace" çıkınca eski aşan V5 + K2|S2|F2 de sığar (228); 90 kombinasyon."""
+        """2 Ara (6): K2/K3'te "on the terrace" çıkınca eski aşan V5 + K2|S2|F2 de sığar (228); 90 kombinasyon.
+        3 Ara: kalabalık cümlesi +1 kelime ("visible" çıktı -1 olsa da): V5 + K1|S2|F2 231 kelime, kısaltılmadı
+        (Bahadır kararı bekliyor); sığma koruması seçmez."""
         over = [(c, len(p.split())) for c, p in hp.hit_kopya_kul_v10_combos()
                 if len(p.split()) > 230 or len(p) > 1400]
-        self.assertEqual(over, [])
+        self.assertEqual(over, [(("V5", "K1", "S2", "F2"), 231)])
         self.assertTrue(hp.hit_kopya_kul_v10_fits("V5", "K2|S2|F2"))
+        self.assertFalse(hp.hit_kopya_kul_v10_fits("V5", "K1|S2|F2"))
         fits = [len(p.split()) for (g, k, s, f), p in hp.hit_kopya_kul_v10_combos()
                 if hp.hit_kopya_kul_v10_fits(g, f"{k}|{s}|{f}")]
-        self.assertEqual(len(fits), 90)
+        self.assertEqual(len(fits), 89)
         self.assertEqual(max(fits), 230)
 
     def test_church_and_terrace_counts(self):

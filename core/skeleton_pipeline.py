@@ -857,7 +857,8 @@ EVENT_COUNT = {"Tidal wave surges over a coastal city street": (3, 6),
                "Mud and debris torrent tears through a hillside village": (3, 6),
                # TASLAK (4 Eki, Bahadır hazırlığı, onay bekliyor): hortum 3-6
                "Tornado making landfall": (3, 6),
-               "Tornado crosses a marina quay": (3, 6),
+               # 3 Ara 2026, Bahadır (son küçük düzeltme, madde 4): marina 6-10 (önceki 3-6). Kapı 6'dan azı reddeder
+               "Tornado crosses a marina quay": (6, 10),
                "Tornado sweeps down a coastal avenue": (3, 6),
                "Tornado tears past the Statue of Liberty into Battery Park": (3, 6),   # 4 Kas (B9): {N} = 3-6
                # TASLAK (8 Eki, Bahadır): yangın 3-6

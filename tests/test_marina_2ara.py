@@ -26,6 +26,7 @@ import core.event_structure as es   # noqa: E402
 import core.marina_axes as ma   # noqa: E402
 import core.opening_axis as ox   # noqa: E402
 from core.skeleton_pipeline import count_range   # noqa: E402
+import core.skeleton_pipeline as sk   # noqa: E402  (3 Ara: v1 kilidi için EVENT_COUNT)
 
 M = es.MARINA_TORNADO
 SPOT = ma.MARINA_SPOT
@@ -191,11 +192,18 @@ class TestPrompts(_Quiet):
                             longest = max([longest] + [len(es.assemble_prompt(spec, x).split()) for x in c])
                             self.assertLessEqual(len(spec["suffix"].split()) + 75 + 3, ma.MAX_WORDS)
                             n += 1
-        self.assertLessEqual(longest, 175)   # 3 Ara (madde 2): Y10 ile 174 (tavan 190)
+        # 3 Ara (madde 2): Y10 ile 174 (tavan 190). 3 Ara (son küçük düzeltme, madde 4): kod yedeği kalabalık
+        # cümlesi (10 kelime) ile 176
+        self.assertLessEqual(longest, 176)
         self.assertGreater(n, 500)   # 3 Ara (madde 2): araç ekseni yok (önceki > 1000, 4 araç)
 
     def test_v1_config_byte_identical(self):
-        with patch.object(ma, "MARINA_SURUM", "v1"):
+        # 3 Ara 2026 (son küçük düzeltme, madde 4): kişi aralığı 6-10 ve kod yedeği insan cümlesi marinanın her
+        # sürümünde ortak; v1 kilidi bunlar ve 6'dan az kapısı önceki hâline döndürülünce bayt bayt aynı
+        with patch.object(ma, "MARINA_SURUM", "v1"), \
+                patch.dict(sk.EVENT_COUNT, {M: (3, 6)}), \
+                patch.dict(es.FALLBACK_PEOPLE, {M: es.FALLBACK_PEOPLE_RETIRED[M]}), \
+                patch.dict(es.MIN_PEOPLE_EVENTS, clear=True):
             snap = {str(s): ps.snapshot_event(M, s) for s in range(1, 41)}
             self.assertEqual(es.max_prompt_words(M), 175)
         digest = hashlib.sha256(json.dumps(snap, ensure_ascii=False, sort_keys=True).encode()).hexdigest()

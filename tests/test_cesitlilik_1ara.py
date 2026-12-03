@@ -249,6 +249,17 @@ HKA_V4_SHA256 = "92e1be11b7770f2d058dc6e141dc99bfce3973b5860be671d5ebba4facfa13e
 HKA_MIDS = {"M_HIT": "The {vehicle} is shoved sideways as the huge base of the fire tornado sweeps past right behind it.",
             "M_AGAC": "A huge burning tree crashes across the road right behind the fleeing pickup truck.",
             "M_EV": "The fire whirl brushes the house across the street and its whole roof bursts into flames."}
+# 3 Ara 2026 (son küçük düzeltme, madde 2): M_HIT pasif + açılışta kalabalık. Değişiklik öncesi kilit (yukarıdaki
+# fixture) bu iki değişiklik geri alınarak bayt bayt doğrulanır; yeni hâlin kilidi ayrı fixture'da.
+HKA_FIXTURE_3ARA = os.path.join(FIXTURES, "hit_kopya_ates_v4_runs_40_3ara.json")
+
+
+def hka_v4_pre_3ara():
+    """3 Ara öncesi ateş v4 davranışı (M_HIT aktif, eski açılış cümlesi)."""
+    from unittest.mock import patch as _p
+    return [_p.dict(hp.HIT_KOPYA_ATES_V4["mids"]["M_HIT"], {"active": True}),
+            _p.object(hp, "HIT_KOPYA_ATES_V4_OPENING", hp.HIT_KOPYA_ATES_V4_OPENING_PASIF),
+            _p.object(hp, "HIT_KOPYA_ATES_V4_REQUIRED", hp.HIT_KOPYA_REQUIRED)]
 
 
 class TestHitKopyaAtesV4(_DiversityChecks, _Quiet):
@@ -284,7 +295,8 @@ class TestHitKopyaAtesV4(_DiversityChecks, _Quiet):
             self.assertIn(" " + hp.HIT_KOPYA_ATES_V4["lights"][li] + " Handheld footage filmed on ", p)
             if k == "K1" and f == "F_GARAJ":
                 back = (p.replace(hp.HIT_KOPYA_ATES_V4["geos"][g]["place"], hp.HIT_KOPYA_ATES["geos"][g]["place"])
-                         .replace(" " + hp.HIT_KOPYA_ATES_V4["lights"][li] + " ", " ", 1))
+                         .replace(" " + hp.HIT_KOPYA_ATES_V4["lights"][li] + " ", " ", 1)
+                         .replace(hp.HIT_KOPYA_ATES_V4_OPENING, hp.HIT_KOPYA_ATES_V4_OPENING_PASIF))   # 3 Ara
                 self.assertEqual(back, hp.hit_kopya_prompt(g))
         self.assertEqual(n, 4 * 2 * 4 * 4)
         self.assertEqual(len(hp.hit_kopya_v4_skeletons()), 8)
@@ -294,7 +306,7 @@ class TestHitKopyaAtesV4(_DiversityChecks, _Quiet):
         chars = max(len(p) for _, p in hp.hit_kopya_v4_combos())
         self.assertLessEqual((words, chars), (MAX_WORDS, MAX_CHARS))
         self.assertLessEqual(chars, MAX_CHARS)
-        self.assertEqual((words, chars), (208, 1224))
+        self.assertEqual((words, chars), (211, 1236))   # 3 Ara: kalabalık açılışı (+3 kelime); önceki (208, 1224)
 
     def test_menu_bot_flow(self):
         import bot
@@ -329,26 +341,39 @@ class TestHitKopyaAtesV4(_DiversityChecks, _Quiet):
 
     def test_fixture_lock(self):
         runs = runs_40(self.CONFIG)
-        with open(HKA_FIXTURE, encoding="utf-8") as fh:
+        with open(HKA_FIXTURE_3ARA, encoding="utf-8") as fh:   # 3 Ara: yeni hâl
             self.assertEqual(runs, json.load(fh))
-        self.assertEqual(snapshot_hash(runs), HKA_V4_SHA256)
+        for s, r in runs.items():
+            self.assertIn(hp.HIT_KOPYA_ATES_V4_OPENING, r["prompt"], s)
+            self.assertNotIn("shoved sideways", r["prompt"], s)
+        import contextlib
+        with contextlib.ExitStack() as st:   # değişiklik öncesi kilit: iki değişiklik geri alınınca bayt bayt aynı
+            for p in hka_v4_pre_3ara():
+                st.enter_context(p)
+            old = runs_40(self.CONFIG)
+        with open(HKA_FIXTURE, encoding="utf-8") as fh:
+            self.assertEqual(old, json.load(fh))
+        self.assertEqual(snapshot_hash(old), HKA_V4_SHA256)
 
     def test_mid_pool_1ara2(self):
-        """Orta havuzu: hit'in kendi ortası (shoved sideways) pasife alınmadı; M_AGAC + M_EV birebir eklendi."""
+        """Orta havuzu: M_AGAC + M_EV birebir eklendi. 3 Ara: hit'in kendi ortası (M_HIT, shoved sideways) bu modda
+        pasif (silinmedi)."""
         self.assertEqual({m: v["text"] for m, v in hp.HIT_KOPYA_ATES_V4["mids"].items()}, HKA_MIDS)
-        self.assertEqual(hp.hit_kopya_v4_mids(), ["M_HIT", "M_AGAC", "M_EV"])
+        self.assertEqual(hp.hit_kopya_v4_mids(), ["M_AGAC", "M_EV"])
+        self.assertEqual(hp.hit_kopya_v4_mids(active_only=False), ["M_HIT", "M_AGAC", "M_EV"])
+        self.assertFalse(hp.HIT_KOPYA_ATES_V4["mids"]["M_HIT"]["active"])
         self.assertTrue(hp.HIT_KOPYA_ATES_V4["mids"]["M_HIT"]["hit"])
         story = hp._hit_kopya_split()[0]
         self.assertIn("4-9s: " + HKA_MIDS["M_HIT"], story)   # hit metninin kendi ortası
         combos = list(hp.hit_kopya_v4_combos(with_mid=True))
-        self.assertEqual(len(combos), 4 * 2 * 4 * 4 * 3)
-        self.assertLessEqual((max(len(p.split()) for _, p in combos), max(len(p) for _, p in combos)), (208, 1224))
+        self.assertEqual(len(combos), 4 * 2 * 4 * 4 * 2)   # 3 Ara: M_HIT pasif
+        self.assertEqual((max(len(p.split()) for _, p in combos), max(len(p) for _, p in combos)), (208, 1224))
         for (g, k, f, li, m), p in combos:
             self.assertIn("4-9s: " + HKA_MIDS[m].format(vehicle="pickup truck") + " 9-15s: ", p)
             if m == "M_HIT":
                 self.assertEqual(p, hp.hit_kopya_v4_prompt(g, k, f, li))
         seq = self.sequence(n=20)
-        self.assertEqual({a["orta"] for a in seq}, set(HKA_MIDS))
+        self.assertEqual({a["orta"] for a in seq}, {"M_AGAC", "M_EV"})   # 3 Ara: M_HIT pasif
         for i in range(1, len(seq)):
             self.assertNotEqual(seq[i]["orta"], seq[i - 1]["orta"], i)
         seq = self.sequence(n=12, records=True)

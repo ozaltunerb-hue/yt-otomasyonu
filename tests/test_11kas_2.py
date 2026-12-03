@@ -240,7 +240,11 @@ class TestPeople(_Quiet):
                 self.assertIn(e, es.VERBATIM_PEOPLE_EVENTS)
                 self.assertEqual(set(es.people_axis_proven(e)), {f"I{i + 1}" for i in range(len(lines))})
                 self.assertTrue(es.FALLBACK_PEOPLE_RETIRED[e])   # önceki havuz silinmedi
-        self.assertEqual(es.FALLBACK_PEOPLE[es.MARINA_TORNADO], es.FALLBACK_PEOPLE_RETIRED[LF])   # marina aynen
+        # 3 Ara 2026 (son küçük düzeltme, madde 4): marina tek kalabalık cümlesi; önceki havuz (karaya vururun eski
+        # havuzuyla aynı) pasif kayıtta
+        self.assertEqual(es.FALLBACK_PEOPLE[es.MARINA_TORNADO],
+                         ("A crowd of people runs off the quay toward the buildings.",))
+        self.assertEqual(es.FALLBACK_PEOPLE_RETIRED[es.MARINA_TORNADO], es.FALLBACK_PEOPLE_RETIRED[LF])
 
     def test_fire_tornado_people_unchanged(self):
         self.assertNotIn(FT, es.PEOPLE_AXIS_EVENTS)

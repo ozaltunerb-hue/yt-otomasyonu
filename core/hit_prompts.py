@@ -2758,6 +2758,9 @@ DONMA_MODE_LABEL = "❄️ Donduran fırtına"
 DONMA_DOMAIN = "frozen_storm_disasters"          # Combo Key'in ilk parçası (Notion eksen sorgusu bununla)
 DONMA_EVENT = "Storm's eye freezes the city"     # Notion "Olay"; normal havuzda (DOMAIN_ATTRIBUTES) yok
 DONMA_CATEGORY_LABEL = "❄️ Donduran fırtına"     # Telegram kategori düğmesi
+# 3 Ara 2026, Bahadır (son küçük düzeltme, madde 1): kategori düğmesi menüden kalktı (PASİF). Kod, testler ve
+# callback'ler yerinde; eski düğme "Geçersiz seçim" döner. Açmak: True
+DONMA_MENU_AKTIF = False
 # 15 Kas (3): görünen ad değişti (sadece etiket; iç anahtar DONMA_EVENT, LRU ve Notion aynı). Eski: DONMA_PASIF.
 DONMA_EVENT_LABEL = "❄️ Buz fırtınası şehri dondurur"   # Telegram olay düğmesi
 DONMA_NOTION_CATEGORY = "Donduran fırtına"       # Notion: Eksenler "kategori" (metin) + Paylaşımlar "Kategori"
@@ -7066,7 +7069,8 @@ HIT_KOPYA_ATES_V4 = {
     },
     # 4-9s orta: M_HIT hit'in kendi cümlesi (birebir, {vehicle} = pickup truck); "active": False = pasif
     "mids": {
-        "M_HIT": {"active": True, "hit": True,
+        # 3 Ara 2026, Bahadır (son küçük düzeltme, madde 2): M_HIT bu modda PASİF (aktif orta M_AGAC + M_EV)
+        "M_HIT": {"active": False, "hit": True,
                   "text": "The {vehicle} is shoved sideways as the huge base of the fire tornado sweeps past right "
                           "behind it."},
         "M_AGAC": {"active": True, "hit": False,
@@ -7077,6 +7081,12 @@ HIT_KOPYA_ATES_V4 = {
     "layout": "S0",
 }
 HIT_KOPYA_ATES_V4_MID_BLOCK = 1
+# 3 Ara 2026, Bahadır (son küçük düzeltme, madde 2): v4 açılışında ilk karede kalabalık. Eski cümle (v3 şablonunda
+# aynen duruyor, v4'te pasif): HIT_KOPYA_ATES_V4_OPENING_PASIF
+HIT_KOPYA_ATES_V4_OPENING_PASIF = "Neighbors flee down the street below as cars speed away past them."
+HIT_KOPYA_ATES_V4_OPENING = "A crowd of neighbors flees down the street below as cars speed away past them."
+HIT_KOPYA_ATES_V4_REQUIRED = tuple(HIT_KOPYA_ATES_V4_OPENING if x == HIT_KOPYA_ATES_V4_OPENING_PASIF else x
+                                   for x in HIT_KOPYA_REQUIRED)
 _HKA4 = HIT_KOPYA_ATES_V4
 _HKA4_MEMORY: list = []
 _HKA4_HIT_SPOT = "a rooftop terrace above a wooded residential area"
@@ -7103,8 +7113,9 @@ def _hit_kopya_v4_parts(geo: str, camera: str, final: str, mid: str = "M_HIT") -
     story, tail = _hit_kopya_split()
     hit_mid = _HKA4["mids"]["M_HIT"]["text"]
     assert story.count(_HKA4_HIT_FINAL) == 1 and tail.count("filmed on " + _HKA4_HIT_SPOT + ",") == 1
-    assert story.count(hit_mid) == 1
+    assert story.count(hit_mid) == 1 and story.count(HIT_KOPYA_ATES_V4_OPENING_PASIF) == 1
     story = (story.replace(_HKA4_HIT_FINAL, _HKA4["finals"][final]).replace(hit_mid, _HKA4["mids"][mid]["text"])
+             .replace(HIT_KOPYA_ATES_V4_OPENING_PASIF, HIT_KOPYA_ATES_V4_OPENING)   # 3 Ara: kalabalık
              .format(place=_HKA4["geos"][geo]["place"], vehicle="pickup truck"))
     tail = tail.replace("filmed on " + _HKA4_HIT_SPOT + ",", "filmed on " + _HKA4["cameras"][camera]["spot"] + ",")
     return story, tail
@@ -7248,7 +7259,7 @@ def hit_kopya_v4_issues(tb: dict, info: dict) -> list[str]:
         out.append("prompt v4 kalıbıyla yeniden kurulanla birebir aynı değil")
     text = info.get("prompt", "") or ""
     low = text.lower()
-    for need in HIT_KOPYA_REQUIRED:
+    for need in HIT_KOPYA_ATES_V4_REQUIRED:   # 3 Ara: açılış cümlesi kalabalık hâliyle
         if need.lower() not in low:
             out.append(f'"{need}" eksik')
     if f"residential area of {_HKA4['geos'][tb['geo']]['place']}," not in text:
@@ -7290,8 +7301,8 @@ HIT_KOPYA_V4_VERSION_LINE = ("Sürüm: ateş hortumu hit kopyası v4 (çeşitlil
                              "final)")
 HIT_KOPYA_V4_CONFIRM_DESC = ("6 Kas hitinin Kie prompt'u (v3: kalabalık ve kaçan arabalar) aynen; hortum cümlesi ve "
                              "kamera kilidi değişmez. Eksenler: coğrafya H2-H5 (H1 pasif), kamera noktası K1/K2 (yolun "
-                             "karşı tarafı, aynı yükseklik), ışık L1-L4, orta (hit'in kamyoneti / yola devrilen yanan "
-                             "ağaç / karşıdaki evin çatısı), final (garaj / iki katlı ev / yanan araba / "
+                             "karşı tarafı, aynı yükseklik), ışık L1-L4, orta (yola devrilen yanan ağaç / karşıdaki "
+                             "evin çatısı; hit'in kamyoneti pasif), ilk karede sokakta kalabalık, final (garaj / iki katlı ev / yanan araba / "
                              "ağaç sırası). İskelet son 5 üretimde tekrar etmez. Sabit kamera. Kelime sayısı ✋ Onay "
                              "mesajında. Hikâye için GPT çağrılmaz.")
 
@@ -7953,7 +7964,14 @@ HIT_KOPYA_KUL_V10_FINALS = {
            "desc": "taş köprü, üstündeki arabalar"},
 }
 HIT_KOPYA_KUL_V10_PEOPLE_OLD = "from the first frame four villagers sprint up the road just below the terrace."
-HIT_KOPYA_KUL_V10_PEOPLE_NEW = "from the first frame four villagers sprint toward the camera right below it, big in frame."
+# 3 Ara 2026, Bahadır (son küçük düzeltme, madde 3): ilk karede kalabalık. Önceki v10 cümlesi PASİF
+# (HIT_KOPYA_KUL_V10_PEOPLE_NEW_PASIF); kelime sınırı için "the volcano's visible cone" -> "the volcano's cone"
+HIT_KOPYA_KUL_V10_PEOPLE_NEW_PASIF = ("from the first frame four villagers sprint toward the camera right below it, big "
+                                      "in frame.")
+HIT_KOPYA_KUL_V10_PEOPLE_NEW = ("from the first frame a crowd of villagers sprints toward the camera right below it, "
+                                "big in frame.")
+HIT_KOPYA_KUL_V10_CONE_OLD = "the volcano's visible cone"
+HIT_KOPYA_KUL_V10_CONE_NEW = "the volcano's cone"
 HIT_KOPYA_KUL_V10_STYLE_OLD = "Bystanders wear civilian clothes, no hi-vis PPE; responders wear service uniforms."
 HIT_KOPYA_KUL_V10_STYLE_NEW = "Bystanders wear civilian clothes."
 HIT_KOPYA_KUL_V10_GEOS = ("V2", "V4", "V5", "V6", "V7", "V8")
@@ -7972,16 +7990,18 @@ HIT_KOPYA_KUL_CAMERA_V10 = "K1-K3 (iskelet ekseni; K1 hit kamerası), sabit"
 HIT_KOPYA_KUL_CONFIRM_DESC_V10 = (
     "13 Eki kül bulutu hit'inin v9 metni, v10 eksenleriyle: kamera noktası (K1 hit yamaç terası, K2 kasaba girişinde "
     "çatı, K3 yamaç yolu virajı), düzen (S1 ana yol, S2 beyaz kiliseli meydan, S3 taş köprülü nehir yolu), final (F1 "
-    "hit finali, F2 kilise kulesi yalnız meydanda, F3 taş köprü yalnız nehir yolunda). Dört köylü ilk kareden kameraya "
+    "hit finali, F2 kilise kulesi yalnız meydanda, F3 taş köprü yalnız nehir yolunda). Kalabalık ilk kareden kameraya "
     "doğru, hemen altında, kadrajda büyük. Coğrafya (Endonezya, Şili, Guatemala, Filipinler, Cava, Ekvador) ✋ Onay "
     "mesajında. İskelet son 5 üretimde tekrar etmez. Hikâye için GPT çağrılmaz.")
 HIT_KOPYA_KUL_WARNING_V10 = ("⚠️ Hit karşılaştırması (v10): volkanın konisi ve lavı görünüyor mu, köylüler kameraya doğru "
                              "ve kadrajda büyük mü, direk düşen adamın tam önüne mi devriliyor, kamera sabit ve yüksek "
                              "mi, düzen (yol / meydan / köprü) ve final seçilenle aynı mı?")
 HIT_KOPYA_KUL_REQUIRED_V10 = ("People watch from rooftops", "right in front of him a power pole", "parked along the roadside",
-                              "visible cone", "from the first frame four villagers sprint toward the camera",
+                              "the volcano's cone", "from the first frame a crowd of villagers sprints toward the "
+                              "camera",   # 3 Ara: önceki "visible cone", "...four villagers sprint toward the camera"
                               "big in frame", "Bystanders wear civilian clothes.")
-HIT_KOPYA_KUL_FORBIDDEN_V10 = HIT_KOPYA_KUL_FORBIDDEN + ("hi-vis", "service uniforms", "just below the terrace")
+HIT_KOPYA_KUL_FORBIDDEN_V10 = HIT_KOPYA_KUL_FORBIDDEN + ("hi-vis", "service uniforms", "just below the terrace",
+                                                        "four villagers", "visible cone")   # 3 Ara
 _HKK_V10_MEMORY: list = []
 
 
@@ -8011,7 +8031,8 @@ def hit_kopya_kul_v10_prompt(geo: str, camera: str, layout: str, final: str) -> 
                      (HIT_KOPYA_KUL_V10_CAMERA_HIT, cam["text"]),
                      (HIT_KOPYA_KUL_V10_RAILING_HIT, cam["railing"]),
                      (HIT_KOPYA_KUL_V10_FIXED_HIT, cam["fixed"]),
-                     (HIT_KOPYA_KUL_V10_STYLE_OLD, HIT_KOPYA_KUL_V10_STYLE_NEW)):
+                     (HIT_KOPYA_KUL_V10_STYLE_OLD, HIT_KOPYA_KUL_V10_STYLE_NEW),
+                     (HIT_KOPYA_KUL_V10_CONE_OLD, HIT_KOPYA_KUL_V10_CONE_NEW)):   # 3 Ara
         assert p.count(old) == 1, old
         p = p.replace(old, new)
     return p

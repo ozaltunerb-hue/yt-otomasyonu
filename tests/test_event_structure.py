@@ -796,7 +796,8 @@ class TestTidal(unittest.TestCase):
         self.assertEqual(sk.count_range(TIDAL, None), (3, 6))
         self.assertEqual(sk.count_range(FLOOD, None), (3, 6))   # 3 Kas (Aşama 3): selde insan ekseni
         self.assertEqual(sk.EVENT_COUNT, {TIDAL: (3, 6), FLOOD: (3, 6), es.MUDSLIDE: (3, 6), es.SLOPE: (3, 6), es.VILLAGE: (3, 6),
-                                          es.LANDFALL: (3, 6), es.MARINA_TORNADO: (3, 6), es.AVENUE: (3, 6),
+                                          es.LANDFALL: (3, 6), es.MARINA_TORNADO: (6, 10),   # 3 Ara: marina 6-10
+                                          es.AVENUE: (3, 6),
                                           # 8 Eki (TASLAK): yangın
                                           es.WILDFIRE: (3, 6), es.FACADE_FIRE: (3, 6),
                                           es.FIRE_TORNADO: (2, 3),   # 15 Eki (2): ön planda 2-3 kişi
@@ -825,7 +826,8 @@ class TestTidal(unittest.TestCase):
                                                     "scramble", "dart", "hurry"))
         self.assertTrue(r["slice_count"]["people"])
         self.assertNotIn("terms", r["slice_count"])   # terim koddan: spec'teki N'in kelimesi
-        self.assertEqual(es.NUMBER_WORDS, {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"})   # 15 Eki (2)
+        self.assertEqual(es.NUMBER_WORDS, {2: "two", 3: "three", 4: "four", 5: "five", 6: "six",   # 15 Eki (2)
+                                           7: "seven", 8: "eight", 9: "nine", 10: "ten"})   # 3 Ara: marina 6-10
         self.assertEqual(r["slice_flee"]["feedback"], "'slice_1_rest' must show people running away from the wave.")
         self.assertEqual(r["slice_count"]["feedback"].format(word="five"),
                          "'slice_1_rest' must say that five people run away from the wave.")
@@ -1306,7 +1308,8 @@ class TestLandslideStructure(unittest.TestCase):
                 for b2, b3 in pairs:
                     self.assertNotIn((b2, b3), es.EVENT_BEATS[e]["excluded_pairs"])
                     for vehicle in self.VEHICLES[e]:
-                        spec, slices, prompt = self.build(e, b2, b3, spot, vehicle, people=3 + n % 4)
+                        lo, _ = sk.count_range(e, None)   # 3 Ara: marina 6-10 (diğerleri 3-6)
+                        spec, slices, prompt = self.build(e, b2, b3, spot, vehicle, people=lo + n % 4)
                         issues = es.final_prompt_issues(spec, slices, prompt, es.assemble_story(spec, slices))
                         if issues:
                             self.fail(f"{e}/{spot}/{b2}+{b3}/{vehicle}: {issues}\n{prompt}")
@@ -1521,7 +1524,7 @@ class TestTornadoStructure(unittest.TestCase):
                 self.assertEqual(list(s["spots"]), self.SPOTS[e])
                 self.assertIsNone(s["ships"])            # marina dahil gemisiz
                 self.assertEqual(s["weather"], sk.WEATHER_STORM)
-                self.assertEqual(sk.count_range(e, None), (3, 6))
+                self.assertEqual(sk.count_range(e, None), (6, 10) if e == es.MARINA_TORNADO else (3, 6))   # 3 Ara
                 self.assertEqual(cp.EVENT_REQUIRED[e], [])
                 self.assertNotIn(e, sk.REGION_VIEW_EVENTS)
                 self.assertEqual(es.structure_views(e), [None])
@@ -1612,7 +1615,8 @@ class TestTornadoStructure(unittest.TestCase):
                     self.assertNotIn((b2, b3), es.EVENT_BEATS[e]["excluded_pairs"])
                     # 3 Ara 2026 (madde 2): marina Y2 pasif, havuzda araçlı öğe kalmadı (araç ekseni yok)
                     for vehicle in (self.VEHICLES if es.uses_vehicle(e) else [None]):
-                        spec, slices, prompt = self.build(e, b2, b3, spot, vehicle, people=3 + n % 4)
+                        lo, _ = sk.count_range(e, None)   # 3 Ara: marina 6-10 (diğerleri 3-6)
+                        spec, slices, prompt = self.build(e, b2, b3, spot, vehicle, people=lo + n % 4)
                         issues = es.final_prompt_issues(spec, slices, prompt, es.assemble_story(spec, slices))
                         if issues:
                             self.fail(f"{e}/{spot}/{b2}+{b3}/{vehicle}: {issues}\n{prompt}")
@@ -1683,7 +1687,7 @@ class TestTornadoStructure(unittest.TestCase):
                 self.assertIsNone(t["view"])
                 self.assertIsNone(scene["ship"])
                 self.assertIn(t["vehicle"], self.VEHICLES if es.uses_vehicle(e) else [None])   # 3 Ara: marina araçsız
-                self.assertIn(t["people_running"], (3, 4, 5, 6))
+                self.assertIn(t["people_running"], range(sk.count_range(e, None)[0], sk.count_range(e, None)[1] + 1))
                 self.assertIn(f"|{t['spot'].lower()}##{t['beats']}|", scene["combo_key"])
                 self.assertIsNone(sk.view_of_combo(scene["combo_key"]))
                 self.assertEqual(es.beats_of_combo(scene["combo_key"]), t["beats"])
