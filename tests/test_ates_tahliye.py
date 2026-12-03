@@ -72,9 +72,12 @@ HELI = {
 WANT = {"mahalle": MAHALLE, "heli": HELI}
 
 
-def _rec(kind, sk, geo="G1", light="L1", status="✅ Tamamlandı", date="2026-12-02T10:00:00.000+00:00"):
+def _rec(kind, sk, geo="G1", light="L1", status="✅ Tamamlandı", date="2026-12-02T10:00:00.000+00:00",
+         sabitleme=None):
     m = at.MODES[kind]
     axes = {"mod": m["mod"], "surum": "v1", "iskelet": sk, "cografya": geo, "isik": light}
+    if sabitleme:
+        axes["sabitleme"] = sabitleme
     return {"eksenler": json.dumps({"event": m["event"], "axes": axes}), "status": status, "date": date}
 
 
@@ -116,7 +119,7 @@ class TestTexts(unittest.TestCase):
                     self.assertEqual(p, exp)
                     self.assertLessEqual(len(p.split()), 230)
                     self.assertLessEqual(len(p), 1400)
-        self.assertEqual(counts, {"mahalle": (360, 24), "heli": (270, 18)})
+        self.assertEqual(counts, {"mahalle": (360, 24), "heli": (180, 12)})   # 3 Ara (3): heli F1 pasif
         self.assertEqual(max(len(p.split()) for _, p in at.combos("mahalle")), 221)
         self.assertEqual(max(len(p) for _, p in at.combos("mahalle")), 1308)
         self.assertEqual(max(len(p.split()) for _, p in at.combos("heli")), 217)
@@ -149,7 +152,7 @@ class TestTexts(unittest.TestCase):
 
 class TestSelection(_Quiet):
     def test_first_pinned_then_skeleton_geo_light_lru(self):
-        for kind, pin in (("mahalle", ("M1", "F4")), ("heli", ("M1", "F1"))):
+        for kind, pin in (("mahalle", ("M1", "F4")), ("heli", ("M2", "F2"))):
             r = random.Random(3)
             records = []
             picks = []
@@ -157,7 +160,8 @@ class TestSelection(_Quiet):
                 tb = at.build_scene(kind, records, rng=r, history_source="notion")["structure"]["ates_tahliye"]
                 picks.append(tb)
                 records.append(_rec(kind, tb["iskelet"], tb["geo"], tb["light"],
-                                    date=f"2026-12-02T10:{i:02d}:00.000+00:00"))
+                                    date=f"2026-12-02T10:{i:02d}:00.000+00:00",
+                                    sabitleme="+".join(pin) if tb.get("pinned") else None))
             self.assertTrue(picks[0].get("pinned"), kind)
             self.assertEqual((picks[0]["mid"], picks[0]["final"]), pin)
             self.assertIn(f"sabitleme: {'+'.join(pin)} (tek sefer)", picks[0]["lines"])
@@ -173,20 +177,46 @@ class TestSelection(_Quiet):
                 self.assertEqual(tb["iskelet"], f"{tb['camera']}|{tb['mid']}|{tb['final']}")
 
     def test_pin_survives_cancel(self):
-        for kind, pin in (("mahalle", ("M1", "F4")), ("heli", ("M1", "F1"))):
+        for kind, pin in (("mahalle", ("M1", "F4")), ("heli", ("M2", "F2"))):
             sk = f"K2|{pin[0]}|{pin[1]}"
             cancelled = [_rec(kind, sk, status="❌ İptal")]
             tb = at.build_scene(kind, cancelled, rng=random.Random(1))["structure"]["ates_tahliye"]
             self.assertTrue(tb.get("pinned"))
             self.assertEqual((tb["mid"], tb["final"]), pin)
             self.assertNotEqual(tb["iskelet"], sk)   # iskelet son 5 iptaller dahil
-            done = [_rec(kind, sk)]
+            done = [_rec(kind, sk, sabitleme="+".join(pin))]
             tb = at.build_scene(kind, done, rng=random.Random(1))["structure"]["ates_tahliye"]
             self.assertFalse(tb.get("pinned"))
             # başka modun tamamlanan kaydı sabitlemeyi tüketmez
             other = "heli" if kind == "mahalle" else "mahalle"
             tb = at.build_scene(kind, [_rec(other, "K1|M1|F1")], rng=random.Random(1))["structure"]["ates_tahliye"]
             self.assertTrue(tb.get("pinned"))
+
+    def test_heli_3ara_f1_pasif_and_m2f2_pin(self):
+        """3 Ara (3): heli F1 (buhar) hiç seçilmez; eski M1+F1 sabitlemeli ya da sabitlemesiz tamamlanan kayıt
+        M2+F2 sabitlemesini tüketmez; yalnız sabitleme M2+F2 taşıyan tamamlanan kayıt tüketir. Mahalle aynen."""
+        self.assertNotIn("F1", {sk.split("|")[2] for sk in at.skeletons("heli")})
+        self.assertEqual({sk.split("|")[2] for sk in at.skeletons("mahalle")}, {"F1", "F2", "F3", "F4"})
+        self.assertEqual(at.MODES["mahalle"]["pin"], ("M1", "F4"))
+        old = [_rec("heli", "K1|M1|F1", sabitleme="M1+F1"), _rec("heli", "K3|M2|F3")]
+        tb = at.build_scene("heli", old, rng=random.Random(5))["structure"]["ates_tahliye"]
+        self.assertTrue(tb.get("pinned"))
+        self.assertEqual((tb["mid"], tb["final"]), ("M2", "F2"))
+        self.assertIn("sabitleme: M2+F2 (tek sefer)", tb["lines"])
+        self.assertTrue(at.pin_pending([_rec("heli", "K1|M2|F2", sabitleme="M2+F2", status="❌ İptal")], "heli"))
+        self.assertFalse(at.pin_pending(old + [_rec("heli", "K1|M2|F2", sabitleme="M2+F2")], "heli"))
+        # mahalle: sabitlemesiz tamamlanan kayıt da tüketir (değişmedi)
+        self.assertFalse(at.pin_pending([_rec("mahalle", "K1|M2|F1")], "mahalle"))
+        r = random.Random(9)
+        recs = []
+        for i in range(40):
+            tb = at.build_scene("heli", recs, rng=r)["structure"]["ates_tahliye"]
+            self.assertNotEqual(tb["final"], "F1")
+            recs.append(_rec("heli", tb["iskelet"], tb["geo"], tb["light"], date=f"2026-12-03T10:{i:02d}:00.000+00:00",
+                             sabitleme="M2+F2" if tb.get("pinned") else None))
+        self.assertEqual(sum(1 for x in recs if "sabitleme" in x["eksenler"]), 1)
+        self.assertNotIn("M1 + F1", at.MODES["heli"]["confirm_desc"])
+        self.assertIn("M2 + F2", at.MODES["heli"]["confirm_desc"])
 
     def test_memory_fallback(self):
         r = random.Random(2)
@@ -263,7 +293,7 @@ class TestBot(unittest.TestCase):
 
     def test_confirm_and_produce_keyboard(self):
         b = self.bot
-        for kind, pin in (("mahalle", "M1 + F4"), ("heli", "M1 + F1")):
+        for kind, pin in (("mahalle", "M1 + F4"), ("heli", "M2 + F2")):
             t = b.ates_tahliye_confirm_text(kind, {"mode": b.MODE_TEST, "detail": True, "approval": True})
             self.assertIn(at.MODES[kind]["label"], t)
             self.assertIn(pin, t)

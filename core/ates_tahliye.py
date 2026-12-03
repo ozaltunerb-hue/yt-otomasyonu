@@ -126,15 +126,20 @@ MODES = {
                   "F1": "su yanan çatıya çarpar, evin üstünde dev beyaz buhar ve duman bulutu",
                   "F2": "suya rağmen karşıdaki ev alev alır, çatısı kıvılcımlarla çöker",
                   "F3": "helikopter ikinci kez alçaktan geçer, karşıdaki evlere yine su bırakır"},
-        "pin": ("M1", "F1"),
+        # 3 Ara (3): F1 (buhar bulutu) pasif, antiklimaks; metin geçmiş/denetim için durur, seçilmez
+        "finals_pasif": ("F1",),
+        # 3 Ara (3): M1+F1 sabitlemesi kaldırıldı; M2+F2 tek sefer. Yalnız "sabitleme": "M2+F2" taşıyan TAMAMLANAN
+        # kayıt tüketir (eski M1+F1 üretimleri tüketmez)
+        "pin": ("M2", "F2"),
+        "pin_by_sabitleme": True,
         "confirm_desc": ("Yüksek noktadan sokak boyunca yanan ormana bakış, kamera sabit. İlk karede hortumu altında "
                          "sarkan yangın helikopteri yamaç mahallesinin üstünden alçaktan geçer, alevler ilk evlere "
                          "ulaşmış; gövde tankından yanan ağaçlara dev bir su bırakır, aşağıda insanlar koşar, arabalar "
                          "uzaklaşır. Göl/su alma sahnesi yok. Ortada itfaiyeciler hortum sürükler ya da rüzgâr alevi "
-                         "çitin üstünden iter. Finalde su çatıya çarpıp buhar bulutu çıkar, ya da suya rağmen karşıdaki "
-                         "evin çatısı çöker, ya da helikopter ikinci kez su bırakır. İlk üretim bir kez M1 + F1 ile "
-                         "gelir. Kamera noktası (K1-K3), coğrafya (G1-G5), ışık (L1-L3), iskelet ve kelime sayısı ✋ "
-                         "Onay mesajında. Hikâye için GPT çağrılmaz."),
+                         "çitin üstünden iter. Finalde suya rağmen karşıdaki evin çatısı çöker, ya da helikopter ikinci "
+                         "kez su bırakır. İlk üretim bir kez M2 + F2 ile gelir. Kamera noktası (K1-K3), coğrafya "
+                         "(G1-G5), ışık (L1-L3), iskelet ve kelime sayısı ✋ Onay mesajında. Hikâye için GPT "
+                         "çağrılmaz."),
         "check": ("⚠️ Kontrol: ilk karede helikopter mahallenin üstünde suyu bırakıyor mu, göl ya da su alma sahnesi "
                   "çıktı mı, ateş asfaltta akıyor mu, kamera sabit ve yüksekte kalıyor mu?"),
         # Helikopter modunda göl/su alma sahnesi yok: bu kelimeler hiçbir metinde geçmez (Kie öncesi)
@@ -165,7 +170,8 @@ def skeleton_key(camera: str, mid: str, final: str) -> str:
 
 def skeletons(kind: str) -> list[str]:
     m = MODES[kind]
-    return [skeleton_key(k, a, b) for k in CAMERAS for a in m["mids"] for b in m["finals"]]
+    pasif = m.get("finals_pasif", ())
+    return [skeleton_key(k, a, b) for k in CAMERAS for a in m["mids"] for b in m["finals"] if b not in pasif]
 
 
 def story(kind: str, mid: str, final: str) -> str:
@@ -211,6 +217,8 @@ def pin_pending(records: list | None, kind: str, memory: list | None = None) -> 
             continue
         axes = data.get("axes") if isinstance(data, dict) else None
         if isinstance(axes, dict) and data.get("event") == MODES[kind]["event"] and axes.get("mod") == mod:
+            if MODES[kind].get("pin_by_sabitleme") and axes.get("sabitleme") != "+".join(MODES[kind]["pin"]):
+                continue
             return False
     return True
 
