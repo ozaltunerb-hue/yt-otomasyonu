@@ -1493,6 +1493,23 @@ async def generate_creative_prompts(config: dict) -> dict:
                 records, source = None, "bellek"
         scene = at.build_scene(kind, records, history_source=source,
                                surum=config.get(at.SURUM_KEY) if kind == "heli" else None)   # 3 Ara (4): heli v1 config ile
+    elif config.get("yeni_kategori"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod). Hikâye koddan birebir, GPT yok
+        import core.yeni_kategoriler as yk
+        ymod = yk.mod_of(config.get("yeni_kategori"))
+        if ymod is None:
+            raise ValueError(f"yeni kategori modu geçersiz: {config.get('yeni_kategori')!r}")
+        records, source, raw_loader = None, "yok", config.get("axes_loader")
+        if raw_loader:   # Notion "Eksenler" geçmişi (iptaller sayılmaz); okunamazsa süreç hafızası, üretim durmaz
+            try:
+                records = await asyncio.to_thread(raw_loader, yk.DOMAIN)
+                if records is not None and not isinstance(records, list):
+                    raise TypeError(f"eksen geçmişi liste değil: {type(records).__name__}")
+                source = "notion" if records is not None else "bellek"
+            except Exception as e:   # noqa: BLE001 - okuma hatası üretimi durdurmaz
+                log.warning(f"⚠️ Yeni kategori eksen geçmişi okunamadı, süreç hafızasıyla devam: {e}")
+                records, source = None, "bellek"
+        scene = yk.build_scene(ymod, records, history_source=source,
+                               geo=config.get(yk.GEO_KEY) or None)   # menü G (None = 🎲)
     else:
         scene = await build_creative_scene(config.get("domain") or None, config.get("event") or None, history,
                                            topics, _call_gpt, view=config.get("view") or None,

@@ -269,6 +269,15 @@ tohum snapshot ile bayt bayt aynı doğrulandı.
   "Baraj yıkılır" (`selection["notion_event"]`), Eksenler `kategori` "Baraj" + `cografya`/`orta`/`final`. 🔍 Ayrıntı'da boş
   "Araç" ve "kişi aralığı" basılmaz (`no_vehicle_axis`, `no_people_axis`). 36 kombinasyon, en uzun 175 kelime / 994 kr
   (B1 + M2 + F1). Testler `tests/test_baraj.py`, kayıt `tests/fixtures/baraj_v1_runs_40.json`. Açık: Telegram üretim testi.
+- **8 Ara**: 🆕 Yeni menüsü (6 YENİ KATEGORİ, `core/yeni_kategoriler.py`, kod hikâye v1, GPT yok): 🏜 Kum fırtınası
+  (`kum_firtinasi`), 🌉 Nehir taşkını ve köprü (`nehir_kopru`), 🧊 Dev dolu fırtınası (`dolu`), 🪨 Falez çöküşü (`falez`),
+  🌧 Yağmur bombası (`yagmur_bombasi`), 🌋 Lav patlaması (`lav_patlamasi`; volkan bombaları modu AYNEN, ayrı mod). Ortak
+  domain `yeni_disasters`, config `yeni_kategori` + `yeni_kategori_geo`. Prompt: AÇILIŞ / M / F + IŞIK KAMERA ORTAK_EK
+  [MOD_EK] SETTING. İskelet K|M|F son 5, K dönüşümlü (art arda aynı K yok), coğrafya son 2 (yalnız 🎲), ışık son 1; geçmiş
+  Notion, ❌ İptal sayılmaz. HAT 2 istisnası (bilinçli): yalnız kum K3 benzinlik, nehir K3 dashcam, dolu K2 vitrin yüksek
+  değil. Bot: `yk` → `ykm:<kod>` → `ykg:<kod>:<Gx|r>` → `ykok:<kod>:<Gx|r>`. Caption: 6 yeni olay `cap.SHARE_CATEGORY`
+  (Notion seçenekleri ilk paylaşımda oluşur). En uzun: lav 215/1275, diğerleri ≤180/1047. Testler
+  `tests/test_yeni_kategoriler.py`. Açık: Telegram üretim testleri.
 - Coğrafya/araç geçmişi: seçimin zaten okuduğu Notion "Eksenler" kaydından (`axes.mod` + `cografya`/`arac`), yedek süreç
   hafızası. Beat kaydı modun çifti (O*+Y*, A*+F*, K*+L*).
 - Onay görüntüsü: `hp.mode_display` → trace + `axes_line`; 1. Seçim / 3. Hikâye / Eksenler gerçek prompt parçalarını gösterir

@@ -732,6 +732,9 @@ async def rewrite_structured(structure: dict, reason: str, call_gpt) -> str:
     if structure.get("ates_tahliye"):   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi, GPT yok, spec yok; aynı hikâye
         entry["result"] = "🔥 Ateş tahliye modu: yeniden yazım yok, aynı hikâye"
         return structure["ates_tahliye"]["story"]
+    if structure.get("yeni_kategori"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod), GPT yok, spec yok; aynı hikâye
+        entry["result"] = "🆕 Yeni kategori: yeniden yazım yok, aynı hikâye"
+        return structure["yeni_kategori"]["story"]
     if structure.get("hit_kopya_hortum"):   # 1 Ara: ⭐ Hit kopyası (hortum), GPT yok, spec yok; aynı hikâye
         entry["result"] = "⭐ Hit kopyası (hortum): yeniden yazım yok, aynı hikâye"
         return structure["hit_kopya_hortum"]["story"]
@@ -819,6 +822,9 @@ def submit_issues(structure: dict, info: dict) -> list[str]:
     if structure.get("ates_tahliye"):   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi, birebir + zorunlu/yasak
         import core.ates_tahliye as at
         return at.issues(structure, info)
+    if structure.get("yeni_kategori"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod), birebir + yasak kökler
+        import core.yeni_kategoriler as yk
+        return yk.issues(structure, info)
     if structure.get("hit_kopya_hortum"):   # 1 Ara: ⭐ Hit kopyası (hortum), birebir + zorunlu ifadeler
         import core.hit_prompts as hp
         return hp.hit_kopya_hortum_issues(structure, info)

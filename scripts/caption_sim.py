@@ -82,6 +82,18 @@ def beat_rotation(event: str, runs: int, rng: random.Random) -> list[dict]:
             out.append({"beat_2": hp.donma_caption_beat(hp._baraj_sentence(hp.BARAJ_MIDS[x])),
                         "beat_3": hp.donma_caption_beat(hp._baraj_sentence(hp.BARAJ_FINALS[y]))})
         return out
+    import core.yeni_kategoriler as yk
+    ymod = yk.by_event(event)
+    if ymod:   # 8 Ara: 🆕 Yeni menüsü (normal havuzda yok; kendi M1-M2 / F1-F2)
+        m = yk.MODES[ymod]
+        pairs = [(x, y) for x in m["mids"] for y in m["finals"]]
+        rng.shuffle(pairs)
+        out = []
+        for i in range(runs):
+            x, y = pairs[i % len(pairs)]
+            out.append({"beat_2": hp.donma_caption_beat(m["mids"][x]),
+                        "beat_3": hp.donma_caption_beat(m["finals"][y])})
+        return out
     b = es.EVENT_BEATS[event]
     bad = b.get("excluded_pairs", set())
     pairs = [(x, y) for x in b["slice_2"] for y in b["slice_3"] if (x, y) not in bad]

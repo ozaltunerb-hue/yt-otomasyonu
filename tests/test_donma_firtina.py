@@ -742,10 +742,12 @@ class TestDonmaPipelineAndBot(_Quiet):
         started = upd.callback_query.edit_message_text.await_args_list[0].args[0]
         self.assertIn(f"🚀 Üretim başladı: ❄️ Donduran fırtına / {EVENT_LABEL}", started)
         self.assertEqual(bot.CODE_EVENT_LABELS[EVENT], EVENT_LABEL)   # sadece etiket; iç anahtar aynı
+        import core.yeni_kategoriler as yk
         self.assertEqual(set(bot.CODE_EVENT_LABELS), {EVENT, hp.KASIRGA_EVENT,   # 15 Kas (4): + 🌀 Kasırga
                                                       hp.YER_YARILMASI_EVENT,   # 17 Kas: + 🌍 Yer yarılması
                                                       hp.BARAJ_EVENT,   # 27 Kas: + 💧 Baraj
-                                                      hp.KOVALAMACA_EVENT})   # 1 Ara (3): + 🚓 Kovalamaca
+                                                      hp.KOVALAMACA_EVENT}   # 1 Ara (3): + 🚓 Kovalamaca
+                         | {m["event"] for m in yk.MODES.values()})   # 8 Ara: + 🆕 Yeni
         for bad in ("uret:df:1", "uret:dfe:0", "uret:dfok:x"):
             upd = _update(data=bad)
             asyncio.run(bot.on_callback(upd, ctx))

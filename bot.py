@@ -266,6 +266,8 @@ def domain_keyboard(cfg: dict | None = None) -> InlineKeyboardMarkup:
     rows.append([InlineKeyboardButton(YER_YARILMASI_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}yy")])
     # 27 Kas: 💧 Baraj, kod hikâyeli ayrı kategori (normal havuzda yok; sıra numaraları değişmez)
     rows.append([InlineKeyboardButton(BARAJ_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}bj")])
+    # 8 Ara: 🆕 Yeni, 6 kod hikâyeli yeni kategori tek başlık altında (normal havuzda yok; sıra numaraları değişmez)
+    rows.append([InlineKeyboardButton(YENI_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}yk")])
     if cfg is not None:
         rows.append([InlineKeyboardButton(f"🔍 Ayrıntı: {_onoff(cfg['detail'])}", callback_data=f"{CALLBACK_PREFIX}t:d"),
                      InlineKeyboardButton(f"✋ Onay: {_onoff(cfg['approval'])}", callback_data=f"{CALLBACK_PREFIX}t:o")])
@@ -934,6 +936,120 @@ async def _on_ates_tahliye(query, context, action: str, args: list[str], cfg: di
                       bot_data=context.bot_data, ates_tahliye=kind)
 
 
+# ── 🆕 Yeni (8 Ara 2026, Bahadır): 6 kod hikâyeli yeni kategori tek başlık altında (core/yeni_kategoriler.py). Hikâye
+# koddan birebir, GPT yok. Adımlar: yk (6 mod + 🔙 Geri) → ykm:<kod> (coğrafya G + 🎲 Rastgele + 🔙 Geri) →
+# ykg:<kod>:<Gx|r> (onay metni) → ykok:<kod>:<Gx|r> (üretim). Kie yine ✋ Onay'a bağlı. Mevcut modlar değişmez.
+YENI_CATEGORY_BUTTON = "🆕 Yeni"
+
+
+def _yk():
+    import core.yeni_kategoriler as yk
+    return yk
+
+
+def yeni_mode_keyboard() -> InlineKeyboardMarkup:
+    """6 mod (her biri ayrı satır) + 🔙 Geri (kategori menüsüne)."""
+    yk = _yk()
+    rows = [[InlineKeyboardButton(m["button"], callback_data=f"{CALLBACK_PREFIX}ykm:{m['code']}")]
+            for m in yk.MODES.values()]
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
+    return InlineKeyboardMarkup(rows)
+
+
+def parse_yeni_geo(mod: str, gid: str) -> tuple[bool, str | None]:
+    """Kısa kod → (geçerli mi, G). 'r' = 🎲 Rastgele (None)."""
+    if gid == RANDOM_ID:
+        return True, None
+    if gid in _yk().MODES[mod]["geos"]:
+        return True, gid
+    return False, None
+
+
+def yeni_geo_keyboard(mod: str) -> InlineKeyboardMarkup:
+    """G (okunur ad) + 🎲 Rastgele (son 2 coğrafya elenir) + 🔙 Geri (🆕 Yeni menüsüne)."""
+    yk = _yk()
+    m = yk.MODES[mod]
+    buttons = [InlineKeyboardButton(g["button"], callback_data=f"{CALLBACK_PREFIX}ykg:{m['code']}:{gid}")
+               for gid, g in m["geos"].items()]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}ykg:{m['code']}:{RANDOM_ID}")])
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}yk")])
+    return InlineKeyboardMarkup(rows)
+
+
+def yeni_geo_text(mod: str, geo: str | None) -> str:
+    yk = _yk()
+    return (f"{geo} {yk.MODES[mod]['geos'][geo]['button']}" if geo
+            else f"🎲 Rastgele (son {yk.GEO_BLOCK} coğrafya elenir)")
+
+
+def yeni_produce_keyboard(mod: str, gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([[
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}ykok:{_yk().MODES[mod]['code']}:{gid}"),
+        InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
+    ]])
+
+
+def yeni_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None) -> str:
+    yk = _yk()
+    m = yk.MODES[mod]
+    cfg = cfg or default_cfg()
+    cams = " / ".join(f"{k} {yk.camera_label(mod, k)}" for k in m["cameras"])
+    return (f"Kategori: {YENI_CATEGORY_BUTTON}\n"
+            f"Olay: {m['button']}\n"
+            f"Coğrafya: {yeni_geo_text(mod, geo)}\n"
+            f"Mod: {mode_label(cfg['mode'])}\n"
+            f"🔍 Ayrıntı: {_onoff(cfg['detail'])} · ✋ Onay: {_onoff(cfg['approval'])}\n"
+            "Tahmini maliyet: ~175 Kie kredisi (hikâye için GPT yok)\n\n"
+            "Üretim sadece ✅ Üret'e basınca başlar."
+            + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
+            + f"\n\nMod: {m['button']} · kod hikâye (sürüm {yk.SURUM})\n"
+            + f"Kamera: sabit, dönüşümlü ({cams})\n"
+            + m["confirm_desc"]
+            + " Kamera, orta (M), final (F), ışık (L), iskelet ve kelime sayısı ✋ Onay mesajında.")
+
+
+async def _on_yeni(query, context, action: str, args: list[str], cfg: dict) -> None:
+    """🆕 Yeni adımları: yk (mod menüsü) → ykm:<kod> (coğrafya) → ykg:<kod>:<Gx|r> (onay metni) → ykok:<kod>:<Gx|r>."""
+    yk = _yk()
+    if action == "yk":
+        if args:
+            await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+            return
+        await query.edit_message_text(f"{YENI_CATEGORY_BUTTON}: hangi kategori?", reply_markup=yeni_mode_keyboard())
+        return
+    mod = yk.by_code(args[0]) if args else None
+    if mod is None:
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    m = yk.MODES[mod]
+    if action == "ykm":
+        if len(args) != 1:
+            await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+            return
+        await query.edit_message_text(f"{m['button']}\nHangi coğrafya?", reply_markup=yeni_geo_keyboard(mod))
+        return
+    ok, geo = parse_yeni_geo(mod, args[1]) if len(args) == 2 else (False, None)
+    if not ok:
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    if action == "ykg":
+        await query.edit_message_text(yeni_confirm_text(mod, cfg, geo), reply_markup=yeni_produce_keyboard(mod, args[1]))
+        return
+    run_cfg = dict(cfg)
+    async with _production_lock:
+        started = (f"🚀 Üretim başladı: {YENI_CATEGORY_BUTTON} / {m['button']} / {yeni_geo_text(mod, geo)}\n"
+                   f"Mod: {mode_label(run_cfg['mode'])}\n"
+                   + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
+                      else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
+        try:
+            await tg_retry(lambda: query.edit_message_text(started))
+        except Exception as e:
+            log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
+        await produce(context.bot, _allowed_chat(context), yk.DOMAIN, m["event"], cfg=run_cfg,
+                      bot_data=context.bot_data, yeni_kategori=mod, yeni_kategori_geo=geo)
+
+
 # ── 🚓 Kovalamaca + Hortum (deneme) (1 Ara 2026 (3), Bahadır): 🌪️ Kıyı Hortumu olay menüsünde ayrı satır. Hikâye
 # koddan birebir, GPT yok. Adımlar: kv (G1-G3 + 🎲 Rastgele + 🔙 Geri) → kv:<Gx|r> (onay metni) → kvok:<Gx|r> (üretim).
 # Kie yine ✋ Onay'a bağlı. Kıyı Hortumu'nun diğer olayları değişmez
@@ -1061,12 +1177,20 @@ CODE_DOMAIN_LABELS = {"frozen_storm_disasters": DONMA_CATEGORY_BUTTON,
                       "hurricane_disasters": KASIRGA_CATEGORY_BUTTON,   # 15 Kas (4): + 🌀 Kasırga
                       "fissure_disasters": YER_YARILMASI_CATEGORY_BUTTON,   # 17 Kas: + 🌍 Yer yarılması
                       "dam_disasters": BARAJ_CATEGORY_BUTTON,   # 27 Kas: + 💧 Baraj
-                      "tornado_chase_highway": "🌪️ Kıyı Hortumu"}   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
+                      "tornado_chase_highway": "🌪️ Kıyı Hortumu",   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
+                      "yeni_disasters": "🆕 Yeni"}   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod)
 CODE_EVENT_LABELS = {"Storm's eye freezes the city": "❄️ Buz fırtınası şehri dondurur",   # 15 Kas (3): sadece etiket
                      "Hurricane winds batter a coastal town": "🌀 Kasırga kıyı kasabasını döver",   # 15 Kas (4)
                      "Earthquake fissure splits a city avenue": "🌍 Cadde yarılır",   # 17 Kas
                      "Dam wall bursts above a town": "💧 Baraj yıkılır",   # 27 Kas
-                     "Police chase races a tornado down a highway": "🚓 Kovalamaca + Hortum (deneme)"}   # 1 Ara (3)
+                     "Police chase races a tornado down a highway": "🚓 Kovalamaca + Hortum (deneme)",   # 1 Ara (3)
+                     # 8 Ara: 🆕 Yeni menüsü (core.yeni_kategoriler.MODES[*]["event"] → düğme adı)
+                     "Dust storm wall sweeps across a desert city": "🏜 Kum fırtınası",
+                     "Flooded river tears into a town bridge": "🌉 Nehir taşkını ve köprü",
+                     "Giant hailstones pound a town street": "🧊 Dev dolu fırtınası",
+                     "Canyon wall collapses into a lake below tour boats": "🪨 Falez çöküşü",
+                     "Rain bomb crashes down onto a lake town": "🌧 Yağmur bombası",
+                     "Volcano erupts and glowing rocks fall onto a town": "🌋 Lav patlaması"}
 
 
 def donma_event_keyboard() -> InlineKeyboardMarkup:
@@ -1567,6 +1691,9 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     if action in ("kv", "kvok"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
         await _on_kovalamaca(query, context, action, args, cfg)
+        return
+    if action in ("yk", "ykm", "ykg", "ykok"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod)
+        await _on_yeni(query, context, action, args, cfg)
         return
     if action in ("mt", "mtok", "ht", "htok"):   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi
         await _on_ates_tahliye(query, context, action, args, cfg)
@@ -2317,7 +2444,8 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
                   hit_kopya_ates_geo: str | None = None, baraj: bool = False,
                   baraj_geo: str | None = None, hit_kopya_hortum: bool = False,
                   hit_kopya_hortum_geo: str | None = None, kovalamaca: bool = False,
-                  kovalamaca_geo: str | None = None, ates_tahliye: str | None = None) -> None:
+                  kovalamaca_geo: str | None = None, ates_tahliye: str | None = None,
+                  yeni_kategori: str | None = None, yeni_kategori_geo: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -2377,6 +2505,10 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
             kwargs["kovalamaca_geo"] = kovalamaca_geo
     if ates_tahliye:   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi ("mahalle" / "heli")
         kwargs["ates_tahliye"] = ates_tahliye
+    if yeni_kategori:   # 8 Ara: 🆕 Yeni menüsü (core.yeni_kategoriler.MODES anahtarı)
+        kwargs["yeni_kategori"] = yeni_kategori
+        if yeni_kategori_geo:   # coğrafya menüsü (None = Rastgele)
+            kwargs["yeni_kategori_geo"] = yeni_kategori_geo
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True
         if baraj_geo:   # coğrafya menüsü (None = Rastgele)
