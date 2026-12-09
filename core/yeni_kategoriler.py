@@ -661,15 +661,22 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
     ışık son 1. avoid: re-roll'da önceki Onay'ın {"mid", "final"}'ı (önce bu kural, iskelet son 5 onun içinde)."""
     import core.hit_prompts as hp
     m = MODES[mod]
+    full_hist, hist = hist, hp.div_live(hist)   # Aşama 4: eski paylaşımlar yalnız kalıcı elemede
     seen = {x: [h.get(x) for h in hist if h.get(x)] for x in ("iskelet", "cografya", "isik")}
     cams = list(m["cameras"])
     seen_k = [s.split("|")[0] for s in seen["iskelet"]]
     camera = hp._div_pick(cams, seen_k, len(cams) - 1, rng)
     pool = reroll_pool([s for s in skeletons(mod) if s.split("|")[0] == camera], avoid)
     sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, rng)
+    geo_fixed = geo is not None
     if geo is None:
         geo = hp._div_pick(list(m["geos"]), seen["cografya"], GEO_BLOCK, rng)
     light = hp._div_pick(list(m["lights"]), seen["isik"], LIGHT_BLOCK, rng)
+    banned = hp.shared_pairs(full_hist)
+    if (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez (aynı kamera havuzu önce)
+        sk, geo = hp.avoid_shared(sk, geo, pool if any((s, geo) not in banned for s in pool) else skeletons(mod),
+                                  list(m["geos"]), banned, seen["iskelet"], seen["cografya"], SKELETON_BLOCK,
+                                  GEO_BLOCK, rng, geo_fixed=geo_fixed)
     k, a, b = sk.split("|")
     return {"camera": k, "mid": a, "final": b, "geo": geo, "light": light, "iskelet": sk}
 

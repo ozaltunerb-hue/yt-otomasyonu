@@ -683,17 +683,44 @@ def history(records: list | None, mod: str) -> list[dict] | None:
         axes = data.get("axes") if isinstance(data, dict) else None
         if (isinstance(axes, dict) and data.get("event") == m["event"] and axes.get("mod") == f"hat1_{mod}"
                 and axes.get("surum") == SURUM):
-            out.append({"cografya": axes.get("cografya"), "beat": axes.get("beat"), "arac": axes.get("arac")})
+            out.append({"cografya": axes.get("cografya"), "beat": axes.get("beat"), "arac": axes.get("arac"),
+                        "shared": bool(rec.get("shared")), "kalici": bool(rec.get("kalici"))})
     return out
+
+
+def shared_combos(hist: list[dict]) -> set[tuple]:
+    """Aşama 4: paylaşılmış üretimlerin (coğrafya, beat, araç) birleşimi; bu modda bir daha seçilmez."""
+    return {(h.get("cografya"), h.get("beat"), h.get("arac")) for h in hist if h.get("shared")}
 
 
 def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None) -> dict:
     import core.hit_prompts as hp
+    banned = shared_combos(hist)
+    hist = hp.div_live(hist)   # eski paylaşımlar ("kalici") yalnız kalıcı elemede
     seen = {x: [h.get(x) for h in hist if h.get(x)] for x in ("cografya", "beat", "arac")}
+    geo_fixed = geo is not None
+    vehs = list(vehicles(mod)) or [None]
+
+    def open_combos(g):
+        return [(b, v) for b in active_beats(mod, g) for v in vehs if (g, b, v) not in banned]
     if geo is None:
         geo = hp._div_pick(geos(mod), seen["cografya"], GEO_BLOCK, rng)
     beat = hp._div_pick(active_beats(mod, geo), seen["beat"], BEAT_BLOCK, rng)
     vehicle = hp._div_pick(list(vehicles(mod)), seen["arac"], VEHICLE_BLOCK, rng) if vehicles(mod) else None
+    if (geo, beat, vehicle) in banned:   # Aşama 4: paylaşılmış birleşim bir daha seçilmez
+        if not open_combos(geo) and not geo_fixed:
+            pool = [g for g in geos(mod) if open_combos(g)]
+            if pool:
+                geo = hp._div_pick(pool, seen["cografya"], GEO_BLOCK, rng)
+        combos_ = open_combos(geo)
+        if combos_:
+            beat = hp._div_pick(sorted({b for b, _ in combos_}), seen["beat"], BEAT_BLOCK, rng)
+            vs = [v for b, v in combos_ if b == beat]
+            vehicle = hp._div_pick(vs, seen["arac"], VEHICLE_BLOCK, rng) if vs != [None] else None
+        else:
+            import logging
+            logging.getLogger("Hat1").warning(f"⚠️ Hat 1 {mod}: paylaşılmış birleşim elenemedi (aday yok): "
+                                              f"{geo}/{beat}/{vehicle}")
     return {"geo": geo, "beat": beat, "vehicle": vehicle}
 
 

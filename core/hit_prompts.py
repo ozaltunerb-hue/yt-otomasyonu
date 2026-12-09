@@ -6778,8 +6778,40 @@ def div_history(records: list | None, event: str, mod: str, surum: str) -> list[
         if (isinstance(axes, dict) and data.get("event") == event and axes.get("mod") == mod
                 and axes.get("surum") == surum and axes.get("iskelet")):
             out.append({"iskelet": axes.get("iskelet"), "cografya": axes.get("cografya"), "isik": axes.get("isik"),
-                        "orta": axes.get("orta")})
+                        "orta": axes.get("orta"), "shared": bool(rec.get("shared")),
+                        "kalici": bool(rec.get("kalici"))})
     return out
+
+
+# ── Aşama 4 (9 Ara 2026): paylaşılmış üretimin iskelet + coğrafya birleşimi o modda bir daha seçilmez ──────────────
+def div_live(hist: list[dict]) -> list[dict]:
+    """Tekrar önleme (son N) için geçmiş: yalnız son sayfadaki kayıtlar ("kalici" eski paylaşımlar hariç)."""
+    return [h for h in hist if not h.get("kalici")]
+
+
+def shared_pairs(hist: list[dict]) -> set[tuple]:
+    """Paylaşılmış kayıtların (iskelet, coğrafya) çiftleri."""
+    return {(h.get("iskelet"), h.get("cografya")) for h in hist if h.get("shared") and h.get("iskelet")}
+
+
+def avoid_shared(sk: str, g: str, skeletons: list[str], geos: list[str], banned: set[tuple], seen_sk: list[str],
+                 seen_geo: list[str], sk_block: int, geo_block: int, rng=None, geo_fixed: bool = False) -> tuple:
+    """(sk, g) paylaşılmışsa: önce aynı coğrafyada başka iskelet, yoksa (menü seçimi değilse) başka coğrafya. Hiç
+    aday yoksa seçim aynen kalır (log). Paylaşım yoksa rastgele akış tüketilmez."""
+    if (sk, g) not in banned:
+        return sk, g
+    pool = [s for s in skeletons if (s, g) not in banned]
+    if pool:
+        return _block_pick(pool, seen_sk, sk_block, rng), g
+    if not geo_fixed:
+        geos2 = [x for x in geos if any((s, x) not in banned for s in skeletons)]
+        if geos2:
+            g2 = _block_pick(geos2, seen_geo, geo_block, rng)
+            pool = [s for s in skeletons if (s, g2) not in banned]
+            return _block_pick(pool, seen_sk, sk_block, rng), g2
+    import logging
+    logging.getLogger("HitPrompts").warning(f"⚠️ Paylaşılmış iskelet+coğrafya elenemedi (aday yok): {sk} / {g}")
+    return sk, g
 
 
 def div_choose(skeletons: list[str], geos: list[str], lights: list[str], hist: list[dict], rng=None,
@@ -6787,11 +6819,13 @@ def div_choose(skeletons: list[str], geos: list[str], lights: list[str], hist: l
     """(iskelet, coğrafya, ışık): iskelet son DIV_SKELETON_BLOCK, coğrafya son DIV_GEO_BLOCK, ışık son DIV_LIGHT_BLOCK
     elenir (aday kalmazsa derinlik 1, sonra 0). geo verilirse (menü) o kullanılır. extra_seen: geçmişin başına eklenen
     tohum kayıtları ({"iskelet": [...], ...}; örn. eski sürümün son üretimi)."""
-    seen = {k: list((extra_seen or {}).get(k, [])) + [h.get(k) for h in hist if h.get(k)]
+    seen = {k: list((extra_seen or {}).get(k, [])) + [h.get(k) for h in div_live(hist) if h.get(k)]
             for k in ("iskelet", "cografya", "isik")}
     sk = _block_pick(skeletons, seen["iskelet"], DIV_SKELETON_BLOCK, rng)
     g = geo if geo is not None else _block_pick(geos, seen["cografya"], DIV_GEO_BLOCK, rng)
     li = _block_pick(lights, seen["isik"], DIV_LIGHT_BLOCK, rng)
+    sk, g = avoid_shared(sk, g, skeletons, geos, shared_pairs(hist), seen["iskelet"], seen["cografya"],
+                         DIV_SKELETON_BLOCK, DIV_GEO_BLOCK, rng, geo_fixed=geo is not None)   # Aşama 4
     return sk, g, li
 
 

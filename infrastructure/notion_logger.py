@@ -284,7 +284,12 @@ class NotionTracker:
         payload = {"filter": {"property": "Combo Key", "rich_text": {"starts_with": f"{domain}|"}},
                    "sorts": [{"property": "Tarih", "direction": "descending"}], "page_size": AXES_QUERY_PAGE_SIZE}
         response = _notion_request("POST", f"{NOTION_API_URL}/databases/{settings.NOTION_DB_ID}/query", json=payload)
-        return [axes_record(page) for page in reversed(response.get("results", []))]
+        records = [axes_record(page) for page in reversed(response.get("results", []))]
+        try:   # 9 Ara (Aşama 4): paylaşılmış iskelet+coğrafya kalıcı elenir; okunamazsa mevcut davranış
+            return mark_shared(records, domain)
+        except Exception as e:   # noqa: BLE001 - paylaşım okuma hatası üretimi durdurmaz
+            log.warning(f"⚠️ Paylaşımlar okunamadı, paylaşılan iskelet+coğrafya kalıcı elemesi bu üretimde yok: {e}")
+            return records
 
     def record_env_option(self, label: str) -> None:
         """18 Eki (3): "Ortam" select alanı (bombalar / kül bulutu) ayrı istekle; alan yoksa _filter atar."""
@@ -852,7 +857,48 @@ def axes_record(page: dict) -> dict:
     return {"combo_key": text("Combo Key"), "eksenler": text(AXES_PROPERTY), "prompt": text("Prompt"),
             "ortam": (props.get(ENV_PROPERTY, {}).get("select") or {}).get("name", ""),
             "status": (props.get("Durum", {}).get("select") or {}).get("name", ""),
-            "date": (props.get("Tarih", {}).get("date") or {}).get("start") or ""}
+            "date": (props.get("Tarih", {}).get("date") or {}).get("start") or "",
+            "page_id": (page.get("id") or "").replace("-", "")}
+
+
+# 9 Ara (Aşama 4): Paylaşımlar satırının "Not" alanındaki üretim kaydı linki (📤 Paylaştım düğmesi yazar)
+_SHARED_LINK_RE = re.compile(r"notion\.so/(?:[^\s/]*-)?([0-9a-f]{32})", re.IGNORECASE)
+# Paylaşılmış üretim kayıtları süreç boyunca önbellekte (sayfa id -> axes_record); kayıtlar değişmez
+_SHARED_RECORD_CACHE: dict[str, dict] = {}
+
+
+def shared_production_ids(rows: list[dict] | None = None) -> set[str]:
+    """Paylaşımlar'da linki olan üretim kayıtlarının kimlikleri (tiresiz, küçük harf)."""
+    rows = shared_rows() if rows is None else rows
+    return {m.group(1).lower() for r in rows for m in _SHARED_LINK_RE.finditer(r.get("Not") or "")}
+
+
+def mark_shared(records: list[dict], domain: str, fetch=None, ids: set[str] | None = None) -> list[dict]:
+    """Aşama 4: eksen geçmişindeki paylaşılmış kayıtlara "shared": True. Son sayfada olmayan paylaşılmış kayıtlar (bu
+    kategoriden) "kalici": True ile listenin BAŞINA eklenir: tekrar önleme sırasını (son N) bozmaz, yalnız
+    paylaşılmış iskelet+coğrafya birleşimini kalıcı olarak eler. Paylaşımlar okunamazsa hata yükselir (çağıran
+    mevcut davranışa düşer ve loglar)."""
+    ids = shared_production_ids() if ids is None else ids
+    fetch = fetch or (lambda pid: axes_record(_notion_request("GET", f"{NOTION_API_URL}/pages/{pid}")))
+    have = set()
+    for r in records:
+        pid = (r.get("page_id") or "").lower()
+        have.add(pid)
+        r["shared"] = pid in ids
+    extra = []
+    for pid in sorted(ids - have):
+        rec = _SHARED_RECORD_CACHE.get(pid)
+        if rec is None:
+            try:
+                rec = fetch(pid)
+            except Exception as e:   # noqa: BLE001 - tek sayfa okunamazsa atlanır
+                log.warning(f"⚠️ Paylaşılmış kayıt okunamadı ({pid[:8]}): {e}")
+                continue
+            _SHARED_RECORD_CACHE[pid] = rec
+        if (rec.get("combo_key") or "").startswith(f"{domain}|"):
+            extra.append({**rec, "shared": True, "kalici": True})
+    extra.sort(key=lambda r: r.get("date") or "")
+    return extra + records
 
 
 def _page_record(page: dict) -> dict:

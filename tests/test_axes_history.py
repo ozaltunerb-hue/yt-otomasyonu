@@ -272,7 +272,9 @@ class TestCancelledRecords(_Quiet):
             t = nl.NotionTracker()
             t.enabled = True
             out = t.get_axes_records("fire_disasters")
-        payload = req.call_args.kwargs["json"]
+        # 9 Ara (Aşama 4): ilk çağrı üretim sorgusu, ardından Paylaşımlar sorgusu (paylaşım işareti)
+        payload = req.call_args_list[0].kwargs["json"]
+        self.assertIn(nl.SHARES_DB_ID, req.call_args_list[1].args[1])
         self.assertNotIn("Durum", json.dumps(payload, ensure_ascii=False))
         self.assertEqual(payload["filter"]["rich_text"]["starts_with"], "fire_disasters|")
         self.assertEqual(out[0]["status"], nl.STATUS_CANCELLED)
