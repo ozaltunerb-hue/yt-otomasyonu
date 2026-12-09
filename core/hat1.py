@@ -44,6 +44,21 @@ YASAK_FIIL_RX = re.compile(
     r"shoves?|shoved|shoving)\b", re.IGNORECASE)
 # Patlama yasağı (yeni kategoriler v2 kapısı): beat ve coğrafya metinlerinde geçemez
 BOOM_RX = re.compile(r"explod\w*|\bblast\w*|fireball\w*|bursts into flames", re.IGNORECASE)
+# Kapı istisnaları (9 Ara (3), Bahadır): hit'in kendi kanıtlanmış final cümleleri kapıya takılsa da aktif. İstisna
+# yalnız bu BİREBİR cümleler için ve yalnız kendi modunda; metin kapıdan önce maskelenir, aynı kelimeler başka bir
+# metinde (ya da cümle değiştirilmişse) kapı aynen hata verir. Beat metinleri bunlarla birebir aynı olmalı (test).
+KAPI_ISTISNALARI = {
+    "orman": ("The advancing fire consumes an entire line of trees, their tops exploding into fiery embers, rising "
+              "into the swirling sky.",),
+    "sel": ("The surge lifts the parked cars and carries them down the street, crashing into each other.",
+            "The surge tips a large box truck onto its side and pushes it along the street."),
+}
+
+
+def _mask(mod: str, text: str) -> str:
+    for s in KAPI_ISTISNALARI.get(mod, ()):
+        text = text.replace(s, " ")
+    return text
 
 # ── Hit prompt'ları (Kie'ye giden TAM metin, Notion üretim kaydından birebir) ─────────────────────────────────────────
 HIT_ATES = (  # 26 Kas 10:15 UTC, 424d048d-625e-8148-9f2a-ff2c5846e29c (28 Kas paylaşımı, Yunanistan, 508.005)
@@ -205,7 +220,7 @@ MODES = {
         "tail_start": "Handheld footage shot by a person standing on a balcony",
         "replacements": (
             ("The advancing fire consumes an entire line of trees, their tops exploding into fiery embers, rising into "
-             "the swirling sky.", "{beat}", "beat yuvası (final): hit finali patlama yasağına takılır (exploding)"),
+             "the swirling sky.", "{beat}", "beat yuvası (final): hit finali (exploding) kapı istisnasıyla aktif, havuz F_HIT + F_CATI"),
             ("standing on a balcony of a hillside house overlooking", "standing on a balcony of a hillside house in "
              "{geo} overlooking", "coğrafya yuvası"),
             ("eye level, normal lens; slight hand shake, the camera pans to follow the wall of flames;",
@@ -213,8 +228,8 @@ MODES = {
         ),
         "beats": {
             "F_HIT": {"text": "The advancing fire consumes an entire line of trees, their tops exploding into fiery "
-                              "embers, rising into the swirling sky.", "active": False,
-                      "kanit": "hit (19 Eki); PASİF: patlama yasağı 'exploding'"},
+                              "embers, rising into the swirling sky.", "active": True,
+                      "kanit": "hit (19 Eki); kapı istisnası (KAPI_ISTISNALARI, 9 Ara (3))"},
             "F_CATI": {"text": "The flames reach the house right below the balcony and its roof caves in, a fountain "
                                "of sparks bursting up toward the camera.", "active": True,
                        "kanit": "23 Kas Hit kopyası orman v3, 8,5"},
@@ -271,18 +286,18 @@ MODES = {
         "hit": HIT_SEL, "labels": True, "slot": "final", "tail_start": "Handheld footage filmed on a flat rooftop",
         "replacements": (
             ("The surge lifts the parked cars and carries them down the street, crashing into each other.", "{beat}",
-             "beat yuvası (final): hit finali yasak fiil (crashing into)"),
+             "beat yuvası (final): hit finali (crashing into) kapı istisnasıyla aktif, havuz F_HIT + F2 + F3"),
             ("the floodwater always in frame", NEVER_FOLLOWS, "kamera kuralı (always in frame)"),
             ("Setting: a city district with wide asphalt roads, low wooden and brick houses, power lines, in driving "
              "rain", "Setting: {geo}, in driving rain", "coğrafya yuvası"),
         ),
         "beats": {
             "F_HIT": {"text": "The surge lifts the parked cars and carries them down the street, crashing into each "
-                              "other.", "active": False, "kanit": "hit (30 Kas); PASİF: yasak fiil 'crashing into'"},
+                              "other.", "active": True, "kanit": "hit (30 Kas); kapı istisnası (KAPI_ISTISNALARI, 9 Ara (3))"},
             "F2": {"text": "The surge flips a parked car onto its roof and carries it down the street.", "active": True,
                    "kanit": "7 Ara Hit kopyası sel v1, 7,5-8"},
             "F3": {"text": "The surge tips a large box truck onto its side and pushes it along the street.",
-                   "active": False, "kanit": "21 Kas Hit kopyası sel v1, 9; PASİF: yasak fiil 'tips'"},
+                   "active": True, "kanit": "21 Kas Hit kopyası sel v1, 9; kapı istisnası (KAPI_ISTISNALARI, 9 Ara (3))"},
         },
         "geos": {
             "S1": _geo("ABD kıyı kasabası (hit)", "ABD", "🇺🇸 ABD kasabası (hit)",
@@ -639,12 +654,12 @@ def region_counts(mod: str) -> dict:
 
 def lint(mod: str, text: str) -> list[str]:
     """Kie öncesi kelime kapısı: yasak fiiller (tüm metin), patlama kelimeleri (beat + coğrafya metinleri)."""
-    out = [f"yasak fiil: {x.group(0)}" for x in YASAK_FIIL_RX.finditer(text or "")]
+    out = [f"yasak fiil: {x.group(0)}" for x in YASAK_FIIL_RX.finditer(_mask(mod, text or ""))]
     return out
 
 
 def beat_lint(mod: str, beat: str) -> list[str]:
-    text = MODES[mod]["beats"][beat]["text"]
+    text = _mask(mod, MODES[mod]["beats"][beat]["text"])
     out = [f"yasak fiil: {x.group(0)}" for x in YASAK_FIIL_RX.finditer(text)]
     out += [f"patlama: {x.group(0)}" for x in BOOM_RX.finditer(text)]
     return out

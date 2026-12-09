@@ -133,13 +133,52 @@ class TestLimitsAndGates(unittest.TestCase):
     def test_inactive_reasons(self):
         """Kanıtlı ama pasif beat'ler kapıya takılanlar; kanıtsız pasifler Hat 2 adayı."""
         self.assertFalse(h1.MODES["ates"]["beats"]["M_HIT"]["active"])
-        self.assertFalse(h1.MODES["orman"]["beats"]["F_HIT"]["active"])
-        self.assertFalse(h1.MODES["sel"]["beats"]["F_HIT"]["active"])
         self.assertFalse(h1.MODES["hortum"]["beats"]["M_HIT"]["active"])
         for mod, m in h1.MODES.items():
             for b in h1.hat2_candidates(mod):
                 v = m["beats"][b]
                 self.assertTrue(v["kanit"] is None or "PASİF" in v["kanit"], (mod, b))
+
+    def test_gate_exceptions_9ara3(self):
+        """9 Ara (3), Bahadır: hit'in kanıtlı finalleri kapıya takılsa da aktif; istisna yalnız birebir cümle."""
+        orman_fhit = ("The advancing fire consumes an entire line of trees, their tops exploding into fiery embers, "
+                      "rising into the swirling sky.")
+        sel_fhit = "The surge lifts the parked cars and carries them down the street, crashing into each other."
+        sel_f3 = "The surge tips a large box truck onto its side and pushes it along the street."
+        want = {("orman", "F_HIT"): orman_fhit, ("sel", "F_HIT"): sel_fhit, ("sel", "F3"): sel_f3}
+        self.assertEqual(h1.KAPI_ISTISNALARI, {"orman": (orman_fhit,), "sel": (sel_fhit, sel_f3)})
+        for (mod, b), text in want.items():
+            v = h1.MODES[mod]["beats"][b]
+            self.assertEqual(v["text"], text, (mod, b))            # metin birebir (dokunulmadı)
+            self.assertTrue(v["active"], (mod, b))
+            self.assertEqual(h1.beat_lint(mod, b), [], (mod, b))
+            # istisna olmasaydı kapıya takılırdı
+            raw = [x.group(0) for x in h1.YASAK_FIIL_RX.finditer(text)] + [x.group(0) for x in h1.BOOM_RX.finditer(text)]
+            self.assertTrue(raw, (mod, b))
+        # havuzlar
+        self.assertEqual(h1.active_beats("orman"), ["F_HIT", "F_CATI"])
+        self.assertEqual(h1.active_beats("sel"), ["F_HIT", "F2", "F3"])
+        self.assertEqual(h1.BEAT_BLOCK, 1)
+        # tam prompt kapıdan geçer
+        for mod, b in want:
+            for g in h1.geos(mod):
+                self.assertEqual(h1.lint(mod, h1.prompt(mod, g, b)), [], (mod, g, b))
+        # aynı kelimeler başka metinde: kapı hâlâ hata verir
+        g = h1.geos("sel")[0]
+        p = h1.prompt("sel", g, "F2")
+        self.assertTrue(h1.lint("sel", p + " A bus is crashing into the wall."))
+        self.assertTrue(h1.lint("sel", p + " A van tips onto its side."))
+        self.assertTrue(h1.lint("sel", sel_fhit.replace("cars", "buses")))       # cümle değişirse istisna yok
+        self.assertTrue(h1.lint("sel", sel_fhit + " The bus is crashing into the van."))
+        self.assertTrue(h1.lint("orman", sel_fhit))                            # istisna yalnız kendi modunda
+        self.assertTrue(h1.lint("ates", sel_f3))
+        self.assertEqual(h1.lint("sel", sel_fhit + " " + sel_f3), [])
+        with patch.dict(h1.MODES["sel"]["beats"], {"FX": {"text": "The truck is crashing into the van.",
+                                                         "active": True, "kanit": "x"}}):
+            self.assertTrue(h1.beat_lint("sel", "FX"))
+        with patch.dict(h1.MODES["orman"]["beats"], {"FX": {"text": "Their tops exploding into embers.",
+                                                           "active": True, "kanit": "x"}}):
+            self.assertTrue(h1.beat_lint("orman", "FX"))
 
     def test_yy_tram_only_in_tram_city(self):
         self.assertEqual(h1.active_beats("yy", "Y5"), ["O_TRAM", "O_BUS"])
