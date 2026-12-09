@@ -158,6 +158,10 @@ SPEC_V2["lav_patlamasi"].update({
     "F3": "A heavy volcanic rock lands on a parked pickup truck and crushes its cab flat.",
     "MOD_EK": "Lava never reaches the houses. Rocks fall in short arcs, no smoke trails, never like meteors. " + PATLAMA_LAV})
 del SPEC_V2["lav_patlamasi"]["F1"]
+# 9 Ara (2) Aşama 2: lav coğrafyasının en az yarısı ABD
+SPEC_V2["lav_patlamasi"].update({
+    "G5": "Setting: a Washington State mountain town of wooden houses among firs and pickup trucks.",
+    "G6": "Setting: an Alaskan town of colorful wooden houses with tin roofs and pickup trucks."})
 PASIF_V2 = {"kum_firtinasi": ((), ("F2",)), "nehir_kopru": ((), ()), "dolu": ((), ("F2",)), "falez": ((), ()),
             "yagmur_bombasi": (("M2",), ("F2",)), "lav_patlamasi": ((), ("F1",))}
 BOOM = re.compile(r"explod\w*|\bblast\w*|fireball\w*|bursts into flames", re.IGNORECASE)

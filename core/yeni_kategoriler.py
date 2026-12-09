@@ -449,6 +449,13 @@ _V2 = {
         "mod_ek": ("Lava never reaches the houses. Rocks fall in short arcs, no smoke trails, never like meteors. "
                    + PATLAMA_YASAGI_LAV),
         "patlama_satiri": PATLAMA_YASAGI_LAV,
+        # 9 Ara (2) Aşama 2: coğrafyanın en az yarısı ABD (1/4 idi) -> Washington + Alaska volkan kasabaları
+        "geos": {
+            "G5": {"name": "Washington (ABD)", "button": "🇺🇸 Washington (ABD)",
+                   "text": "Setting: a Washington State mountain town of wooden houses among firs and pickup trucks."},
+            "G6": {"name": "Alaska (ABD)", "button": "🇺🇸 Alaska (ABD)",
+                   "text": "Setting: an Alaskan town of colorful wooden houses with tin roofs and pickup trucks."},
+        },
         "confirm_desc": ("10 Eki volkan bombaları hit'i (2M) temelli; volkan bombaları moduna dokunulmadı. İlk karede "
                          "kasabanın hemen arkasındaki volkan kraterinden yüksek parlayan lav fıskiyeleriyle patlar, "
                          "parlak çatlaklı koyu volkanik kayalar caddeye düşüp çatıları deler; sekiz kişi caddeden "
@@ -476,6 +483,8 @@ def _build_v2() -> dict:
             m[group] = dict(sorted(m[group].items()))
         for k, v in patch.get("lights", {}).items():
             m["lights"][k] = v
+        for k, v in patch.get("geos", {}).items():   # 9 Ara (2) Aşama 2: coğrafya ekleme/değişiklik
+            m["geos"][k] = v
         for key in ("opening", "mod_ek", "confirm_desc", "patlama_satiri", "yasak_ciftler"):
             if key in patch:
                 m[key] = patch[key]
@@ -490,6 +499,29 @@ _MEMORY: dict[str, list] = {mod: [] for mod in MODES}
 # Onay tamamlanan üretim geçmişine sayılmaz; yeniden üretimde (son Onay canlı geçmişin son kaydı değilse) alternatif
 # varsa onun M'si ve F'si yeniden seçilmez.
 _LAST_ONAY: dict[str, dict] = {}
+
+
+# ── Coğrafya kuralı (9 Ara (2) Aşama 2): en az yarısı ABD, kalanı Avrupa ve Latin Amerika, Asya yok (pasif). Simge
+# yapı (geo "landmark") yalnız MOD_EK'te arka planda durur, asla beat hedefi olmaz (lint: tests/test_hat1_asama2).
+REGIONS = ("ABD", "Avrupa", "LatAm")
+_LATAM_FLAGS = ("🇲🇽", "🇨🇱", "🇧🇷", "🇦🇷", "🇨🇴", "🇪🇨", "🇬🇹", "🇵🇪")
+LANDMARK_LINE = "The {landmark} stays standing and untouched in the background."
+
+
+def region(mod: str, geo: str) -> str:
+    button = MODES[mod]["geos"][geo]["button"]
+    if button.startswith("🇺🇸"):
+        return "ABD"
+    if button.startswith(_LATAM_FLAGS):
+        return "LatAm"
+    return "Avrupa"
+
+
+def region_counts(mod: str) -> dict:
+    out = {r: 0 for r in REGIONS}
+    for g in MODES[mod]["geos"]:
+        out[region(mod, g)] += 1
+    return out
 
 
 def by_code(code: str | None) -> str | None:
@@ -542,6 +574,8 @@ def tail(mod: str, camera: str, light: str, geo: str) -> str:
     parts = [m["lights"][light], m["cameras"][camera], ORTAK_EK]
     if m.get("mod_ek"):
         parts.append(m["mod_ek"])
+    if m["geos"][geo].get("landmark"):   # 9 Ara (2): simge yapı arka planda, dokunulmaz
+        parts.append(LANDMARK_LINE.format(landmark=m["geos"][geo]["landmark"]))
     parts.append(m["geos"][geo]["text"])
     return " ".join(parts)
 
