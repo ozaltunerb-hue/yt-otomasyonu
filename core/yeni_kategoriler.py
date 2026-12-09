@@ -413,8 +413,13 @@ _V2 = {
                          "(aynı tente), F2 (M1'in tekrarı) pasif."),
     },
     "falez": {
+        # 9 Ara (2) Aşama 3: "packed with people" (sayısız) -> rakamla
+        "opening": ("From the first frame a huge slab of the canyon wall above a lake cracks loose and starts to lean "
+                    "out over the water; twelve tourist boats, each carrying eight people, float right below it."),
         "mod_ek": "Falling rock raises only brown dust, never fire. " + PATLAMA_YASAGI,
-        "confirm_desc": MODES_V1["falez"]["confirm_desc"] + " Düşen kaya yalnız kahverengi toz kaldırır, ateş yok.",
+        "confirm_desc": (MODES_V1["falez"]["confirm_desc"].replace("insan dolu on iki tur teknesi",
+                                                                    "her birinde sekiz kişi olan on iki tur teknesi")
+                         + " Düşen kaya yalnız kahverengi toz kaldırır, ateş yok."),
     },
     "yagmur_bombasi": {
         "opening": ("From the first frame a massive dark column of rain pours down from a single storm cloud onto the "

@@ -159,6 +159,8 @@ MODES = {
         "hit": HIT_ATES, "labels": True, "slot": "orta", "tail_start": "Handheld footage filmed on a rooftop terrace",
         "replacements": (
             ("residential area of Greece,", "residential area of {geo},", "coğrafya yuvası"),
+            ("Neighbors flee down the street below", "Six neighbors flee down the street below",
+             "Aşama 3: rakamlı insan"),
             ("The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind it.",
              "{beat}", "beat yuvası (orta): hit ortası yasak fiil (shoved)"),
         ),
@@ -391,6 +393,7 @@ MODES = {
         "replacements": (
             ("a busy avenue of Zurich with tram tracks and the Alps rising behind it", "a busy avenue of {geo}",
              "coğrafya yuvası"),
+            ("People sprint away from its edges.", "Eight people sprint away from its edges.", "Aşama 3: rakamlı insan"),
             ("A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road "
              "breaks off.", "{beat}", "beat yuvası (orta)"),
         ),
@@ -412,7 +415,7 @@ MODES = {
             "Y4": _geo("Los Angeles", "ABD", "🇺🇸 Los Angeles", "Los Angeles with palm trees and low stucco buildings"),
             "Y5": _geo("Zürih (hit)", "Avrupa", "🇨🇭 Zürih (hit)", "Zurich with tram tracks and the Alps rising behind it"),
             "Y6": _geo("Santiago", "LatAm", "🇨🇱 Santiago", "Santiago with the Andes rising behind it"),
-            "Y7": _geo("Buenos Aires", "LatAm", "🇦🇷 Buenos Aires", "Buenos Aires with old stone buildings",
+            "Y7": _geo("Buenos Aires", "LatAm", "🇦🇷 Buenos Aires", "Buenos Aires",
                        landmark="Obelisco"),
         },
         "mod_ek": "",
@@ -435,10 +438,11 @@ MODES = {
              "high vantage, normal lens; slight hand shake, " + NEVER_FOLLOWS + ";", "kamera kuralı (eye level, pans)"),
         ),
         "beats": {
-            "F_HIT": {"text": "Villagers, caught unaware, sprint desperately towards higher ground as the wall of mud, "
+            "F_HIT": {"text": "Seven villagers, caught unaware, sprint desperately towards higher ground as the wall of mud, "
                               "logs, and rocks slams into houses, ripping through fences and sweeping away a parked "
                               "{vehicle}, chaos still unfolding.", "active": True,
-                      "kanit": "hit (2 Eki); 'parked vehicles' → 'a parked {vehicle}' (5c araç çeşitliliği)"},
+                      "kanit": "hit (2 Eki); 'parked vehicles' → 'a parked {vehicle}' (5c araç çeşitliliği), "
+                               "'Villagers' → 'Seven villagers' (Aşama 3)"},
         },
         "vehicles": ("pickup truck", "delivery van", "sedan", "school bus"),
         "geos": {
@@ -467,6 +471,9 @@ MODES = {
         "replacements": (
             ("the row of seafront shops and cafés with awnings", "{shops}", "coğrafya yuvası (dükkân sırası)"),
             ("in a grey British seaside town", "in {geo}", "coğrafya yuvası"),
+            ("People watch from the rooftops across the street while others run along the street below.",
+             "Five people watch from the rooftops across the street while six others run along the street below.",
+             "Aşama 3: rakamlı insan"),
             ("Right below the balcony, the flood slams the cars against the building and tears away its ground-floor "
              "shopfronts.", "{beat}", "beat yuvası (final)"),
             ("the camera stays in place and turns slightly to follow the water", NEVER_FOLLOWS,
@@ -640,6 +647,25 @@ def beat_lint(mod: str, beat: str) -> list[str]:
     return out
 
 
+# Aşama 3 (9 Ara): açılış/orta/final metinlerinde sayısız kalabalık yok; insanlar rakamla (two-twelve). "the (fleeing)
+# people" gibi önceki rakamlı gruba dönüş serbest.
+CROWD_RX = re.compile(r"\ba crowd\b|\bcrowds?\b|\bdozens\b|\bhundreds\b|\bmany people\b|\b(?:people|villagers|"
+                      r"neighbors|bystanders|tourists|others|residents|onlookers|pedestrians)\b", re.IGNORECASE)
+_NUM_BEFORE = re.compile(r"\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s+[\w-]+){0,2}\s*$",
+                         re.IGNORECASE)
+_THE_BEFORE = re.compile(r"\bthe(?:\s+[\w-]+)?\s*$", re.IGNORECASE)
+
+
+def crowd_issues(text: str) -> list[str]:
+    out = []
+    for x in CROWD_RX.finditer(text or ""):
+        pre = text[max(0, x.start() - 40):x.start()]
+        if x.group(0).lower() in ("a crowd", "crowd", "crowds", "dozens", "hundreds", "many people") or not (
+                _NUM_BEFORE.search(pre) or _THE_BEFORE.search(pre)):
+            out.append(f"sayısız kalabalık: {x.group(0)}")
+    return out
+
+
 def history(records: list | None, mod: str) -> list[dict] | None:
     """Notion "Eksenler" ham kayıtlarından bu modun Hat 1 eksenleri (❌ İptal sayılmaz); okunamadıysa None."""
     import json
@@ -804,6 +830,7 @@ def issues(structure: dict, info: dict) -> list[str]:
             out.append(f"dondurulmuş cümle eksik: {s[:50]}")
     out += lint(mod, text)
     out += [f"beat: {x}" for x in beat_lint(mod, tb["beat"])]
+    out += crowd_issues(want_story)
     if m["labels"]:
         for lab in es.SLICE_LABELS:
             if f"{lab}: " not in text:

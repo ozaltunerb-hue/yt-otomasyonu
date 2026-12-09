@@ -34,15 +34,15 @@ HIT_SHA = {
     "dalga": "1497bb3985db0724f066e998f0a621ca7f4288e7f4b21151e7c6e2e0a94ec975",
 }
 TEMPLATE_SHA = {
-    "ates": "916880c3c789ab287e6d109c96642b587b4a9825bff0b0702942de49c0b5e604",
+    "ates": "29b12711f74bf3817e97945fc2f39f3c482e933a3aa1e077a2979096ed940e60",
     "orman": "f21873457ab019e2226d2dbfb83d6437866aa4b560aafd2ccf8a98120a6edf09",
     "kul": "33e1782e937fa4ef9010e0bb89ffc1506cdcfe3cb8470a04cf3e3c6a040a687b",
     "sel": "dd01185c07459d464dca0f42584846f53d05772849dfd51b25cb91e9a4aa28f3",
     "hortum": "18ea1a8a8befc18e9da0afd3254837fa4f3b0dea64af1d3e07aa71b19981fb65",
     "cadde": "b1288f7614681d8abff7ad15e8e7582c4904aa3f41141ccada21fa77b8b6aa9d",
-    "yy": "36914d7f0ed1d3bd01639b7d6c570270eb9c5a229bcd68e580232c808cd6fcd4",
+    "yy": "0cc044f3da44096a6853210ebc6c8ecd10764e59d5a2e4b0829ff04ba6806d2a",
     "heyelan": "7ca58ea9e9681ad906916a7a40ec1a3d9b590443c53651932d3770a057b25b09",
-    "dalga": "cf60f1d391ad59f44049d51c79bc534f9dc6d0d33f601798311cff05f47e3bfd",
+    "dalga": "869b66dcdb815da531fc86a1385842a175b2bd20b2431a8f73c235514f373841",
 }
 FOLLOW_PHRASES = ("always in frame", "pans to follow", "eye level", "turns slightly to follow", "camera follows")
 ASIA = ("Japan", "Japanese", "Indonesia", "Javanese", "Vietnam", "China", "Chinese", "Korea", "India", "Philippin",
@@ -89,8 +89,9 @@ class TestFreeze(unittest.TestCase):
         for mod, m in h1.MODES.items():
             beat_old = [old for old, new, _ in m["replacements"] if new == "{beat}"][0]
             texts = [b["text"] for b in m["beats"].values()]
-            if mod == "heyelan":   # 5c: "parked vehicles" -> "a parked {vehicle}"
-                self.assertIn(beat_old.replace("parked vehicles", "a parked {vehicle}"), texts)
+            if mod == "heyelan":   # 5c: "parked vehicles" -> "a parked {vehicle}"; Aşama 3: "Seven villagers"
+                self.assertIn(beat_old.replace("parked vehicles", "a parked {vehicle}").replace(
+                    "Villagers", "Seven villagers"), texts)
             else:
                 self.assertIn(beat_old, texts, mod)
 

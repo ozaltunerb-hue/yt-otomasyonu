@@ -55,5 +55,26 @@ class TestYeniGeography(unittest.TestCase):
                 self.assertLessEqual(len(p), yk.MAX_CHARS, (mod, key))
 
 
+class TestCrowdNumbers(unittest.TestCase):
+    """Aşama 3: aktif açılış/orta/final metinlerinde sayısız kalabalık yok, insanlar rakamla."""
+
+    def test_lint_catches(self):
+        for bad in ("A crowd runs.", "Crowds flee.", "Dozens of people run.", "Hundreds watch.", "Many people run.",
+                    "People sprint away.", "Villagers flee."):
+            self.assertTrue(h1.crowd_issues(bad), bad)
+        for ok in ("Six people sprint away.", "Eight people run; the fleeing people hide.", "four firefighters"):
+            self.assertEqual(h1.crowd_issues(ok), [], ok)
+
+    def test_hat1_stories(self):
+        for mod in h1.MODES:
+            for key, _ in h1.combos(mod):
+                self.assertEqual(h1.crowd_issues(h1.story(mod, *key)), [], (mod, key))
+
+    def test_yeni_beats(self):
+        for mod, m in yk.MODES.items():
+            for s in (m["opening"], *m["mids"].values(), *m["finals"].values()):
+                self.assertEqual(h1.crowd_issues(s), [], (mod, s))
+
+
 if __name__ == "__main__":
     unittest.main()

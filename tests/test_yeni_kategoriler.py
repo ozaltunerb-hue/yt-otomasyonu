@@ -143,7 +143,9 @@ SPEC_V2["dolu"].update({
     "F3": "Under the weight of the hail the canvas awning over the shop entrance tears and collapses, dumping a heap of ice onto the sidewalk.",
     "MOD_EK": PATLAMA})
 del SPEC_V2["dolu"]["F2"]
-SPEC_V2["falez"].update({"MOD_EK": "Falling rock raises only brown dust, never fire. " + PATLAMA})
+SPEC_V2["falez"].update({"MOD_EK": "Falling rock raises only brown dust, never fire. " + PATLAMA,
+                         # 9 Ara (2) Aşama 3: rakamlı insan
+                         "opening": "From the first frame a huge slab of the canyon wall above a lake cracks loose and starts to lean out over the water; twelve tourist boats, each carrying eight people, float right below it."})
 SPEC_V2["yagmur_bombasi"].update({
     "opening": "From the first frame a massive dark column of rain pours down from a single storm cloud onto the lake beside the town, the lake surface churning white where it hits; eight people on the waterfront run for the buildings.",
     "M3": "A large tree snaps and falls across the waterfront street as four people run for the hotel.",
@@ -254,7 +256,7 @@ class TestTexts(unittest.TestCase):
                 self.assertNotIn("a crowd", text.lower(), (mod, key))
                 self.assertIsNone(re.search(r"\d+\s+(?:people|tourist|boats)", text), (mod, key))
         counts = {"kum_firtinasi": "ten people", "nehir_kopru": "eight people", "dolu": "six people",
-                  "falez": "twelve tourist boats packed with people", "lav_patlamasi": "eight people",
+                  "falez": "twelve tourist boats, each carrying eight people", "lav_patlamasi": "eight people",
                   "yagmur_bombasi": "eight people"}
         for mod, phrase in counts.items():
             self.assertIn(phrase, yk.MODES[mod]["opening"], mod)
