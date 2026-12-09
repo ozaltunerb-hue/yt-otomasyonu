@@ -46,7 +46,8 @@ HAND_SHAKE_END = "; slight hand shake,"
 # YASAĞI ve Bahadır'ın talimatındaki iki "lifts" cümlesi (dalga/rüzgâr görünür güç).
 ALLOWED_PHRASES = ("never pans, turns or follows", "The wave lifts the nearest boats",
                    "The burst of wind lifts the boats at the dock",
-                   "crushes its cab flat")   # 9 Ara: lav F3 birebir (Bahadır kararı)
+                   "crushes its cab flat",   # 9 Ara: lav F3 birebir (Bahadır kararı)
+                   "no funnel, no tornado, nothing spinning")   # Aşama 6: yağmur MOD_EK birebir (olumsuz kalıp)
 # Yasaklı araç/hareket fiilleri (3 Ara genel araç kuralı listesi): 6 modun hiçbir cümlesinde geçmez
 VEHICLE_VERBS = ("shoved", "pushed", "slides", "skids", "spins", "flips", "tips over", "rolls", "tossed",
                  "crashes into", "swerves into")
@@ -473,16 +474,67 @@ _V2 = {
 }
 
 
+# ── Aşama 6 (9 Ara 2026, Bahadır): YENİ KATEGORİ v3 metinleri, yalnız 🧊 dolu ve 🌧 yağmur bombası. _V2'nin üstüne
+# uygulanır; değişen v2 metinleri _V2'de, v1 metinleri MODES_V1'de durur (silinmez). Pasifler "mids_pasif" /
+# "finals_pasif" altına eklenir. Notion sürüm alanı (SURUM v2) aynen: eksen geçmişi ve paylaşım elemesi kesintisiz;
+# metin sürümü "metin_surum" ile ✋ Onay'da görünür.
+_V3 = {
+    "dolu": {
+        "metin_surum": "v3",
+        "opening": ("From the first frame a dense curtain of golf-ball-sized hail hammers the street, bouncing high off "
+                    "the asphalt and car roofs; six people sprint for cover holding bags over their heads."),
+        "mids": {"M3": "The hail smashes the rear and side windows of the parked cars, glass scattering across the road."},
+        # F1 (otobüs durağı) v3 metniyle yerinde: rakamlı iki kişi ("the people inside" sayısızdı); v1 metni MODES_V1
+        "finals": {"F1": ("The glass roof of the bus shelter across the street breaks apart under the hail as two people "
+                          "run from it."),
+                   "F4": ("The large front window of the shop across the street cracks and caves inward in pieces "
+                          "under the hail.")},
+        "mids_pasif": ("M1",),     # ön camlar çatlar: M3 (yan ve arka camlar) yerine geçti
+        "finals_pasif": ("F3",),   # tente finali: M2 (kafe tentesi) ile aynı olay
+        "geos": {"G1": {"name": "Teksas", "button": "🇺🇸 Teksas",
+                        "text": ("Setting: a Texas town of low brick shops, wide street, pickup trucks and a red-brick "
+                                 "courthouse with a clock tower.")}},
+        "confirm_desc": ("İlk karede golf topu büyüklüğünde yoğun bir dolu perdesi caddeyi döver, asfalttan ve araba "
+                         "tavanlarından yükseğe sıçrar; altı kişi başlarının üstünde çantalarla sığınacak yere koşar. "
+                         "Ortada kafenin bez tentesi yırtılıp çöker (M2) ya da dolu park halindeki arabaların arka ve "
+                         "yan camlarını kırar, cam yola saçılır (M3). Finalde karşıdaki otobüs durağının cam çatısı "
+                         "parçalanır, iki kişi kaçar (F1) ya da karşıdaki dükkânın büyük vitrin camı çatlayıp parça "
+                         "parça içeri çöker (F4). M1 (ön camlar), F2 ve F3 (tente) pasif."),
+        "check": ("⚠️ Kontrol: ilk karede yoğun dolu perdesi asfalttan ve araba tavanlarından sıçrıyor mu, altı kişi "
+                  "koşuyor mu, kamera sabit kalıyor mu (K2'de vitrin camı ve çerçevesi önde)?"),
+    },
+    "yagmur_bombasi": {
+        "metin_surum": "v3",
+        "opening": ("From the first frame a dark curtain of torrential rain drops out of a single storm cloud onto the "
+                    "lake beside the town and spreads sideways in a wide white wall where it hits the water; eight "
+                    "people on the waterfront run for the buildings."),
+        "mod_ek": "It is a rain downburst: no funnel, no tornado, nothing spinning. " + PATLAMA_YASAGI,
+        "story_yasak_rx": r"\b(?:columns?|funnels?|tornado(?:es)?|spinning|spins?)\b",
+        "confirm_desc": ("İlk karede tek bir fırtına bulutundan koyu bir sağanak perdesi kasabanın yanındaki göle "
+                         "düşer, suya çarptığı yerde geniş beyaz bir duvar halinde yanlara yayılır; sahildeki sekiz kişi "
+                         "binalara koşar. Ortada rüzgâr patlaması göl kenarı parkını geçip ağaçları yatırır, sekiz kişi "
+                         "otel lobisine koşar (M1) ya da büyük bir ağaç kırılıp sahil caddesine devrilir, dört kişi "
+                         "otele koşar (M3). Finalde yağmur duvarı sahil caddesine çarpar, göl kenarı kafenin çatısını "
+                         "koparır (F1) ya da rüzgâr patlaması iskeledeki tekneleri kaldırıp iskelenin üstüne atar (F3). "
+                         "Sütun yok, huni yok, hortum yok, dönme yok."),
+        "check": ("⚠️ Kontrol: ilk karede sağanak perdesi tek buluttan göle düşüp yanlara beyaz duvar halinde yayılıyor "
+                  "mu, hortum ya da huni gibi dönüyor mu (dönmemeli), kamera sabit kalıyor mu (K3'te güvenlik "
+                  "kamerası)?"),
+    },
+}
+MIN_ACTIVE_PER_SLICE = 2   # Aşama 6: her dilimde (M, F) en az 2 aktif seçenek (tests/test_asama6_yeni.py)
+
+
 def _build_v2() -> dict:
-    """MODES_V1 + _V2: değişen metinler yerinde, eklenenler sona, pasifler "mids_pasif"/"finals_pasif" altına (v1
-    metniyle)."""
+    """MODES_V1 + _V2 (+ Aşama 6 _V3): değişen metinler yerinde, eklenenler sona, pasifler "mids_pasif"/"finals_pasif"
+    altına (eski metniyle)."""
     import copy
     out = copy.deepcopy(MODES_V1)
-    for mod, patch in _V2.items():
+    for mod, patch in [*_V2.items(), *_V3.items()]:
         m = out[mod]
         for group in ("mids", "finals"):
             pasif = patch.get(f"{group}_pasif", ())
-            m[f"{group}_pasif"] = {k: m[group].pop(k) for k in pasif}
+            m[f"{group}_pasif"] = {**m.get(f"{group}_pasif", {}), **{k: m[group].pop(k) for k in pasif}}
             for k, v in patch.get(group, {}).items():
                 m[group][k] = v
             m[group] = dict(sorted(m[group].items()))
@@ -490,7 +542,8 @@ def _build_v2() -> dict:
             m["lights"][k] = v
         for k, v in patch.get("geos", {}).items():   # 9 Ara (2) Aşama 2: coğrafya ekleme/değişiklik
             m["geos"][k] = v
-        for key in ("opening", "mod_ek", "confirm_desc", "patlama_satiri", "yasak_ciftler"):
+        for key in ("opening", "mod_ek", "confirm_desc", "patlama_satiri", "yasak_ciftler", "metin_surum",
+                    "story_yasak_rx", "check"):
             if key in patch:
                 m[key] = patch[key]
     return out
@@ -626,6 +679,18 @@ def term_hits(text: str, mod: str) -> list[str]:
     return out
 
 
+def story_lint(mod: str, story_text: str) -> list[str]:
+    """Aşama 6: moda özel hikâye yasağı (yağmur bombası: column/funnel/tornado/spinning; MOD_EK'teki "no funnel, no
+    tornado, nothing spinning" hikâye değil, sayılmaz)."""
+    rx = MODES[mod].get("story_yasak_rx")
+    return [f"hikâyede yasak kelime: {x.group(0)}" for x in re.finditer(rx, story_text, re.I)] if rx else []
+
+
+def surum_label(mod: str) -> str:
+    ms = MODES[mod].get("metin_surum")
+    return f"{SURUM} · metin {ms} (Aşama 6)" if ms else SURUM
+
+
 def history(records: list | None, mod: str) -> list[dict] | None:
     """Notion "Eksenler" ham kayıtlarından bu modun eksenleri (❌ İptal kayıtları sayılmaz); okunamadıysa None."""
     import core.hit_prompts as hp
@@ -687,7 +752,7 @@ def lines(tb: dict) -> str:
     text = tb["prompt"]
     out = [
         f"Mod: {m['button']} · kod hikâye ({MENU_LABEL})",
-        f"Sürüm: {tb.get('surum') or SURUM}",
+        f"Sürüm: {tb.get('surum') or SURUM}" + (f" · metin {m['metin_surum']} (Aşama 6)" if m.get("metin_surum") else ""),
         f"Kamera: {tb['camera']} {camera_label(tb['mod'], tb['camera'])}, sabit «{m['cameras'][tb['camera']]}»",
         f"Orta (4-9s): {tb['mid']} «{m['mids'][tb['mid']]}»",
         f"Final (9-15s): {tb['final']} «{m['finals'][tb['final']]}»",
@@ -810,6 +875,7 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append("patlama yasağı satırı eksik")
     for hit in BOOM_WORDS.findall(info.get("story", "") or ""):
         out.append(f"hikâyede patlama/ateş kelimesi: {hit}")
+    out += story_lint(mod, info.get("story", "") or "")
     for term in term_hits(text, mod):
         out.append(f"yasak kök: {term}")
     for lab in es.SLICE_LABELS:

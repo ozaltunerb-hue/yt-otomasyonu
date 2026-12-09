@@ -164,7 +164,19 @@ del SPEC_V2["lav_patlamasi"]["F1"]
 SPEC_V2["lav_patlamasi"].update({
     "G5": "Setting: a Washington State mountain town of wooden houses among firs and pickup trucks.",
     "G6": "Setting: an Alaskan town of colorful wooden houses with tin roofs and pickup trucks."})
-PASIF_V2 = {"kum_firtinasi": ((), ("F2",)), "nehir_kopru": ((), ()), "dolu": ((), ("F2",)), "falez": ((), ()),
+# 9 Ara (2) Aşama 6: dolu + yağmur bombası v3 metinleri (tests/test_asama6_yeni.py); pasifler v2 metniyle
+_PRE6 = {mod: dict(want) for mod, want in SPEC_V2.items()}
+SPEC_V2["dolu"].update({
+    "opening": "From the first frame a dense curtain of golf-ball-sized hail hammers the street, bouncing high off the asphalt and car roofs; six people sprint for cover holding bags over their heads.",
+    "M3": "The hail smashes the rear and side windows of the parked cars, glass scattering across the road.",
+    "F1": "The glass roof of the bus shelter across the street breaks apart under the hail as two people run from it.",
+    "F4": "The large front window of the shop across the street cracks and caves inward in pieces under the hail.",
+    "G1": "Setting: a Texas town of low brick shops, wide street, pickup trucks and a red-brick courthouse with a clock tower."})
+del SPEC_V2["dolu"]["M1"], SPEC_V2["dolu"]["F3"]
+SPEC_V2["yagmur_bombasi"].update({
+    "opening": "From the first frame a dark curtain of torrential rain drops out of a single storm cloud onto the lake beside the town and spreads sideways in a wide white wall where it hits the water; eight people on the waterfront run for the buildings.",
+    "MOD_EK": "It is a rain downburst: no funnel, no tornado, nothing spinning. " + PATLAMA})
+PASIF_V2 = {"kum_firtinasi": ((), ("F2",)), "nehir_kopru": ((), ()), "dolu": (("M1",), ("F2", "F3")), "falez": ((), ()),
             "yagmur_bombasi": (("M2",), ("F2",)), "lav_patlamasi": ((), ("F1",))}
 BOOM = re.compile(r"explod\w*|\bblast\w*|fireball\w*|bursts into flames", re.IGNORECASE)
 FORBIDDEN_VERBS = ("rolls", "tip", "tips", "crashes into", "slides", "tossed")
@@ -477,11 +489,12 @@ class TestV2(_Quiet):
             m = yk.MODES[mod]
             self.assertEqual(tuple(m["mids_pasif"]), mp, mod)
             self.assertEqual(tuple(m["finals_pasif"]), fp, mod)
+            old = {**SPEC[mod], **_PRE6[mod]}   # Aşama 6: dolu F3 v2 metniyle pasif
             for k in mp:
-                self.assertEqual(m["mids_pasif"][k], SPEC[mod][k])
+                self.assertEqual(m["mids_pasif"][k], old[k])
                 self.assertNotIn(k, m["mids"])
             for k in fp:
-                self.assertEqual(m["finals_pasif"][k], SPEC[mod][k])
+                self.assertEqual(m["finals_pasif"][k], SPEC[mod].get(k, old[k]))
                 self.assertNotIn(k, m["finals"])
             for sk in yk.skeletons(mod):
                 _, a, b = sk.split("|")
@@ -535,7 +548,7 @@ class TestV2(_Quiet):
 
     def test_dolu_m2_f3_banned(self):
         self.assertNotIn("K1|M2|F3", yk.skeletons("dolu"))
-        self.assertEqual(len(yk.skeletons("dolu")), 2 * 3)
+        self.assertEqual(len(yk.skeletons("dolu")), 2 * 2 * 2)   # Aşama 6: M2/M3 × F1/F4, F3 pasif
         with self.assertRaises(Exception):
             yk.story("dolu", "M2", "F3")
         for seed in range(30):

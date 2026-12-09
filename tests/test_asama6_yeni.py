@@ -1,0 +1,106 @@
+"""Aşama 6 (9 Ara 2026, Bahadır): YENİ KATEGORİ v3 metinleri: 🧊 dolu ve 🌧 yağmur bombası.
+
+Dolu: yeni açılış, M3 (arka/yan camlar), F1 (durak, iki kişi), F4 (vitrin), M1 + F3 pasif, G1 adliye saat kulesi,
+K2 vitrin açısı duruyor. Yağmur bombası: sağanak perdesi açılışı, "no funnel" MOD_EK, column/funnel/tornado/spinning
+hikâye lint'i. Her dilimde en az 2 aktif.
+"""
+import os
+import random
+import unittest
+
+for _k, _v in {"KIE_API_KEY": "ci-dummy", "OPENAI_API_KEY": "sk-ci-dummy", "NOTION_SOCIAL_TOKEN": "ci-dummy",
+               "NOTION_DB_YOUTUBE_OTOMASYON": "ci-dummy"}.items():
+    os.environ.setdefault(_k, _v)
+
+import core.hat1 as h1   # noqa: E402
+import core.yeni_kategoriler as yk   # noqa: E402
+
+DOLU_OPEN = ("From the first frame a dense curtain of golf-ball-sized hail hammers the street, bouncing high off the "
+             "asphalt and car roofs; six people sprint for cover holding bags over their heads.")
+DOLU_M = "The hail smashes the rear and side windows of the parked cars, glass scattering across the road."
+DOLU_F = "The large front window of the shop across the street cracks and caves inward in pieces under the hail."
+DOLU_F2 = "The glass roof of the bus shelter across the street breaks apart under the hail as two people run from it."
+YB_OPEN = ("From the first frame a dark curtain of torrential rain drops out of a single storm cloud onto the lake "
+           "beside the town and spreads sideways in a wide white wall where it hits the water; eight people on the "
+           "waterfront run for the buildings.")
+YB_EK = "It is a rain downburst: no funnel, no tornado, nothing spinning."
+
+
+def _all(mod):
+    m = yk.MODES[mod]
+    for sk in yk.skeletons(mod):
+        k, a, b = sk.split("|")
+        for g in m["geos"]:
+            for li in m["lights"]:
+                yield (k, a, b, g, li), yk.prompt(mod, k, a, b, li, g)
+
+
+class TestDolu(unittest.TestCase):
+    def test_texts(self):
+        m = yk.MODES["dolu"]
+        self.assertEqual(m["opening"], DOLU_OPEN)
+        self.assertEqual(m["mids"]["M3"], DOLU_M)
+        self.assertEqual(m["finals"]["F4"], DOLU_F)
+        self.assertEqual(m["finals"]["F1"], DOLU_F2)
+        self.assertIn("M1", m["mids_pasif"])
+        self.assertIn("F3", m["finals_pasif"])
+        self.assertIn("F2", m["finals_pasif"])
+        self.assertNotIn("M1", m["mids"])
+        self.assertNotIn("F3", m["finals"])
+        self.assertIn("K2", m["cameras"])
+        self.assertIn("large front window", m["cameras"]["K2"])
+        self.assertIn("a red-brick courthouse with a clock tower", m["geos"]["G1"]["text"])
+        self.assertNotIn("American flag", m["geos"]["G1"]["text"])
+        self.assertEqual(m["metin_surum"], "v3")
+
+    def test_old_texts_kept(self):
+        self.assertIn("windshields", yk.MODES["dolu"]["mids_pasif"]["M1"])
+        self.assertIn("canvas awning", yk.MODES["dolu"]["finals_pasif"]["F3"])
+        self.assertIn("American flag", yk.MODES_V1["dolu"]["geos"]["G1"]["text"])
+
+
+class TestYagmur(unittest.TestCase):
+    def test_texts(self):
+        m = yk.MODES["yagmur_bombasi"]
+        self.assertEqual(m["opening"], YB_OPEN)
+        self.assertTrue(m["mod_ek"].startswith(YB_EK))
+        for key, p in _all("yagmur_bombasi"):
+            self.assertIn(YB_EK, p)
+            self.assertEqual(yk.story_lint("yagmur_bombasi", yk.story("yagmur_bombasi", key[1], key[2])), [])
+
+    def test_lint(self):
+        for bad in ("a dark column of rain", "a funnel cloud", "a tornado", "the rain is spinning"):
+            self.assertTrue(yk.story_lint("yagmur_bombasi", bad), bad)
+        self.assertEqual(yk.story_lint("dolu", "a column"), [])
+
+
+class TestCommon(unittest.TestCase):
+    def test_min_active_and_limits(self):
+        for mod in ("dolu", "yagmur_bombasi"):
+            m = yk.MODES[mod]
+            self.assertGreaterEqual(len(m["mids"]), yk.MIN_ACTIVE_PER_SLICE)
+            self.assertGreaterEqual(len(m["finals"]), yk.MIN_ACTIVE_PER_SLICE)
+            for key, p in _all(mod):
+                self.assertLessEqual(len(p.split()), 230, key)
+                self.assertLessEqual(len(p), 1400, key)
+                st = yk.story(mod, key[1], key[2])
+                self.assertEqual(h1.crowd_issues(st), [])
+                self.assertIsNone(h1.YASAK_FIIL_RX.search(st))
+                self.assertEqual(yk.term_hits(p, mod), [])
+
+    def test_build(self):
+        for mod in ("dolu", "yagmur_bombasi"):
+            for s in range(15):
+                sc = yk.build_scene(mod, rng=random.Random(s))
+                info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+                self.assertEqual(yk.issues(sc["structure"], info), [])
+                self.assertIn("metin v3", sc["structure"]["yeni_kategori"]["lines"])
+
+    def test_other_modes_untouched(self):
+        for mod in yk.MODES:
+            if mod not in ("dolu", "yagmur_bombasi"):
+                self.assertNotIn("metin_surum", yk.MODES[mod])
+
+
+if __name__ == "__main__":
+    unittest.main()
