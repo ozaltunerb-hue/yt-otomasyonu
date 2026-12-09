@@ -3,7 +3,11 @@
 Metinler talimattan birebir; prompt sırası; tüm kombinasyonlarda ≤230 kelime / ≤1400 karakter; yasaklı araç fiilleri,
 "a crowd", Asya setting'i, lav modunda "rain" kökü yok; dashcam/güvenlik kamerası cümlelerinde "hand shake" yok;
 iskelet K|M|F son 5, K art arda aynı değil, coğrafya son 2 (yalnız rastgele), ışık son 1, iptaller sayılmaz (sahte
-geçmiş); Onay satırları; pipeline (GPT yok) ve Telegram akışı. Ağ yok, Kie/GPT çağrısı yok."""
+geçmiş); Onay satırları; pipeline (GPT yok) ve Telegram akışı. Ağ yok, Kie/GPT çağrısı yok.
+
+9 Ara 2026 v2: SPEC = v1 metinleri (yk.MODES_V1'de bayt bayt), SPEC_V2 = aktif metinler (yk.MODES). Patlama/ateş
+kelimesi yok, patlama yasağı satırı her promptta, açılışlarda rakamlı insan, pasifler seçilmez, dolu M2+F3 yasak,
+re-roll'da önceki Onay'ın M/F'si tekrar etmez (tests/test_yeni_kategoriler.py TestV2)."""
 import asyncio
 import json
 import logging
@@ -29,7 +33,7 @@ ORTAK_EK = ("the camera stays fixed, never pans, turns or follows; one continuou
             "face close to the camera. All people are ordinary civilians in everyday clothes, natural light, never CGI. "
             "Everything moves in real time, never in slow motion, people run at full speed. No readable signs, text or "
             "flags.")
-# Talimat metinleri birebir (8 Ara 2026)
+# Talimat metinleri birebir (8 Ara 2026, v1: artık yk.MODES_V1)
 SPEC = {
     "kum_firtinasi": {
         "opening": "From the first frame a towering wall of orange dust, many times taller than the buildings, sweeps across the city toward the camera; ten people on the street below run for the doorways as cars switch on their headlights.",
@@ -118,6 +122,47 @@ SPEC = {
         "L1": "Dusk, the lava glowing against a darkening sky.", "L2": "Hazy late afternoon light under the ash plume.",
     },
 }
+# 9 Ara 2026 v2: talimat ve kararlardan birebir (aktif metinler)
+PATLAMA = ("No explosions, no fireballs, no giant splashes; the camera keeps the same height and position from the "
+           "first to the last frame.")
+PATLAMA_LAV = "No explosions, fireballs or splashes; camera height and position never change."
+SPEC_V2 = {mod: {k: v for k, v in want.items() if k != "MOD_EK"} for mod, want in SPEC.items()}
+SPEC_V2["kum_firtinasi"].update({
+    "opening": "From the first frame a towering wall of orange dust, many times taller than the buildings, sweeps across the town toward the camera; ten people in the street run for the doorways as cars switch on their headlights.",
+    "M2": "Tumbleweeds race down the street and a shop awning tears loose and tumbles away.",
+    "F3": "The tall gas station sign shakes violently in the wind and vanishes into the dust.",
+    "MOD_EK": PATLAMA})
+del SPEC_V2["kum_firtinasi"]["F2"]
+SPEC_V2["nehir_kopru"].update({
+    "opening": "From the first frame a swollen brown river full of tree trunks races under the town's road bridge, already over its banks and pouring into the riverside street; eight people sprint off the bridge toward the camera.",
+    "F1": "The middle span of the bridge sags, twists and breaks away into the river, and the brown current pours over the broken bridge.",
+    "F2": "The foundation of a riverside house gives way and the current carries the house downstream.",
+    "L1": "Heavy rain streaks clearly across the frame under grey low clouds.",
+    "MOD_EK": "The water spills sideways, never shooting up in a tall column. " + PATLAMA})
+SPEC_V2["dolu"].update({
+    "F3": "Under the weight of the hail the canvas awning over the shop entrance tears and collapses, dumping a heap of ice onto the sidewalk.",
+    "MOD_EK": PATLAMA})
+del SPEC_V2["dolu"]["F2"]
+SPEC_V2["falez"].update({"MOD_EK": "Falling rock raises only brown dust, never fire. " + PATLAMA})
+SPEC_V2["yagmur_bombasi"].update({
+    "opening": "From the first frame a massive dark column of rain pours down from a single storm cloud onto the lake beside the town, the lake surface churning white where it hits; eight people on the waterfront run for the buildings.",
+    "M3": "A large tree snaps and falls across the waterfront street as four people run for the hotel.",
+    "F3": "The burst of wind lifts the boats at the dock and throws them onto the pier.",
+    "MOD_EK": PATLAMA})
+del SPEC_V2["yagmur_bombasi"]["M2"], SPEC_V2["yagmur_bombasi"]["F2"]
+SPEC_V2["lav_patlamasi"].update({
+    "opening": "From the first frame the volcano right behind the town erupts in tall fountains of glowing lava from its crater, and dark volcanic rocks with glowing cracks are already landing on the street and punching through the roofs; eight people sprint down the street toward the camera.",
+    "M1": "A dark volcanic rock with glowing cracks smashes through the roof of a house across the street and flames burst from its windows.",
+    "M2": "A dark volcanic rock with glowing cracks slams into the street right behind the fleeing people and shatters into burning fragments.",
+    "F2": "A large dark volcanic rock with glowing cracks crashes through the church roof and its bell tower starts to burn.",
+    "F3": "A heavy volcanic rock lands on a parked pickup truck and crushes its cab flat.",
+    "MOD_EK": "Lava never reaches the houses. Rocks fall in short arcs, no smoke trails, never like meteors. " + PATLAMA_LAV})
+del SPEC_V2["lav_patlamasi"]["F1"]
+PASIF_V2 = {"kum_firtinasi": ((), ("F2",)), "nehir_kopru": ((), ()), "dolu": ((), ("F2",)), "falez": ((), ()),
+            "yagmur_bombasi": (("M2",), ("F2",)), "lav_patlamasi": ((), ("F1",))}
+BOOM = re.compile(r"explod\w*|\bblast\w*|fireball\w*|bursts into flames", re.IGNORECASE)
+FORBIDDEN_VERBS = ("rolls", "tip", "tips", "crashes into", "slides", "tossed")
+
 # HAT 2 istisnası (bilinçli): yalnız bu üç yeni açı "yüksek" değil
 LOW_ANGLES = {("kum_firtinasi", "K3"), ("nehir_kopru", "K3"), ("dolu", "K2")}
 NEW_ANGLES = {"kum_firtinasi": ("K3",), "nehir_kopru": ("K3",), "dolu": ("K2",), "falez": ("K2",),
@@ -129,7 +174,7 @@ NUMBER_WORDS = ("two", "three", "four", "five", "six", "seven", "eight", "nine",
 
 
 def _rec(mod, sk, geo="G1", light="L1", status="✅ Tamamlandı", date="2026-12-08T10:00:00.000+00:00"):
-    axes = {"mod": mod, "surum": "v1", "iskelet": sk, "cografya": geo, "isik": light}
+    axes = {"mod": mod, "surum": yk.SURUM, "iskelet": sk, "cografya": geo, "isik": light}
     return {"eksenler": json.dumps({"event": yk.MODES[mod]["event"], "axes": axes}), "status": status, "date": date}
 
 
@@ -138,19 +183,21 @@ class _Quiet(unittest.TestCase):
         logging.disable(logging.WARNING)
         for v in yk._MEMORY.values():
             v.clear()
+        yk._LAST_ONAY.clear()
 
     def tearDown(self):
         logging.disable(logging.NOTSET)
         for v in yk._MEMORY.values():
             v.clear()
+        yk._LAST_ONAY.clear()
 
 
 class TestTexts(unittest.TestCase):
     def test_verbatim(self):
-        self.assertEqual(set(yk.MODES), set(SPEC))
+        self.assertEqual(set(yk.MODES_V1), set(SPEC))
         self.assertEqual(yk.ORTAK_EK, ORTAK_EK)
         for mod, want in SPEC.items():
-            m = yk.MODES[mod]
+            m = yk.MODES_V1[mod]
             self.assertEqual(m["opening"], want["opening"], mod)
             for group in ("mids", "finals", "cameras", "lights"):
                 for k, v in m[group].items():
@@ -161,11 +208,11 @@ class TestTexts(unittest.TestCase):
             self.assertEqual(have, set(want) - {"opening", "MOD_EK"}, mod)
             self.assertEqual(m.get("mod_ek"), want.get("MOD_EK"), mod)
             self.assertEqual(m["new_angles"], NEW_ANGLES[mod], mod)
-        self.assertEqual(len(yk.MODES["falez"]["geos"]), 3)   # Brezilya tipi kanyon gölü bilerek yok
+        self.assertEqual(len(yk.MODES_V1["falez"]["geos"]), 3)   # Brezilya tipi kanyon gölü bilerek yok
         self.assertNotIn("brazil", json.dumps(yk.MODES["falez"]).lower())
 
     def test_prompt_order(self):
-        for mod, want in SPEC.items():
+        for mod, want in SPEC_V2.items():
             for (k, a, b, li, g), p in yk.combos(mod):
                 parts = [f"0-4s: {want['opening']}", f"4-9s: {want[a]}", f"9-15s: {want[b]}", want[li], want[k],
                          ORTAK_EK] + ([want["MOD_EK"]] if "MOD_EK" in want else []) + [want[g]]
@@ -181,11 +228,13 @@ class TestTexts(unittest.TestCase):
                 self.assertLessEqual(len(p), yk.MAX_CHARS, (mod, key))
                 longest[mod] = max(longest.get(mod, (0, 0)), (len(p.split()), len(p)))
             m = yk.MODES[mod]
-            self.assertEqual(n, len(m["cameras"]) * 4 * len(m["lights"]) * len(m["geos"]))
-        self.assertEqual(longest["lav_patlamasi"], (215, 1275))
+            self.assertEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
+        # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325
+        self.assertEqual(longest["lav_patlamasi"], (226, 1357))
+        self.assertEqual(longest["nehir_kopru"], (229, 1325))
         for mod, (w, c) in longest.items():
-            if mod != "lav_patlamasi":
-                self.assertLessEqual((w, c), (180, 1050), mod)
+            self.assertLessEqual(w, 230, mod)
+            self.assertLessEqual(c, 1400, mod)
 
     def test_vehicle_verbs_zero(self):
         self.assertEqual(yk.VEHICLE_VERBS, ("shoved", "pushed", "slides", "skids", "spins", "flips", "tips over",
@@ -201,12 +250,12 @@ class TestTexts(unittest.TestCase):
                 self.assertNotIn("a crowd", text.lower(), (mod, key))
                 self.assertIsNone(re.search(r"\d+\s+(?:people|tourist|boats)", text), (mod, key))
         counts = {"kum_firtinasi": "ten people", "nehir_kopru": "eight people", "dolu": "six people",
-                  "falez": "twelve tourist boats packed with people", "lav_patlamasi": "eight people"}
+                  "falez": "twelve tourist boats packed with people", "lav_patlamasi": "eight people",
+                  "yagmur_bombasi": "eight people"}
         for mod, phrase in counts.items():
             self.assertIn(phrase, yk.MODES[mod]["opening"], mod)
-        # Yağmur bombası açılışında kişi yok (talimat); kişi sayısı M1'de sayı kelimesiyle
-        self.assertNotIn("people", yk.MODES["yagmur_bombasi"]["opening"])
         self.assertIn("eight people", yk.MODES["yagmur_bombasi"]["mids"]["M1"])
+        self.assertIn("four people", yk.MODES["yagmur_bombasi"]["mids"]["M3"])
         for mod in yk.MODES:
             op = yk.MODES[mod]["opening"].lower()
             if "people" in op:
@@ -263,9 +312,9 @@ class TestTexts(unittest.TestCase):
         for mod, m in yk.MODES.items():
             if m.get("forbid_rain"):
                 self.assertNotIn("rain", m["event"].lower())
-            for a in m["mids"]:
-                for b in m["finals"]:
-                    self.assertEqual(pg.event_fidelity_issues(m["event"], yk.story(mod, a, b)), [], (mod, a, b))
+            for sk in yk.skeletons(mod):
+                _, a, b = sk.split("|")
+                self.assertEqual(pg.event_fidelity_issues(m["event"], yk.story(mod, a, b)), [], (mod, a, b))
 
     def test_caption_registered(self):
         import core.caption as cap
@@ -324,14 +373,17 @@ class TestSelection(_Quiet):
         for mod in yk.MODES:
             picks = self._run(mod, 24, 5, cancel_every=3)
             live = [tb for tb, st in picks if st != "❌ İptal"]
-            seq = []
+            seq, prev = [], None
             for tb, st in picks:
                 prev_live = [p for p in seq]
                 if prev_live:
                     self.assertNotEqual(tb["camera"], prev_live[-1]["camera"], mod)
-                    self.assertNotIn(tb["iskelet"], [p["iskelet"] for p in prev_live[-5:]], mod)
+                    if not (prev and prev[1] == "❌ İptal"):
+                        # 9 Ara v2: iptalden sonraki re-roll'da önce önceki Onay M/F kuralı (TestV2), son 5 onun içinde
+                        self.assertNotIn(tb["iskelet"], [p["iskelet"] for p in prev_live[-5:]], mod)
                 if st != "❌ İptal":
                     seq.append(tb)
+                prev = (tb, st)
             self.assertTrue(live)
 
     def test_menu_geo_bypasses_block(self):
@@ -361,7 +413,7 @@ class TestSelection(_Quiet):
                 _rec("kum_firtinasi", "K2|M1|F2", status="❌ İptal")]
         tb = yk.build_scene("kum_firtinasi", recs, rng=random.Random(4))["structure"]["yeni_kategori"]
         text = tb["lines"]
-        for part in ("Mod: 🏜 Kum fırtınası · kod hikâye (🆕 Yeni)", "Sürüm: v1", f"Kamera: {tb['camera']} ",
+        for part in ("Mod: 🏜 Kum fırtınası · kod hikâye (🆕 Yeni)", "Sürüm: v2", f"Kamera: {tb['camera']} ",
                      f"Orta (4-9s): {tb['mid']} «", f"Final (9-15s): {tb['final']} «", f"Coğrafya: {tb['geo']} ",
                      f"Işık: {tb['light']} «", f"İskelet: {tb['iskelet']}",
                      "Önceki üretim iskeleti: K1|M2|F1 (2026-12-08 09:30)", f"Bu üretim iskeleti: {tb['iskelet']}",
@@ -387,10 +439,152 @@ class TestSelection(_Quiet):
         axes = json.loads(sc["axes_json"])
         self.assertEqual(axes["event"], yk.MODES["lav_patlamasi"]["event"])
         self.assertEqual(axes["axes"]["mod"], "lav_patlamasi")
-        self.assertEqual(axes["axes"]["surum"], "v1")
+        self.assertEqual(axes["axes"]["surum"], "v2")
         self.assertEqual(axes["axes"]["iskelet"], st["yeni_kategori"]["iskelet"])
         self.assertTrue(sc["combo_key"].startswith("yeni_disasters|"))
         self.assertEqual(sc["notion_event"], "Lav patlaması")
+
+
+class TestV2(_Quiet):
+    """9 Ara 2026 v2."""
+
+    def test_version_and_texts(self):
+        self.assertEqual(yk.SURUM, "v2")
+        self.assertEqual(yk.PATLAMA_YASAGI, PATLAMA)
+        self.assertEqual(yk.PATLAMA_YASAGI_LAV, PATLAMA_LAV)
+        for mod, want in SPEC_V2.items():
+            m = yk.MODES[mod]
+            self.assertEqual(m["opening"], want["opening"], mod)
+            for group in ("mids", "finals", "cameras", "lights"):
+                for k, v in m[group].items():
+                    self.assertEqual(v, want[k], (mod, k))
+            for k, v in m["geos"].items():
+                self.assertEqual(v["text"], want[k], (mod, k))
+            have = set(m["mids"]) | set(m["finals"]) | set(m["cameras"]) | set(m["lights"]) | set(m["geos"])
+            self.assertEqual(have, set(want) - {"opening", "MOD_EK"}, mod)
+            self.assertEqual(m["mod_ek"], want["MOD_EK"], mod)
+            # ORTAK_EK değişmedi; patlama satırı MOD_EK'in sonunda
+            self.assertTrue(m["mod_ek"].endswith(PATLAMA_LAV if mod == "lav_patlamasi" else PATLAMA), mod)
+
+    def test_passives_kept_with_v1_text(self):
+        for mod, (mp, fp) in PASIF_V2.items():
+            m = yk.MODES[mod]
+            self.assertEqual(tuple(m["mids_pasif"]), mp, mod)
+            self.assertEqual(tuple(m["finals_pasif"]), fp, mod)
+            for k in mp:
+                self.assertEqual(m["mids_pasif"][k], SPEC[mod][k])
+                self.assertNotIn(k, m["mids"])
+            for k in fp:
+                self.assertEqual(m["finals_pasif"][k], SPEC[mod][k])
+                self.assertNotIn(k, m["finals"])
+            for sk in yk.skeletons(mod):
+                _, a, b = sk.split("|")
+                self.assertNotIn(a, mp)
+                self.assertNotIn(b, fp)
+        # v1 hâli bayt bayt duruyor
+        self.assertEqual(yk.MODES_V1["lav_patlamasi"]["finals"]["F1"], SPEC["lav_patlamasi"]["F1"])
+
+    def test_no_boom_words_and_forbidden_verbs(self):
+        for mod, m in yk.MODES.items():
+            texts = [("acilis", m["opening"])] + list(m["mids"].items()) + list(m["finals"].items())
+            for k, t in texts:
+                self.assertIsNone(BOOM.search(t), (mod, k, t))
+                for v in FORBIDDEN_VERBS:
+                    self.assertIsNone(re.search(rf"\b{v}\b", t, re.IGNORECASE), (mod, k, v))
+        # v1'de yakalanan iki yer (yağmur açılışı "exploding", lav F1 "bursts into flames")
+        self.assertTrue(BOOM.search(yk.MODES_V1["yagmur_bombasi"]["opening"]))
+        self.assertTrue(BOOM.search(yk.MODES_V1["lav_patlamasi"]["finals"]["F1"]))
+
+    def test_every_prompt_has_ban_line_and_limits(self):
+        longest = (0, 0, None)
+        for mod in yk.MODES:
+            line = PATLAMA_LAV if mod == "lav_patlamasi" else PATLAMA
+            for key, p in yk.combos(mod):
+                self.assertIn(line, p, (mod, key))
+                self.assertIn(ORTAK_EK, p, (mod, key))
+                self.assertLessEqual(len(p.split()), 230, (mod, key))
+                self.assertLessEqual(len(p), 1400, (mod, key))
+                self.assertEqual(yk.term_hits(p, mod), [], (mod, key))
+                longest = max(longest, (len(p.split()), len(p), (mod, key)))
+        self.assertEqual(longest[:2], (229, 1325))
+
+    def test_openings_numbered_people(self):
+        for mod, m in yk.MODES.items():
+            op = m["opening"].lower()
+            self.assertTrue(re.search(rf"\b(?:{'|'.join(NUMBER_WORDS)})\b[^;.]*\bpeople\b", op), mod)
+
+    def test_yagmur_people_in_every_mid(self):
+        m = yk.MODES["yagmur_bombasi"]
+        self.assertEqual(list(m["finals"]), ["F1", "F3"])
+        for k, t in m["mids"].items():
+            self.assertTrue(re.search(rf"\b(?:{'|'.join(NUMBER_WORDS)}) people\b", t), k)
+
+    def test_no_palms_outside_palm_geos(self):
+        for mod, m in yk.MODES.items():
+            palm_geos = [g for g, v in m["geos"].items() if "palm" in v["text"].lower()]
+            for k, t in yk.sentences(mod):
+                if "palm" in t.lower():
+                    self.assertIn(k, palm_geos, (mod, k))
+        self.assertNotIn("palm", yk.MODES["kum_firtinasi"]["mids"]["M2"].lower())
+
+    def test_dolu_m2_f3_banned(self):
+        self.assertNotIn("K1|M2|F3", yk.skeletons("dolu"))
+        self.assertEqual(len(yk.skeletons("dolu")), 2 * 3)
+        with self.assertRaises(Exception):
+            yk.story("dolu", "M2", "F3")
+        for seed in range(30):
+            tb = yk.build_scene("dolu", [], rng=random.Random(seed))["structure"]["yeni_kategori"]
+            self.assertNotEqual((tb["mid"], tb["final"]), ("M2", "F3"))
+
+    def test_pasif_in_onay_rejected(self):
+        sc = yk.build_scene("kum_firtinasi", [], rng=random.Random(3))
+        st = sc["structure"]
+        info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+        self.assertEqual(yk.issues(st, info), [])
+        bad = {**st, "yeni_kategori": {**st["yeni_kategori"], "final": "F2"}}
+        self.assertTrue(yk.issues(bad, info))
+        old = {**st, "yeni_kategori": {**st["yeni_kategori"], "surum": "v1"}}
+        self.assertTrue(yk.issues(old, info))
+
+    def test_reroll_no_repeat_mid_final(self):
+        """Onay -> ❌ İptal -> yeniden üret: alternatif varsa önceki Onay'ın M'si ve F'si seçilmez; iptal geçmişe
+        sayılmaz. Tamamlanan üretimden sonra kural devreye girmez (normal rotasyon)."""
+        for mod in yk.MODES:
+            for seed in range(8):
+                yk._LAST_ONAY.clear()
+                r = random.Random(seed)
+                done = [_rec(mod, yk.skeletons(mod)[0], date="2026-12-09T09:00:00.000+00:00")]
+                records = list(done)
+                prev = None
+                for i in range(4):   # üç re-roll
+                    tb = yk.build_scene(mod, records, rng=r, history_source="notion")["structure"]["yeni_kategori"]
+                    if prev:
+                        pool = [s for s in yk.skeletons(mod) if s.split("|")[0] == tb["camera"]]
+                        both = [s for s in pool if s.split("|")[1] != prev["mid"] and s.split("|")[2] != prev["final"]]
+                        if both:
+                            self.assertNotEqual(tb["mid"], prev["mid"], (mod, seed, i))
+                            self.assertNotEqual(tb["final"], prev["final"], (mod, seed, i))
+                        else:
+                            self.assertNotEqual((tb["mid"], tb["final"]), (prev["mid"], prev["final"]))
+                        self.assertIn("re-roll: önceki Onay", tb["lines"])
+                    records.append(_rec(mod, tb["iskelet"], tb["geo"], tb["light"], status="❌ İptal",
+                                        date=f"2026-12-09T10:0{i}:00.000+00:00"))
+                    # iptaller canlı geçmişe sayılmaz
+                    self.assertEqual(len(yk.history(records, mod)), 1)
+                    prev = tb
+                # tamamlanan üretim: geçmişin son kaydı = son Onay -> kural yok
+                records.append(_rec(mod, prev["iskelet"], prev["geo"], prev["light"],
+                                    date="2026-12-09T11:00:00.000+00:00"))
+                self.assertIsNone(yk.reroll_avoid(mod, yk.history(records, mod)))
+                tb = yk.build_scene(mod, records, rng=r, history_source="notion")["structure"]["yeni_kategori"]
+                self.assertNotIn("re-roll: önceki Onay", tb["lines"])
+
+    def test_reroll_pool(self):
+        pool = ["K1|M1|F1", "K1|M1|F3", "K1|M2|F1"]
+        self.assertEqual(yk.reroll_pool(pool, {"mid": "M1", "final": "F3"}), ["K1|M2|F1"])
+        self.assertEqual(yk.reroll_pool(pool, {"mid": "M2", "final": "F1"}), ["K1|M1|F3"])
+        self.assertEqual(yk.reroll_pool(["K1|M1|F1"], {"mid": "M1", "final": "F1"}), ["K1|M1|F1"])
+        self.assertEqual(yk.reroll_pool(pool, None), pool)
 
 
 class TestPipeline(_Quiet):

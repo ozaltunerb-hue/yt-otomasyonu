@@ -13,6 +13,10 @@ gelmez); coğrafya son 2 (yalnız 🎲 Rastgele; menüden seçilen takılmaz); �
 
 HAT 2 İSTİSNASI (bilinçli, Bahadır): "kamera her zaman yüksek" kuralı yalnız kum K3 (benzinlik), nehir K3 (dashcam) ve
 dolu K2 (vitrin) yeni açılarında esnetilir. Diğer tüm K'ler yüksek ve sabit.
+
+v2 (9 Ara 2026, Bahadır): test videoları ve Onay'lara göre. Her MOD_EK sonunda patlama yasağı + sabit kamera satırı
+(lavda sınır için kısa biçim), açılış/orta/finallerde patlama/ateş topu kelimesi yok, çıkanlar pasif (silinmedi), dolu
+M2+F3 yasak, re-roll'da önceki Onay'ın M'si ve F'si alternatif varsa tekrar seçilmez. v1 metinleri MODES_V1.
 """
 from __future__ import annotations
 
@@ -25,7 +29,7 @@ MAX_CHARS = 1400
 SKELETON_BLOCK = 5
 GEO_BLOCK = 2
 LIGHT_BLOCK = 1
-SURUM = "v1"
+SURUM = "v2"   # 9 Ara 2026: v2 (patlamasız finaller, açılış/havuz düzeltmeleri); v1 metinleri MODES_V1
 DOMAIN = "yeni_disasters"            # Combo Key'in ilk parçası (Notion eksen sorgusu bununla); 6 mod ortak
 CONFIG_KEY = "yeni_kategori"         # config["yeni_kategori"] = mod adı (ör. "kum_firtinasi")
 GEO_KEY = "yeni_kategori_geo"        # config: menüden seçilen G (yoksa 🎲 Rastgele)
@@ -41,13 +45,15 @@ HAND_SHAKE_END = "; slight hand shake,"
 # Kelime kapısı (core.pool_word_gate genel kökleri) bu modlarda şu birebir ifadeleri yok sayar: kamera ekindeki takip
 # YASAĞI ve Bahadır'ın talimatındaki iki "lifts" cümlesi (dalga/rüzgâr görünür güç).
 ALLOWED_PHRASES = ("never pans, turns or follows", "The wave lifts the nearest boats",
-                   "The burst of wind lifts the boats at the dock")
+                   "The burst of wind lifts the boats at the dock",
+                   "crushes its cab flat")   # 9 Ara: lav F3 birebir (Bahadır kararı)
 # Yasaklı araç/hareket fiilleri (3 Ara genel araç kuralı listesi): 6 modun hiçbir cümlesinde geçmez
 VEHICLE_VERBS = ("shoved", "pushed", "slides", "skids", "spins", "flips", "tips over", "rolls", "tossed",
                  "crashes into", "swerves into")
 RAIN_ROOT = re.compile(r"\brain(?:s|ed|y|ing)?\b", re.IGNORECASE)
 
-MODES = {
+# v1 (8 Ara 2026, 7ed02ff) metinleri bayt bayt; pasif. Aktif hâl aşağıda MODES (v2 = v1 + _V2 yaması).
+MODES_V1 = {
     "kum_firtinasi": {
         "code": "kf",
         "button": "🏜 Kum fırtınası",
@@ -350,9 +356,140 @@ MODES = {
         "forbid_rain": True,
     },
 }
+
+# ── v2 (9 Ara 2026, Bahadır): test videoları ve Onay'lara göre düzeltme ──────────────────────────────────────────────
+# Ortak: her modun MOD_EK'inin SONUNA patlama yasağı + sabit kamera yüksekliği satırı (ORTAK_EK değişmez). Çıkan
+# seçenekler silinmez: "mids_pasif" / "finals_pasif" altında v1 metniyle durur, seçilmez. v1 metinleri MODES_V1'de.
+PATLAMA_YASAGI = ("No explosions, no fireballs, no giant splashes; the camera keeps the same height and position from "
+                  "the first to the last frame.")
+# Açılış/orta/final cümlelerinde geçemez (MOD_EK'lerdeki "no explosions / never fireballs" yasak cümleleri hariç)
+# Lav (9 Ara karar A): sınıra sığmak için kısaltılmış patlama satırı
+PATLAMA_YASAGI_LAV = "No explosions, fireballs or splashes; camera height and position never change."
+BOOM_WORDS = re.compile(r"explod\w*|\bblast\w*|fireball\w*|bursts into flames", re.IGNORECASE)
+_V2 = {
+    "kum_firtinasi": {
+        "opening": ("From the first frame a towering wall of orange dust, many times taller than the buildings, sweeps "
+                    "across the town toward the camera; ten people in the street run for the doorways as cars switch "
+                    "on their headlights."),
+        "mids": {"M2": "Tumbleweeds race down the street and a shop awning tears loose and tumbles away."},
+        "finals": {"F3": "The tall gas station sign shakes violently in the wind and vanishes into the dust."},
+        "finals_pasif": ("F2",),
+        "mod_ek": PATLAMA_YASAGI,
+        "confirm_desc": ("İlk karede binalardan kat kat yüksek turuncu toz duvarı kasabanın üstünden kameraya doğru "
+                         "gelir; caddede on kişi kapı aralıklarına koşar, arabalar farlarını yakar. Ortada toz duvarı "
+                         "caddenin ucunu yutar (M1) ya da yuvarlanan kuru çalılar caddeden hızla geçer, dükkân tentesi "
+                         "kopup uçar (M2). Finalde toz duvarı kameraya ulaşır, cadde koyu turuncuya döner (F1) ya da "
+                         "yüksek benzinlik tabelası rüzgârda şiddetle sallanıp tozun içinde kaybolur (F3). F2 (tabela "
+                         "pompaların yanına çakılır) pasif."),
+    },
+    "nehir_kopru": {
+        "opening": ("From the first frame a swollen brown river full of tree trunks races under the town's road bridge, "
+                    "already over its banks and pouring into the riverside street; eight people sprint off the bridge "
+                    "toward the camera."),
+        "finals": {"F1": ("The middle span of the bridge sags, twists and breaks away into the river, and the brown "
+                          "current pours over the broken bridge."),
+                   "F2": ("The foundation of a riverside house gives way and the current carries the house "
+                          "downstream.")},
+        "lights": {"L1": "Heavy rain streaks clearly across the frame under grey low clouds."},
+        "mod_ek": "The water spills sideways, never shooting up in a tall column. " + PATLAMA_YASAGI,
+        "confirm_desc": ("İlk karede ağaç gövdeleriyle dolu kabarmış kahverengi nehir kasabanın karayolu köprüsünün altından "
+                         "akar, çoktan taşmış, kıyı caddesine dökülür; sekiz kişi köprüden kameraya doğru koşar. Ortada "
+                         "dev ağaç gövdesi köprü korkuluğunu koparır (M1) ya da nehir kıyı caddesine taşar, park "
+                         "halindeki arabalar akıntıyla yüzmeye başlar (M2). Finalde köprünün orta açıklığı sarkar, "
+                         "bükülür ve kopup nehre gider, kahverengi akıntı kırık köprünün üstünden akar (F1) ya da kıyıdaki "
+                         "evin temeli çöker, akıntı evi aşağı taşır (F2). Su yana akar, yükseğe fışkırmaz."),
+    },
+    "dolu": {
+        "finals": {"F3": ("Under the weight of the hail the canvas awning over the shop entrance tears and collapses, "
+                          "dumping a heap of ice onto the sidewalk.")},
+        "finals_pasif": ("F2",),
+        "yasak_ciftler": (("M2", "F3"),),   # aynı tente olayı iki kez olmasın (9 Ara karar)
+        "mod_ek": PATLAMA_YASAGI,
+        "confirm_desc": ("İlk karede golf topu büyüklüğünde dolu kalabalık caddeyi döver, asfalttan yükseğe sıçrar; "
+                         "altı kişi başlarının üstünde çantalarla dükkân tentelerinin altına koşar. Ortada dolu park "
+                         "halindeki arabaların ön camlarını art arda çatlatır (M1) ya da kafenin bez tentesi yırtılıp "
+                         "çöker (M2). Finalde otobüs durağının cam çatısı parçalanır (F1) ya da dolunun ağırlığıyla "
+                         "dükkân girişinin bez tentesi yırtılıp çöker, kaldırıma bir yığın buz döker (F3). M2+F3 yasak "
+                         "(aynı tente), F2 (M1'in tekrarı) pasif."),
+    },
+    "falez": {
+        "mod_ek": "Falling rock raises only brown dust, never fire. " + PATLAMA_YASAGI,
+        "confirm_desc": MODES_V1["falez"]["confirm_desc"] + " Düşen kaya yalnız kahverengi toz kaldırır, ateş yok.",
+    },
+    "yagmur_bombasi": {
+        "opening": ("From the first frame a massive dark column of rain pours down from a single storm cloud onto the "
+                    "lake beside the town, the lake surface churning white where it hits; eight people on the "
+                    "waterfront run for the buildings."),
+        # M2 (tekneler iskeleye) finale taşındı (F3), F2 (ağaç devrilir) ortaya taşındı (M3, rakamlı insanla)
+        "mids": {"M3": "A large tree snaps and falls across the waterfront street as four people run for the hotel."},
+        "finals": {"F3": "The burst of wind lifts the boats at the dock and throws them onto the pier."},
+        "mids_pasif": ("M2",),
+        "finals_pasif": ("F2",),
+        "mod_ek": PATLAMA_YASAGI,
+        "confirm_desc": ("İlk karede tek bir fırtına bulutundan dev koyu yağmur sütunu kasabanın yanındaki göle iner, "
+                         "çarptığı yerde göl yüzeyi beyaz köpürür; sahildeki sekiz kişi binalara koşar. Ortada rüzgâr "
+                         "patlaması göl kenarı parkını geçip ağaçları yatırır, sekiz kişi otel lobisine koşar (M1) ya da "
+                         "büyük bir ağaç kırılıp sahil caddesine devrilir, dört kişi otele koşar (M3). Finalde yağmur "
+                         "duvarı sahil caddesine çarpar, göl kenarı kafenin çatısını koparır (F1) ya da rüzgâr patlaması "
+                         "iskeledeki tekneleri kaldırıp iskelenin üstüne atar (F3). M2 ve F2 pasif (yer değiştirdiler)."),
+    },
+    "lav_patlamasi": {
+        "opening": ("From the first frame the volcano right behind the town erupts in tall fountains of glowing lava "
+                    "from its crater, and dark volcanic rocks with glowing cracks are already landing on the street "
+                    "and punching through the roofs; eight people sprint down the street toward the camera."),
+        "mids": {"M1": ("A dark volcanic rock with glowing cracks smashes through the roof of a house across the street "
+                        "and flames burst from its windows."),
+                 "M2": ("A dark volcanic rock with glowing cracks slams into the street right behind the fleeing "
+                        "people and shatters into burning fragments.")},
+        "finals": {"F2": ("A large dark volcanic rock with glowing cracks crashes through the church roof and its bell "
+                          "tower starts to burn."),
+                   "F3": "A heavy volcanic rock lands on a parked pickup truck and crushes its cab flat."},
+        "finals_pasif": ("F1",),
+        # 9 Ara karar A: 230 kelime sınırı için eski MOD_EK + ortak satır yerine lava özel kısa satır
+        "mod_ek": ("Lava never reaches the houses. Rocks fall in short arcs, no smoke trails, never like meteors. "
+                   + PATLAMA_YASAGI_LAV),
+        "patlama_satiri": PATLAMA_YASAGI_LAV,
+        "confirm_desc": ("10 Eki volkan bombaları hit'i (2M) temelli; volkan bombaları moduna dokunulmadı. İlk karede "
+                         "kasabanın hemen arkasındaki volkan kraterinden yüksek parlayan lav fıskiyeleriyle patlar, "
+                         "parlak çatlaklı koyu volkanik kayalar caddeye düşüp çatıları deler; sekiz kişi caddeden "
+                         "kameraya doğru koşar. Ortada parlak çatlaklı koyu kaya karşıdaki evin çatısını deler, "
+                         "pencerelerden alev çıkar (M1) ya da kaçanların hemen arkasına çarpıp yanan parçalara ayrılır "
+                         "(M2). Finalde kilise çatısını deler, çan kulesi yanmaya başlar (F2) ya da ağır volkanik kaya "
+                         "park halindeki kamyonetin kabinini ezip dümdüz eder (F3). F1 (kamyonet alev alır) pasif. Lav "
+                         "yalnız yamaçta akar, evlere ulaşmaz; kayalar kısa yaylarla, duman izi olmadan düşer."),
+    },
+}
+
+
+def _build_v2() -> dict:
+    """MODES_V1 + _V2: değişen metinler yerinde, eklenenler sona, pasifler "mids_pasif"/"finals_pasif" altına (v1
+    metniyle)."""
+    import copy
+    out = copy.deepcopy(MODES_V1)
+    for mod, patch in _V2.items():
+        m = out[mod]
+        for group in ("mids", "finals"):
+            pasif = patch.get(f"{group}_pasif", ())
+            m[f"{group}_pasif"] = {k: m[group].pop(k) for k in pasif}
+            for k, v in patch.get(group, {}).items():
+                m[group][k] = v
+            m[group] = dict(sorted(m[group].items()))
+        for k, v in patch.get("lights", {}).items():
+            m["lights"][k] = v
+        for key in ("opening", "mod_ek", "confirm_desc", "patlama_satiri", "yasak_ciftler"):
+            if key in patch:
+                m[key] = patch[key]
+    return out
+
+
+MODES = _build_v2()
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 _MEMORY: dict[str, list] = {mod: [] for mod in MODES}
+# Re-roll (9 Ara 2026): bu süreçteki son ✋ Onay'ın eksenleri (mod -> {"iskelet", "mid", "final"}). İptal edilen
+# Onay tamamlanan üretim geçmişine sayılmaz; yeniden üretimde (son Onay canlı geçmişin son kaydı değilse) alternatif
+# varsa onun M'si ve F'si yeniden seçilmez.
+_LAST_ONAY: dict[str, dict] = {}
 
 
 def by_code(code: str | None) -> str | None:
@@ -385,12 +522,13 @@ def skeleton_key(camera: str, mid: str, final: str) -> str:
 
 def skeletons(mod: str) -> list[str]:
     m = MODES[mod]
-    return [skeleton_key(k, a, b) for k in m["cameras"] for a in m["mids"] for b in m["finals"]]
+    banned = set(m.get("yasak_ciftler", ()))
+    return [skeleton_key(k, a, b) for k in m["cameras"] for a in m["mids"] for b in m["finals"] if (a, b) not in banned]
 
 
 def story(mod: str, mid: str, final: str) -> str:
     m = MODES[mod]
-    if mid not in m["mids"] or final not in m["finals"]:
+    if mid not in m["mids"] or final not in m["finals"] or (mid, final) in m.get("yasak_ciftler", ()):
         raise es.StructureError(f"{m['button']}: orta/final yok ({mid}, {final})")
     a, b, c = es.SLICE_LABELS
     return f"{a}: {m['opening']} {b}: {m['mids'][mid]} {c}: {m['finals'][final]}"
@@ -458,16 +596,37 @@ def history(records: list | None, mod: str) -> list[dict] | None:
     return hp.div_history(live, MODES[mod]["event"], mod, SURUM)
 
 
-def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None) -> dict:
+def reroll_pool(pool: list[str], avoid: dict | None) -> list[str]:
+    """Re-roll (9 Ara 2026): önceki Onay'ın M'si de F'si de farklı olan iskeletler; yoksa en az biri farklı olanlar;
+    o da yoksa havuz aynen. avoid None = kural yok."""
+    if not avoid:
+        return pool
+    both = [s for s in pool if s.split("|")[1] != avoid.get("mid") and s.split("|")[2] != avoid.get("final")]
+    either = [s for s in pool if s.split("|")[1] != avoid.get("mid") or s.split("|")[2] != avoid.get("final")]
+    return both or either or pool
+
+
+def reroll_avoid(mod: str, hist: list[dict]) -> dict | None:
+    """Bu süreçteki son Onay canlı geçmişin son kaydı değilse (iptal edildi, geçmişe sayılmadı) onun M/F'si; değilse
+    None. Süreç hafızası yolunda son Onay zaten geçmişin son kaydıdır (kural devreye girmez)."""
+    prev = _LAST_ONAY.get(mod)
+    if not prev:
+        return None
+    if hist and (hist[-1] or {}).get("iskelet") == prev["iskelet"]:
+        return None
+    return prev
+
+
+def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: dict | None = None) -> dict:
     """Eksen seçimi: K dönüşümlü (son len(K)-1 elenir), iskelet K|M|F son 5, coğrafya son 2 (menü seçimi hariç),
-    ışık son 1."""
+    ışık son 1. avoid: re-roll'da önceki Onay'ın {"mid", "final"}'ı (önce bu kural, iskelet son 5 onun içinde)."""
     import core.hit_prompts as hp
     m = MODES[mod]
     seen = {x: [h.get(x) for h in hist if h.get(x)] for x in ("iskelet", "cografya", "isik")}
     cams = list(m["cameras"])
     seen_k = [s.split("|")[0] for s in seen["iskelet"]]
     camera = hp._div_pick(cams, seen_k, len(cams) - 1, rng)
-    pool = [s for s in skeletons(mod) if s.split("|")[0] == camera]
+    pool = reroll_pool([s for s in skeletons(mod) if s.split("|")[0] == camera], avoid)
     sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, rng)
     if geo is None:
         geo = hp._div_pick(list(m["geos"]), seen["cografya"], GEO_BLOCK, rng)
@@ -518,17 +677,20 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     if hist is None:
         hist = list(_MEMORY[mod])
     geo_menu = geo is not None
-    ax = pick(mod, hist, r, geo)
+    avoid = reroll_avoid(mod, hist)
+    ax = pick(mod, hist, r, geo, avoid)
     camera, mid, final, geo, light, sk = (ax["camera"], ax["mid"], ax["final"], ax["geo"], ax["light"],
                                           ax["iskelet"])
     hp.div_remember(_MEMORY[mod], {"iskelet": sk, "cografya": geo, "isik": light})
+    _LAST_ONAY[mod] = {"iskelet": sk, "mid": mid, "final": final}
     st_text = story(mod, mid, final)
     tl = tail(mod, camera, light, geo)
     text = prompt(mod, camera, mid, final, light, geo)
     plain = " ".join([m["opening"], m["mids"][mid], m["finals"][final]])
     repeat = (f"iskelet son {SKELETON_BLOCK} · K dönüşümlü · coğrafya son {GEO_BLOCK}"
               + (" (menü seçimi, elenmedi)" if geo_menu else "") + f" · ışık son {LIGHT_BLOCK} "
-              f"(geçmiş: {history_source}, iptaller sayılmaz)")
+              f"(geçmiş: {history_source}, iptaller sayılmaz)"
+              + (f" · re-roll: önceki Onay {avoid['mid']}/{avoid['final']} elendi" if avoid else ""))
     base_trace = {"pipeline": "creative", "structured": True, "domain": DOMAIN, "event": event, "ship": "None",
                   "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": m["geos"][geo]["text"],
                   "outcome": "-", "recent_count": 0}
@@ -598,6 +760,10 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append("ortak ek eksik")
     if m.get("mod_ek") and m["mod_ek"] not in text:
         out.append("mod eki eksik")
+    if m.get("patlama_satiri", PATLAMA_YASAGI) not in text:
+        out.append("patlama yasağı satırı eksik")
+    for hit in BOOM_WORDS.findall(info.get("story", "") or ""):
+        out.append(f"hikâyede patlama/ateş kelimesi: {hit}")
     for term in term_hits(text, mod):
         out.append(f"yasak kök: {term}")
     for lab in es.SLICE_LABELS:
