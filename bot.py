@@ -278,15 +278,11 @@ def event_keyboard(di: int) -> InlineKeyboardMarkup:
     rows = [[InlineKeyboardButton(EVENT_LABELS[e], callback_data=f"{CALLBACK_PREFIX}e:{di}:{ei}")]
             for ei, e in enumerate(domain_events(DOMAIN_KEYS[di]))]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}e:{di}:{RANDOM_ID}")])
-    if hit_kopya_sel_available(DOMAIN_KEYS[di]):   # 21 Kas: ⭐ Hit kopyası (ani sel), yalnız Şehir Afeti
-        rows.append([InlineKeyboardButton(HIT_KOPYA_SEL_BUTTON, callback_data=f"{CALLBACK_PREFIX}hks")])
-    if hit_kopya_kul_available(DOMAIN_KEYS[di]):   # 24 Kas: ⭐ Hit kopyası (kül bulutu), yalnız Volkan
-        rows.append([InlineKeyboardButton(HIT_KOPYA_KUL_BUTTON, callback_data=f"{CALLBACK_PREFIX}hkk")])
-    if hit_kopya_hortum_available(DOMAIN_KEYS[di]):   # 2 Ara (madde 4): ⭐ Hit kopyası (hortum), yalnız Kıyı Hortumu
-        hp_ = _hp()
-        eid = domain_events(DOMAIN_KEYS[di]).index(hp_.HIT_KOPYA_HORTUM_EVENTS[0])
-        rows.append([InlineKeyboardButton(hp_.HIT_KOPYA_HORTUM_BUTTON,
-                                          callback_data=f"{CALLBACK_PREFIX}hkh:{di}:{eid}")])
+    # 9 Ara: HAT 1. Kategorinin ⭐ Hit kopyası düğmeleri core/hat1.py'ye bağlı (eski hks/hkk/hkh adımları kodda duruyor,
+    # menüde yok). Düğme yalnız modun olayı kategoride aktifse görünür
+    for hm in hat1_modes_for(DOMAIN_KEYS[di]):
+        rows.append([InlineKeyboardButton(_h1().MODES[hm]["button"],
+                                          callback_data=f"{CALLBACK_PREFIX}h1m:{_h1().MODES[hm]['code']}")])
     if kovalamaca_available(DOMAIN_KEYS[di]):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme), yalnız Kıyı Hortumu
         rows.append([InlineKeyboardButton(_hp().KOVALAMACA_BUTTON, callback_data=f"{CALLBACK_PREFIX}kv")])
     for kind in ATES_TAHLIYE_ACTIONS.values():   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi, yalnız Yangın
@@ -348,7 +344,7 @@ def hit_confirm_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
     if APPROACH_MENU and sel is not None and _hp().yaklasma_is_active(sel[1]):
         row.append(InlineKeyboardButton(APPROACH_BUTTON, callback_data=f"{CALLBACK_PREFIX}ya:{di}:{eid}"))
     if sel is not None and _hp().hit_kopya_is_active(sel[1]):   # 16 Kas: ⭐ Hit kopyası (ateş hortumu)
-        row.append(InlineKeyboardButton(HIT_KOPYA_BUTTON, callback_data=f"{CALLBACK_PREFIX}hk:{di}:{eid}"))
+        row.append(InlineKeyboardButton(HIT_KOPYA_BUTTON, callback_data=f"{CALLBACK_PREFIX}h1m:h1a"))   # 9 Ara: Hat 1
     rows.append(row)
     return InlineKeyboardMarkup(rows)
 
@@ -587,7 +583,7 @@ def orman_confirm_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
     row = [InlineKeyboardButton(ORMAN_BUTTON, callback_data=f"{CALLBACK_PREFIX}oy:{di}:{eid}")]
     sel = parse_selection(di, eid)
     if sel is not None and _hp().hit_kopya_orman_is_active(sel[1]):   # 20 Kas: ⭐ Hit kopyası (orman yangını)
-        row.append(InlineKeyboardButton(HIT_KOPYA_BUTTON, callback_data=f"{CALLBACK_PREFIX}hko:{di}:{eid}"))
+        row.append(InlineKeyboardButton(HIT_KOPYA_BUTTON, callback_data=f"{CALLBACK_PREFIX}h1m:h1o"))   # 9 Ara: Hat 1
     rows.append(row)
     return InlineKeyboardMarkup(rows)
 
@@ -811,7 +807,7 @@ def hortum_confirm_keyboard(di: str, eid: str) -> InlineKeyboardMarkup:
     rows = [list(r) for r in confirm_keyboard(di, eid).inline_keyboard]
     rows.append([InlineKeyboardButton(HORTUM_BUTTON, callback_data=f"{CALLBACK_PREFIX}ty:{di}:{eid}")])
     # 1 Ara 2026: ⭐ Hit kopyası (hortum), 1 Kas liman kasabası hiti
-    rows.append([InlineKeyboardButton(_hp().HIT_KOPYA_HORTUM_BUTTON, callback_data=f"{CALLBACK_PREFIX}hkh:{di}:{eid}")])
+    rows.append([InlineKeyboardButton(_hp().HIT_KOPYA_HORTUM_BUTTON, callback_data=f"{CALLBACK_PREFIX}h1m:h1h")])   # 9 Ara
     return InlineKeyboardMarkup(rows)
 
 
@@ -934,6 +930,107 @@ async def _on_ates_tahliye(query, context, action: str, args: list[str], cfg: di
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), at.DOMAIN, m["event"], cfg=run_cfg,
                       bot_data=context.bot_data, ates_tahliye=kind)
+
+
+# ── HAT 1 (9 Ara 2026, Bahadır): ⭐ Hit kopyası dondurma (core/hat1.py). Hit'in Kie prompt'u cümle cümle birebir;
+# değişen yalnız coğrafya ve tek beat yuvası. Adımlar: h1m:<kod> (coğrafya + 🎲 Rastgele + 🔙 Geri) → h1g:<kod>:<G|r>
+# (onay metni) → h1ok:<kod>:<G|r> (üretim). Kie yine ✋ Onay'a bağlı. Eski Hit kopyası adımları kodda duruyor.
+def _h1():
+    import core.hat1 as h1
+    return h1
+
+
+def hat1_modes_for(domain: str) -> list[str]:
+    """Kategori menüsünde Hat 1 düğmesi görünen modlar: modun olayı bu kategoride aktif."""
+    if not domain_active(domain):
+        return []
+    evs = domain_events(domain)
+    return [k for k, m in _h1().MODES.items() if m["domain"] == domain and m["event"] in evs]
+
+
+def parse_hat1_geo(mod: str, gid: str) -> tuple[bool, str | None]:
+    if gid == RANDOM_ID:
+        return True, None
+    if gid in _h1().MODES[mod]["geos"]:
+        return True, gid
+    return False, None
+
+
+def hat1_geo_keyboard(mod: str) -> InlineKeyboardMarkup:
+    h1 = _h1()
+    m = h1.MODES[mod]
+    buttons = [InlineKeyboardButton(g["button"], callback_data=f"{CALLBACK_PREFIX}h1g:{m['code']}:{gid}")
+               for gid, g in m["geos"].items()]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}h1g:{m['code']}:{RANDOM_ID}")])
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
+    return InlineKeyboardMarkup(rows)
+
+
+def hat1_geo_text(mod: str, geo: str | None) -> str:
+    h1 = _h1()
+    if geo:
+        g = h1.MODES[mod]["geos"][geo]
+        return f"{geo} {g['name']} ({g['region']})"
+    return f"🎲 Rastgele (son {h1.GEO_BLOCK} coğrafya elenir)"
+
+
+def hat1_produce_keyboard(mod: str, gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([[
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}h1ok:{_h1().MODES[mod]['code']}:{gid}"),
+        InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
+    ]])
+
+
+def hat1_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None) -> str:
+    h1 = _h1()
+    m = h1.MODES[mod]
+    cfg = cfg or default_cfg()
+    return (f"Kategori: {DOMAIN_LABELS.get(m['domain']) or CODE_DOMAIN_LABELS.get(m['domain'], m['domain'])}\n"
+            f"Olay: {selection_label(m['event'])}\n"
+            f"Coğrafya: {hat1_geo_text(mod, geo)}\n"
+            f"Mod: {mode_label(cfg['mode'])}\n"
+            f"🔍 Ayrıntı: {_onoff(cfg['detail'])} · ✋ Onay: {_onoff(cfg['approval'])}\n"
+            "Tahmini maliyet: ~175 Kie kredisi (hikâye için GPT yok)\n\n"
+            "Üretim sadece ✅ Üret'e basınca başlar."
+            + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
+            + f"\n\nMod: {m['button']} · HAT 1 (sürüm {h1.SURUM})\n"
+            + h1.confirm_desc(mod))
+
+
+async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> None:
+    """HAT 1 adımları: h1m:<kod> (coğrafya) → h1g:<kod>:<G|r> (onay metni) → h1ok:<kod>:<G|r> (üretim)."""
+    h1 = _h1()
+    mod = h1.by_code(args[0]) if args else None
+    if mod is None:
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    m = h1.MODES[mod]
+    if action == "h1m":
+        if len(args) != 1:
+            await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+            return
+        await query.edit_message_text(f"{m['button']} · HAT 1\nHangi coğrafya?", reply_markup=hat1_geo_keyboard(mod))
+        return
+    ok, geo = parse_hat1_geo(mod, args[1]) if len(args) == 2 else (False, None)
+    if not ok:
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    if action == "h1g":
+        await query.edit_message_text(hat1_confirm_text(mod, cfg, geo), reply_markup=hat1_produce_keyboard(mod, args[1]))
+        return
+    run_cfg = dict(cfg)
+    async with _production_lock:
+        started = (f"🚀 Üretim başladı: {m['button']} · HAT 1 / {hat1_geo_text(mod, geo)}\n"
+                   f"Mod: {mode_label(run_cfg['mode'])}\n"
+                   + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
+                      else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
+        try:
+            await tg_retry(lambda: query.edit_message_text(started))
+        except Exception as e:
+            log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
+        await produce(context.bot, _allowed_chat(context), m["domain"], m["event"], cfg=run_cfg,
+                      bot_data=context.bot_data, hat1=mod, hat1_geo=geo)
 
 
 # ── 🆕 Yeni (8 Ara 2026, Bahadır): 6 kod hikâyeli yeni kategori tek başlık altında (core/yeni_kategoriler.py). Hikâye
@@ -1297,6 +1394,7 @@ def yer_yarilmasi_event_keyboard() -> InlineKeyboardMarkup:
     """Tek olay + 🔙 Geri (🎲 Rastgele yok: kategoride tek olay var)."""
     return InlineKeyboardMarkup([
         [InlineKeyboardButton(_hp().YER_YARILMASI_EVENT_LABEL, callback_data=f"{CALLBACK_PREFIX}yye")],
+        [InlineKeyboardButton(_h1().MODES["yy"]["button"], callback_data=f"{CALLBACK_PREFIX}h1m:h1y")],   # 9 Ara: Hat 1
         [InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")],
     ])
 
@@ -1691,6 +1789,9 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     if action in ("kv", "kvok"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
         await _on_kovalamaca(query, context, action, args, cfg)
+        return
+    if action in ("h1m", "h1g", "h1ok"):   # 9 Ara: HAT 1 (Hit kopyası dondurma)
+        await _on_hat1(query, context, action, args, cfg)
         return
     if action in ("yk", "ykm", "ykg", "ykok"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod)
         await _on_yeni(query, context, action, args, cfg)
@@ -2445,7 +2546,8 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
                   baraj_geo: str | None = None, hit_kopya_hortum: bool = False,
                   hit_kopya_hortum_geo: str | None = None, kovalamaca: bool = False,
                   kovalamaca_geo: str | None = None, ates_tahliye: str | None = None,
-                  yeni_kategori: str | None = None, yeni_kategori_geo: str | None = None) -> None:
+                  yeni_kategori: str | None = None, yeni_kategori_geo: str | None = None,
+                  hat1: str | None = None, hat1_geo: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -2509,6 +2611,10 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
         kwargs["yeni_kategori"] = yeni_kategori
         if yeni_kategori_geo:   # coğrafya menüsü (None = Rastgele)
             kwargs["yeni_kategori_geo"] = yeni_kategori_geo
+    if hat1:   # 9 Ara: HAT 1 (core.hat1.MODES anahtarı)
+        kwargs["hat1"] = hat1
+        if hat1_geo:   # coğrafya menüsü (None = Rastgele)
+            kwargs["hat1_geo"] = hat1_geo
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True
         if baraj_geo:   # coğrafya menüsü (None = Rastgele)

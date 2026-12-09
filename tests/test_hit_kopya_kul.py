@@ -1169,7 +1169,8 @@ class TestPipelineAndBot(_Quiet):
         rows = [[b.text for b in r] for r in kb.inline_keyboard]
         self.assertEqual(rows[-2:], [["⭐ Hit kopyası (kül bulutu)"], ["🔙 Geri"]])
         self.assertEqual(rows[-3], ["🎲 Rastgele"])
-        self.assertEqual(kb.inline_keyboard[-2][0].callback_data, "uret:hkk")
+        # 9 Ara (Hat 1): kategori menüsündeki düğme core/hat1.py'ye bağlı; eski hkk adımları kodda duruyor
+        self.assertEqual(kb.inline_keyboard[-2][0].callback_data, "uret:h1m:h1k")
         # coğrafya menüsü (v7-v8): V2, V4, V5, V6 + 🎲 Rastgele + 🔙 Geri (V1 İtalya, V3 Japonya yok)
         upd = _update(data="uret:hkk")
         asyncio.run(bot.on_callback(upd, ctx))

@@ -59,6 +59,19 @@ BOAT_TYPES = {"tekne", "tekne-rihtim"}
 BOAT_MID_NO_BOAT_FINAL = {"Y10"}
 # 22 Kasım üretimi (Notion 420d048d625e814bba76c1c41b4d0de9): K1, açılış B, Y1, Z4
 SEED = [{"kamera": "K1", "acilis": "B", "orta": "Y1", "final": "Z4", "date": "2026-11-22T17:25:00.000+00:00"}]
+# 9 Ara 2026 (Hat 1 kararı, Bahadır): marina için yeni Hit kopyası modu açılmaz. 22 Kas hit üretiminin (302.351, puan
+# 8,5) eksen seçimleri havuzda KANITLANMIŞ olarak işaretli. Seçim mantığı değişmez (yalnız kayıt; Onay/rapor/test).
+# Y2 ("tips over onto its side") pasif kararı geçerli.
+KANITLANMIS_22KAS = {"kamera": "K1", "kamera_noktasi": "High marina balcony", "acilis": "B", "orta": "Y1",
+                     "final": "Z4", "isik": "heavy rain under black clouds", "ortam": "A", "on_plan": "boş",
+                     "arac": "SUV", "kisi": 6, "notion": "420d048d625e814bba76c1c41b4d0de9"}
+
+
+def kanitlanmis(axis: str, value) -> bool:
+    """22 Kas marina hit üretiminde kullanılmış eksen değeri mi (kanıtlanmış işareti)."""
+    return KANITLANMIS_22KAS.get(axis) == value
+
+
 CANCELLED = "❌ İptal"
 COMPLETED_PREFIX = "✅ Tamamlandı"
 _MEMORY: list[dict] = []   # Notion okunamazsa (süreç hafızası): {"iskelet", "kamera", "ortam"}

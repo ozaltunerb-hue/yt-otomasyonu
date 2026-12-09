@@ -431,7 +431,10 @@ class TestPipelineAndBot(ty._Quiet):
         self.assertEqual(texts.count(ty.CATEGORY), 1)
         row = next(r for r in kb.inline_keyboard if r[0].text == ty.CATEGORY)
         self.assertEqual((len(row), row[0].callback_data), (1, "uret:yy"))
-        self.assertEqual(self._buttons(self._cb("uret:yy")), [(ty.EVENT_LABEL, "uret:yye"), ("🔙 Geri", "uret:back")])
+        # 9 Ara (Hat 1): olay menüsüne ⭐ Hit kopyası (yer yarılması) eklendi; eski yye akışı aynen
+        self.assertEqual(self._buttons(self._cb("uret:yy")), [(ty.EVENT_LABEL, "uret:yye"),
+                                                              ("⭐ Hit kopyası (yer yarılması)", "uret:h1m:h1y"),
+                                                              ("🔙 Geri", "uret:back")])
         self.assertEqual(self._buttons(self._cb("uret:yye")),
                          [(buttons[g], f"uret:yyg:{g}") for g in GEOS]
                          + [(bot.RANDOM_LABEL, f"uret:yyg:{bot.RANDOM_ID}"), ("🔙 Geri", "uret:yy")])

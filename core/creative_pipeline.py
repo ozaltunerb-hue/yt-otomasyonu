@@ -804,6 +804,9 @@ async def rewrite_structured(structure: dict, reason: str, call_gpt) -> str:
 def submit_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce (main.before_submit): gönderilecek metin structure'dan yeniden kurulanla birebir aynı mı,
     stil eki beklenen mi, son denetim temiz mi. Boş liste = gönderilebilir."""
+    if structure.get("hat1"):   # 9 Ara: HAT 1 (hit birebir), dondurulmuş cümleler + yasak fiil/patlama kapısı
+        import core.hat1 as h1
+        return h1.issues(structure, info)
     if structure.get("donma_firtina"):   # 15 Kas: ❄️ Donduran fırtına, kendi yeniden kurulumu + zorunlu/yasak ifadeler
         import core.hit_prompts as hp
         return hp.donma_issues(structure, info)

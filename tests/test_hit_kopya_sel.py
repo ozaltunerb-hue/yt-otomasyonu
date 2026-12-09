@@ -516,9 +516,10 @@ class TestPipelineAndBot(_Quiet):
         asyncio.run(bot.on_callback(upd, ctx))
         kb = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
         rows = [[b.text for b in r] for r in kb.inline_keyboard]
-        self.assertEqual(rows[-2:], [["⭐ Hit kopyası (ani sel)"], ["🔙 Geri"]])
-        self.assertEqual(rows[-3], ["🎲 Rastgele"])
-        self.assertEqual(kb.inline_keyboard[-2][0].callback_data, "uret:hks")
+        # 9 Ara (Hat 1): kategori menüsünde Hat 1 düğmeleri (ani sel + dev dalga); eski hks adımları kodda duruyor
+        self.assertEqual(rows[-3:], [["⭐ Hit kopyası (ani sel)"], ["⭐ Hit kopyası (dev dalga)"], ["🔙 Geri"]])
+        self.assertEqual(rows[-4], ["🎲 Rastgele"])
+        self.assertEqual(kb.inline_keyboard[-3][0].callback_data, "uret:h1m:h1s")
         # görünüm menüsü: 6 görünüm + 🎲 Rastgele + Geri
         upd = _update(data="uret:hks")
         asyncio.run(bot.on_callback(upd, ctx))

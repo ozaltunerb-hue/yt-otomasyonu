@@ -118,7 +118,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                        hit_kopya_hortum: bool = False, hit_kopya_hortum_geo: str | None = None,
                        kovalamaca: bool = False, kovalamaca_geo: str | None = None,
                        ates_tahliye: str | None = None, yeni_kategori: str | None = None,
-                       yeni_kategori_geo: str | None = None):
+                       yeni_kategori_geo: str | None = None, hat1: str | None = None, hat1_geo: str | None = None):
     """
     Tam otonom video üretim pipeline'ı.
 
@@ -157,6 +157,8 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
     ates_tahliye: 2 Ara (7), "mahalle" (🔥 Mahalle tahliyesi) / "heli" (🚁 Helikopter tahliyesi), kod hikâye, GPT yok.
     yeni_kategori: 8 Ara, 🆕 Yeni menüsü modu (core.yeni_kategoriler.MODES anahtarı), kod hikâye, GPT yok.
     yeni_kategori_geo: 8 Ara, coğrafya menüsünden seçilen G (None = 🎲 Rastgele, son 2 elenir).
+    hat1: 9 Ara, HAT 1 modu (core.hat1.MODES anahtarı): Hit kopyası dondurma, hit prompt'u birebir, GPT yok.
+    hat1_geo: 9 Ara, Hat 1 coğrafya menüsünden seçilen coğrafya (None = 🎲 Rastgele, son 2 elenir).
     hit_kopya_orman: 20 Kas, ⭐ Hit kopyası (orman yangını) v2: 9 Eki hit iskeleti, coğrafya + araç + engel (GPT yok).
     hit_kopya_sel: 21 Kas, ⭐ Hit kopyası (ani sel) v1: 5 Kas hit iskeleti, görünüm + araç + M + F + kişi + ışık (GPT yok).
     """
@@ -235,6 +237,8 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                 **({"ates_tahliye": ates_tahliye} if ates_tahliye else {}),
                 **({"yeni_kategori": yeni_kategori} if yeni_kategori else {}),
                 **({"yeni_kategori_geo": yeni_kategori_geo} if yeni_kategori and yeni_kategori_geo else {}),
+                **({"hat1": hat1} if hat1 else {}),
+                **({"hat1_geo": hat1_geo} if hat1 and hat1_geo else {}),
             )
             return result
         except (ContentFilterError, PreflightError) as err:
@@ -300,6 +304,8 @@ async def _execute_pipeline(
     ates_tahliye: str | None = None,
     yeni_kategori: str | None = None,
     yeni_kategori_geo: str | None = None,
+    hat1: str | None = None,
+    hat1_geo: str | None = None,
 ) -> dict:
     """
     Pipeline'ın asıl implementasyonu.
@@ -353,6 +359,8 @@ async def _execute_pipeline(
         **({"ates_tahliye": ates_tahliye} if ates_tahliye else {}),   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi
         **({"yeni_kategori": yeni_kategori} if yeni_kategori else {}),   # 8 Ara: 🆕 Yeni menüsü
         **({"yeni_kategori_geo": yeni_kategori_geo} if yeni_kategori and yeni_kategori_geo else {}),   # menü G
+        **({"hat1": hat1} if hat1 else {}),   # 9 Ara: HAT 1 (Hit kopyası dondurma, core/hat1.py)
+        **({"hat1_geo": hat1_geo} if hat1 and hat1_geo else {}),   # menüden seçilen coğrafya
         # 21 Eki (Gece 1 / Aşama 3): seçimden önce kategorinin eksen geçmişi Notion'dan (iptaller dahil)
         "axes_loader": tracker.get_axes_records,
         # 21 Eki (Aşama 7): caption geçmişi (Paylaşımlar + son 20 üretilmiş caption)
@@ -500,6 +508,8 @@ async def _execute_pipeline(
                 info["hit_lines"] = structure["ates_tahliye"]["lines"]
             if structure and structure.get("yeni_kategori"):   # 8 Ara: 🆕 Yeni menüsü onay satırları
                 info["hit_lines"] = structure["yeni_kategori"]["lines"]
+            if structure and structure.get("hat1"):   # 9 Ara: HAT 1 onay satırları
+                info["hit_lines"] = structure["hat1"]["lines"]
             meta.update({"final_prompt": info["prompt"], "story": info.get("story", ""),
                          "style_suffix": info.get("style_suffix", ""), "preflight": info.get("preflight") or {}})
             await asyncio.to_thread(tracker.record_final_prompt, info["prompt"], selection, commit)

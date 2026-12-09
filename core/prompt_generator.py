@@ -1300,6 +1300,22 @@ async def generate_creative_prompts(config: dict) -> dict:
         recs = seen_records.get("records")
         scene = hp.cadde_apply(scene, history, geo_used=hp.cadde_axes_history(recs, "cografya"),
                                vehicle_used=hp.cadde_axes_history(recs, "arac"))
+    elif config.get("hat1"):   # 9 Ara: HAT 1 (Hit kopyası dondurma, core/hat1.py). Hit prompt'u birebir, GPT yok
+        import core.hat1 as h1
+        hmod = h1.mode_of(config.get("hat1"))
+        if hmod is None:
+            raise ValueError(f"Hat 1 modu geçersiz: {config.get('hat1')!r}")
+        records, source, raw_loader = None, "yok", config.get("axes_loader")
+        if raw_loader:   # Notion "Eksenler" geçmişi (iptaller sayılmaz); okunamazsa süreç hafızası, üretim durmaz
+            try:
+                records = await asyncio.to_thread(raw_loader, h1.MODES[hmod]["domain"])
+                if records is not None and not isinstance(records, list):
+                    raise TypeError(f"eksen geçmişi liste değil: {type(records).__name__}")
+                source = "notion" if records is not None else "bellek"
+            except Exception as e:   # noqa: BLE001 - okuma hatası üretimi durdurmaz
+                log.warning(f"⚠️ Hat 1 eksen geçmişi okunamadı, süreç hafızasıyla devam: {e}")
+                records, source = None, "bellek"
+        scene = h1.build_scene(hmod, records, history_source=source, geo=config.get(h1.GEO_KEY) or None)
     elif config.get("donma_firtina"):   # 15 Kas: ❄️ Donduran fırtına (yeni kategori, tek olay). GPT yok, normal hat yok
         import core.hit_prompts as hp
         records, source, raw_loader = None, "yok", config.get("axes_loader")

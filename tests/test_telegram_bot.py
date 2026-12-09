@@ -265,19 +265,13 @@ class TestKeyboard(unittest.TestCase):
             with self.subTest(domain=d):
                 rows = bot.event_keyboard(di).inline_keyboard
                 events = bot.domain_events(d)   # iskelet hattında sadece iskeleti olan olaylar (TUR 30)
-                if d == "urban_city_disasters":   # 21 Kas: Rastgele ile Geri arasında ⭐ Hit kopyası (ani sel)
-                    self.assertEqual(rows[-2][0].text, "⭐ Hit kopyası (ani sel)")
-                    self.assertEqual(rows[-2][0].callback_data, "uret:hks")
-                    rows = rows[:-2] + rows[-1:]
-                if d == "coastal_tornado_landfall":   # 2 Ara: Rastgele ile Geri arasında ⭐ Hit kopyası (hortum)
-                    # (1 Ara (3)'teki 🚓 Kovalamaca + Hortum düğmesi 2 Ara'da menüden kalktı)
-                    self.assertEqual(rows[-2][0].text, "⭐ Hit kopyası (hortum)")
-                    self.assertEqual(rows[-2][0].callback_data, f"uret:hkh:{di}:0")
-                    rows = rows[:-2] + rows[-1:]
-                if d == "volcano_disasters":   # 24 Kas: Rastgele ile Geri arasında ⭐ Hit kopyası (kül bulutu)
-                    self.assertEqual(rows[-2][0].text, "⭐ Hit kopyası (kül bulutu)")
-                    self.assertEqual(rows[-2][0].callback_data, "uret:hkk")
-                    rows = rows[:-2] + rows[-1:]
+                # 9 Ara (Hat 1): Rastgele'den sonra kategorinin ⭐ Hit kopyası düğmeleri (core/hat1.py); eski hks/hkk/hkh
+                # düğmeleri menüden kalktı (adımları kodda duruyor)
+                h1 = [r[0].callback_data for r in rows if ":h1m:" in r[0].callback_data]
+                self.assertEqual(h1, [f"uret:h1m:{c}" for c in H1_CODES.get(d, [])])
+                if h1:
+                    self.assertEqual(rows[-2 - len(h1) - (2 if d == "fire_disasters" else 0)][0].text, "🎲 Rastgele")
+                rows = [r for r in rows if ":h1m:" not in r[0].callback_data]
                 if d == "fire_disasters":   # 2 Ara (7): Rastgele ile Geri arasında 🔥 Mahalle / 🚁 Helikopter tahliyesi
                     self.assertEqual([(r[0].text, r[0].callback_data) for r in rows[-3:-1]],
                                      [("🔥 Mahalle tahliyesi", "uret:mt"), ("🚁 Helikopter tahliyesi", "uret:ht")])
@@ -302,6 +296,10 @@ class TestKeyboard(unittest.TestCase):
         self.assertEqual(app.bot_data["allowed_chat_id"], CHAT)
         self.assertEqual(len(app.handlers[0]), 6)   # start, uret, test, yayin, callback (TUR 29); 14 Eki: teslim
         self.assertEqual(app.bot_data["cfg"], {"mode": "TEST", "detail": True, "approval": True})
+
+
+H1_CODES = {"fire_disasters": ["h1a", "h1o"], "volcano_disasters": ["h1k"], "landslide_disasters": ["h1l"],
+            "urban_city_disasters": ["h1s", "h1d"], "coastal_tornado_landfall": ["h1h", "h1c"]}
 
 
 class TestHandlers(unittest.TestCase):

@@ -1,0 +1,288 @@
+"""HAT 1 (9 Ara 2026, Bahadır): Hit kopyası dondurma kilitleri (core/hat1.py).
+
+- Hit metinleri Notion üretim kaydıyla bayt bayt (HIT_SHA); şablon = hit + gerekçeli değişiklikler (TEMPLATE_SHA).
+  Dondurulmuş cümleler değişirse bu test kırmızı yanar.
+- Her prompt ≤230 kelime ve ≤1400 karakter; yasak fiil ve patlama kapısı; kamera takip ifadesi yok.
+- Aktif beat yalnız kanıtlı (hit / 8+ paylaşım) ya da gerekçeli koruma; diğerleri Hat 2 adayı.
+- Coğrafya: en az yarısı ABD, kalanı Avrupa/LatAm, Asya yok; simge yapı yalnız MOD_EK'te, beat'te değil.
+- Telegram: h1m → h1g → h1ok, pipeline'a hat1 + hat1_geo gider.
+"""
+import asyncio
+import hashlib
+import os
+import random
+import unittest
+from unittest.mock import AsyncMock, patch
+
+for _k, _v in {"KIE_API_KEY": "ci-dummy", "OPENAI_API_KEY": "sk-ci-dummy", "NOTION_SOCIAL_TOKEN": "ci-dummy",
+               "NOTION_DB_YOUTUBE_OTOMASYON": "ci-dummy"}.items():
+    os.environ.setdefault(_k, _v)
+
+import core.event_structure as es   # noqa: E402  (döngüsel import sırası)
+import core.hat1 as h1   # noqa: E402
+import core.hit_prompts as hp   # noqa: E402
+
+HIT_SHA = {
+    "ates": "813017e2a81db9969e4fe16e4eeb8875c26282ce81da92b1ad9eb29731eb10f2",
+    "orman": "d6d580d516546710e4026001436750be3f605dcf4c193d9dd4be4eac0aae1ee5",
+    "kul": "6d9d3f1c332bfc47560c064245126253e038356537bfa475d4d2a0a2f5affdea",
+    "sel": "68b9c4c0b37b8f12ce7aa15f96b4404ae47a9d2f2bb85010c8ab2e656842a8eb",
+    "hortum": "9ed961ca0c764e30e7d18b38d9d5cf3cbd4f79070670806f19c4848644ec78d9",
+    "cadde": "566a7df73c9d273c3915ac181b6c813cf5a3f66fd113dfee4dc3f6d161244cf5",
+    "yy": "ded4be3f6ed19eb9d5ded7f00bd4545c267c1b8982831ceba2c0471b37dfeb45",
+    "heyelan": "ed4edb707565e4648367da93ad41bc1910d51f6f5381c0250db4954443e978de",
+    "dalga": "1497bb3985db0724f066e998f0a621ca7f4288e7f4b21151e7c6e2e0a94ec975",
+}
+TEMPLATE_SHA = {
+    "ates": "916880c3c789ab287e6d109c96642b587b4a9825bff0b0702942de49c0b5e604",
+    "orman": "f21873457ab019e2226d2dbfb83d6437866aa4b560aafd2ccf8a98120a6edf09",
+    "kul": "33e1782e937fa4ef9010e0bb89ffc1506cdcfe3cb8470a04cf3e3c6a040a687b",
+    "sel": "dd01185c07459d464dca0f42584846f53d05772849dfd51b25cb91e9a4aa28f3",
+    "hortum": "18ea1a8a8befc18e9da0afd3254837fa4f3b0dea64af1d3e07aa71b19981fb65",
+    "cadde": "b1288f7614681d8abff7ad15e8e7582c4904aa3f41141ccada21fa77b8b6aa9d",
+    "yy": "36914d7f0ed1d3bd01639b7d6c570270eb9c5a229bcd68e580232c808cd6fcd4",
+    "heyelan": "7ca58ea9e9681ad906916a7a40ec1a3d9b590443c53651932d3770a057b25b09",
+    "dalga": "cf60f1d391ad59f44049d51c79bc534f9dc6d0d33f601798311cff05f47e3bfd",
+}
+FOLLOW_PHRASES = ("always in frame", "pans to follow", "eye level", "turns slightly to follow", "camera follows")
+ASIA = ("Japan", "Japanese", "Indonesia", "Javanese", "Vietnam", "China", "Chinese", "Korea", "India", "Philippin",
+        "Thai", "East Asian")
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+class TestFreeze(unittest.TestCase):
+    def test_hit_texts_byte_exact(self):
+        self.assertEqual({k: _sha(m["hit"]) for k, m in h1.MODES.items()}, HIT_SHA)
+        self.assertEqual(h1.HIT_ORMAN, hp.HIT_PROMPTS[es.WILDFIRE]["prompt"])
+        self.assertEqual(h1.HIT_KUL, hp.HIT_PROMPTS[es.PYROCLASTIC]["prompt"])
+        self.assertEqual(h1.HIT_HORTUM, hp.HIT_KOPYA_HORTUM_HIT_PROMPT)
+        self.assertEqual(h1.HIT_DALGA, hp.dalga24_story("D1", "A1", "F1") + " " + hp.dalga24_tail(True))
+
+    def test_templates_frozen(self):
+        """Dondurulmuş cümleler (şablon) değişirse kırmızı."""
+        self.assertEqual({k: h1.frozen_hash(k) for k in h1.MODES}, TEMPLATE_SHA)
+
+    def test_template_is_hit_plus_slots(self):
+        for mod, m in h1.MODES.items():
+            t = h1.template(mod)
+            self.assertEqual(t.count("{beat}"), 1, mod)
+            self.assertIn("{geo}", t, mod)
+            # hit'in yuva dışı her parçası şablonda aynen
+            for old, new, why in m["replacements"]:
+                self.assertTrue(why, mod)
+                self.assertNotIn(old, t, mod)
+            for s in h1.frozen_sentences(mod):
+                self.assertIn(s, t)
+
+    def test_every_output_contains_frozen_sentences(self):
+        for mod in h1.MODES:
+            fs = h1.frozen_sentences(mod)
+            self.assertGreaterEqual(len(fs), 5, mod)
+            for _, p in h1.combos(mod):
+                for s in fs:
+                    self.assertIn(s, p, mod)
+
+    def test_hit_beat_is_in_pool(self):
+        for mod, m in h1.MODES.items():
+            beat_old = [old for old, new, _ in m["replacements"] if new == "{beat}"][0]
+            texts = [b["text"] for b in m["beats"].values()]
+            if mod == "heyelan":   # 5c: "parked vehicles" -> "a parked {vehicle}"
+                self.assertIn(beat_old.replace("parked vehicles", "a parked {vehicle}"), texts)
+            else:
+                self.assertIn(beat_old, texts, mod)
+
+
+class TestLimitsAndGates(unittest.TestCase):
+    def test_limits(self):
+        longest = (0, 0)
+        for mod in h1.MODES:
+            for key, p in h1.combos(mod, active_only=False):
+                self.assertLessEqual(len(p.split()), 230, (mod, key))
+                self.assertLessEqual(len(p), 1400, (mod, key))
+                longest = max(longest, (len(p.split()), len(p)))
+        self.assertLessEqual(longest[0], 230)
+
+    def test_camera_never_follows(self):
+        for mod in h1.MODES:
+            t = h1.template(mod).lower()
+            for ph in FOLLOW_PHRASES:
+                self.assertNotIn(ph, t, (mod, ph))
+        for mod in ("orman", "sel", "hortum", "cadde", "heyelan", "dalga"):
+            self.assertIn(h1.NEVER_FOLLOWS, h1.template(mod), mod)
+
+    def test_active_beats_pass_gates(self):
+        for mod, m in h1.MODES.items():
+            self.assertTrue(h1.active_beats(mod), mod)
+            for b in h1.active_beats(mod):
+                self.assertEqual(h1.beat_lint(mod, b), [], (mod, b))
+                self.assertTrue(m["beats"][b]["kanit"], (mod, b))
+            for _, p in h1.combos(mod):
+                self.assertEqual(h1.lint(mod, p), [], mod)
+
+    def test_banned_verbs(self):
+        for bad in ("rolls over", "tips onto", "crashes into", "slides", "tossed", "shoves", "shoved",
+                    "crashing into"):
+            self.assertTrue(h1.YASAK_FIIL_RX.search(f"The car {bad} the wall."), bad)
+        for ok in ("crashes across", "crashes onto", "lifts it"):
+            self.assertIsNone(h1.YASAK_FIIL_RX.search(f"The car {ok} the wall."), ok)
+
+    def test_inactive_reasons(self):
+        """Kanıtlı ama pasif beat'ler kapıya takılanlar; kanıtsız pasifler Hat 2 adayı."""
+        self.assertFalse(h1.MODES["ates"]["beats"]["M_HIT"]["active"])
+        self.assertFalse(h1.MODES["orman"]["beats"]["F_HIT"]["active"])
+        self.assertFalse(h1.MODES["sel"]["beats"]["F_HIT"]["active"])
+        self.assertFalse(h1.MODES["hortum"]["beats"]["M_HIT"]["active"])
+        for mod, m in h1.MODES.items():
+            for b in h1.hat2_candidates(mod):
+                v = m["beats"][b]
+                self.assertTrue(v["kanit"] is None or "PASİF" in v["kanit"], (mod, b))
+
+    def test_yy_tram_only_in_tram_city(self):
+        self.assertEqual(h1.active_beats("yy", "Y5"), ["O_TRAM", "O_BUS"])
+        for g in h1.geos("yy"):
+            if g != "Y5":
+                self.assertEqual(h1.active_beats("yy", g), ["O_BUS"])
+
+    def test_hortum_lights_passive(self):
+        for _, p in h1.combos("hortum", active_only=False):
+            for li in h1.PASIF_ISIKLAR["hortum"]:
+                self.assertNotIn(li, p)
+
+
+class TestGeography(unittest.TestCase):
+    def test_regions(self):
+        for mod, m in h1.MODES.items():
+            rc = h1.region_counts(mod)
+            self.assertGreaterEqual(rc["ABD"] * 2, len(m["geos"]), mod)
+            self.assertEqual(sum(rc.values()), len(m["geos"]), mod)
+            for g in m["geos"].values():
+                self.assertIn(g["region"], h1.REGIONS)
+                for a in ASIA:
+                    self.assertNotIn(a, g["text"] + g.get("shops", ""), (mod, a))
+
+    def test_landmark_only_background(self):
+        for mod, m in h1.MODES.items():
+            for gid, g in m["geos"].items():
+                lm = g.get("landmark")
+                if not lm:
+                    continue
+                ek = h1.mod_ek(mod, gid)
+                self.assertIn(f"The {lm} stays", ek)
+                self.assertIn("untouched in the background.", ek)
+                for b in m["beats"].values():
+                    self.assertNotIn(lm.lower(), b["text"].lower(), (mod, lm))
+                for b in h1.active_beats(mod, gid):
+                    st = h1.story(mod, gid, b, (h1.vehicles(mod) or (None,))[0])
+                    self.assertNotIn(lm, st, (mod, gid))
+
+    def test_heyelan_axes(self):
+        m = h1.MODES["heyelan"]
+        self.assertEqual(h1.vehicles("heyelan"), ("pickup truck", "delivery van", "sedan", "school bus"))
+        names = " ".join(g["name"] for g in m["geos"].values())
+        for want in ("Colorado", "İsviçre", "Brezilya", "Kolombiya", "Kaliforniya"):
+            self.assertIn(want, names)
+        texts = [g["text"] for g in m["geos"].values()]
+        self.assertEqual(len(set(texts)), len(texts))
+        for t in texts:
+            self.assertRegex(t, r"(cabins|houses|chalets)")   # ev tipi coğrafyadan
+        for _, p in h1.combos("heyelan"):
+            self.assertNotIn("shove", p.lower())
+
+
+class TestScene(unittest.TestCase):
+    def setUp(self):
+        for v in h1._MEMORY.values():
+            v.clear()
+
+    def test_build_and_issues(self):
+        for mod in h1.MODES:
+            sc = h1.build_scene(mod, rng=random.Random(3))
+            info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+            self.assertEqual(h1.issues(sc["structure"], info), [], mod)
+            bad = dict(info, prompt=info["prompt"].replace(h1.frozen_sentences(mod)[0], "X."))
+            self.assertTrue(h1.issues(sc["structure"], bad), mod)
+            self.assertIn("HAT 1", sc["structure"]["hat1"]["lines"])
+
+    def test_repeat_prevention(self):
+        hist = [{"cografya": "A1", "beat": "M_AGAC", "arac": None}, {"cografya": "A2", "beat": "M_AGAC", "arac": None}]
+        for s in range(30):
+            ax = h1.pick("ates", hist, random.Random(s))
+            self.assertNotIn(ax["geo"], ("A1", "A2"))
+        ax = h1.pick("ates", hist, random.Random(1), geo="A1")
+        self.assertEqual(ax["geo"], "A1")
+
+    def test_generate_creative_prompts(self):
+        import core.prompt_generator as pg
+        from core.creative_pipeline import submit_issues
+        for mod, m in h1.MODES.items():
+            random.seed(5)
+            with patch.object(pg, "_call_gpt", AsyncMock(side_effect=AssertionError("GPT"))):
+                d = asyncio.run(pg.generate_creative_prompts({"domain": m["domain"], "event": m["event"], "hat1": mod,
+                                                              "hat1_geo": list(m["geos"])[0],
+                                                              "used_combos": [], "recent_topics": []}))
+            sc = d["scenes"][0]
+            self.assertEqual(submit_issues(d["structure"], {"prompt": sc["prompt"], "story": sc["story"],
+                                                            "style_suffix": sc["style_suffix"]}), [])
+            self.assertEqual(pg.event_fidelity_issues(m["event"], sc["story"]), [], mod)
+            self.assertIn(f'"mod":"hat1_{mod}"', d["axes_json"])
+
+
+class TestMarinaKanit(unittest.TestCase):
+    def test_22kas_marked(self):
+        import core.marina_axes as ma
+        k = ma.KANITLANMIS_22KAS
+        self.assertEqual((k["kamera"], k["acilis"], k["orta"], k["final"]), (ma.SEED[0]["kamera"], ma.SEED[0]["acilis"],
+                                                                         ma.SEED[0]["orta"], ma.SEED[0]["final"]))
+        self.assertTrue(ma.kanitlanmis("orta", "Y1"))
+        self.assertFalse(ma.kanitlanmis("orta", "Y2"))
+
+
+class TestBot(unittest.TestCase):
+    def test_flow(self):
+        import bot
+        from test_tur29_infra import _context, _update
+        ctx = _context()
+        upd = _update(data="uret:h1m:h1l")
+        asyncio.run(bot.on_callback(upd, ctx))
+        kb = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
+        cbs = [b.callback_data for r in kb.inline_keyboard for b in r]
+        self.assertEqual(cbs[:7], [f"uret:h1g:h1l:L{i}" for i in range(1, 8)])
+        self.assertIn("uret:h1g:h1l:r", cbs)
+        upd = _update(data="uret:h1g:h1l:L5")
+        asyncio.run(bot.on_callback(upd, ctx))
+        text = upd.callback_query.edit_message_text.await_args.args[0]
+        self.assertIn("HAT 1", text)
+        self.assertIn("L5 İsviçre Alp köyü", text)
+        upd = _update(data="uret:h1ok:h1l:L5")
+        runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
+        with patch.object(bot.pipeline, "run_pipeline", runner), patch.object(bot, "_production_lock", asyncio.Lock()):
+            asyncio.run(bot.on_callback(upd, ctx))
+        kw = runner.await_args.kwargs
+        self.assertEqual((kw["hat1"], kw["hat1_geo"], kw["event"]),
+                         ("heyelan", "L5", "Mud and debris torrent tears through a hillside village"))
+        for bad in ("uret:h1m", "uret:h1m:zz", "uret:h1g:h1l:Q9", "uret:h1ok:h1l"):
+            upd = _update(data=bad)
+            asyncio.run(bot.on_callback(upd, ctx))
+            self.assertIn("Geçersiz", upd.callback_query.edit_message_text.await_args.args[0])
+
+    def test_buttons_in_category_menus(self):
+        import bot
+        want = {"fire_disasters": ["h1a", "h1o"], "volcano_disasters": ["h1k"], "landslide_disasters": ["h1l"],
+                "urban_city_disasters": ["h1s", "h1d"], "coastal_tornado_landfall": ["h1h", "h1c"]}
+        for dom, codes in want.items():
+            kb = bot.event_keyboard(bot.DOMAIN_KEYS.index(dom))
+            got = [b.callback_data.split(":")[-1] for r in kb.inline_keyboard for b in r if ":h1m:" in b.callback_data]
+            self.assertEqual(got, codes, dom)
+            for r in kb.inline_keyboard:
+                for b in r:
+                    self.assertLessEqual(len(b.callback_data.encode()), 64)
+        cbs = [b.callback_data for r in bot.yer_yarilmasi_event_keyboard().inline_keyboard for b in r]
+        self.assertIn("uret:h1m:h1y", cbs)
+        self.assertIn("uret:yye", cbs)   # eski yer yarılması akışı menüde aynen
+
+
+if __name__ == "__main__":
+    unittest.main()

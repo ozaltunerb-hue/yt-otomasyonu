@@ -714,7 +714,9 @@ class TestPipelineAndBot(_Quiet):
         self.assertEqual(rows, [["✅ Üret", "❌ İptal"], ["⭐ Hit kalıbı · Yaklaşma", "⭐ Hit kopyası"]])
         cbs = [b.callback_data for r in kb.inline_keyboard for b in r]
         self.assertIn(f"uret:oy:{di}:{ei}", cbs)   # orman Yaklaşma v7 menüde aynen
-        self.assertIn(f"uret:hko:{di}:{ei}", cbs)
+        # 9 Ara (Hat 1): onay ekranındaki ⭐ Hit kopyası core/hat1.py'ye bağlı; eski hko adımları kodda duruyor
+        self.assertIn("uret:h1m:h1o", cbs)
+        self.assertNotIn(f"uret:hko:{di}:{ei}", cbs)
         self.assertNotIn(f"uret:hk:{di}:{ei}", cbs)
         upd = _update(data=f"uret:hko:{di}:{ei}")
         asyncio.run(bot.on_callback(upd, ctx))
@@ -762,7 +764,7 @@ class TestPipelineAndBot(_Quiet):
         self.assertEqual([[b.text for b in r] for r in kb.inline_keyboard],
                          [["✅ Üret", "❌ İptal"], ["⭐ Hit kalıbı", "⭐ Hit kopyası"]])
         cbs = [b.callback_data for r in kb.inline_keyboard for b in r]
-        self.assertIn(f"uret:hk:{di}:{ft}", cbs)
+        self.assertIn("uret:h1m:h1a", cbs)   # 9 Ara (Hat 1); eski hk adımları kodda duruyor
         self.assertFalse(any(c.startswith("uret:hko") for c in cbs))
         # 26 Kas v3: hk önce coğrafya menüsünü açar, onay metni hk:<H> adımında
         # 1 Ara 2026: ateş hortumu Hit kopyası v4 aktif, H1 pasif (menü H2-H5)

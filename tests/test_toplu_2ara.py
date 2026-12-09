@@ -64,7 +64,8 @@ class TestHortumHitButton(unittest.TestCase):
         btn = [b for row in rows for b in row if b.text == "⭐ Hit kopyası (hortum)"]
         self.assertEqual(len(btn), 1)
         eid = self.bot.domain_events("coastal_tornado_landfall").index(es.LANDFALL)
-        self.assertEqual(btn[0].callback_data, f"{self.bot.CALLBACK_PREFIX}hkh:{self.di}:{eid}")
+        # 9 Ara (Hat 1): kategori menüsündeki düğme core/hat1.py'ye bağlı; eski hkh adımları kodda duruyor
+        self.assertEqual(btn[0].callback_data, f"{self.bot.CALLBACK_PREFIX}h1m:h1h")
         self.assertEqual(self.bot.parse_selection(str(self.di), str(eid)), ("coastal_tornado_landfall", es.LANDFALL))
 
     def test_only_coastal_tornado(self):
