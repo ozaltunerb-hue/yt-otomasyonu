@@ -27,10 +27,14 @@ CAMERA_POINTS = {
     "K1": "a high balcony overlooking the marina",   # mevcut (1 Ara'ya kadarki kamera noktası, birebir)
     "K2": ("a rooftop terrace on the opposite corner of the marina, looking across the moored boats toward the "
            "quay"),
-    "K3": "the top floor of a building at the end of the breakwater, looking back across the marina toward the town",
+    # 9 Ara 2026 (Aşama 5f): K3 tehdidin geldiği yöne (denize, marinanın üzerinden) bakar. Eski K3 (dalgakıran ucundan
+    # kasabaya geri bakıyordu: denizden gelen hortum kameranın arkasında kalıyordu) CAMERA_K3_PASIF'te durur.
+    "K3": "the top floor of a waterfront building, facing the open sea across the marina where the tornado comes in",
 }
+CAMERA_K3_PASIF = ("the top floor of a building at the end of the breakwater, looking back across the marina toward the "
+                   "town")
 CAMERA_LABELS = {"K1": "yüksek balkon (mevcut)", "K2": "karşı köşedeki çatı terası",
-                 "K3": "dalgakıran ucundaki binanın üst katı"}
+                 "K3": "sahil binasının üst katı, marinanın üzerinden hortumun geldiği denize"}
 GEOS = {   # "Setting: " + metin + "." = Bahadır'ın satırı birebir
     "G1": ("a Mediterranean marina below white stone houses with terracotta roofs, sailing yachts and small fishing "
            "boats"),

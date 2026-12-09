@@ -903,8 +903,10 @@ def ates_tahliye_confirm_text(kind: str, cfg: dict | None = None) -> str:
             "Üretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
             + f"\n\nMod: {m['label']}\n"
-            + "Kamera: sabit, yüksek nokta (K1-K3), sokak boyunca yanan ormana bakar\n"
-            + at.texts(kind)["confirm_desc"])   # 3 Ara (4): aktif sürümün açıklaması (heli v2)
+            + ("Kamera: sabit, yüksek nokta (K1-K3), hemen karşıdaki yanan evlere bakar\n"   # 9 Ara (5b)
+               if at.texts(kind)["camera_tpl"] == at.CAMERA_V3
+               else "Kamera: sabit, yüksek nokta (K1-K3), sokak boyunca yanan ormana bakar\n")
+            + at.texts(kind)["confirm_desc"])   # 3 Ara (4): aktif sürümün açıklaması (9 Ara: mahalle v2, heli v3)
 
 
 async def _on_ates_tahliye(query, context, action: str, args: list[str], cfg: dict) -> None:
@@ -1449,7 +1451,7 @@ def yer_yarilmasi_confirm_text(cfg: dict | None = None, geo: str | None = None) 
             + hp.YER_YARILMASI_CAMERA_LINE
             + "\n" + hp.yer_yarilmasi_menu_texts()[2]
             + (" Kamera tarafı, düzen, ışık, orta (O_BUS / O_TRAM / O_SU / O_COKUS), final (F1-F4), kelime sayısı ve "
-               "tam prompt ✋ Onay mesajında." if hp.yer_yarilmasi_surum() == "v8"   # 3 Ara 2026: v8
+               "tam prompt ✋ Onay mesajında." if hp.yer_yarilmasi_surum() in ("v8", "v9")   # 3 Ara v8; 9 Ara v9
                else " Kamera tarafı, düzen, ışık, orta (O_BUS / O_TRAM), final (F1-F4), kelime sayısı ve tam prompt ✋ "
                "Onay mesajında." if hp.yer_yarilmasi_surum() == "v7"
                else " Orta (O_BUS / O_TRAM), final (F_BINA / F_GECIT), kelime sayısı ve tam prompt ✋ Onay mesajında."))
@@ -1471,7 +1473,7 @@ def parse_baraj_geo(gid: str) -> tuple[bool, str | None]:
     """Kısa kod → (geçerli mi, B). 'r' = 🎲 Rastgele (None)."""
     if gid == RANDOM_ID:
         return True, None
-    if gid in _hp().BARAJ_GEOS:
+    if gid in _hp().baraj_active_geos():   # 9 Ara (5d)
         return True, gid
     return False, None
 
@@ -1480,7 +1482,7 @@ def baraj_geo_keyboard() -> InlineKeyboardMarkup:
     """B1-B6 (okunur ad) + 🎲 Rastgele (son 2 coğrafya elenir) + 🔙 Geri (Baraj olay menüsüne)."""
     hp = _hp()
     buttons = [InlineKeyboardButton(hp.BARAJ_GEO_BUTTONS[g], callback_data=f"{CALLBACK_PREFIX}bjg:{g}")
-               for g in hp.BARAJ_GEOS]
+               for g in hp.baraj_active_geos()]   # 9 Ara (5d): v5'te Asya (B3) pasif
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}bjg:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}bj")])
@@ -1502,6 +1504,7 @@ def baraj_produce_keyboard(gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
 
 def baraj_confirm_text(cfg: dict | None = None, geo: str | None = None) -> str:
     hp = _hp()
+    import core.baraj_v5 as b5
     cfg = cfg or default_cfg()
     return (f"Kategori: {BARAJ_CATEGORY_BUTTON}\n"
             f"Olay: {hp.BARAJ_EVENT_LABEL}\n"
@@ -1511,14 +1514,14 @@ def baraj_confirm_text(cfg: dict | None = None, geo: str | None = None) -> str:
             "Tahmini maliyet: ~175 Kie kredisi + 1 danışman preflight GPT çağrısı (hikâye için GPT yok)\n\n"
             "Üretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
-            + "\n\nMod: " + {"v4": hp.BARAJ_V4_MODE_LABEL, "v3": hp.BARAJ_V3_MODE_LABEL}.get(   # 1 Ara; 2 Ara v4
-                hp.baraj_surum(), hp.BARAJ_MODE_LABEL) + "\n"
-            + {"v4": hp.BARAJ_V4_VERSION_LINE, "v3": hp.BARAJ_V3_VERSION_LINE}.get(
+            + "\n\nMod: " + {"v5": b5.MODE_LABEL, "v4": hp.BARAJ_V4_MODE_LABEL, "v3": hp.BARAJ_V3_MODE_LABEL}.get(
+                hp.baraj_surum(), hp.BARAJ_MODE_LABEL) + "\n"   # 1 Ara; 2 Ara v4; 9 Ara v5
+            + {"v5": b5.VERSION_LINE, "v4": hp.BARAJ_V4_VERSION_LINE, "v3": hp.BARAJ_V3_VERSION_LINE}.get(
                 hp.baraj_surum(), hp.BARAJ_VERSION_LINE) + "\n"
-            + (hp.BARAJ_V4_CAMERA_MENU_LINE if hp.baraj_surum() == "v4" else hp.BARAJ_CAMERA_LINE)
-            + "\n" + {"v4": hp.BARAJ_V4_CONFIRM_DESC, "v3": hp.BARAJ_V3_CONFIRM_DESC}.get(
+            + (hp.BARAJ_V4_CAMERA_MENU_LINE if hp.baraj_surum() in ("v4", "v5") else hp.BARAJ_CAMERA_LINE)
+            + "\n" + {"v5": b5.CONFIRM_DESC, "v4": hp.BARAJ_V4_CONFIRM_DESC, "v3": hp.BARAJ_V3_CONFIRM_DESC}.get(
                 hp.baraj_surum(), hp.BARAJ_CONFIRM_DESC)
-            + (" Işık (L1-L4)," if hp.baraj_surum() in ("v3", "v4") else "")
+            + (" Işık (L1-L4)," if hp.baraj_surum() in ("v3", "v4", "v5") else "")
             + " Orta (M1 / M2), final (F1 / F2 / F3), kelime sayısı ve tam prompt ✋ Onay mesajında.")
 
 

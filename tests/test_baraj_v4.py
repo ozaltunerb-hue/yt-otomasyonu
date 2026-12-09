@@ -31,6 +31,18 @@ CAMERAS = {
 LOCKS = ("the camera stays fixed", "never descending", "the dam always visible in the upper half of the frame",
          "one continuous shot, no zoom, no cuts.")
 CONFIG = {"domain": "dam_disasters", "event": "Dam wall bursts above a town", "baraj": True}
+# 9 Ara 2026 (Aşama 5d): aktif sürüm v5 (tests/test_asama5_baraj.py). Bu dosya v4'ü (config "baraj_surum": "v4")
+# bayt bayt kilitler: modül boyunca aktif sürüm v4'e sabitlenir.
+_AKTIF = {}
+
+
+def setUpModule():
+    _AKTIF["v"] = hp.BARAJ_AKTIF_SURUM
+    hp.BARAJ_AKTIF_SURUM = "v4"
+
+
+def tearDownModule():
+    hp.BARAJ_AKTIF_SURUM = _AKTIF["v"]
 
 
 class TestBarajV4Texts(unittest.TestCase):

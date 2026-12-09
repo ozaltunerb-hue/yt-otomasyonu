@@ -120,8 +120,9 @@ class TestTexts(unittest.TestCase):
                     self.assertLessEqual(len(p.split()), 230)
                     self.assertLessEqual(len(p), 1400)
         self.assertEqual(counts, {"mahalle": (360, 24), "heli": (180, 12)})   # 3 Ara (3): heli F1 pasif
-        self.assertEqual(max(len(p.split()) for _, p in at.combos("mahalle")), 221)
-        self.assertEqual(max(len(p) for _, p in at.combos("mahalle")), 1308)
+        # 9 Ara (5b): mahalle v1 pasif (config), v2 tests/test_asama5_tahliye.py
+        self.assertEqual(max(len(p.split()) for _, p in at.combos("mahalle", "v1")), 221)
+        self.assertEqual(max(len(p) for _, p in at.combos("mahalle", "v1")), 1308)
         self.assertEqual(max(len(p.split()) for _, p in at.combos("heli", "v1")), 217)
         self.assertEqual(max(len(p) for _, p in at.combos("heli", "v1")), 1317)
 
@@ -299,8 +300,8 @@ class TestBot(unittest.TestCase):
             self.assertIn(pin, t)
             cbs = [x.callback_data for r in b.ates_tahliye_produce_keyboard(kind).inline_keyboard for x in r]
             self.assertEqual(cbs, [f"uret:{b.ATES_TAHLIYE_CODES[kind]}ok", "uret:x"])
-        self.assertIn("Göl/su alma sahnesi yok", b.ates_tahliye_confirm_text("heli"))
-        self.assertIn("kısa bir su bırakıp uzaklaşır", b.ates_tahliye_confirm_text("heli"))   # 3 Ara (4): v2
+        self.assertIn("göl/su alma sahnesi yok", b.ates_tahliye_confirm_text("heli"))
+        self.assertIn("çelik halata asılı su kovası", b.ates_tahliye_confirm_text("heli"))   # 9 Ara (5b): v3
 
 
 if __name__ == "__main__":

@@ -358,8 +358,9 @@ class TestYerYarilmasiV8(_Quiet):
         return hp.yer_yarilmasi_v8_build_scene(None, YY_EVENT, [], records, rng=rng, geo=geo)
 
     def test_texts(self):
-        self.assertEqual(hp.YER_YARILMASI_AKTIF_SURUM, "v8")
-        self.assertEqual(hp.yer_yarilmasi_surum(), "v8")
+        # 9 Ara 2026 (5e): aktif v9 (tests/test_asama5_digerleri.py); v8 config "yer_yarilmasi_surum": "v8" ile
+        self.assertEqual(hp.YER_YARILMASI_AKTIF_SURUM, "v9")
+        self.assertEqual(hp.yer_yarilmasi_surum("v8"), "v8")
         self.assertEqual(hp.yer_yarilmasi_surum("v7"), "v7")
         self.assertEqual(hp.YER_YARILMASI_V8_NEW_MIDS, {"O_SU": YY8_O_SU, "O_COKUS": YY8_O_COKUS})
         for c, info in hp.YER_YARILMASI_V7["cities"].items():
@@ -455,7 +456,8 @@ class TestYerYarilmasiV8(_Quiet):
             self.assertNotEqual(tb["mid"], "O_TRAM")
 
     def test_bot_texts(self):
-        self.assertEqual(hp.yer_yarilmasi_menu_texts()[1], hp.YER_YARILMASI_V8_VERSION_LINE)
+        import core.yy_v9 as y9   # 9 Ara 2026 (5e): bot aktif sürümü (v9) gösterir
+        self.assertEqual(hp.yer_yarilmasi_menu_texts()[1], y9.VERSION_LINE)
         self.assertEqual(hp.yer_yarilmasi_menu_geos(), [f"C{i}" for i in range(1, 7)])
         self.assertNotIn("—", hp.YER_YARILMASI_V8_CONFIRM_DESC)
 

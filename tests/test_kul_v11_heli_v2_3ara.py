@@ -151,8 +151,9 @@ class TestHeliV2(unittest.TestCase):
         logging.disable(logging.NOTSET)
 
     def test_texts(self):
-        self.assertEqual(at.AKTIF_SURUM, {"mahalle": "v1", "heli": "v2"})
-        v1, v2 = at.texts("heli", "v1"), at.texts("heli")
+        # 9 Ara (5b): aktif mahalle v2 + heli v3; v2 config ile (tests/test_asama5_tahliye.py)
+        self.assertEqual(at.AKTIF_SURUM, {"mahalle": "v2", "heli": "v3"})
+        v1, v2 = at.texts("heli", "v1"), at.texts("heli", "v2")
         self.assertEqual(v2["opening"], HELI_V2_OPENING)
         self.assertEqual(v2["finals"]["F3"], HELI_V2_F3)
         self.assertEqual({k: v2["mids"][k] for k in ("M1", "M2")}, {k: v1["mids"][k] for k in ("M1", "M2")})
@@ -162,7 +163,7 @@ class TestHeliV2(unittest.TestCase):
         self.assertEqual(at.texts("mahalle")["style"], at.STYLE)
 
     def test_combos_limits(self):
-        rows = list(at.combos("heli"))
+        rows = list(at.combos("heli", "v2"))
         self.assertEqual(len(rows), 180)
         for (k, m, f, li, g), p in rows:
             self.assertNotEqual(f, "F1")
@@ -176,7 +177,7 @@ class TestHeliV2(unittest.TestCase):
 
     def test_scene_history_pin_and_issues(self):
         old = [_heli_rec("K1|M2|F2", "v1", sabitleme="M2+F2"), _heli_rec("K2|M1|F3", "v1")]
-        sc = at.build_scene("heli", old, rng=random.Random(4))
+        sc = at.build_scene("heli", old, rng=random.Random(4), surum="v2")
         tb = sc["structure"]["ates_tahliye"]
         self.assertEqual(tb["surum"], "v2")
         self.assertFalse(tb.get("pinned"))   # v1'de tamamlanan M2+F2 sabitlemeyi tüketti
@@ -187,14 +188,14 @@ class TestHeliV2(unittest.TestCase):
         self.assertEqual(json.loads(sc["axes_json"])["axes"]["surum"], "v2")
         bad = {**sc["structure"], "ates_tahliye": {**tb, "surum": "v1"}}
         self.assertTrue(at.issues(bad, info))
-        fresh = at.build_scene("heli", [], rng=random.Random(4))["structure"]["ates_tahliye"]
+        fresh = at.build_scene("heli", [], rng=random.Random(4), surum="v2")["structure"]["ates_tahliye"]
         self.assertTrue(fresh.get("pinned"))
         self.assertEqual((fresh["mid"], fresh["final"]), ("M2", "F2"))
 
     def test_v1_config_and_pipeline(self):
         import core.creative_pipeline as cp
         import core.prompt_generator as pg
-        for surum, opening in (("v1", at.MODES["heli"]["opening"]), (None, HELI_V2_OPENING)):
+        for surum, opening in (("v1", at.MODES["heli"]["opening"]), ("v2", HELI_V2_OPENING)):
             cfg = {"domain": "fire_disasters", "event": es.HELICOPTER, "ates_tahliye": "heli", "used_combos": [],
                    "recent_topics": []}
             if surum:
@@ -204,15 +205,15 @@ class TestHeliV2(unittest.TestCase):
                 d = asyncio.run(pg.generate_creative_prompts(cfg))
             sc = d["scenes"][0]
             self.assertTrue(sc["prompt"].startswith(f"0-4s: {opening} 4-9s: "))
-            self.assertEqual(WATER in sc["prompt"], surum is None)
+            self.assertEqual(WATER in sc["prompt"], surum == "v2")
             self.assertEqual(cp.submit_issues(d["structure"], {"prompt": sc["prompt"], "story": sc["story"],
                                                                "style_suffix": sc["style_suffix"]}), [])
 
     def test_confirm_text(self):
         import bot
         t = bot.ates_tahliye_confirm_text("heli")
-        self.assertIn("kırmızı-beyaz sivil yangın helikopteri", t)
-        self.assertIn(at.MODES["mahalle"]["confirm_desc"], bot.ates_tahliye_confirm_text("mahalle"))
+        self.assertIn("sivil yangın helikopteri", t)
+        self.assertIn(at.texts("mahalle")["confirm_desc"], bot.ates_tahliye_confirm_text("mahalle"))
 
 
 if __name__ == "__main__":

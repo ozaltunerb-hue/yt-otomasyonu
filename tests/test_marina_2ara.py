@@ -44,7 +44,8 @@ SETTINGS = {
 CAMS = {
     "K1": "a high balcony overlooking the marina",
     "K2": "a rooftop terrace on the opposite corner of the marina, looking across the moored boats toward the quay",
-    "K3": "the top floor of a building at the end of the breakwater, looking back across the marina toward the town",
+    # 9 Ara 2026 (Aşama 5f): K3 tehdidin geldiği yöne bakar; eski metin ma.CAMERA_K3_PASIF
+    "K3": "the top floor of a waterfront building, facing the open sea across the marina where the tornado comes in",
 }
 
 

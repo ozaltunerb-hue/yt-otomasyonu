@@ -155,7 +155,8 @@ MODES = {
     "ates": {
         "code": "h1a", "button": "⭐ Hit kopyası (ateş hortumu)", "event": es.FIRE_TORNADO, "domain": "fire_disasters",
         "notion_event": "Ateş hortumu", "spot": "rooftop terrace above a wooded residential area", "tag": "H1A",
-        "source": "Kaynak: 26 Kas 10:15 UTC üretimi (28 Kas paylaşımı, Yunanistan, 508.005), birebir",
+        "source": ("Ateş hortumu v5 (Aşama 5a) · kaynak: 26 Kas 10:15 UTC üretimi (28 Kas paylaşımı, Yunanistan, "
+                   "508.005), huni cümleleri birebir"),
         "hit": HIT_ATES, "labels": True, "slot": "orta", "tail_start": "Handheld footage filmed on a rooftop terrace",
         "replacements": (
             ("residential area of Greece,", "residential area of {geo},", "coğrafya yuvası"),
@@ -190,7 +191,9 @@ MODES = {
             "A7": _geo("Şili", "LatAm", "🇨🇱 Şili",
                        "central Chile, colorful tin-roof houses among pines with the Andes behind, pickup trucks"),
         },
-        "mod_ek": "",
+        # Aşama 5a: huni dili; hikâyede column/plume/pillar/explosion/blast kapısı (FIRE_TORNADO_BAD_RX)
+        "mod_ek": "The fire tornado is a visibly rotating funnel of bright flame, never a smoke column.",
+        "story_bad_rx": "fire_tornado",
         "check": ("⚠️ Hit karşılaştırması: ilk karede dönen dev huni kadrajın yarısını dolduruyor mu, tepesi kesilmiyor "
                   "mu, kamera terasta sabit mi, sokakta kaçan komşular ve arabalar var mı?"),
     },
@@ -656,6 +659,17 @@ _NUM_BEFORE = re.compile(r"\b(?:two|three|four|five|six|seven|eight|nine|ten|ele
 _THE_BEFORE = re.compile(r"\bthe(?:\s+[\w-]+)?\s*$", re.IGNORECASE)
 
 
+# Aşama 5a: ateş hortumu hikâye metinlerinde (açılış/orta/final) huniyi bozan kelimeler
+FIRE_TORNADO_BAD_RX = re.compile(r"\b(?:smoke column|columns?|plumes?|pillars?|explosions?|explod\w*|blasts?)\b",
+                                 re.IGNORECASE)
+STORY_BAD = {"fire_tornado": FIRE_TORNADO_BAD_RX}
+
+
+def story_bad(mod: str, text: str) -> list[str]:
+    rx = STORY_BAD.get(MODES[mod].get("story_bad_rx") or "")
+    return [f"huni dili dışı: {x.group(0)}" for x in rx.finditer(text or "")] if rx else []
+
+
 def crowd_issues(text: str) -> list[str]:
     out = []
     for x in CROWD_RX.finditer(text or ""):
@@ -858,6 +872,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     out += lint(mod, text)
     out += [f"beat: {x}" for x in beat_lint(mod, tb["beat"])]
     out += crowd_issues(want_story)
+    out += story_bad(mod, want_story)
     if m["labels"]:
         for lab in es.SLICE_LABELS:
             if f"{lab}: " not in text:

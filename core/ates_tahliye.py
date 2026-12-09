@@ -22,8 +22,13 @@ SURUM = "v1"                 # mahalle (tek sürüm) ve helikopter v1 (pasif)
 # 3 Ara 2026 (4), Bahadır: 🚁 Helikopter tahliyesi v2 aktif (açılış + F3 + stil ekinde su cümlesi). v1 config
 # "heli_tahliye_surum": "v1" ile bayt bayt aynı. Mahalle tek sürüm (v1), değişmedi.
 SURUM_KEY = "heli_tahliye_surum"
-SURUMLER = {"mahalle": ("v1",), "heli": ("v1", "v2")}
-AKTIF_SURUM = {"mahalle": "v1", "heli": "v2"}
+# 9 Ara 2026 (Aşama 5b), Bahadır: 🔥 Mahalle v2 + 🚁 Helikopter v3 aktif. Yangın kameranın hemen karşısındaki evlerde;
+# ilk kareden itfaiye aracı + rakamlı itfaiyeciler yerden hortumla; helikopter çelik halata asılı su kovası taşır (refill
+# hose yok), su düştüğü yerde alevi söndürür; sivil helikopter, asla askeri. Eski sürümler config ile bayt bayt:
+# "mahalle_tahliye_surum": "v1", "heli_tahliye_surum": "v1"/"v2".
+SURUMLER = {"mahalle": ("v1", "v2"), "heli": ("v1", "v2", "v3")}
+AKTIF_SURUM = {"mahalle": "v2", "heli": "v3"}
+SURUM_KEYS = {"mahalle": "mahalle_tahliye_surum", "heli": SURUM_KEY}
 DOMAIN = "fire_disasters"
 CONFIG_KEY = "ates_tahliye"          # config["ates_tahliye"] = "mahalle" | "heli"
 COMPLETED_PREFIX = "✅ Tamamlandı"
@@ -58,6 +63,17 @@ GEOS = {
     "G5": {"name": "Kanada", "text": ("Setting: a Canadian mountain town of wooden houses among spruce trees, pickup "
                                       "trucks, wide street.")},
 }
+# Aşama 5b: v2 (mahalle) / v3 (heli) kamerası: yanan evler kameranın hemen karşısında
+CAMERA_V3 = ("Handheld footage filmed from {k}, high vantage facing the burning houses; slight hand shake, the camera "
+             "stays fixed, never descending, never pans, turns or follows; one continuous shot, no zoom, no cuts.")
+CAMERAS_V3 = {
+    "K1": "a high balcony right across the street",
+    "K2": "a rooftop terrace right across the street",
+    "K3": "an upstairs window right across the street",
+}
+CAMERA_LABELS_V3 = {"K1": "hemen karşıdaki yüksek balkon", "K2": "hemen karşıdaki çatı terası",
+                    "K3": "hemen karşıdaki üst kat penceresi"}
+HELI_SIVIL = "The helicopter is civilian, never military."
 STYLE_V2_ANCHOR = "no Hollywood explosions."
 STYLE_V2_ADD = "Where water lands, flames die into white smoke and never flare up."
 REQUIRED = ("the camera stays fixed, never descending, never pans, turns or follows", "high vantage",
@@ -94,6 +110,25 @@ MODES = {
                   "F3": "yanan elektrik direği son kaçanların hemen arkasına devrilir",
                   "F4": "yanan evin yanındaki propan tüpü kısa bir alevle patlar, yakındakiler eğilip kaçar"},
         "pin": ("M1", "F4"),
+        # 9 Ara (Aşama 5b): v2 aktif. Açılış (yanan evler kameranın karşısında + itfaiye aracı + dört itfaiyeci) ve
+        # kamera değişir; M/F aynen
+        "v2": {
+            "opening": ("From the first frame the houses right across the street are burning as a wall of flames comes "
+                        "out of the forest behind them; a red fire engine stands in front and four firefighters spray "
+                        "the flames with hoses from the ground while twelve residents flee down the street, parents "
+                        "carrying children."),
+            "camera_v3": True,
+            "confirm_desc": ("Kamera yanan evlerin hemen karşısında, yüksek ve sabit. İlk karede karşıdaki evler yanıyor, "
+                             "alev duvarı arkalarındaki ormandan çıkıyor; önde kırmızı itfaiye aracı, dört itfaiyeci "
+                             "yerden hortumla alevlere su sıkar, on iki kişi sokaktan kaçar (çocuk taşıyan ebeveynler). "
+                             "Ortada kaçan adam düşer ve önüne yanan ağaç devrilir ya da alevler ilk çatılara sıçrar. "
+                             "Finalde karşıdaki evin çatısı çöker, ya da park halindeki arabalar art arda yanar, ya da "
+                             "yanan direk devrilir, ya da propan tüpü kısa bir alevle patlar. İlk üretim bir kez M1 + "
+                             "F4 ile gelir. Kamera noktası (K1-K3), coğrafya (G1-G5), ışık (L1-L3), iskelet ve kelime "
+                             "sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz."),
+            "check": ("⚠️ Kontrol: ilk karede karşıdaki evler yanıyor mu, itfaiye aracı ve dört itfaiyeci hortumla "
+                      "müdahale ediyor mu, ateş asfaltta akıyor mu, kamera sabit ve yüksekte kalıyor mu?"),
+        },
         "confirm_desc": ("Yüksek noktadan sokak boyunca yanan ormana bakış, kamera sabit. İlk karede alev duvarı "
                          "ormandan evlerin arka bahçelerine girer, evlerin arasındaki ağaçlar yanıyor; bir düzine kişi "
                          "sokaktan kaçar (çocuk taşıyan ebeveynler), arabalar garaj yollarından çıkıp uzaklaşır. Ortada "
@@ -151,6 +186,8 @@ MODES = {
                   "çıktı mı, ateş asfaltta akıyor mu, kamera sabit ve yüksekte kalıyor mu?"),
         # Helikopter modunda göl/su alma sahnesi yok: bu kelimeler hiçbir metinde geçmez (Kie öncesi)
         "forbidden": ("lake", "reservoir", "refills", "refilling", "scoops", "dips its", "skims"),
+        # 9 Ara (Aşama 5b): v3'te ayrıca yasak (helikopter hortumu ve askeri)
+        "forbidden_v3": ("refill hose", "military helicopter", "army", "soldier", "black hawk", "chinook"),
         # 3 Ara (4): v2 (aktif). Yalnız açılış, F3 ve stil ekindeki su cümlesi değişir; M1, M2, F2 aynen, F1 pasif
         "v2": {
             "opening": ("From the first frame a large red-and-white civilian firefighting helicopter, its refill hose "
@@ -175,6 +212,40 @@ MODES = {
                       "yerde alev beyaz dumana dönüyor mu, göl ya da su alma sahnesi çıktı mı, ateş asfaltta akıyor "
                       "mu, kamera sabit ve yüksekte kalıyor mu?"),
         },
+        # 9 Ara (Aşama 5b): v3 aktif. Kova (çelik halat), itfaiye aracı + dört itfaiyeci, yanan evler kameranın
+        # karşısında; M2 "crashes into" (yasak fiil) yerine "falls across"; F1 pasif aynen
+        "v3": {
+            "opening": ("From the first frame the houses right across the street are burning; a red fire engine stands "
+                        "in front and four firefighters spray them with hoses. A red-and-white helicopter comes in low "
+                        "with a water bucket on a steel cable and empties it onto a burning roof; where the water hits, "
+                        "the flames go out. Six residents run below."),
+            "mids": {
+                "M1": "Two more firefighters drag a hose toward the burning house as the residents run past them.",
+                "M2": "The wind pushes the flames over a fence and a burning tree falls behind the fleeing residents.",
+            },
+            "finals": {"F3": ("The helicopter makes a second low pass and empties its bucket onto the burning house "
+                              "across the street; the flames go out where it hits.")},
+            "names": {"M1": "iki itfaiyeci daha hortumu yanan eve doğru sürükler, insanlar yanlarından koşar",
+                      "M2": "rüzgâr alevleri çitin üstünden iter, yanan ağaç kaçanların arkasına düşer",
+                      "F3": "helikopter ikinci kez alçaktan geçip kovasını karşıdaki eve boşaltır, su düşen yerde "
+                            "alev söner"},
+            "style_add": True,
+            "style_extra": HELI_SIVIL,
+            "camera_v3": True,
+            "required": (STYLE_V2_ADD, HELI_SIVIL, "water bucket on a steel cable", "four firefighters"),
+            "confirm_desc": ("Kamera yanan evlerin hemen karşısında, yüksek ve sabit. İlk karede karşıdaki evler yanıyor; "
+                             "önde kırmızı itfaiye aracı, dört itfaiyeci yerden hortumla su sıkar. Kırmızı-beyaz sivil "
+                             "yangın helikopteri çelik halata asılı su kovasıyla alçaktan gelir, kovayı yanan çatıya "
+                             "boşaltır; su düşen yerde alev söner. Altı kişi sokaktan koşar. Ortada iki itfaiyeci daha "
+                             "hortum sürükler ya da rüzgâr alevi çitin üstünden iter, yanan ağaç sokağa düşer. Finalde "
+                             "suya rağmen karşıdaki evin çatısı çöker, ya da helikopter ikinci kez kovasını boşaltır ve "
+                             "alev söner. Askeri helikopter yok, helikopterde hortum yok, göl/su alma sahnesi yok. İlk "
+                             "üretim bir kez M2 + F2 ile gelir. Kamera noktası (K1-K3), coğrafya (G1-G5), ışık (L1-L3), "
+                             "iskelet ve kelime sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz."),
+            "check": ("⚠️ Kontrol: helikopterin altında çelik halata asılı kova var mı (hortum değil), su düştüğü yerde "
+                      "alev sönüyor mu, itfaiye aracı ve dört itfaiyeci ilk karede mi, helikopter sivil mi, kamera "
+                      "sabit ve yüksekte mi?"),
+        },
     },
 }
 for _m in MODES.values():
@@ -198,10 +269,16 @@ def texts(kind: str, surum: str | None = None) -> dict:
     if v.get("style_add"):
         assert STYLE.count(STYLE_V2_ANCHOR) == 1
         style = STYLE.replace(STYLE_V2_ANCHOR, f"{STYLE_V2_ANCHOR} {STYLE_V2_ADD}")
+    if v.get("style_extra"):
+        style = f"{style} {v['style_extra']}"
+    v3cam = bool(v.get("camera_v3"))
     return {"surum": sv, "opening": v.get("opening", m["opening"]), "mids": {**m["mids"], **v.get("mids", {})},
             "finals": {**m["finals"], **v.get("finals", {})}, "names": {**m["names"], **v.get("names", {})},
             "style": style, "confirm_desc": v.get("confirm_desc", m["confirm_desc"]),
-            "check": v.get("check", m["check"]), "required": REQUIRED + tuple(v.get("required", ()))}
+            "check": v.get("check", m["check"]), "required": REQUIRED + tuple(v.get("required", ())),
+            "camera_tpl": CAMERA_V3 if v3cam else CAMERA, "cameras": CAMERAS_V3 if v3cam else CAMERAS,
+            "camera_labels": CAMERA_LABELS_V3 if v3cam else CAMERA_LABELS,
+            "forbidden": tuple(m.get("forbidden", ())) + (tuple(m.get("forbidden_v3", ())) if sv == "v3" else ())}
 
 
 def kind_of(value) -> str | None:
@@ -233,15 +310,19 @@ def story(kind: str, mid: str, final: str, surum: str | None = None) -> str:
     return f"{a}: {t['opening']} {b}: {t['mids'][mid]} {c}: {t['finals'][final]}"
 
 
-def tail(camera: str, light: str, geo: str, style: str = STYLE) -> str:
-    """KAMERA + IŞIK + STİL + COĞRAFYA (Kie'ye stil eki olarak ayrı gider). style: sürümün stil eki (v1 = STYLE)."""
-    if camera not in CAMERAS or light not in LIGHTS or geo not in GEOS:
+def tail(camera: str, light: str, geo: str, style: str = STYLE, camera_tpl: str = CAMERA,
+         cameras: dict | None = None) -> str:
+    """KAMERA + IŞIK + STİL + COĞRAFYA (Kie'ye stil eki olarak ayrı gider). style: sürümün stil eki (v1 = STYLE).
+    camera_tpl/cameras: sürümün kamera cümlesi (Aşama 5b: v2 mahalle / v3 heli = CAMERA_V3)."""
+    cameras = CAMERAS if cameras is None else cameras
+    if camera not in cameras or light not in LIGHTS or geo not in GEOS:
         raise es.StructureError(f"kamera/ışık/coğrafya yok ({camera}, {light}, {geo})")
-    return f"{CAMERA.format(k=CAMERAS[camera])} {LIGHTS[light]} {style} {GEOS[geo]['text']}"
+    return f"{camera_tpl.format(k=cameras[camera])} {LIGHTS[light]} {style} {GEOS[geo]['text']}"
 
 
 def kind_tail(kind: str, camera: str, light: str, geo: str, surum: str | None = None) -> str:
-    return tail(camera, light, geo, texts(kind, surum)["style"])
+    t = texts(kind, surum)
+    return tail(camera, light, geo, t["style"], t["camera_tpl"], t["cameras"])
 
 
 def prompt(kind: str, camera: str, mid: str, final: str, light: str, geo: str, surum: str | None = None) -> str:
@@ -285,7 +366,7 @@ def lines(tb: dict) -> str:
     out = [
         f"Mod: {m['label']}",
         f"Sürüm: {t['surum']}" if len(SURUMLER[tb["kind"]]) > 1 else None,
-        f"Kamera noktası: {tb['camera']} ({CAMERA_LABELS[tb['camera']]}), sabit",
+        f"Kamera noktası: {tb['camera']} ({t['camera_labels'][tb['camera']]}), sabit",
         f"Orta (4-9s): {tb['mid']} «{t['mids'][tb['mid']]}»",
         f"Final (9-15s): {tb['final']} «{t['finals'][tb['final']]}»",
         m["pin_line"] if tb.get("pinned") else None,
@@ -322,6 +403,7 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
             h for rec in records for s in SURUMLER[kind] for h in hp.div_history([rec], event, mod, s)]
     if hist is None:
         hist = list(_MEMORY[kind])
+    full_hist, hist = hist, hp.div_live(hist)   # Aşama 4: eski paylaşımlar yalnız kalıcı elemede
     seen = {x: [h.get(x) for h in hist if h.get(x)] for x in ("iskelet", "cografya", "isik")}
     pinned = pin_pending(records, kind, _MEMORY[kind])
     pool = skeletons(kind)
@@ -331,6 +413,11 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
     camera, mid, final = sk.split("|")
     geo = hp._div_pick(list(GEOS), seen["cografya"], GEO_BLOCK, r)
     light = hp._div_pick(list(LIGHTS), seen["isik"], LIGHT_BLOCK, r)
+    banned = hp.shared_pairs(full_hist)
+    if (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez
+        sk, geo = hp.avoid_shared(sk, geo, pool, list(GEOS), banned, seen["iskelet"], seen["cografya"],
+                                  SKELETON_BLOCK, GEO_BLOCK, r)
+        camera, mid, final = sk.split("|")
     hp.div_remember(_MEMORY[kind], {"iskelet": sk, "cografya": geo, "isik": light})
     st_text = story(kind, mid, final, sv)
     tl = kind_tail(kind, camera, light, geo, sv)
@@ -345,9 +432,9 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
                   "outcome": "-", "recent_count": 0}
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=m["label"],
-        camera=f"{camera} {CAMERA_LABELS[camera]}, sabit (never pans, turns or follows)",
+        camera=f"{camera} {t['camera_labels'][camera]}, sabit (never pans, turns or follows)",
         opening=t["opening"], mid=(mid, t["mids"][mid]), final=(final, t["finals"][final]), plain=plain,
-        spot=CAMERA_LABELS[camera], weather=LIGHTS[light],
+        spot=t["camera_labels"][camera], weather=LIGHTS[light],
         axes={"sürüm": sv, "kamera noktası": camera, "orta": mid, "final": final, "ışık": light,
               "coğrafya": f"{geo} {GEOS[geo]['name']}", "kamera modu": "elde, sabit"},
         repeat=repeat)
@@ -381,6 +468,25 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
             "axes_json": axes_json}
 
 
+def safety_issues(kind: str, story_text: str, tail_text: str) -> list[str]:
+    """Aşama 5b kapıları (mahalle v2 / heli v3): helikopter cümlesinde "hose" yok (itfaiyeci hortumu serbest), askeri
+    helikopter yok, yasak fiiller, sayısız kalabalık."""
+    import re
+    import core.hat1 as h1
+    out = []
+    for s in re.split(r"(?<=[.;])\s+", f"{story_text} {tail_text}"):
+        low = s.lower()
+        if re.search(r"\bhoses?\b", low) and "firefighter" not in low:
+            out.append(f"hortum yalnız itfaiyecide: {s[:60]}")
+        if "helicopter" in low and re.search(r"\bhoses?\b", low):
+            out.append(f"helikopterde hortum: {s[:60]}")
+        if re.search(r"\b(military|army|soldiers?)\b", low) and "never military" not in low:
+            out.append(f"askeri: {s[:60]}")
+    out += [f"yasak fiil: {x.group(0)}" for x in h1.YASAK_FIIL_RX.finditer(story_text)]
+    out += h1.crowd_issues(story_text)
+    return out
+
+
 def issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce: gönderilecek metin koddan yeniden kurulanla birebir aynı mı + zorunlu/yasak. Boş = gönder."""
     import core.pool_word_gate as pwg
@@ -412,9 +518,11 @@ def issues(structure: dict, info: dict) -> list[str]:
     for need in texts(kind, sv)["required"]:
         if need.lower() not in low:
             out.append(f'"{need}" eksik')
-    for bad in m.get("forbidden", ()):
+    for bad in texts(kind, sv)["forbidden"]:
         if bad in low:
             out.append(f"bu modda olmayan ifade var: {bad}")
+    if sv != "v1" and (kind, sv) in (("mahalle", "v2"), ("heli", "v3")):
+        out += safety_issues(kind, want_story, want_tail)
     for term in pwg.mode_term_hits(text, m["mod"], tb.get("final")):
         out.append(f"yasak kök: {term}")
     for lab in es.SLICE_LABELS:

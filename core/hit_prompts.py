@@ -5878,6 +5878,9 @@ def yer_yarilmasi_camera_issues(text: str, geo: str | None = None) -> list[str]:
 def yer_yarilmasi_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce: gönderilecek metin bu kalıpla koddan yeniden kurulanla birebir aynı mı. Boş = gönder."""
     tb = structure[YER_YARILMASI_MOD]
+    if tb.get("surum") == "v9":   # 9 Ara 2026 (Aşama 5e)
+        import core.yy_v9 as y9
+        return y9.issues(structure, info)
     if tb.get("surum") == "v8":   # 3 Ara 2026: v8 kaydı kendi kalıbıyla denetlenir
         return yer_yarilmasi_v8_issues(structure, info)
     if tb.get("surum") == "v7":   # 1 Ara 2026: v7 (çeşitlilik) kaydı kendi kalıbıyla denetlenir
@@ -6591,7 +6594,10 @@ def baraj_build_scene(domain: str | None, event: str | None, history: list[str] 
     """💧 Baraj sahnesi: GPT yok, normal hat yok. records = Notion "Eksenler" ham kayıtları (None = okunamadı /
     yükleyici yok: süreç hafızası). geo = menüden seçilen B (tekrar önlemeye takılmaz; None = 🎲 Rastgele, son 2 B
     elenir). Orta ve final son 1. structure["baraj"] Kie öncesi son denetimin (submit_issues) kaynağıdır."""
-    if baraj_surum(surum) == "v4":   # 2 Ara 2026: v4 aktif
+    if baraj_surum(surum) == "v5":   # 9 Ara 2026 (Aşama 5d): v5 aktif
+        import core.baraj_v5 as b5
+        return b5.build_scene(domain, event, records, rng, history_source, geo)
+    if baraj_surum(surum) == "v4":   # 2 Ara 2026: v4 (config)
         return baraj_v4_build_scene(domain, event, history, records, rng, history_source, geo)
     if baraj_surum(surum) == "v3":   # 1 Ara 2026: v3 (config)
         return baraj_v3_build_scene(domain, event, history, records, rng, history_source, geo)
@@ -6683,6 +6689,9 @@ def baraj_text_issues(text: str, geo: str) -> list[str]:
 def baraj_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce: gönderilecek metin kalıpla koddan yeniden kurulanla birebir aynı mı. Boş = gönder."""
     tb = structure[BARAJ_MOD]
+    if tb.get("surum") == "v5":   # 9 Ara 2026 (Aşama 5d)
+        import core.baraj_v5 as b5
+        return b5.issues(tb, info)
     if tb.get("surum") == "v4":   # 2 Ara 2026
         return baraj_v4_issues(tb, info)
     if tb.get("surum") == "v3":   # 1 Ara 2026
@@ -7357,7 +7366,7 @@ HIT_KOPYA_V4_CONFIRM_DESC = ("6 Kas hitinin Kie prompt'u (v3: kalabalık ve kaç
 # jagged earthquake fissure ..."). {yön} ve "is breaking apart, a long fissure tearing open from" PASİF (veri duruyor,
 # _YY7_OPENING_PASIF). Böylece 704 kombinasyonun hepsi sığar; F1 köşe binası ve F2 üst geçit yeniden seçilebilir.
 YER_YARILMASI_V7_SURUM = "v7"
-YER_YARILMASI_AKTIF_SURUM = "v8"   # 3 Ara 2026 (madde 4): v8; v7 config "yer_yarilmasi_surum": "v7" ile bayt bayt
+YER_YARILMASI_AKTIF_SURUM = "v9"   # 9 Ara 2026 (Aşama 5e): v9 (core/yy_v9.py); v8 config ile. 3 Ara 2026 (madde 4): v8; v7 config "yer_yarilmasi_surum": "v7" ile bayt bayt
 YER_YARILMASI_V7_MODE_LABEL = "Yer yarılması · kod hikâye (v7: çeşitlilik)"
 YER_YARILMASI_V7_VERSION_LINE = ("Sürüm: yer_yar v7 (hit kopyası v6 + çeşitlilik: kamera tarafı, düzen, şehir, ışık, "
                                  "final)")
@@ -7407,7 +7416,7 @@ _YY7_TAIL_SLOT = "diagonally across the street, normal lens;"
 
 
 def yer_yarilmasi_surum(value: str | None = None) -> str:
-    return value if value in ("v4", "v5", "v6", "v7", "v8") else YER_YARILMASI_AKTIF_SURUM
+    return value if value in ("v4", "v5", "v6", "v7", "v8", "v9") else YER_YARILMASI_AKTIF_SURUM
 
 
 def yer_yarilmasi_v7_skeletons() -> list[str]:
@@ -7638,15 +7647,19 @@ def yer_yarilmasi_v7_issues(structure: dict, info: dict) -> list[str]:
 
 # Telegram menüsü: aktif sürüme göre (v7 ve v8: C1-C6, v6: Y1-Y6)
 def yer_yarilmasi_menu_geos() -> list[str]:
-    return list(_YY7["cities"]) if yer_yarilmasi_surum() in ("v7", "v8") else list(YER_YARILMASI_V6_GEOS)
+    return list(_YY7["cities"]) if yer_yarilmasi_surum() in ("v7", "v8", "v9") else list(YER_YARILMASI_V6_GEOS)
 
 
 def yer_yarilmasi_menu_buttons() -> dict:
-    return YER_YARILMASI_V7_GEO_BUTTONS if yer_yarilmasi_surum() in ("v7", "v8") else YER_YARILMASI_V6_GEO_BUTTONS
+    return (YER_YARILMASI_V7_GEO_BUTTONS if yer_yarilmasi_surum() in ("v7", "v8", "v9")
+            else YER_YARILMASI_V6_GEO_BUTTONS)
 
 
 def yer_yarilmasi_menu_texts() -> tuple[str, str, str]:
     """(mod etiketi, sürüm satırı, açıklama)."""
+    if yer_yarilmasi_surum() == "v9":   # 9 Ara 2026 (Aşama 5e)
+        import core.yy_v9 as y9
+        return y9.MODE_LABEL, y9.VERSION_LINE, y9.CONFIRM_DESC
     if yer_yarilmasi_surum() == "v8":   # 3 Ara 2026
         return YER_YARILMASI_V8_MODE_LABEL, YER_YARILMASI_V8_VERSION_LINE, YER_YARILMASI_V8_CONFIRM_DESC
     if yer_yarilmasi_surum() == "v7":
@@ -8502,7 +8515,7 @@ def _div_pick(ids: list[str], seen: list[str], block: int, rng=None) -> str:
 # ışık ekseni L1-L4 (stil ekinin önüne tek cümle). Stil eki, M1/M2, F1-F3, B1-B6 aynen. İskelet (kamera sabit, düzen
 # sabit, final) son 5 (3 final: kademeli, pratikte son 2), coğrafya son 3, ışık son 1, orta son 1. v2 config
 # "baraj_surum": "v2" ile aynen çalışır.
-BARAJ_AKTIF_SURUM = "v4"   # 2 Ara 2026: v4 (kamera noktası + iskelet); v3 config ile
+BARAJ_AKTIF_SURUM = "v5"   # 9 Ara 2026 (Aşama 5d): v5 (core/baraj_v5.py, çamurlu su); v3/v4 config ile
 BARAJ_SURUM_KEY = "baraj_surum"
 BARAJ_V3_MODE_LABEL = "Baraj · kod hikâye (v3)"
 BARAJ_V3_VERSION_LINE = "Sürüm: baraj v3 (yeni açılış: baraj ilk karede yarılır + ışık ekseni L1-L4)"
@@ -8523,7 +8536,15 @@ _BARAJ_V3_MEMORY: list = []
 
 
 def baraj_surum(value: str | None = None) -> str:
-    return value if value in ("v2", "v3", "v4") else BARAJ_AKTIF_SURUM
+    return value if value in ("v2", "v3", "v4", "v5") else BARAJ_AKTIF_SURUM
+
+
+def baraj_active_geos() -> list[str]:
+    """Menüdeki coğrafyalar: aktif sürümün (v5: Asya pasif)."""
+    if BARAJ_AKTIF_SURUM == "v5":
+        import core.baraj_v5 as b5
+        return b5.geos()
+    return list(BARAJ_GEOS)
 
 
 def baraj_v3_skeletons() -> list[str]:

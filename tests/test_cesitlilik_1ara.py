@@ -399,7 +399,7 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
     EVENT = "Earthquake fissure splits a city avenue"
 
     def test_axes_and_opening(self):
-        self.assertEqual(hp.YER_YARILMASI_AKTIF_SURUM, "v8")   # 3 Ara 2026: v8 aktif, v7 config ile
+        self.assertEqual(hp.YER_YARILMASI_AKTIF_SURUM, "v9")   # 9 Ara 2026 (5e): v9 aktif; v8 ve v7 config ile
         self.assertEqual({k: (v["city"], v["character"]) for k, v in hp.YER_YARILMASI_V7["cities"].items()}, YY_CITIES)
         self.assertEqual({k: v["side"] for k, v in hp.YER_YARILMASI_V7["cameras"].items()},
                          {"K1": "facing right", "K2": "facing left"})
@@ -461,7 +461,8 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
         upd = _update(data="uret:yyg:C5")
         asyncio.run(bot.on_callback(upd, _context()))
         text = upd.callback_query.edit_message_text.await_args.args[0]
-        self.assertIn(hp.YER_YARILMASI_V8_VERSION_LINE, text)   # 3 Ara 2026: bot aktif sürümü (v8) gösterir
+        import core.yy_v9 as y9
+        self.assertIn(y9.VERSION_LINE, text)   # 9 Ara 2026: bot aktif sürümü (v9) gösterir
         self.assertIn("C5 🇺🇸 New York", text)
         reset()
         random.seed(2)
