@@ -11,13 +11,19 @@
   K1 + tekne çarpışması + marina ofisi aynı üretimde gelmez (22 Kasım iskeleti).
 - Geçmiş: Notion kayıtlarından İPTAL olmayanlar (1 Ara'daki iki iptal üretim sayılmaz) + 22 Kasım tohumu (Notion
   420d048d625e814bba76c1c41b4d0de9: K1, açılış B, Y1, Z4) en başta. Notion yoksa süreç hafızası.
+- 9 Ara (Aşama 4 kuralı): paylaşılmış üretimin (iskelet anahtarı, coğrafya) birleşimi bir daha seçilmez. Önce aynı
+  coğrafyada başka iskelet, yoksa başka coğrafya; hiç aday yoksa seçim aynen kalır (log). Son sayfada olmayan eski
+  paylaşımlar ("kalici") yalnız bu kalıcı elemeye girer, son-N tekrar önlemesine girmez. Paylaşım yoksa davranış aynen.
 - Ana rastgele akış tüketilmez (ayrı akışlar): beat seçimi (es.choose_beats) ve diğer olaylar aynen.
 
 MARINA_SURUM = "v1" ile 1 Ara davranışı bayt bayt geri gelir (kilit testi: tests/test_marina_2ara.py).
 """
 from __future__ import annotations
 
+import logging
 import random
+
+log = logging.getLogger("MarinaAxes")
 
 MARINA = "Tornado crosses a marina quay"
 MARINA_SURUM = "v2"            # "v1" = 1 Ara 2026 davranışı (pasif, birebir)
@@ -125,7 +131,8 @@ def history(hist: dict | None) -> dict:
     Kaynak: Notion (iptaller hariç) ya da süreç hafızası; 22 Kasım tohumu en başta."""
     seed_keys = [skeleton_key(s["kamera"], s["acilis"], s["orta"], s["final"]) for s in SEED]
     full = (hist or {}).get("event_full")
-    out = {"keys": list(seed_keys), "kamera": [s["kamera"] for s in SEED], "ortam": [], "last_done": None}
+    out = {"keys": list(seed_keys), "kamera": [s["kamera"] for s in SEED], "ortam": [], "last_done": None,
+           "banned": shared_pairs((hist or {}).get("event_shared") or [])}
     if full is None:   # Notion yok: süreç hafızası
         out["keys"] += [m["iskelet"] for m in _MEMORY]
         out["kamera"] += [m["kamera"] for m in _MEMORY]
@@ -134,8 +141,9 @@ def history(hist: dict | None) -> dict:
         out["last_done"] = (seed_keys[-1], SEED[-1]["date"])   # tamamlanma bilgisi yok: bilinen son tamamlanan
         return out
     out["source"] = "notion"
+    out["banned"] |= shared_pairs([r for r in full if r.get("shared")])
     for rec in full:
-        if rec.get("status") == CANCELLED:
+        if rec.get("status") == CANCELLED or rec.get("kalici"):   # 9 Ara: eski paylaşım yalnız kalıcı elemede
             continue
         axes = rec.get("axes") or {}
         key = _record_key(axes)
@@ -151,6 +159,37 @@ def history(hist: dict | None) -> dict:
     if out["last_done"] is None:
         out["last_done"] = (seed_keys[-1], SEED[-1]["date"])
     return out
+
+
+def shared_pairs(records: list[dict]) -> set[tuple[str, str]]:
+    """9 Ara (Aşama 4 kuralı): paylaşılmış kayıtların (iskelet anahtarı, coğrafya) çiftleri; iptaller sayılmaz."""
+    out = set()
+    for rec in records:
+        if rec.get("status") == CANCELLED:
+            continue
+        axes = rec.get("axes") or {}
+        key = _record_key(axes)
+        if key and axes.get("ortam") in GEOS:
+            out.add((key, axes["ortam"]))
+    return out
+
+
+def open_candidates(event: str, view, spot: str, env: str, banned: set) -> list[tuple[str, str, str, str]]:
+    return [c for c in candidates(event, view, spot, env) if (skeleton_key(*c), env) not in banned]
+
+
+def avoid_banned_geo(event: str, view, spot: str, geo: str, seen: list[str], banned: set,
+                     rng: random.Random) -> str:
+    """Seçilen coğrafyada paylaşılmamış iskelet kalmadıysa paylaşılmamış adayı olan başka coğrafya (son 2 kuralıyla);
+    hiç yoksa aynen (log)."""
+    if not banned or open_candidates(event, view, spot, geo, banned):
+        return geo
+    pool = [g for g in GEOS if g != geo and open_candidates(event, view, spot, g, banned)]
+    if not pool:
+        log.warning(f"⚠️ Marina: paylaşılmış iskelet+coğrafya elenemedi (aday yok): {geo}")
+        return geo
+    cands, _ = _lru(pool, seen, GEO_BLOCK)
+    return rng.choice(cands)
 
 
 def remember(entry: dict) -> None:
@@ -187,12 +226,20 @@ def candidates(event: str, view, spot: str, env: str) -> list[tuple[str, str, st
 
 
 def resolve(event: str, view, spot: str, env: str, camera: str, opening: str, b2: str, b3: str,
-            recent_keys: list[str], rng: random.Random) -> tuple[tuple[str, str, str, str], list[str]]:
+            recent_keys: list[str], rng: random.Random,
+            banned: set | None = None) -> tuple[tuple[str, str, str, str], list[str]]:
     """İlk seçim (kamera, açılış, beat çifti) iskelet kuralına uyuyorsa aynen; uymuyorsa en az değişiklikle uyan aday
-    (önce kamera, sonra beat çifti, en son açılış değişir). Dönüş: (seçim, elenen anahtarlar)."""
+    (önce kamera, sonra beat çifti, en son açılış değişir). Dönüş: (seçim, elenen anahtarlar). banned (9 Ara): bu
+    coğrafyada paylaşılmış iskeletler aday değildir (hiç aday kalmazsa eleme yapılmaz, log)."""
     blocked = set([k for k in recent_keys if k][-SKELETON_BLOCK:])
     first = (camera, opening, b2, b3)
     cands = candidates(event, view, spot, env)
+    if banned:
+        open_ = [c for c in cands if (skeleton_key(*c), env) not in banned]
+        if open_:
+            cands = open_
+        else:
+            log.warning(f"⚠️ Marina: paylaşılmış iskelet+coğrafya elenemedi (aday yok): {env}")
     ok = [c for c in cands if skeleton_key(*c) not in blocked]
     if not ok:   # kademeli: son 1 (aday kalmazsa yalnız yasak iskelet elenir)
         blocked = set([k for k in recent_keys if k][-1:])

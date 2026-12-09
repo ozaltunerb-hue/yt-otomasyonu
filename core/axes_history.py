@@ -125,14 +125,24 @@ def build_history(records: list[dict]) -> list[dict]:
         p = parse_record(r)
         if p:
             p["status"], p["date"] = (r or {}).get("status") or "", (r or {}).get("date") or ""
+            # 9 Ara (marina, Aşama 4 kuralı): Paylaşımlar işareti; yalnız event_records/event_shared taşır
+            p["shared"], p["kalici"] = bool((r or {}).get("shared")), bool((r or {}).get("kalici"))
             out.append(p)
     return out
 
 
 def event_records(parsed: list[dict], event: str, limit: int = HISTORY_LIMIT) -> list[dict]:
     """2 Ara: olayın son `limit` kaydı, durum ve tarihle ({"axes", "status", "date"}; eskiden yeniye)."""
-    return [{"axes": p["axes"], "status": p.get("status", ""), "date": p.get("date", "")}
+    return [{"axes": p["axes"], "status": p.get("status", ""), "date": p.get("date", ""),
+             "shared": p.get("shared", False), "kalici": p.get("kalici", False)}
             for p in parsed if p["event"] == event][-limit:]
+
+
+def event_shared(parsed: list[dict], event: str) -> list[dict]:
+    """9 Ara (marina, Aşama 4 kuralı): olayın paylaşılmış kayıtlarının hepsi (son N sınırı yok; "kalici" eski
+    paylaşımlar dahil). Kalıcı eleme için."""
+    return [{"axes": p["axes"], "status": p.get("status", ""), "date": p.get("date", "")}
+            for p in parsed if p["event"] == event and p.get("shared")]
 
 
 def event_history(parsed: list[dict], event: str, limit: int = HISTORY_LIMIT) -> list[dict]:

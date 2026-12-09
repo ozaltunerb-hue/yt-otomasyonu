@@ -905,7 +905,8 @@ async def load_axes_history(domain: str, event: str, axes_loader) -> dict:
                          else es.EARTHQUAKE_EVENTS if event in es.EARTHQUAKE_EVENTS else (event,))
                 return {"event": ah.event_history(parsed, event), "category": ah.category_history(parsed, group),
                         "source": "notion", "warning": None,
-                        "event_full": ah.event_records(parsed, event)}   # 2 Ara: durum + tarih (marina iskeleti)
+                        "event_full": ah.event_records(parsed, event),   # 2 Ara: durum + tarih (marina iskeleti)
+                        "event_shared": ah.event_shared(parsed, event)}   # 9 Ara: paylaşılmış (marina kalıcı eleme)
         except Exception as e:   # noqa: BLE001 - okuma hatası üretimi durdurmaz
             log.warning(f"⚠️ Eksen geçmişi Notion'dan okunamadı, süreç hafızasıyla devam: {e}")
             warning = HISTORY_WARNING
@@ -1080,11 +1081,14 @@ def _marina_select(event, view, spot, b2, b3, hist, excluded) -> dict:
     import core.scene_env as sv
     mh = ma.history(hist)
     geo, excluded["ortam"] = ma.choose_geo(mh["ortam"], sv.side_rng("marina_cografya"))
+    if mh["banned"]:   # 9 Ara (Aşama 4 kuralı): bu coğrafyada paylaşılmamış iskelet kalmadıysa başka coğrafya
+        geo = ma.avoid_banned_geo(event, view, spot, geo, mh["ortam"], mh["banned"], sv.side_rng("marina_paylasim"))
     opening, excluded["acilis"] = ox.choose(event, geo, b2, b3, ah.values(hist["event"], "acilis"),
                                             sv.side_rng("acilis"))
     camera = sv.side_rng("marina_kamera").choice(list(ma.CAMERA_POINTS))
     (camera, opening, b2, b3), excluded["iskelet"] = ma.resolve(event, view, spot, geo, camera, opening or "A", b2, b3,
-                                                                mh["keys"], sv.side_rng("marina_iskelet"))
+                                                                mh["keys"], sv.side_rng("marina_iskelet"),
+                                                                banned=mh["banned"])
     return {"geo": geo, "opening": opening, "camera": camera, "b2": b2, "b3": b3,
             "key": ma.skeleton_key(camera, opening, b2, b3), "prev": mh["last_done"], "source": mh["source"]}
 
