@@ -135,6 +135,37 @@ PASIF = {
     "VERSION_LINE_V3": "Sürüm: kasırga v2 (palmiye kökünden, F2 direk)",
 }
 VERSION_LINE = "Sürüm: kasırga v3 (sabit korkuluk, O2 tente)"
+# 10 Ara 2026 (Bahadır), kamera çeşitliliği + simge yapı (core/kamera_simge.py): G1-G6 pasif (Asya / simge yok), aktif
+# G7-G10 simgeli; stil ekinin kamera yuvası K1-K3 ("eye level" -> "high vantage"), sonda simge satırı. Yukarıdaki
+# PLACES / TAIL / VERSION_LINE v3 kilidi (kamerasız kasirga_prompt / kasirga_tail = v3, pasif) olarak duruyor.
+VERSION_LINE_10ARA = ("Sürüm: kasırga v3 (sabit korkuluk, O2 tente) · 10 Ara: kamera K1-K3 (yüksek, sabit; eye level "
+                      "kalktı) + simge yapı")
+ACTIVE = {"G7": ("New Orleans", "a New Orleans street of balconied houses, St. Louis Cathedral behind",
+                 "St. Louis Cathedral"),
+          "G8": ("Honolulu", "a Honolulu street of pastel buildings, Diamond Head crater behind", "Diamond Head crater"),
+          "G9": ("San Juan", "an Old San Juan street of colonial houses, El Morro fortress behind", "El Morro fortress"),
+          "G10": ("Cartagena", "a Cartagena street of colonial houses, the Clock Tower gate behind", "Clock Tower gate")}
+TAIL_SLOT = "on a high balcony across the street, eye level, normal lens;"
+CAMS = {"K1": "on a high balcony across the street, high vantage, normal lens;",
+        "K2": "on a high balcony on the opposite corner, same height, looking diagonally, normal lens;",
+        "K3": "on a higher balcony further back over the street and the {landmark}, normal lens;"}
+CAM_LABELS = {"K1": "karşıdaki yüksek balkon (hit)", "K2": "karşı köşedeki balkon, aynı yükseklik, çapraz",
+              "K3": "daha yüksek ve geride balkon, bütün cadde ve simge yapı"}
+
+
+def tail_10ara(k: str, g: str) -> str:
+    lm = ACTIVE[g][2]
+    return TAIL.replace(TAIL_SLOT, CAMS[k].format(landmark=lm)) + f" The {lm} stays untouched in the background."
+
+
+def expected_10ara(g, ppl, v, m, f, k) -> str:
+    return (f"{OPENING.format(place=ACTIVE[g][1])} {PEOPLE[ppl]} {MIDS[m].format(vehicle=v)} {FINALS[f]} "
+            f"{tail_10ara(k, g)}")
+
+
+def camera_line_10ara(k: str) -> str:
+    return (CAMERA_LINE.replace("hit kamerası (yüksek balkon", f"{k} {CAM_LABELS[k]} (yüksek balkon")
+            + " · önceki üretimin kamerası tekrar etmez")
 # Aktif prompt'ta asla çıkmaması gereken eski parçalar
 OLD_PROMPT_BITS_V2 = [PASIF["G5_V1"], *PASIF["OPENING_V1"].split("{place}"), *PASIF["PEOPLE_V1"].values(),
                    PASIF["F2_V1"], PASIF["CAMERA_V1"], PASIF["TAIL_V1"], "Raw natural light under a dark storm sky",
@@ -151,12 +182,15 @@ NO_WALL_WORDS = NO_WALL_WORDS_V2 + ("metal roofing",)
 FIXTURE_V1 = os.path.join(ROOT, "tests", "fixtures", "kasirga_v1_runs_40.json")
 FIXTURE_V2 = os.path.join(ROOT, "tests", "fixtures", "kasirga_v2_runs_40.json")
 FIXTURE_V3 = os.path.join(ROOT, "tests", "fixtures", "kasirga_v3_runs_40.json")
+FIXTURE_10ARA = os.path.join(ROOT, "tests", "fixtures", "kasirga_ks_runs_40.json")   # 10 Ara canlı kayıt
 # 🌀 Kasırga 40 tohum kaydı (🎲 Rastgele; prompt / hikâye / stil eki / combo / eksenler, caption hariç)
 KASIRGA_V1_SHA256 = "c96655d503dbad8716b754039b55ca1cf9f760c4dde22663edbc3c9fd16b21e6"   # 35411fc (v1, fixture)
 KASIRGA_V2_SHA256 = "c3ebc747253c64e6ad1e505016a154fc961796ffdaa2e7104f5135377a8a7840"   # 21 Kas (2) v2 (fixture)
 KASIRGA_SHA256 = "9e9b0103832b81e2b8afa1d0bc3c855c89981acd03800d156bad49c9665439db"      # 21 Kas (3) v3 (fixture)
 # 3 Ara 2026 (araç kuralı): O1 pasif, canlı 40 tohum
 KASIRGA_SHA256_3ARA = "e41085ae4b1d199636d8f68c89c4dc3e7cd57c44913e2acc2598d905c39bc891"
+# 10 Ara 2026 (kamera + simge yapı): canlı 40 tohum (FIXTURE_10ARA)
+KASIRGA_SHA256_10ARA = "0252e02776d8bf81080cc839da71ad65c9681f7cc4fb8da385039e246b9e461e"
 # Diğer 19 olay (normal yol) + 12 mod + ❄️ Donduran fırtına, 40 tohum: değişiklikten ÖNCEKİ kodla (ed5a9ab) üretilen
 # kaydın SHA-256'sı
 OTHERS_SHA256 = "0f17e5f5bec700860e7bdff73111d8518d651936a1dd62e276dcbaa75f96f860"
@@ -198,7 +232,8 @@ def expected(g, ppl, v, m, f) -> str:
 
 
 def all_combos():
-    for g in KS["geos"]:
+    """v3 kilidi (pasif, kamerasız): G1-G6."""
+    for g in PLACES:
         for ppl in (4, 5):
             for v in KS["vehicles"]:
                 for m in KS["mids"]:
@@ -268,7 +303,13 @@ class TestTexts(_Quiet):
         self.assertEqual(hp.KASIRGA_CATEGORY_LABEL, "🌀 Kasırga")
         self.assertEqual(hp.KASIRGA_EVENT_LABEL, EVENT_LABEL)
         self.assertEqual((hp.KASIRGA_EVENT, hp.KASIRGA_DOMAIN), (EVENT, DOMAIN))
-        self.assertEqual({g: (KS["geos"][g]["name"], KS["geos"][g]["place"]) for g in KS["geos"]}, PLACES)
+        self.assertEqual({g: (KS["geos"][g]["name"], KS["geos"][g]["place"]) for g in PLACES}, PLACES)
+        # 10 Ara: aktif coğrafyalar simgeli G7-G10, G1-G6 pasif (metinleri duruyor)
+        self.assertEqual(hp.kasirga_geos(), list(ACTIVE))
+        self.assertEqual({g: (KS["geos"][g]["name"], KS["geos"][g]["place"], KS["geos"][g]["landmark"])
+                          for g in ACTIVE}, ACTIVE)
+        self.assertEqual(set(hp.KASIRGA_GEOS_PASIF), set(PLACES))
+        self.assertEqual(hp.KASIRGA_CAMERAS, CAMS)
         a, b, c = es.SLICE_LABELS
         for g, (_, place) in PLACES.items():
             self.assertEqual(f"{a}: {hp.kasirga_opening(g)}", OPENING.format(place=place))
@@ -319,7 +360,10 @@ class TestTexts(_Quiet):
                          "ripped out by its roots and crashes across the road onto a parked small car, crushing its "
                          "roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes "
                          "down across the road, live wires whipping and sparking. " + TAIL)
-        self.assertEqual(hp.KASIRGA_VERSION_LINE, VERSION_LINE)
+        self.assertEqual(hp.KASIRGA_VERSION_LINE, VERSION_LINE_10ARA)
+        for g in ACTIVE:
+            for k in CAMS:
+                self.assertEqual(hp.kasirga_prompt(g, 5, "O3", "SUV", "F2", k), expected_10ara(g, 5, "SUV", "O3", "F2", k))
         self.assertEqual(hp.KASIRGA_WEATHER, "kategori 5 kasırga rüzgârı ve sağanak yatay yağmur (stil ekinde dark grey "
                                              "sky in pouring rain)")
 
@@ -373,7 +417,7 @@ class TestTexts(_Quiet):
             with self.assertRaises(es.StructureError):
                 hp.kasirga_final(bad)
         with self.assertRaises(es.StructureError):
-            hp.kasirga_opening("G7")
+            hp.kasirga_opening("G11")   # 10 Ara: G7-G10 aktif
 
     def test_all_combos_within_limits(self):
         """324 kombinasyon (6 × 2 × 3 × 3 × 3): hepsi ≤ 230 kelime, ≤ 1400 karakter. 21 Kas (3) v3: en kısa 200
@@ -420,6 +464,18 @@ class TestTexts(_Quiet):
         self.assertEqual(len(hp.kasirga_prompt("G3", 5, "O3", "pickup truck", "F2")), 1221)
         self.assertEqual(len(hp.kasirga_prompt("G1", 4, "O2", "SUV", "F3")), 1152)
 
+    def test_active_combos_10ara(self):
+        """10 Ara: aktif birleşimler (G7-G10 × kişi × araç × O × F × K1-K3); sığmayanlar seçilmez (418/432)."""
+        n = 0
+        for (g, ppl, m, v, f, k), p in hp.kasirga_combos():
+            n += 1
+            self.assertEqual(p, expected_10ara(g, ppl, v, m, f, k))
+            self.assertLessEqual(len(p.split()), 230)
+            self.assertLessEqual(len(p), 1400)
+            self.assertEqual(hp.kasirga_camera_issues(p, g), [], (g, k))
+            self.assertNotIn("eye level", p)
+        self.assertEqual(n, 418)
+
     def test_event_gate_without_synonym(self):
         """Olay kapısı bu olayda da açık ve geçiyor: iç anahtarın kökleri (hurr, wind, batt, coas, town) içinden
         "hurr" + "wind" her açılışta. Eş anlamlı eklenmedi; normal hattın eş anlamlı tablosu aynı. Rüzgârsız metin ya da
@@ -442,14 +498,16 @@ class TestKasirgaScene(_Quiet):
         sc, st = d["scenes"][0], d["structure"]
         tb = st["kasirga"]
         prompt = sc["prompt"]
-        self.assertIn(tb["geo"], PLACES)
+        self.assertIn(tb["geo"], ACTIVE)   # 10 Ara: simgeli G7-G10
+        self.assertIn(tb["camera"], CAMS)
         self.assertIn(tb["vehicle"], VEHICLES)
         self.assertIn(tb["mid"], MIDS)
         self.assertIn(tb["final"], FINALS)
         self.assertIn(tb["people"], (4, 5))
-        self.assertEqual(prompt, expected(tb["geo"], tb["people"], tb["vehicle"], tb["mid"], tb["final"]))
-        self.assertEqual(sc["style_suffix"], TAIL)
-        self.assertIn(PLACES[tb["geo"]][1], prompt)
+        self.assertEqual(prompt, expected_10ara(tb["geo"], tb["people"], tb["vehicle"], tb["mid"], tb["final"],
+                                                tb["camera"]))
+        self.assertEqual(sc["style_suffix"], tail_10ara(tb["camera"], tb["geo"]))
+        self.assertIn(ACTIVE[tb["geo"]][1], prompt)
         for need in REQUIRED:
             self.assertIn(need, prompt)
         rest = prompt.replace(NEGATION, " ").lower()
@@ -497,12 +555,15 @@ class TestKasirgaScene(_Quiet):
             v = [r["vehicle"] for r in runs]
             for i in range(len(v)):
                 self.assertNotIn(v[i], v[max(0, i - 2):i], (seed, v))
+            k = [r["camera"] for r in runs]   # 10 Ara: art arda aynı kamera yok
+            for i in range(1, len(k)):
+                self.assertNotEqual(k[i], k[i - 1], (seed, k))
             self.assertEqual(hp._KASIRGA_VEHICLE_MEMORY[-10:], v)
             self.assertEqual(hp._KASIRGA_GEO_MEMORY[-10:], g)
             geos |= set(g)
             mids |= {r["mid"] for r in runs}
             finals |= {r["final"] for r in runs}
-        self.assertEqual(geos, set(PLACES))
+        self.assertEqual(geos, set(ACTIVE))
         self.assertEqual(mids, set(MIDS))
         self.assertEqual(finals, set(FINALS))
         self.assertEqual(hp._DONMA_GEO_MEMORY, [])   # donma hafızası etkilenmez
@@ -512,9 +573,10 @@ class TestKasirgaScene(_Quiet):
         def rec(g, v, tag, event=EVENT, mod="kasirga"):
             return {"eksenler": json.dumps({"event": event, "axes": {"mod": mod, "cografya": g, "arac": v,
                                                                      "beats": tag}})}
-        recs = [rec("G1", "SUV", "O1+F1"), rec("G2", "pickup truck", "O2+F2"), {"eksenler": "x"},
-                rec("G3", "SUV", "O1+F3"), rec("G5", "small car", "O2+F1", event=hp.DONMA_EVENT, mod="donma_firtina")]
-        self.assertEqual(hp.kasirga_axes_history(recs, "cografya"), ["G1", "G2", "G3"])
+        # 10 Ara: aktif coğrafyalar G7-G10
+        recs = [rec("G7", "SUV", "O1+F1"), rec("G8", "pickup truck", "O2+F2"), {"eksenler": "x"},
+                rec("G9", "SUV", "O1+F3"), rec("G5", "small car", "O2+F1", event=hp.DONMA_EVENT, mod="donma_firtina")]
+        self.assertEqual(hp.kasirga_axes_history(recs, "cografya"), ["G7", "G8", "G9"])
         self.assertEqual(hp.kasirga_axes_history(recs, "arac"), ["SUV", "pickup truck", "SUV"])
         self.assertEqual(hp.kasirga_axes_history(recs, "beats"), ["O1+F1", "O2+F2", "O1+F3"])
         self.assertIsNone(hp.kasirga_axes_history(None, "arac"))
@@ -524,7 +586,8 @@ class TestKasirgaScene(_Quiet):
             random.seed(seed)
             d = gen(axes_loader=lambda dom: calls.append(dom) or recs)
             tb = d["structure"]["kasirga"]
-            self.assertIn(tb["geo"], ("G4", "G5", "G6"))      # son 3 (G1, G2, G3) elenir
+            self.assertEqual(tb["geo"], "G10")                # son 3 (G7, G8, G9) elenir
+            self.assertNotEqual(tb["camera"], "K1")           # 10 Ara: eski kayıtlar K1 sayılır, son kamera tekrar etmez
             self.assertEqual(tb["vehicle"], "small car")      # son 2 (pickup truck, SUV) elenir
             self.assertIn(tb["mid"], ("O2", "O3"))            # son 1 (O1) elenir; 3 Ara: O1 zaten pasif
             self.assertIn(tb["final"], ("F1", "F2"))          # son 1 (F3) elenir
@@ -560,8 +623,8 @@ class TestKasirgaScene(_Quiet):
         info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
         self.assertEqual(cp.submit_issues(st, info), [])
         p0 = sc["prompt"]
-        place = PLACES[tb["geo"]][1]
-        other = PLACES["G2" if tb["geo"] != "G2" else "G3"][1]
+        place = ACTIVE[tb["geo"]][1]
+        other = ACTIVE["G8" if tb["geo"] != "G8" else "G9"][1]
         end = "never in slow motion."
         for need in REQUIRED:
             bad = p0.replace(need, "x")
@@ -582,7 +645,7 @@ class TestKasirgaScene(_Quiet):
         self.assertTrue(hp.kasirga_camera_issues(p0 + " A storm surge floods the road.", tb["geo"]))
         # cümle değişirse (ör. "no flood waves" çıkarsa) "No tornado funnel" zorunlu ifadesi yine aranır
         self.assertIn('"No tornado funnel" eksik', hp.kasirga_camera_issues(p0.replace(NEGATION, ""), tb["geo"]))
-        for bad in ({"geo": "G7"}, {"mid": "P6"}, {"mid": "O4"}, {"final": "Q3"}, {"people": 6},
+        for bad in ({"geo": "G1"}, {"geo": "G11"}, {"camera": "K9"}, {"camera": None}, {"mid": "P6"}, {"mid": "O4"}, {"final": "Q3"}, {"people": 6},
                     {"mid": "O1", "vehicle": None}, {"vehicle": "taxi"}):
             self.assertTrue(cp.submit_issues({**st, "kasirga": {**tb, **bad}}, info), bad)
         self.assertTrue(cp.submit_issues(st, {**info, "style_suffix": "x"}))
@@ -604,18 +667,20 @@ class TestKasirgaScene(_Quiet):
             sc, st = d["scenes"][0], d["structure"]
             tb = st["kasirga"]
             lines = tb["lines"].split("\n")
-            self.assertEqual(lines[:9], [
+            self.assertEqual(lines[:10], [
                 "Mod: 🌀 Kasırga",
-                VERSION_LINE,   # 21 Kas (2)
-                f"Coğrafya: {tb['geo']} {PLACES[tb['geo']][0]} (rastgele)",   # 21 Kas: + seçim kaynağı
+                VERSION_LINE_10ARA,   # 21 Kas (2); 10 Ara
+                f"Coğrafya: {tb['geo']} {ACTIVE[tb['geo']][0]} (rastgele)",   # 21 Kas: + seçim kaynağı
                 f"Araç: {tb['vehicle']}",
                 f"Orta (4-9s): {tb['mid']} «{MIDS[tb['mid']].format(vehicle=tb['vehicle'])[6:]}»",
                 f"Final (9-15s): {tb['final']} «{FINALS[tb['final']][7:]}»",
                 f"Kişi: {tb['people']}",
-                CAMERA_LINE,
+                camera_line_10ara(tb["camera"]),   # 10 Ara
+                f"Simge yapı: {ACTIVE[tb['geo']][2]} (arka planda, dokunulmaz)",
                 f"Kelime: {len(sc['prompt'].split())} (en fazla 230) · karakter: {len(sc['prompt'])} (en fazla 1400)"])
+            lines = lines[:8] + lines[9:]   # aşağıdaki sıra 10 Ara öncesiyle aynı
             self.assertTrue(lines[9].startswith("Eksenler (🌀 Kasırga): "), lines[9])
-            for part in (f"coğrafya={tb['geo']} {PLACES[tb['geo']][0]}", f"araç={tb['vehicle']}", f"orta={tb['mid']}",
+            for part in (f"coğrafya={tb['geo']} {ACTIVE[tb['geo']][0]}", f"araç={tb['vehicle']}", f"orta={tb['mid']}",
                          f"final={tb['final']}", f"kişi={tb['people']}"):
                 self.assertIn(part, lines[9])
             self.assertTrue(lines[10].startswith("Tekrar önleme: coğrafya son 3 elendi · araç son 2 · orta son 1 · "
@@ -710,12 +775,12 @@ class TestKasirgaPipelineAndBot(_Quiet):
         approve = [c[1] for c in rep.calls if c[0] == "approve"]
         self.assertEqual(len(approve), 1)
         info = approve[0]
-        self.assertTrue(info["hit_lines"].startswith(f"Mod: 🌀 Kasırga\n{VERSION_LINE}\nCoğrafya: G"))
+        self.assertTrue(info["hit_lines"].startswith(f"Mod: 🌀 Kasırga\n{VERSION_LINE_10ARA}\nCoğrafya: G"))
         self.assertIn(WARNING, info["hit_lines"])
-        self.assertIn(CAMERA_LINE, info["hit_lines"])
+        self.assertTrue(any(camera_line_10ara(k) in info["hit_lines"] for k in CAMS))
         self.assertEqual(t.create.await_count, 1)
         self.assertEqual(t.create.await_args.args[1], info["prompt"])
-        self.assertTrue(info["prompt"].endswith(TAIL))
+        self.assertTrue(info["prompt"].endswith(" stays untouched in the background."))   # 10 Ara: simge satırı
         axes = [c.args[0] for c in t.tracker.record_axes.call_args_list]
         self.assertEqual(json.loads(axes[0])["axes"]["kategori"], "Kasırga")
 
@@ -781,18 +846,17 @@ class TestKasirgaPipelineAndBot(_Quiet):
         call = upd.callback_query.edit_message_text.await_args
         self.assertEqual(call.args[0], f"{EVENT_LABEL}\nHangi coğrafya?")
         rows = call.kwargs["reply_markup"].inline_keyboard
-        self.assertEqual([[b.text for b in r] for r in rows], [
-            ["🇺🇸 ABD Florida", "🇵🇭 Filipinler"], ["🌴 Meksika Karayipleri", "🇮🇳 Hindistan"],
-            ["🇨🇺 Küba", "🇯🇵 Japonya"], ["🎲 Rastgele"], ["🔙 Geri"]])
+        self.assertEqual([[b.text for b in r] for r in rows], [   # 10 Ara: yalnız simgeli aktif coğrafyalar
+            ["🇺🇸 New Orleans", "🇺🇸 Honolulu"], ["🇵🇷 San Juan", "🇨🇴 Cartagena"], ["🎲 Rastgele"], ["🔙 Geri"]])
         self.assertEqual([b.callback_data for r in rows for b in r],
-                         [f"uret:ksg:G{i}" for i in range(1, 7)] + ["uret:ksg:r", "uret:ks"])
+                         [f"uret:ksg:G{i}" for i in range(7, 11)] + ["uret:ksg:r", "uret:ks"])
         upd = _update(data="uret:ksg:r")
         asyncio.run(bot.on_callback(upd, ctx))
         call = upd.callback_query.edit_message_text.await_args
         text = call.args[0]
         self.assertIn("Coğrafya: 🎲 Rastgele (son 3 coğrafya elenir)", text)
         for part in ("Kategori: 🌀 Kasırga", f"Olay: {EVENT_LABEL}", "Mod: 🌀 Kasırga", CAMERA_LINE, "✋ Onay",
-                     hp.KASIRGA_CONFIRM_DESC, "\n" + VERSION_LINE + "\n", "orta (O2-O3)"):   # 3 Ara: O1 pasif
+                     hp.KASIRGA_CONFIRM_DESC, "\n" + VERSION_LINE_10ARA + "\n", "orta (O2-O3)"):   # 3 Ara: O1 pasif
             self.assertIn(part, text)
         self.assertNotIn("O1-O2", text)   # 21 Kas (2): O3 15 Kas (5)'ten beri aktif
         self.assertNotIn("O1-O3", text)
@@ -812,7 +876,7 @@ class TestKasirgaPipelineAndBot(_Quiet):
         self.assertTrue(kw["reporter"].needs_approval)
         started = upd.callback_query.edit_message_text.await_args_list[0].args[0]
         self.assertIn(f"🚀 Üretim başladı: 🌀 Kasırga / {EVENT_LABEL}", started)
-        for bad in ("uret:ks:1", "uret:kse:0", "uret:ksok:x", "uret:ksg", "uret:ksg:G7", "uret:ksg:g1",
+        for bad in ("uret:ks:1", "uret:kse:0", "uret:ksok:x", "uret:ksg", "uret:ksg:G1", "uret:ksg:g7",
                     "uret:ksok:G1:r"):
             upd = _update(data=bad)
             asyncio.run(bot.on_callback(upd, ctx))
@@ -951,7 +1015,11 @@ class TestKasirgaV3Lock(_Quiet):
             v3 = json.load(fh)
         self.assertEqual(snapshot_hash(v3), KASIRGA_SHA256)
         # 3 Ara 2026 (araç kuralı): O1 pasif, canlı hâl v3 fixture'dan ayrıldı (v3 fixture değişiklik öncesi kayıt)
-        self.assertEqual(snapshot_hash(TestKasirgaV2Lock.live_runs()), KASIRGA_SHA256_3ARA)
+        # 10 Ara 2026: kamera + simge yapı; canlı kayıt FIXTURE_10ARA (3 Ara canlı hash'i KASIRGA_SHA256_3ARA idi)
+        live = TestKasirgaV2Lock.live_runs()
+        with open(FIXTURE_10ARA, encoding="utf-8") as fh:
+            self.assertEqual(live, json.load(fh))
+        self.assertEqual(snapshot_hash(live), KASIRGA_SHA256_10ARA)
 
     def test_live_3ara_differs_only_where_o1_was(self):
         """3 Ara 2026: v3 fixture'da O1 seçilmeyen tohumlar da rastgele akış değiştiği için değişebilir; canlı hâlde O1
@@ -960,7 +1028,8 @@ class TestKasirgaV3Lock(_Quiet):
         for s, r in live.items():
             self.assertNotIn("flips a parked", r["prompt"], s)
             self.assertNotIn("O1+", r["axes"]["axes"]["beats"], s)
-            self.assertTrue(r["prompt"].endswith(" " + TAIL), s)
+            ax = r["axes"]["axes"]   # 10 Ara: kamera + simge yapı
+            self.assertTrue(r["prompt"].endswith(" " + tail_10ara(ax["kamera"], ax["cografya"])), s)
 
     def test_diff_only_tail_and_o2_same_selection(self):
         with open(FIXTURE_V2, encoding="utf-8") as fh:
@@ -993,8 +1062,8 @@ class TestKasirgaV3Lock(_Quiet):
             d = build(s)
             tb = d["structure"]["kasirga"]
             lines = tb["lines"].split("\n")
-            self.assertEqual(lines[1], VERSION_LINE)
-            self.assertIn(CAMERA_LINE, lines)
+            self.assertEqual(lines[1], VERSION_LINE_10ARA)
+            self.assertIn(camera_line_10ara(tb["camera"]), lines)
             self.assertNotIn(PASIF["CAMERA_LINE_V3"], lines)
             self.assertNotIn(PASIF["VERSION_LINE_V3"], lines)
             for w in NO_WALL_WORDS:

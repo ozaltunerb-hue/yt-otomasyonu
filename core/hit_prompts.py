@@ -3166,6 +3166,15 @@ KASIRGA = {
         "G4": {"name": "Hindistan", "place": "an Indian coastal town of old concrete buildings"},
         "G5": {"name": "Küba", "place": "a Cuban seaside town of faded colonial houses"},
         "G6": {"name": "Japonya", "place": "a Japanese coastal town of low tiled houses"},
+        # 10 Ara 2026 (Bahadır): simge yapı zorunlu; G1-G6 pasif (KASIRGA_GEOS_PASIF), yerine simgeli kıyı şehirleri
+        "G7": {"name": "New Orleans", "landmark": "St. Louis Cathedral",
+               "place": "a New Orleans street of balconied houses, St. Louis Cathedral behind"},
+        "G8": {"name": "Honolulu", "landmark": "Diamond Head crater",
+               "place": "a Honolulu street of pastel buildings, Diamond Head crater behind"},
+        "G9": {"name": "San Juan", "landmark": "El Morro fortress",
+               "place": "an Old San Juan street of colonial houses, El Morro fortress behind"},
+        "G10": {"name": "Cartagena", "landmark": "Clock Tower gate",
+                "place": "a Cartagena street of colonial houses, the Clock Tower gate behind"},
     },
     "opening": ("Category 5 hurricane winds and torrential sideways rain hammer a street in {place}, palm trees bent "
                 "almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and "
@@ -3268,13 +3277,32 @@ KASIRGA_PASIF = {
                         "düşer ya da kökünden sökülen ağaç üstüne çöker; final caddenin karşısında. Huni yok, sel "
                         "dalgası yok."),
 }
-KASIRGA_VERSION_LINE = "Sürüm: kasırga v3 (sabit korkuluk, O2 tente)"   # 21 Kas (3): ✋ Onay + bot onay metni
+KASIRGA_VERSION_LINE = ("Sürüm: kasırga v3 (sabit korkuluk, O2 tente) · 10 Ara: kamera K1-K3 (yüksek, sabit; eye level "
+                        "kalktı) + simge yapı")   # 21 Kas (3): ✋ Onay + bot onay metni
+# 10 Ara 2026 (Bahadır): simge yapısı olmayan coğrafyalar pasif (silinmez; Asya zaten yasak)
+KASIRGA_GEOS_PASIF = {"G1": "aday listesinde Florida simge yapısı yok", "G2": "Asya (Filipinler)",
+                      "G3": "simge yapı yok (Meksika Karayipleri)", "G4": "Asya (Hindistan)",
+                      "G5": "aday listesinde Küba simge yapısı yok", "G6": "Asya (Japonya)"}
+# 10 Ara: kamera ekseni. K1 hit kamerası ("eye level" -> "high vantage": alçak açı yasak), K2 karşı köşe aynı yükseklik,
+# K3 daha yüksek ve geride (simge yapı kadrajda). Hepsi balkon: "a balcony railing stays fixed" cümlesi geçerli kalır.
+KASIRGA_TAIL_V3_EYE = KASIRGA["tail"]   # 10 Ara öncesi stil eki (eye level), pasif
+_KASIRGA_TAIL_SLOT = "on a high balcony across the street, eye level, normal lens;"
+KASIRGA_CAMERAS = {
+    "K1": "on a high balcony across the street, high vantage, normal lens;",
+    "K2": "on a high balcony on the opposite corner, same height, looking diagonally, normal lens;",
+    "K3": "on a higher balcony further back over the street and the {landmark}, normal lens;",
+}
+KASIRGA_CAMERA_LABELS = {"K1": "karşıdaki yüksek balkon (hit)", "K2": "karşı köşedeki balkon, aynı yükseklik, çapraz",
+                         "K3": "daha yüksek ve geride balkon, bütün cadde ve simge yapı"}
+KASIRGA_CAMERA_BLOCK = 1
 # 21 Kas: Telegram coğrafya menüsü düğmeleri (okunur ad). Havuz metinleri değişmez; Onay satırı geos[..]["name"].
 KASIRGA_GEO_BUTTONS = {"G1": "🇺🇸 ABD Florida", "G2": "🇵🇭 Filipinler", "G3": "🌴 Meksika Karayipleri",
-                       "G4": "🇮🇳 Hindistan", "G5": "🇨🇺 Küba", "G6": "🇯🇵 Japonya"}
+                       "G4": "🇮🇳 Hindistan", "G5": "🇨🇺 Küba", "G6": "🇯🇵 Japonya",
+                       "G7": "🇺🇸 New Orleans", "G8": "🇺🇸 Honolulu", "G9": "🇵🇷 San Juan", "G10": "🇨🇴 Cartagena"}
 _KS = KASIRGA
 _KASIRGA_GEO_MEMORY: list[str] = []
 _KASIRGA_VEHICLE_MEMORY: list[str] = []
+_KASIRGA_CAMERA_MEMORY: list[str] = []
 
 
 def kasirga_is_active(event: str | None) -> bool:
@@ -3285,8 +3313,30 @@ def kasirga_camera_text() -> str:
     return _KS["camera"]
 
 
-def kasirga_tail() -> str:
-    return _KS["tail"]
+def kasirga_geos() -> list[str]:
+    """Aktif coğrafyalar (10 Ara: simge yapısı olanlar)."""
+    return [g for g in _KS["geos"] if g not in KASIRGA_GEOS_PASIF]
+
+
+def kasirga_camera(camera: str, geo: str) -> str:
+    if camera not in KASIRGA_CAMERAS:
+        raise es.StructureError(f"{KASIRGA_MODE_LABEL}: kamera yok ({camera})")
+    return KASIRGA_CAMERAS[camera].format(landmark=_KS["geos"][geo].get("landmark") or "")
+
+
+def kasirga_tail(camera: str | None = None, geo: str | None = None) -> str:
+    """Stil eki: hit stil eki, kamera konumu yuvası K1-K3 + simge yapı satırı (10 Ara). camera None = v3 stil eki
+    (10 Ara öncesi, pasif; testlerin v3 kilidi). Üretim her zaman kamera + coğrafya ile kurar."""
+    if camera is None:
+        return _KS["tail"]
+    if geo is None:
+        raise es.StructureError(f"{KASIRGA_MODE_LABEL}: kamera için coğrafya gerekir")
+    import core.kamera_simge as ks
+    base = _KS["tail"]
+    assert base.count(_KASIRGA_TAIL_SLOT) == 1
+    t = base.replace(_KASIRGA_TAIL_SLOT, kasirga_camera(camera, geo))
+    lm = ks.landmark_line(_KS["geos"][geo].get("landmark"), short=True)   # sınır için kısa hal
+    return f"{t} {lm}" if lm else t
 
 
 def kasirga_opening(geo: str) -> str:
@@ -3322,10 +3372,63 @@ def kasirga_story(geo: str, people: int, mid: str, vehicle: str | None, final: s
             f"{c}: {kasirga_final(final)}")
 
 
-def kasirga_prompt(geo: str, people: int, mid: str, vehicle: str | None, final: str) -> str:
-    """Prompt = açılış + insan + orta + final + stil eki."""
+def kasirga_prompt(geo: str, people: int, mid: str, vehicle: str | None, final: str, camera: str | None = None) -> str:
+    """Prompt = açılış + insan + orta + final + stil eki (10 Ara: kamera K1-K3 + simge yapı satırı; camera None = v3
+    stil eki, pasif)."""
     from core.creative_engine import join_story_and_style
-    return join_story_and_style(kasirga_story(geo, people, mid, vehicle, final), kasirga_tail())
+    return join_story_and_style(kasirga_story(geo, people, mid, vehicle, final), kasirga_tail(camera, geo))
+
+
+def _kasirga_fits(*key) -> bool:
+    p = kasirga_prompt(*key)
+    return len(p.split()) <= KASIRGA_MAX_WORDS and len(p) <= KASIRGA_MAX_CHARS
+
+
+def kasirga_combos():
+    for g in kasirga_geos():
+        for n in _KS["people"]:
+            for mid in _KS["mids"]:
+                for v in (_KS["vehicles"] if mid in _KS["vehicle_mids"] else (None,)):
+                    for f in _KS["finals"]:
+                        for k in KASIRGA_CAMERAS:
+                            if _kasirga_fits(g, n, mid, v, f, k):   # sığma koruması (10 Ara)
+                                yield (g, n, mid, v, f, k), kasirga_prompt(g, n, mid, v, f, k)
+
+
+def kasirga_ks_view() -> dict:
+    """core/kamera_simge.views() görünümü."""
+    import core.kamera_simge as ks
+
+    def region(g):
+        return "LatAm" if g in ("G9", "G10") else "ABD"
+    return {
+        "key": "kasirga", "region_of": region,
+        "cameras": {k: (lambda g, k=k: kasirga_camera(k, g)) for k in KASIRGA_CAMERAS},
+        "geos": {g: {"landmark": _KS["geos"][g].get("landmark"), "setting": _KS["geos"][g]["place"],
+                     "region": region(g)} for g in kasirga_geos()},
+        "pasif_geos": dict(KASIRGA_GEOS_PASIF),
+        "beats": [_KS["opening"], *_KS["people"].values(), *_KS["mids"].values(), *_KS["finals"].values()],
+        "mod_ek": lambda g: ks.landmark_line(_KS["geos"][g].get("landmark"), short=True),
+        "prompts": lambda: list(kasirga_combos()),
+    }
+
+
+def kasirga_camera_history(records: list | None) -> list[dict] | None:
+    """Notion kayıtlarından (eskiden yeniye) kamera + coğrafya + paylaşım (10 Ara öncesi kayıtlar K1)."""
+    import json
+    if records is None:
+        return None
+    out = []
+    for rec in records:
+        try:
+            data = json.loads((rec or {}).get("eksenler") or "")
+        except (TypeError, ValueError, AttributeError):
+            continue
+        axes = data.get("axes") if isinstance(data, dict) else None
+        if isinstance(axes, dict) and data.get("event") == KASIRGA_EVENT and axes.get("mod") == "kasirga":
+            out.append({"kamera": axes.get("kamera") or "K1", "cografya": axes.get("cografya"),
+                        "shared": bool(rec.get("shared"))})
+    return out
 
 
 def kasirga_tags(history: list[str]) -> list[str]:
@@ -3361,7 +3464,7 @@ def kasirga_axes_history(records: list | None, key: str) -> list[str] | None:
 
 def kasirga_choose_geo(used: list[str] | None = None, rng=None) -> str:
     seen = list(_KASIRGA_GEO_MEMORY if used is None else used)
-    return _block_pick(list(_KS["geos"]), seen, KASIRGA_GEO_BLOCK, rng)
+    return _block_pick(kasirga_geos(), seen, KASIRGA_GEO_BLOCK, rng)
 
 
 def kasirga_choose_vehicle(used: list[str] | None = None, rng=None) -> str:
@@ -3382,7 +3485,10 @@ def kasirga_lines(tb: dict) -> str:
         f"Orta (4-9s): {tb['mid']} «{kasirga_mid(tb['mid'], tb['vehicle'])}»",
         f"Final (9-15s): {tb['final']} «{kasirga_final(tb['final'])}»",
         f"Kişi: {tb['people']}",
-        KASIRGA_CAMERA_LINE,
+        KASIRGA_CAMERA_LINE.replace("hit kamerası (yüksek balkon", f"{tb.get('camera', 'K1')} "
+                                    f"{KASIRGA_CAMERA_LABELS[tb.get('camera', 'K1')]} (yüksek balkon")
+        + " · önceki üretimin kamerası tekrar etmez",
+        f"Simge yapı: {_KS['geos'][tb['geo']].get('landmark')} (arka planda, dokunulmaz)",
         f"Kelime: {len(text.split())} (en fazla {KASIRGA_MAX_WORDS}) · karakter: {len(text)} "
         f"(en fazla {KASIRGA_MAX_CHARS})",
     ]
@@ -3393,10 +3499,11 @@ def kasirga_lines(tb: dict) -> str:
 
 
 def kasirga_axes_json(tag: str, geo: str, vehicle: str, people: int, excluded: dict | None = None,
-                      geo_menu: bool = False) -> str:
+                      geo_menu: bool = False, camera: str = "K1") -> str:
     import core.axes_history as ah
     axes = {"spot": KASIRGA_SPOT, "view": None, "light": None, "vehicle": vehicle, "people": people, "beats": tag,
-            "mod": "kasirga", "kategori": KASIRGA_NOTION_CATEGORY, "cografya": geo, "arac": vehicle}
+            "mod": "kasirga", "kategori": KASIRGA_NOTION_CATEGORY, "cografya": geo, "arac": vehicle,
+            "kamera": camera, "simge": _KS["geos"][geo].get("landmark")}
     if geo_menu:   # 21 Kas: coğrafya Telegram menüsünden (🎲 Rastgele yolunda anahtar yok: kayıt eskisiyle aynı)
         axes["cografya_secim"] = "menu"
     return ah.axes_json(KASIRGA_EVENT, axes, excluded)
@@ -3414,8 +3521,8 @@ def kasirga_build_scene(domain: str | None, event: str | None, history: list[str
     from core.skeleton_pipeline import SKELETON_CAMERA
     if domain not in (None, KASIRGA_DOMAIN) or not kasirga_is_active(event):
         raise es.StructureError(f"{KASIRGA_MODE_LABEL} kurulamadı: {domain} / {event}")
-    if geo is not None and geo not in _KS["geos"]:
-        raise es.StructureError(f"{KASIRGA_MODE_LABEL}: {geo} bu kategoride yok (coğrafya G1-G6)")
+    if geo is not None and geo not in kasirga_geos():
+        raise es.StructureError(f"{KASIRGA_MODE_LABEL}: {geo} bu kategoride yok ya da pasif")
     geo_menu = geo is not None
     r = rng or random
     geo_used = kasirga_axes_history(records, "cografya")
@@ -3427,14 +3534,21 @@ def kasirga_build_scene(domain: str | None, event: str | None, history: list[str
     people = r.choice((4, 5))
     mid = kasirga_choose_mid(tags, r)
     final = kasirga_choose_final(tags, r)
+    # 10 Ara: kamera önceki üretimle aynı olamaz, (kamera, coğrafya) paylaşılmış birleşimi kalıcı elenir
+    import core.kamera_simge as ks
+    cam_hist = kasirga_camera_history(records)
+    if cam_hist is None:
+        cam_hist = [{"kamera": k} for k in _KASIRGA_CAMERA_MEMORY]
+    fit = [k for k in KASIRGA_CAMERAS if _kasirga_fits(geo, people, mid, vehicle, final, k)] or list(KASIRGA_CAMERAS)
+    camera = r.choice(ks.camera_pool(fit, cam_hist, geo, ks.shared_cam_geo(cam_hist)))
     tag = es.beat_tag(mid, final)
     es.remember_beats(KASIRGA_EVENT, tag)   # seçim anı hafızası (TEST/iptal da sayılır)
-    for m, v in ((_KASIRGA_GEO_MEMORY, geo), (_KASIRGA_VEHICLE_MEMORY, vehicle)):
+    for m, v in ((_KASIRGA_GEO_MEMORY, geo), (_KASIRGA_VEHICLE_MEMORY, vehicle), (_KASIRGA_CAMERA_MEMORY, camera)):
         m.append(v)
         del m[:-12]
     story = kasirga_story(geo, people, mid, vehicle, final)
-    tail = kasirga_tail()
-    prompt = kasirga_prompt(geo, people, mid, vehicle, final)
+    tail = kasirga_tail(camera, geo)
+    prompt = kasirga_prompt(geo, people, mid, vehicle, final, camera)
     name = _KS["geos"][geo]["name"]
     mid_text, final_text = kasirga_mid(mid, vehicle), kasirga_final(final)
     opening = kasirga_opening(geo)
@@ -3449,23 +3563,23 @@ def kasirga_build_scene(domain: str | None, event: str | None, history: list[str
                   "outcome": "-", "recent_count": 0}
     trace, axes_line = mode_display(
         {"trace": base_trace}, {}, mode=KASIRGA_MODE_LABEL,
-        camera=f"hit kamerası ({kasirga_camera_text()}); high balcony across the street, eye level, normal lens",
+        camera=f"{camera} {KASIRGA_CAMERA_LABELS[camera]} ({kasirga_camera_text()}); {kasirga_camera(camera, geo)}",
         opening=opening, mid=(mid, mid_text), final=(final, final_text), plain=plain, vehicle=vehicle,
         spot="High balcony across the street (hit kamerası, yüksek balkon, normal lens, sabit, rüzgârla sarsılır)",
         weather=KASIRGA_WEATHER,
         axes={"coğrafya": f"{geo} {name}", "araç": vehicle, "kişi": people, "orta": mid, "final": final,
-              "kamera modu": "elde, sabit, rüzgârla sarsılır"},
+              "kamera": camera, "kamera modu": "elde, sabit, rüzgârla sarsılır"},
         repeat=repeat)
     trace = {**trace, "mode": "kasirga", "cografya": geo, "axes_source": history_source,
              **({"cografya_secim": "menu"} if geo_menu else {})}
     tb = {"event": KASIRGA_EVENT, "geo": geo, "people": people, "vehicle": vehicle, "mid": mid, "final": final,
-          "story": story, "suffix": tail, "prompt": prompt, "axes_line": axes_line,
+          "camera": camera, "story": story, "suffix": tail, "prompt": prompt, "axes_line": axes_line,
           "geo_source": "menu" if geo_menu else "rastgele"}
     tb["lines"] = kasirga_lines(tb)
     excluded = {"cografya": [] if geo_menu else
-                [g for g in _KS["geos"] if g in (geo_used if geo_used is not None
-                                                 else _KASIRGA_GEO_MEMORY[:-1])[-KASIRGA_GEO_BLOCK:]]}
-    axes_json = kasirga_axes_json(tag, geo, vehicle, people, excluded, geo_menu)
+                [g for g in kasirga_geos() if g in (geo_used if geo_used is not None
+                                                    else _KASIRGA_GEO_MEMORY[:-1])[-KASIRGA_GEO_BLOCK:]]}
+    axes_json = kasirga_axes_json(tag, geo, vehicle, people, excluded, geo_menu, camera)
     structure = {"kasirga": tb, "axes_json": axes_json, "axes_line": None, "environment": None,
                  "story_source": f"Hikâye: kod (birebir) · {KASIRGA_MODE_LABEL}", "story_source_kind": "code",
                  "caption_info": {"opening": opening, "people": people, "kadraj": "balkon",
@@ -3495,7 +3609,7 @@ def kasirga_camera_issues(text: str, geo: str | None = None) -> list[str]:
             out.append(f'"{need}" eksik')
     places = [g for g, v in _KS["geos"].items() if v["place"] in text]
     if not places:
-        out.append("G1-G6 yer metni yok")
+        out.append("G1-G6 yer metni yok")   # 10 Ara: aktif G7-G10 dahil (mesaj metni testlerle aynı kaldı)
     elif geo is not None and places != [geo]:
         out.append(f"yer metni seçilen coğrafya değil ({geo}: {places})")
     rest = text.replace(KASIRGA_NEGATION, " ").lower()
@@ -3508,19 +3622,24 @@ def kasirga_camera_issues(text: str, geo: str | None = None) -> list[str]:
 def kasirga_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce: gönderilecek metin bu kalıpla koddan yeniden kurulanla birebir aynı mı. Boş = gönder."""
     tb = structure["kasirga"]
-    if tb.get("geo") not in _KS["geos"]:
-        return [f"coğrafya G1-G6 değil ({tb.get('geo')})"]
+    if tb.get("geo") not in kasirga_geos():
+        return [f"coğrafya aktif değil ({tb.get('geo')})"]
+    if tb.get("camera") not in KASIRGA_CAMERAS:   # 10 Ara: üretim her zaman kamera ekseniyle
+        return [f"kamera K1-K3 değil ({tb.get('camera')})"]
     if tb.get("mid") not in _KS["mids"]:
         return [f"orta O2-O3 değil ({tb.get('mid')})"]
     if tb.get("final") not in _KS["finals"]:
         return [f"final F1, F2, F3 değil ({tb.get('final')})"]
     try:
         story = kasirga_story(tb["geo"], tb["people"], tb["mid"], tb["vehicle"], tb["final"])
-        prompt = kasirga_prompt(tb["geo"], tb["people"], tb["mid"], tb["vehicle"], tb["final"])
+        prompt = kasirga_prompt(tb["geo"], tb["people"], tb["mid"], tb["vehicle"], tb["final"], tb["camera"])
     except es.StructureError as e:
         return [str(e)]
-    out = []
-    if info.get("style_suffix") != kasirga_tail():
+    import core.kamera_simge as ks
+    out = ks.camera_issues(kasirga_camera(tb["camera"], tb["geo"]))
+    if not _KS["geos"][tb["geo"]].get("landmark"):
+        out.append(f"simge yapı yok ({tb['geo']})")
+    if info.get("style_suffix") != kasirga_tail(tb["camera"], tb["geo"]):
         out.append("stil eki Kasırga kalıbı değil")
     if info.get("story") != story:
         out.append("hikâye kalıpla yeniden kurulanla birebir aynı değil")
@@ -6884,18 +7003,39 @@ DALGA24_V2 = {
         "D6": {"name": "ABD Körfez",
                "place": "a US Gulf Coast town of raised wooden houses on stilts, power lines and pickup trucks, wide "
                         "seafront road"},
+        # 10 Ara 2026 (Bahadır): simge yapı zorunlu; D1-D6 pasif (DALGA24_V2_GEOS_PASIF)
+        "D7": {"name": "Lizbon", "landmark": "25 de Abril Bridge", "region": "Avrupa",
+               "place": "the Lisbon riverfront of tiled houses and trams, the 25 de Abril Bridge behind, wide seafront "
+                        "road"},
+        "D8": {"name": "San Juan", "landmark": "El Morro fortress", "region": "LatAm",
+               "place": "Old San Juan of colorful colonial houses, El Morro fortress behind, wide seafront road"},
+        "D9": {"name": "Honolulu", "landmark": "Diamond Head crater", "region": "ABD",
+               "place": "Waikiki in Honolulu of hotels and palm trees, Diamond Head crater behind, wide seafront road"},
+        "D10": {"name": "New York", "landmark": "Statue of Liberty", "region": "ABD",
+                "place": "the Lower Manhattan waterfront of brick buildings, the Statue of Liberty behind, wide "
+                         "seafront road"},
+        "D11": {"name": "San Francisco", "landmark": "Golden Gate Bridge", "region": "ABD",
+                "place": "the San Francisco bayfront of painted houses, the Golden Gate Bridge behind, wide seafront "
+                         "road"},
+        "D12": {"name": "Rio de Janeiro", "landmark": "Christ the Redeemer statue", "region": "LatAm",
+                "place": "Copacabana in Rio of white high-rises, the Christ the Redeemer statue behind, wide seafront "
+                         "road"},
     },
     # Kamera noktası: stil ekindeki "filmed from {spot}, the {noun} railing visible in the foreground" yuvası
     "cameras": {
         "K1": {"desc": "hit noktası (sahil binasının yüksek balkonu)", "noun": "balcony",
                "spot": "a high balcony of a seafront building looking along the street, the balcony railing visible in "
                        "the foreground"},
-        "K2": {"desc": "köşe çatı terası, sahil yoluna çapraz", "noun": "terrace",
-               "spot": "a corner rooftop terrace looking diagonally along the seafront road, the terrace railing "
-                       "visible in the foreground"},
+        "K2": {"desc": "karşı köşedeki çatı terası, aynı yükseklik, sahil yoluna çapraz", "noun": "terrace",
+               "spot": "a rooftop terrace on the opposite corner, same height, looking diagonally along the seafront "
+                       "road, the terrace railing visible in the foreground"},
         "K3": {"desc": "denize inen caddede yüksek çatı, dümdüz suya", "noun": "rooftop",
                "spot": "a high rooftop on a street running down to the sea, looking straight down the street toward "
                        "the water, the rooftop railing visible in the foreground"},
+        # 10 Ara: daha yüksek ve geride, bütün sahil ve simge yapı kadrajda
+        "K4": {"desc": "daha yüksek ve geride çatı, bütün sahil ve simge yapı", "noun": "rooftop",
+               "spot": "a higher rooftop further back over the whole seafront and the {landmark}, the rooftop railing "
+                       "visible in the foreground"},
     },
     # Düzen: hit'in iki açılışı (A1 binaların arkasından, A2 caddenin başından); {shops} yuvası düzene göre
     "layouts": {
@@ -6904,7 +7044,7 @@ DALGA24_V2 = {
         "S3": {"desc": "liman meydanı", "opening": "A1", "shops": "the harbor-front buildings lining the harbor square"},
     },
     # Kamera × düzen uyumu: K2 sahil yoluna/meydana çapraz bakar, K3 yalnız denize inen caddede
-    "camera_layouts": {"K1": ("S1", "S2", "S3"), "K2": ("S1", "S3"), "K3": ("S2",)},
+    "camera_layouts": {"K1": ("S1", "S2", "S3"), "K2": ("S1", "S3"), "K3": ("S2",), "K4": ("S1", "S3")},
     "lights": {
         "L1": {"text": "Overcast light.", "tail": "overcast light under a grey sky"},   # hit'in ışığı
         "L2": {"text": "Midday sun.", "tail": "midday sun"},
@@ -6920,6 +7060,10 @@ DALGA24_V2 = {
 # v1'in finalleri (F1-F4, araç/dükkân/kafe terası/ikinci dalga) ve coğrafyası (Japonya, Endonezya dahil) bu sürümde
 # pasif: DALGA_24EYLUL'da aynen duruyor, v2 hiçbirini kullanmaz.
 DALGA24_V2_PASIF = {"FINALS_V1": dict(DALGA_24EYLUL["finals"]), "GEOS_V1": dict(DALGA_24EYLUL["geos"])}
+DALGA24_V2_GEOS_PASIF = {"D1": "aday listesinde Portekiz sahil kasabası simgesi yok (Lizbon D7 eklendi)",
+                         "D2": "simge yapı yok (genel Karayip kasabası; San Juan D8 eklendi)",
+                         "D3": "aday listesinde Avustralya yok", "D4": "simge yapı yok (Meksika Pasifik kasabası)",
+                         "D5": "simge yapı yok (Yunan adası)", "D6": "simge yapı yok (Körfez kasabası)"}
 _DZ2 = DALGA24_V2
 _DZ2_MEMORY: list = []
 _DZ2_HIT_TAIL_SPOT = ("a high balcony of a seafront building looking along the street, the balcony railing visible in "
@@ -6935,12 +7079,25 @@ def dalga24_v2_skeletons() -> list[str]:
     return [div_skeleton_key(k, s, f) for k, ss in _DZ2["camera_layouts"].items() for s in ss for f in _DZ2["finals"]]
 
 
-def dalga24_v2_tail(camera: str, light: str) -> str:
-    """Hit stil eki (v1, sabit kamera) birebir; yalnız kamera noktası ve ışık yuvası değişir."""
+def dalga24_v2_geos() -> list[str]:
+    """Aktif coğrafyalar (10 Ara: simge yapısı olanlar)."""
+    return [g for g in _DZ2["geos"] if g not in DALGA24_V2_GEOS_PASIF]
+
+
+def dalga24_v2_camera(camera: str, geo: str | None = None) -> str:
+    return _DZ2["cameras"][camera]["spot"].format(landmark=(_DZ2["geos"][geo].get("landmark") if geo else "") or "")
+
+
+def dalga24_v2_tail(camera: str, light: str, geo: str | None = None) -> str:
+    """Hit stil eki (v1, sabit kamera) birebir; yalnız kamera noktası ve ışık yuvası değişir. 10 Ara: geo verilirse
+    sona simge yapı satırı (kısa hal)."""
+    import core.kamera_simge as ks
     base = dalga24_tail(False)
     assert base.count(_DZ2_HIT_TAIL_SPOT) == 1 and base.count(_DZ2_HIT_TAIL_LIGHT) == 1
-    return (base.replace(_DZ2_HIT_TAIL_SPOT, _DZ2["cameras"][camera]["spot"])
-                .replace(_DZ2_HIT_TAIL_LIGHT, _DZ2["lights"][light]["tail"]))
+    t = (base.replace(_DZ2_HIT_TAIL_SPOT, dalga24_v2_camera(camera, geo))
+             .replace(_DZ2_HIT_TAIL_LIGHT, _DZ2["lights"][light]["tail"]))
+    lm = _DZ2["geos"][geo].get("landmark") if geo else None
+    return f"{t} {ks.landmark_line(lm, short=True)}" if lm else t
 
 
 def dalga24_v2_opening(geo: str, layout: str) -> str:
@@ -6958,15 +7115,37 @@ def dalga24_v2_story(geo: str, camera: str, layout: str, final: str) -> str:
 
 def dalga24_v2_prompt(geo: str, camera: str, layout: str, final: str, light: str) -> str:
     from core.creative_engine import join_story_and_style
-    return join_story_and_style(dalga24_v2_story(geo, camera, layout, final), dalga24_v2_tail(camera, light))
+    return join_story_and_style(dalga24_v2_story(geo, camera, layout, final), dalga24_v2_tail(camera, light, geo))
 
 
-def dalga24_v2_combos():
+def dalga24_v2_fits(geo: str, camera: str, layout: str, final: str, light: str) -> bool:
+    p = dalga24_v2_prompt(geo, camera, layout, final, light)
+    return len(p.split()) <= DALGA24_MAX_WORDS and len(p) <= DALGA24_MAX_CHARS
+
+
+def dalga24_v2_combos(fit_only: bool = True):
     for sk in dalga24_v2_skeletons():
         k, s, f = sk.split("|")
-        for g in _DZ2["geos"]:
+        for g in dalga24_v2_geos():
             for li in _DZ2["lights"]:
+                if fit_only and not dalga24_v2_fits(g, k, s, f, li):
+                    continue
                 yield (g, k, s, f, li), dalga24_v2_prompt(g, k, s, f, li)
+
+
+def dalga24_v2_ks_view() -> dict:
+    """core/kamera_simge.views() görünümü."""
+    import core.kamera_simge as ks
+    return {
+        "key": "dalga24", "region_of": lambda g: _DZ2["geos"][g]["region"],
+        "cameras": {k: (lambda g, k=k: dalga24_v2_camera(k, g)) for k in _DZ2["cameras"]},
+        "geos": {g: {"landmark": _DZ2["geos"][g]["landmark"], "setting": _DZ2["geos"][g]["place"],
+                     "region": _DZ2["geos"][g]["region"]} for g in dalga24_v2_geos()},
+        "pasif_geos": dict(DALGA24_V2_GEOS_PASIF),
+        "beats": [_DZ["people"], _DZ["core"], *_DZ2["finals"].values()],
+        "mod_ek": lambda g: ks.landmark_line(_DZ2["geos"][g]["landmark"], short=True),
+        "prompts": lambda: list(dalga24_v2_combos()),
+    }
 
 
 def dalga24_v2_lines(dz: dict) -> str:
@@ -6974,8 +7153,10 @@ def dalga24_v2_lines(dz: dict) -> str:
     cam, lay = _DZ2["cameras"][dz["camera"]], _DZ2["layouts"][dz["layout"]]
     return "\n".join([
         f"Mod: {DALGA24_MODE_LABEL} (v2, çeşitlilik)",
-        f"Coğrafya: {dz['geo']} {_DZ2['geos'][dz['geo']]['name']}",
-        f"Kamera noktası: {dz['camera']} ({cam['desc']}), sabit",
+        f"Coğrafya: {dz['geo']} {_DZ2['geos'][dz['geo']]['name']} · simge yapı: "
+        f"{_DZ2['geos'][dz['geo']].get('landmark')} (arka planda, dokunulmaz)",
+        f"Kamera noktası: {dz['camera']} ({cam['desc']}), sabit «{dalga24_v2_camera(dz['camera'], dz['geo'])}» · önceki "
+        "üretimin kamerası tekrar etmez",
         f"Düzen: {dz['layout']} ({lay['desc']}, hit açılışı {lay['opening']})",
         f"Işık: {dz['light']} ({_DZ2['lights'][dz['light']]['text']})",
         f"Final: {dz['final']} «{dalga24_v2_final(dz['camera'], dz['final'])}»",
@@ -6997,7 +7178,21 @@ def dalga24_v2_apply(scene: dict, history: list[str] | None = None, rng=None, re
     source = "notion" if hist is not None else "bellek"
     if hist is None:
         hist = list(_DZ2_MEMORY)
-    sk, geo, light = div_choose(dalga24_v2_skeletons(), list(_DZ2["geos"]), list(_DZ2["lights"]), hist, rng)
+    # 10 Ara: kamera önceki üretimle aynı olamaz; (kamera, coğrafya) paylaşılmışı kalıcı elenir; sığmayan seçilmez
+    import core.kamera_simge as ks
+    cam_hist = [{"kamera": h["iskelet"].split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
+                for h in hist if h.get("iskelet")]
+    live_cams = [{"kamera": h["iskelet"].split("|")[0]} for h in div_live(hist) if h.get("iskelet")]
+    cam_banned = ks.shared_cam_geo(cam_hist)
+    sks = ks.skeleton_camera_filter(dalga24_v2_skeletons(), live_cams, None, set())
+    sk, geo, light = div_choose(sks, dalga24_v2_geos(), list(_DZ2["lights"]), hist, rng)
+    if (sk.split("|")[0], geo) in cam_banned or not dalga24_v2_fits(geo, *sk.split("|"), light):
+        ok = [(x, g) for x in sks for g in dalga24_v2_geos()
+              if (x.split("|")[0], g) not in cam_banned and dalga24_v2_fits(g, *x.split("|"), light)]
+        if ok:
+            import random as _rnd
+            r = rng or _rnd
+            sk, geo = r.choice(sorted(ok))
     camera, layout, final = sk.split("|")
     old_tag, new_tag = es.beat_tag(spec["beat_2"], spec["beat_3"]), es.beat_tag(layout, final)
     with es._BEAT_LOCK:
@@ -7006,7 +7201,7 @@ def dalga24_v2_apply(scene: dict, history: list[str] | None = None, rng=None, re
             mem[-1] = new_tag
     div_remember(_DZ2_MEMORY, {"iskelet": sk, "cografya": geo, "isik": light})
     story = dalga24_v2_story(geo, camera, layout, final)
-    tail = dalga24_v2_tail(camera, light)
+    tail = dalga24_v2_tail(camera, light, geo)
     prompt = dalga24_v2_prompt(geo, camera, layout, final, light)
     dz = {"event": event, "surum": "v2", "geo": geo, "camera": camera, "layout": layout, "final": final,
           "light": light, "iskelet": sk, "follow": False, "story": story, "suffix": tail, "prompt": prompt,
@@ -7025,7 +7220,7 @@ def dalga24_v2_apply(scene: dict, history: list[str] | None = None, rng=None, re
     cap_info = {**(st.get("caption_info") or {}), "opening": opening, "beat_2": _DZ["core"][:-1],
                 "beat_3": final_text[:-1]}
     fields = {"mod": "dalga24", "surum": "v2", "cografya": geo, "kamera": camera, "duzen": layout, "final": final,
-              "isik": light, "iskelet": sk}
+              "isik": light, "iskelet": sk, "simge": _DZ2["geos"][geo].get("landmark")}
     structure = {**st, "dalga24": dz, "caption_info": cap_info,
                  "environment": f"Coğrafya: {geo} {name} · kamera = {camera} {_DZ2['cameras'][camera]['desc']} (sabit)",
                  "story_source": f"Hikâye: kod (birebir) · {DALGA24_MODE_LABEL} v2"}
@@ -7035,7 +7230,7 @@ def dalga24_v2_apply(scene: dict, history: list[str] | None = None, rng=None, re
         scene, structure, mode=DALGA24_MODE_LABEL + " (v2)",
         camera=f"sabit (the camera stays fixed); {_DZ2['cameras'][camera]['desc']}",
         opening=opening, mid=("çekirdek", _DZ["core"]), final=(final, final_text), plain=story,
-        labels=("Açılış", "Çekirdek aksiyon", "Final"), spot=_DZ2["cameras"][camera]["spot"],
+        labels=("Açılış", "Çekirdek aksiyon", "Final"), spot=dalga24_v2_camera(camera, geo),
         weather=_DZ2["lights"][light]["text"],
         axes={"coğrafya": f"{geo} {name}", "kamera noktası": camera, "düzen": layout, "ışık": light, "final": final,
               "kamera modu": "sabit"},
@@ -7058,9 +7253,12 @@ def dalga24_v2_issues(dz: dict, info: dict) -> list[str]:
             return [f"{key} geçersiz ({dz.get(key)})"]
     if dz["layout"] not in _DZ2["camera_layouts"][dz["camera"]]:
         return [f"kamera {dz['camera']} düzen {dz['layout']} ile uyumsuz"]
+    if dz["geo"] not in dalga24_v2_geos():
+        return [f"coğrafya pasif ({dz['geo']})"]
     key = (dz["geo"], dz["camera"], dz["layout"], dz["final"])
-    out = []
-    if info.get("style_suffix") != dalga24_v2_tail(dz["camera"], dz["light"]):
+    import core.kamera_simge as ks
+    out = ks.camera_issues(dalga24_v2_camera(dz["camera"], dz["geo"]))
+    if info.get("style_suffix") != dalga24_v2_tail(dz["camera"], dz["light"], dz["geo"]):
         out.append("stil eki v2 kalıbı değil")
     if info.get("story") != dalga24_v2_story(*key):
         out.append("hikâye v2 kalıbıyla yeniden kurulanla birebir aynı değil")
@@ -7647,11 +7845,17 @@ def yer_yarilmasi_v7_issues(structure: dict, info: dict) -> list[str]:
 
 # Telegram menüsü: aktif sürüme göre (v7 ve v8: C1-C6, v6: Y1-Y6)
 def yer_yarilmasi_menu_geos() -> list[str]:
-    return list(_YY7["cities"]) if yer_yarilmasi_surum() in ("v7", "v8", "v9") else list(YER_YARILMASI_V6_GEOS)
+    if yer_yarilmasi_surum() == "v9":   # 10 Ara: v9'un simgeli şehirleri
+        import core.yy_v9 as y9
+        return y9.menu_geos()
+    return list(_YY7["cities"]) if yer_yarilmasi_surum() in ("v7", "v8") else list(YER_YARILMASI_V6_GEOS)
 
 
 def yer_yarilmasi_menu_buttons() -> dict:
-    return (YER_YARILMASI_V7_GEO_BUTTONS if yer_yarilmasi_surum() in ("v7", "v8", "v9")
+    if yer_yarilmasi_surum() == "v9":
+        import core.yy_v9 as y9
+        return y9.GEO_BUTTONS
+    return (YER_YARILMASI_V7_GEO_BUTTONS if yer_yarilmasi_surum() in ("v7", "v8")
             else YER_YARILMASI_V6_GEO_BUTTONS)
 
 
@@ -8537,6 +8741,14 @@ _BARAJ_V3_MEMORY: list = []
 
 def baraj_surum(value: str | None = None) -> str:
     return value if value in ("v2", "v3", "v4", "v5") else BARAJ_AKTIF_SURUM
+
+
+def baraj_geo_buttons() -> dict:
+    """Menü düğme adları: aktif sürümün (10 Ara: v5'in simgeli coğrafyaları core/baraj_v5.py GEO_BUTTONS)."""
+    if BARAJ_AKTIF_SURUM == "v5":
+        import core.baraj_v5 as b5
+        return b5.GEO_BUTTONS
+    return BARAJ_GEO_BUTTONS
 
 
 def baraj_active_geos() -> list[str]:

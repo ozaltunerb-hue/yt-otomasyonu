@@ -77,7 +77,7 @@ class TestHat1(unittest.TestCase):
         hist = h1.history(self._hist(shared=False), "ates")
         for s in range(20):
             a = h1.pick("ates", hist, random.Random(s))
-            b = h1.pick("ates", [{"cografya": "A1", "beat": "M_AGAC", "arac": None}], random.Random(s))
+            b = h1.pick("ates", [{"cografya": "A1", "beat": "M_AGAC", "arac": None, "kamera": "K1"}], random.Random(s))
             self.assertEqual(a, b)
 
     def test_heyelan_vehicle_axis(self):
@@ -95,17 +95,17 @@ class TestYeni(unittest.TestCase):
         mod = "dolu"
         m = yk.MODES[mod]
         sks = yk.skeletons(mod)
-        recs = [_rec(m["event"], {"mod": mod, "surum": yk.SURUM, "iskelet": sk, "cografya": "G1", "isik": "L1"},
+        recs = [_rec(m["event"], {"mod": mod, "surum": yk.SURUM, "iskelet": sk, "cografya": "G5", "isik": "L1"},
                      shared=True, kalici=True) for sk in sks[:-1]]
         hist = yk.history(recs, mod)
         for s in range(30):
-            ax = yk.pick(mod, hist, random.Random(s), geo="G1")
+            ax = yk.pick(mod, hist, random.Random(s), geo="G5")
             self.assertEqual(ax["iskelet"], sks[-1])
-        recs = [_rec(m["event"], {"mod": mod, "surum": yk.SURUM, "iskelet": sk, "cografya": "G1", "isik": "L1"},
+        recs = [_rec(m["event"], {"mod": mod, "surum": yk.SURUM, "iskelet": sk, "cografya": "G5", "isik": "L1"},
                      shared=True, kalici=True) for sk in sks]
         hist = yk.history(recs, mod)
-        for s in range(30):   # rastgele: G1'in tüm iskeletleri paylaşılmış -> başka coğrafya
-            self.assertNotEqual(yk.pick(mod, hist, random.Random(s))["geo"], "G1")
+        for s in range(30):   # rastgele: G5 in tüm iskeletleri paylaşılmış -> başka coğrafya
+            self.assertNotEqual(yk.pick(mod, hist, random.Random(s))["geo"], "G5")
 
 
 class TestDivChoose(unittest.TestCase):

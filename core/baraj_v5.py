@@ -7,6 +7,12 @@ v4 iskeleti (kamera noktası K1-K3, iskelet K|M|F son 5, coğrafya son 2, ışı
 - Açılışta park etmiş araçlar (v3'ten beri) + insanlar rakamla ("six people").
 - Coğrafya: Asya pasif (B3 Japonya seçilmez, kayıt için durur).
 - Aşama 4: paylaşılmış iskelet + coğrafya bir daha seçilmez.
+
+10 Ara 2026 (Bahadır), iki kalıcı kural (core/kamera_simge.py): v5'in kendi coğrafya tablosu (GEOS; hp.BARAJ_GEOS v3/v4
+için kilitli) her yerde simge yapı (place metninde + MOD_EK kısa satırı), simgesizler pasif. Kamera: v4'ün üç noktası
+(K1 çatı terası, K2 yamaç yolu = daha yüksek/geride, simge yapı kadrajda, K3 nehir kenarı binanın en üst katı) + K4 karşı
+köşedeki evin üst katı (aynı yükseklik, çapraz). Kamera önceki üretimle aynı olamaz; (kamera, coğrafya) paylaşılmış
+birleşimi kalıcı elenir; 230 kelimeyi aşan birleşim seçilmez.
 """
 from __future__ import annotations
 
@@ -19,6 +25,39 @@ SURUM = "v5"
 MODE_LABEL = "Baraj · kod hikâye (v5)"
 VERSION_LINE = "Sürüm: baraj v5 (v4 + çamurlu kahverengi taşkın suyu, otobüs akıntıyla yan yatmış gider, Asya yok)"
 GEOS_PASIF = ("B3",)   # Asya pasif (Japonya)
+# 10 Ara: simge yapı zorunlu. Eski B1-B6 metinleri hp.BARAJ_GEOS'ta aynen (v3/v4); v5 yalnız bu tabloyu kullanır.
+GEOS = {
+    "B1": {"name": "İsviçre", "place": "a small mountain town in the Swiss Alps below the Matterhorn",
+           "landmark": "Matterhorn", "region": "Avrupa"},
+    "B7": {"name": "Bavyera", "place": "a small Bavarian town below Neuschwanstein Castle",
+           "landmark": "Neuschwanstein Castle", "region": "Avrupa"},
+    "B8": {"name": "Los Angeles", "place": "a Los Angeles hillside neighborhood below the Hollywood Sign",
+           "landmark": "Hollywood Sign", "region": "ABD"},
+    "B9": {"name": "Colorado Springs", "place": "a Colorado Springs neighborhood below snowy Pikes Peak",
+           "landmark": "summit of Pikes Peak", "region": "ABD"},
+    "B10": {"name": "Washington", "place": "a small Washington town below snowy Mount Rainier",
+            "landmark": "peak of Mount Rainier", "region": "ABD"},
+}
+GEOS_PASIF_10ARA = {"B2": "aday listesinde Norveç simge yapısı yok", "B3": "Asya (Japonya)",
+                    "B4": "aday listesinde Kolombiya And simge yapısı yok", "B5": "aday listesinde Avusturya simge "
+                    "yapısı yok (Bavyera B7 eklendi)", "B6": "aday listesinde Şili simge yapısı yok"}
+GEO_BUTTONS = {"B1": "🇨🇭 İsviçre", "B7": "🇩🇪 Bavyera", "B8": "🇺🇸 Los Angeles", "B9": "🇺🇸 Colorado Springs",
+               "B10": "🇺🇸 Washington"}
+# 10 Ara: v4 kamera noktaları + K4; K2 (yamaç yolu, en yüksek ve geride) simge yapıyı kadrajda tutar
+CAMERAS = {
+    **{k: dict(v) for k, v in hp.BARAJ_V4_CAMERAS.items()},
+    "K4": {"desc": "karşı köşedeki evin üst katı, aynı yükseklik, baraja çapraz", "kadraj": "pencere",
+           "axes_spot": "top floor of a house on the opposite corner",
+           "spot": "the top floor of a house on the opposite corner of the street, at the same height, looking "
+                   "diagonally toward the dam",
+           "fixed": "at the window frame", "frame": "window frame",
+           "line": ("Kamera: karşı köşedeki evin üst katı, aynı yükseklikte, baraja çapraz bakar, sabit, hiç inmez, "
+                    "baraj hep kadrajın üst yarısında, pencere çerçevesinin köşesi ön planda")},
+}
+CAMERAS["K2"]["spot"] = ("a hillside road above the town, looking across the rooftops toward the dam and the "
+                         "{landmark}")
+_SLOTS = ("the rooftop terrace of a house in the town, high vantage looking toward the dam",
+          "the camera stays fixed on the terrace", "a corner of the terrace railing")
 OPENING = ("0-4s: Behind {place}, a towering concrete dam fills the upper half of the frame; from the very first frame "
            "a section of its wall bursts open and a wall of muddy brown floodwater pours out, while six people run "
            "down the street below past cars parked along the roadside. ")
@@ -55,11 +94,23 @@ _MEMORY: list = []
 
 
 def geos() -> list[str]:
-    return [g for g in hp.BARAJ_GEOS if g not in GEOS_PASIF]
+    return list(GEOS)
 
 
-def style(camera: str) -> str:
-    s = hp.baraj_v4_style(camera)
+def camera_spot(camera: str, geo: str) -> str:
+    return CAMERAS[camera]["spot"].format(landmark=GEOS[geo]["landmark"])
+
+
+def style(camera: str, geo: str | None = None) -> str:
+    """v3 stil eki, üç konum yuvası (v4 mantığı) + çamurlu su; geo verilirse kamera {landmark} dolar."""
+    if camera not in CAMERAS:
+        raise es.StructureError(f"{MODE_LABEL}: {camera} bu kategoride yok (kamera K1-K4)")
+    c = CAMERAS[camera]
+    spot = camera_spot(camera, geo) if geo else c["spot"]
+    s = hp.BARAJ_STYLE
+    for old, new in zip(_SLOTS, (spot, "the camera stays fixed " + c["fixed"], "a corner of the " + c["frame"])):
+        assert s.count(old) == 1, old
+        s = s.replace(old, new)
     assert s.count(_STYLE_OLD) == 1
     return s.replace(_STYLE_OLD, _STYLE_NEW)
 
@@ -69,31 +120,58 @@ def story(geo: str, mid: str, final: str) -> str:
         raise es.StructureError(f"{MODE_LABEL}: {geo} bu kategoride yok (coğrafya {'/'.join(geos())})")
     if mid not in MIDS or final not in FINALS:
         raise es.StructureError(f"{MODE_LABEL}: orta/final yok ({mid}, {final})")
-    return OPENING.format(place=hp.BARAJ_GEOS[geo]["place"]) + MIDS[mid] + FINALS[final]
+    return OPENING.format(place=GEOS[geo]["place"]) + MIDS[mid] + FINALS[final]
 
 
-def tail(camera: str, light: str) -> str:
-    return hp.BARAJ_V3_LIGHTS[light] + style(camera)
+def tail(camera: str, light: str, geo: str) -> str:
+    import core.kamera_simge as ks
+    return (hp.BARAJ_V3_LIGHTS[light] + style(camera, geo) + " "
+            + ks.landmark_line(GEOS[geo]["landmark"], short=True))
 
 
 def prompt(geo: str, camera: str, mid: str, final: str, light: str) -> str:
-    return story(geo, mid, final) + " " + tail(camera, light)
+    return story(geo, mid, final) + " " + tail(camera, light, geo)
+
+
+def fits(geo: str, camera: str, mid: str, final: str, light: str) -> bool:
+    p = prompt(geo, camera, mid, final, light)
+    return len(p.split()) <= hp.BARAJ_MAX_WORDS and len(p) <= hp.BARAJ_MAX_CHARS
 
 
 def skeletons() -> list[str]:
-    return hp.baraj_v4_skeletons()
+    return [hp.div_skeleton_key(k, m, f) for k in CAMERAS for m in hp.BARAJ_MIDS for f in hp.BARAJ_FINALS]
 
 
-def combos():
+def combos(fit_only: bool = True):
     for g in geos():
         for sk in skeletons():
             k, m, f = sk.split("|")
             for li in hp.BARAJ_V3_LIGHTS:
+                if fit_only and not fits(g, k, m, f, li):
+                    continue
                 yield (g, k, m, f, li), prompt(g, k, m, f, li)
 
 
-def required(camera: str) -> tuple:
-    base = tuple(x for x in hp.baraj_v4_required(camera) if x != "churning dark floodwater with white foam and spray")
+def ks_view() -> dict:
+    """core/kamera_simge.views() görünümü."""
+    import core.kamera_simge as ks
+    return {
+        "key": "baraj", "region_of": lambda g: GEOS[g]["region"],
+        "cameras": {k: (lambda g, k=k: camera_spot(k, g)) for k in CAMERAS},
+        "geos": {g: {"landmark": v["landmark"], "setting": v["place"], "region": v["region"]} for g, v in GEOS.items()},
+        "pasif_geos": dict(GEOS_PASIF_10ARA),
+        "beats": [OPENING, *MIDS.values(), *FINALS.values()],
+        "mod_ek": lambda g: ks.landmark_line(GEOS[g]["landmark"], short=True),
+        "prompts": lambda: list(combos()),
+    }
+
+
+def required(camera: str, geo: str | None = None) -> tuple:
+    c = CAMERAS[camera]
+    spot = camera_spot(camera, geo) if geo else c["spot"]
+    base = (tuple(x for x in hp.BARAJ_V3_REQUIRED if x not in hp._BARAJ_V4_CAMERA_REQUIRED)
+            + (spot, "the camera stays fixed " + c["fixed"], "corner of the " + c["frame"]))
+    base = tuple(x for x in base if x != "churning dark floodwater with white foam and spray")
     return base + REQUIRED_EXTRA
 
 
@@ -119,13 +197,15 @@ def history(records: list | None) -> list[dict] | None:
 
 def lines(tb: dict) -> str:
     text = tb["prompt"]
-    g = hp.BARAJ_GEOS[tb["geo"]]
-    c = hp.BARAJ_V4_CAMERAS[tb["camera"]]
+    g = GEOS[tb["geo"]]
+    c = CAMERAS[tb["camera"]]
     out = [
         f"Mod: {MODE_LABEL}",
-        VERSION_LINE,
-        f"Coğrafya: {tb['geo']} {g['name']} «{g['place']}» ({tb['geo_source']})",
-        f"Kamera noktası: {tb['camera']} ({c['desc']}), sabit",
+        VERSION_LINE + " · 10 Ara: kamera K1-K4 + simge yapı",
+        f"Coğrafya: {tb['geo']} {g['name']} «{g['place']}» ({tb['geo_source']}) · simge yapı: {g['landmark']} (arka "
+        "planda, dokunulmaz)",
+        f"Kamera noktası: {tb['camera']} ({c['desc']}), sabit «{camera_spot(tb['camera'], tb['geo'])}» · önceki "
+        "üretimin kamerası tekrar etmez",
         f"Işık: {tb['light']} ({hp.BARAJ_V3_LIGHTS[tb['light']]})",
         f"Orta (4-9s): {tb['mid']} «{hp._baraj_sentence(MIDS[tb['mid']])}»",
         f"Final (9-15s): {tb['final']} «{hp._baraj_sentence(FINALS[tb['final']])}»",
@@ -158,23 +238,30 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
     hist = hp.div_live(full)
     seen = {k: [s[k] for s in hp.BARAJ_V4_SEED if s.get(k)] + [h.get(k) for h in hist if h.get(k)]
             for k in ("iskelet", "cografya", "isik")}
-    sk = hp._div_pick(skeletons(), seen["iskelet"], hp.DIV_SKELETON_BLOCK, r)
+    import core.kamera_simge as ks
     geo_source = "menü" if geo is not None else "rastgele"
     g_id = geo if geo is not None else hp._div_pick(geos(), seen["cografya"], hp.DIV_GEO_BLOCK, r)
     light = hp._div_pick(list(hp.BARAJ_V3_LIGHTS), seen["isik"], hp.DIV_LIGHT_BLOCK, r)
+    # 10 Ara: sığan iskeletler; kamera önceki üretimle aynı olamaz; (kamera, coğrafya) paylaşılmışı kalıcı elenir
+    sks = [x for x in skeletons() if fits(g_id, *x.split("|"), light)] or skeletons()
+    cam_hist = [{"kamera": h["iskelet"].split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
+                for h in full if h.get("iskelet")]
+    live_cams = [{"kamera": x.split("|")[0]} for x in seen["iskelet"]]
+    sks = ks.skeleton_camera_filter(sks, live_cams, g_id, ks.shared_cam_geo(cam_hist))
+    sk = hp._div_pick(sks, seen["iskelet"], hp.DIV_SKELETON_BLOCK, r)
     banned = hp.shared_pairs(full)
     if (sk, g_id) in banned:   # Aşama 4
-        sk, g_id = hp.avoid_shared(sk, g_id, skeletons(), geos(), banned, seen["iskelet"], seen["cografya"],
+        sk, g_id = hp.avoid_shared(sk, g_id, sks, geos(), banned, seen["iskelet"], seen["cografya"],
                                    hp.DIV_SKELETON_BLOCK, hp.DIV_GEO_BLOCK, r, geo_fixed=geo is not None)
     camera, mid, final = sk.split("|")
     tag = es.beat_tag(mid, final)
     es.remember_beats(hp.BARAJ_EVENT, tag)
     hp.div_remember(_MEMORY, {"iskelet": sk, "cografya": g_id, "isik": light})
-    c = hp.BARAJ_V4_CAMERAS[camera]
+    c = CAMERAS[camera]
     st = story(g_id, mid, final)
-    tl = tail(camera, light)
+    tl = tail(camera, light, g_id)
     text = prompt(g_id, camera, mid, final, light)
-    g = hp.BARAJ_GEOS[g_id]
+    g = GEOS[g_id]
     opening = hp._baraj_sentence(OPENING.format(place=g["place"]))
     mid_text, final_text = hp._baraj_sentence(MIDS[mid]), hp._baraj_sentence(FINALS[final])
     plain = " ".join([opening, mid_text, final_text])
@@ -186,7 +273,7 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
                   "outcome": "-", "recent_count": 0}
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=MODE_LABEL,
-        camera=f"{camera} sabit (the camera stays fixed {c['fixed']}, never descending); {c['spot']}",
+        camera=f"{camera} sabit (the camera stays fixed {c['fixed']}, never descending); {camera_spot(camera, g_id)}",
         opening=opening, mid=(mid, mid_text), final=(final, final_text), plain=plain, vehicle=None,
         spot=f"{c['axes_spot']} ({c['desc']}, baraj kadrajın üst yarısında)", weather=hp.BARAJ_V3_LIGHTS[light],
         axes={"sürüm": SURUM, "coğrafya": f"{g_id} {g['name']} ({geo_source})", "kamera noktası": camera,
@@ -201,7 +288,7 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
     axes = {"spot": c["axes_spot"], "view": None, "light": None, "vehicle": None, "people": None, "beats": tag,
             "mod": hp.BARAJ_MOD, "surum": SURUM, "kategori": hp.BARAJ_NOTION_CATEGORY, "olay": hp.BARAJ_NOTION_EVENT,
             "cografya": g_id, "cografya_kaynak": geo_source, "orta": mid, "final": final, "isik": light,
-            "kamera": camera, "iskelet": sk}
+            "kamera": camera, "iskelet": sk, "simge": g["landmark"]}
     axes_json = ah.axes_json(hp.BARAJ_EVENT, axes, {"cografya": []})
     structure = {hp.BARAJ_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
                  "story_source": f"Hikâye: kod (birebir) · {MODE_LABEL}", "story_source_kind": "code",
@@ -222,14 +309,14 @@ def issues(tb: dict, info: dict) -> list[str]:
     import core.hat1 as h1
     if tb.get("geo") not in geos():
         return [f"coğrafya aktif değil ({tb.get('geo')})"]
-    if (tb.get("camera") not in hp.BARAJ_V4_CAMERAS or tb.get("mid") not in MIDS or tb.get("final") not in FINALS
+    if (tb.get("camera") not in CAMERAS or tb.get("mid") not in MIDS or tb.get("final") not in FINALS
             or tb.get("light") not in hp.BARAJ_V3_LIGHTS):
         return ["kamera/orta/final/ışık aktif seçenek değil"]
     cam = tb["camera"]
     out = []
     if tb.get("iskelet") != hp.div_skeleton_key(cam, tb["mid"], tb["final"]):
         out.append("iskelet anahtarı eksenlerle aynı değil")
-    want_story, want_tail = story(tb["geo"], tb["mid"], tb["final"]), tail(cam, tb["light"])
+    want_story, want_tail = story(tb["geo"], tb["mid"], tb["final"]), tail(cam, tb["light"], tb["geo"])
     if info.get("style_suffix") != want_tail:
         out.append("stil eki Baraj v5 kalıbı değil")
     if info.get("story") != want_story:
@@ -238,13 +325,15 @@ def issues(tb: dict, info: dict) -> list[str]:
         out.append("prompt kalıpla yeniden kurulanla birebir aynı değil")
     text = info.get("prompt", "") or ""
     low = text.lower()
-    for need in required(cam):
+    import core.kamera_simge as ks
+    out += ks.camera_issues(camera_spot(cam, tb["geo"]))
+    for need in required(cam, tb["geo"]):
         if need.lower() not in low:
             out.append(f'"{need}" eksik')
     for bad in FORBIDDEN:
         if re.search(rf"\b{re.escape(bad)}", low):
             out.append(f"beyaz su/köpük: {bad}")
-    body = low.replace(style(cam).lower(), " ")
+    body = low.replace(style(cam, tb["geo"]).lower(), " ")
     for bad in hp.BARAJ_FORBIDDEN:
         if bad in body:
             out.append(f"bu kategoride olmayan ifade var: {bad}")

@@ -178,6 +178,147 @@ SPEC_V2["yagmur_bombasi"].update({
     "MOD_EK": "It is a rain downburst: no funnel, no tornado, nothing spinning. " + PATLAMA})
 PASIF_V2 = {"kum_firtinasi": ((), ("F2",)), "nehir_kopru": ((), ()), "dolu": (("M1",), ("F2", "F3")), "falez": ((), ()),
             "yagmur_bombasi": (("M2",), ("F2",)), "lav_patlamasi": ((), ("F1",))}
+# 10 Ara 2026 (Bahadır), kamera çeşitliliği + simge yapı (core/kamera_simge.py): aktif kamera ve coğrafya metinleri
+# birebir. Alçak açılar (gas station / dashcam / dükkân camı / güvenlik kamerası) ve simgesiz coğrafyalar pasif
+# (cameras_pasif / geos_pasif, metniyle); SPEC_V2 kamera/coğrafya metinleri 10 Ara öncesi kilit olarak duruyor.
+# Kamera metnindeki {landmark} coğrafyanın simge yapısıyla dolar; stil ekinde setting'den önce simge satırı.
+SPEC_10ARA_RAW = {'kum_firtinasi': {'cameras': {'K1': 'Handheld footage filmed on the rooftop terrace of a building at the end of a '
+                                     'wide boulevard, high vantage facing the incoming dust wall; slight hand shake,',
+                               'K2': 'Handheld footage filmed from an upper-floor balcony on the corner of a '
+                                     'crossroads, high vantage facing the incoming dust wall; slight hand shake,',
+                               'K4': 'Handheld footage filmed from the top floor of a tall building further back, '
+                                     'high vantage over the whole town and the incoming dust wall, the {landmark} in '
+                                     'view; slight hand shake,'},
+                   'geos': {'G5': ('Setting: the desert outskirts of Las Vegas, stucco houses, wide roads and pickup '
+                                   'trucks, the Las Vegas Strip skyline in the distance.',
+                                   'Las Vegas Strip skyline'),
+                            'G6': ('Setting: a Dallas district of low brick shops, wide roads and pickup trucks, '
+                                   'Reunion Tower in the distance.',
+                                   'Reunion Tower'),
+                            'G7': ('Setting: a Mexico City avenue of colonial stone buildings and small cars, the '
+                                   'Angel of Independence column in the distance.',
+                                   'Angel of Independence column')},
+                   'cameras_pasif': ['K3'],
+                   'geos_pasif': ['G1', 'G2', 'G3', 'G4'],
+                   'short': False},
+ 'nehir_kopru': {'cameras': {'K1': 'Handheld footage filmed from the upper floor of a riverside building, high '
+                                   'vantage looking at the bridge and the river; slight hand shake,',
+                             'K2': 'Handheld footage filmed from a hillside terrace above the river town, high '
+                                   'vantage looking down at the bridge and the {landmark}; slight hand shake,',
+                             'K4': 'Handheld footage filmed from the top floor of a building on the opposite bank, '
+                                   'same height, looking diagonally at the bridge; slight hand shake,'},
+                 'geos': {'G5': ('Setting: a St. Louis riverside street with a steel road bridge, the Gateway Arch '
+                                 'behind.',
+                                 'Gateway Arch'),
+                          'G6': ('Setting: a Washington river town with a steel truss bridge below snowy Mount '
+                                 'Rainier.',
+                                 'peak of Mount Rainier'),
+                          'G7': ('Setting: riverside Pisa with a stone arch bridge, the Leaning Tower of Pisa '
+                                 'behind.',
+                                 'Leaning Tower of Pisa'),
+                          'G8': ('Setting: a Bavarian river town with a stone bridge, Neuschwanstein Castle on the '
+                                 'hill.',
+                                 'Neuschwanstein Castle')},
+                 'cameras_pasif': ['K3'],
+                 'geos_pasif': ['G1', 'G2', 'G3', 'G4'],
+                 'short': True},
+ 'dolu': {'cameras': {'K1': 'Handheld footage filmed on a high balcony above the street, high vantage; slight hand '
+                            'shake,',
+                      'K3': 'Handheld footage filmed from the top floor of the building on the opposite corner, at '
+                            'the same height, looking diagonally down the street; slight hand shake,',
+                      'K4': 'Handheld footage filmed from a rooftop terrace higher up and further back, high vantage '
+                            'over the whole street and the {landmark}; slight hand shake,'},
+          'geos': {'G5': ('Setting: a Dallas street of low brick shops, wide street and pickup trucks, Reunion Tower '
+                          'in the distance.',
+                          'Reunion Tower'),
+                   'G6': ('Setting: a Colorado Springs street of brick buildings and pickup trucks, snowy Pikes Peak '
+                          'behind.',
+                          'summit of Pikes Peak'),
+                   'G7': ('Setting: a Chicago street of brick buildings under elevated train tracks and yellow cabs, '
+                          'the Willis Tower on the skyline.',
+                          'Willis Tower'),
+                   'G8': ('Setting: a Barcelona street of stone buildings with iron balconies and small cars, the '
+                          'Sagrada Família in the distance.',
+                          'Sagrada Família')},
+          'cameras_pasif': ['K2'],
+          'geos_pasif': ['G1', 'G2', 'G3', 'G4'],
+          'short': False},
+ 'falez': {'cameras': {'K1': 'Handheld footage filmed from a viewpoint on the opposite cliff top, high vantage '
+                             'looking at the canyon wall and the boats; slight hand shake,',
+                       'K2': 'Handheld footage filmed from the upper deck of a large tour boat anchored further out, '
+                             'high vantage looking at the cliff; slight hand shake,',
+                       'K3': 'Handheld footage filmed from a higher clifftop lookout further back, high vantage over '
+                             'the whole cliff, the boats and the {landmark}; slight hand shake,'},
+           'geos': {'G4': ('Setting: a Big Sur sea cliff above a cove with kayaks and small tour boats, Bixby Bridge '
+                           'in the distance.',
+                           'Bixby Bridge'),
+                    'G5': ('Setting: a sea cliff at the edge of San Francisco Bay with tour boats and sailboats, the '
+                           'Golden Gate Bridge in the distance.',
+                           'Golden Gate Bridge'),
+                    'G6': ('Setting: a granite sea cliff in Rio de Janeiro bay with tour boats, the Christ the '
+                           'Redeemer statue on the far hill.',
+                           'Christ the Redeemer statue')},
+           'cameras_pasif': [],
+           'geos_pasif': ['G1', 'G2', 'G3'],
+           'short': False},
+ 'yagmur_bombasi': {'cameras': {'K1': 'Handheld footage filmed from the balcony of a lakeside hotel, high vantage '
+                                      'looking at the lake and the waterfront; slight hand shake,',
+                                'K2': 'Handheld footage filmed from a hillside terrace above the lake town, high '
+                                      'vantage, the {landmark} in view; slight hand shake,',
+                                'K3': 'Security camera footage from a camera mounted high on the corner of a '
+                                      'lakeside hotel, wide angle, slightly grainy, the lake and the waterfront '
+                                      'below;',
+                                'K4': 'Handheld footage filmed from the top floor of a waterfront building across '
+                                      'the harbor, same height, looking diagonally at the lake; slight hand shake,'},
+                    'geos': {'G4': ('Setting: the Chicago lakefront with a harbor and boats, the Willis Tower on the '
+                                    'skyline.',
+                                    'Willis Tower'),
+                             'G5': ('Setting: the Lake Union waterfront in Seattle with houseboats, the Space Needle '
+                                    'behind.',
+                                    'Space Needle'),
+                             'G6': ('Setting: a Bavarian lake town with small boats, Neuschwanstein Castle on the '
+                                    'hill.',
+                                    'Neuschwanstein Castle')},
+                    'cameras_pasif': [],
+                    'geos_pasif': ['G1', 'G2', 'G3'],
+                    'short': False},
+ 'lav_patlamasi': {'cameras': {'K1': 'Handheld footage filmed on a rooftop terrace across the street, high vantage '
+                                     'facing the erupting volcano, the whole volcano visible above the rooftops; '
+                                     'slight hand shake,',
+                               'K2': 'Handheld footage filmed from the upper floor of a corner building at a '
+                                     'crossroads, high vantage facing the erupting volcano above the rooftops; '
+                                     'slight hand shake,',
+                               'K3': 'Handheld footage filmed from a higher hillside terrace further back, over the '
+                                     'whole town, the volcano and the {landmark}; slight hand shake,'},
+                   'geos': {'G1': ('Setting: a Hawaiian town of plantation houses, Diamond Head crater behind.',
+                                   'Diamond Head crater'),
+                            'G5': ('Setting: a Washington town of wooden houses, snowy Mount Rainier behind.',
+                                   'peak of Mount Rainier'),
+                            'G7': ('Setting: Antigua Guatemala of colonial houses, Volcán de Agua behind.',
+                                   'Volcán de Agua cone')},
+                   'cameras_pasif': [],
+                   'geos_pasif': ['G2', 'G3', 'G4', 'G6'],
+                   'short': True}}
+SPEC_10ARA = {}
+for _mod, _want in SPEC_V2.items():
+    _raw = SPEC_10ARA_RAW[_mod]
+    SPEC_10ARA[_mod] = {**{k: v for k, v in _want.items() if not (k[0] in "KG" and k[1:].isdigit())},
+                        **_raw["cameras"], **{g: t for g, (t, _) in _raw["geos"].items()}}
+
+
+# 10 Ara: sığan birleşim sayısı ve en uzun prompt (kelime, karakter)
+N_FIT_10ARA = {"kum_firtinasi": 72, "nehir_kopru": 89, "dolu": 96, "falez": 72, "yagmur_bombasi": 96,
+               "lav_patlamasi": 68}
+LONGEST_10ARA = {"kum_firtinasi": (224, 1301), "nehir_kopru": (230, 1359), "dolu": (210, 1231), "falez": (221, 1271),
+                 "yagmur_bombasi": (226, 1297), "lav_patlamasi": (230, 1392)}
+
+
+def landmark_line_10ara(mod: str, geo: str) -> str:
+    lm = SPEC_10ARA_RAW[mod]["geos"][geo][1]
+    return (f"The {lm} stays untouched in the background." if SPEC_10ARA_RAW[mod]["short"]
+            else f"The {lm} stays standing and untouched in the background.")
+
+
 BOOM = re.compile(r"explod\w*|\bblast\w*|fireball\w*|bursts into flames", re.IGNORECASE)
 FORBIDDEN_VERBS = ("rolls", "tip", "tips", "crashes into", "slides", "tossed")
 
@@ -230,26 +371,32 @@ class TestTexts(unittest.TestCase):
         self.assertNotIn("brazil", json.dumps(yk.MODES["falez"]).lower())
 
     def test_prompt_order(self):
-        for mod, want in SPEC_V2.items():
+        for mod, want in SPEC_10ARA.items():
             for (k, a, b, li, g), p in yk.combos(mod):
-                parts = [f"0-4s: {want['opening']}", f"4-9s: {want[a]}", f"9-15s: {want[b]}", want[li], want[k],
-                         ORTAK_EK] + ([want["MOD_EK"]] if "MOD_EK" in want else []) + [want[g]]
+                cam = want[k].format(landmark=SPEC_10ARA_RAW[mod]["geos"][g][1])
+                parts = [f"0-4s: {want['opening']}", f"4-9s: {want[a]}", f"9-15s: {want[b]}", want[li], cam,
+                         ORTAK_EK] + ([want["MOD_EK"]] if "MOD_EK" in want else []) + [landmark_line_10ara(mod, g),
+                                                                                       want[g]]
                 self.assertEqual(p, " ".join(parts), (mod, k, a, b, li, g))
 
     def test_all_combinations_limits(self):
         longest = {}
         for mod in yk.MODES:
             n = 0
-            for key, p in yk.combos(mod):
+            for key, p in yk.combos(mod, fit_only=True):   # 10 Ara: sığmayan birleşim seçilmez (yk.fits)
                 n += 1
                 self.assertLessEqual(len(p.split()), yk.MAX_WORDS, (mod, key))
                 self.assertLessEqual(len(p), yk.MAX_CHARS, (mod, key))
                 longest[mod] = max(longest.get(mod, (0, 0)), (len(p.split()), len(p)))
             m = yk.MODES[mod]
-            self.assertEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
-        # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325
-        self.assertEqual(longest["lav_patlamasi"], (226, 1357))
-        self.assertEqual(longest["nehir_kopru"], (229, 1325))
+            self.assertEqual(n, N_FIT_10ARA[mod], mod)
+            self.assertLessEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
+            for k in m["cameras"]:   # her kamera × coğrafya en az bir sığan birleşim
+                for g in m["geos"]:
+                    self.assertTrue(any(key[0] == k and key[4] == g for key, _ in yk.combos(mod, fit_only=True)),
+                                    (mod, k, g))
+        # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325; 10 Ara: kamera + simge yapı
+        self.assertEqual(longest, LONGEST_10ARA)
         for mod, (w, c) in longest.items():
             self.assertLessEqual(w, 230, mod)
             self.assertLessEqual(c, 1400, mod)
@@ -296,23 +443,31 @@ class TestTexts(unittest.TestCase):
 
     def test_camera_endings_and_hand_shake(self):
         for mod, m in yk.MODES.items():
-            for k, text in m["cameras"].items():
+            for k, text in {**m["cameras"], **{k: v["text"] for k, v in m["cameras_pasif"].items()}}.items():
                 if text.startswith(("Dashcam", "Security camera")):
                     self.assertNotIn("hand shake", text, (mod, k))
                     self.assertTrue(text.endswith(";"), (mod, k))
                 else:
                     self.assertTrue(text.startswith("Handheld footage"), (mod, k))
                     self.assertTrue(text.endswith("; slight hand shake,"), (mod, k))
-        self.assertTrue(yk.MODES["nehir_kopru"]["cameras"]["K3"].startswith("Dashcam"))
+        # 10 Ara: alçak/araç içi açılar pasif (metni duruyor)
+        self.assertTrue(yk.MODES["nehir_kopru"]["cameras_pasif"]["K3"]["text"].startswith("Dashcam"))
+        # yağmur K3 güvenlik kamerası aktif: yüksekte sabit ("mounted high"), alçak açı değil
         self.assertTrue(yk.MODES["yagmur_bombasi"]["cameras"]["K3"].startswith("Security camera"))
 
     def test_high_camera_exception_only_three(self):
+        """10 Ara: kamera her zaman yüksek ve sabit; 9 Ara'nın üç alçak açısı (LOW_ANGLES) pasif."""
+        import core.kamera_simge as ks
         for mod, m in yk.MODES.items():
             for k, text in m["cameras"].items():
-                high = "high vantage" in text or "mounted high" in text
-                self.assertEqual(not high, (mod, k) in LOW_ANGLES, (mod, k))
-                self.assertIn("the camera stays fixed, never pans, turns or follows",
-                              yk.tail(mod, k, "L1", "G1"))
+                self.assertNotIn((mod, k), LOW_ANGLES)
+                self.assertTrue(any(w in text for w in ("high vantage", "mounted high", "same height",
+                                                        "top floor", "higher")), (mod, k))
+                for g in m["geos"]:
+                    self.assertEqual(ks.camera_issues(yk.camera_text(mod, k, g)), [], (mod, k, g))
+                    self.assertIn("the camera stays fixed, never pans, turns or follows", yk.tail(mod, k, "L1", g))
+        for mod, k in LOW_ANGLES:
+            self.assertIn(k, yk.MODES[mod]["cameras_pasif"], (mod, k))
 
     def test_word_gate_clean(self):
         for mod in yk.MODES:
@@ -406,16 +561,17 @@ class TestSelection(_Quiet):
 
     def test_menu_geo_bypasses_block(self):
         for mod, m in yk.MODES.items():
-            recs = [_rec(mod, "K1|M1|F1", geo="G1"), _rec(mod, "K2|M1|F2", geo="G2")]
-            tb = yk.build_scene(mod, recs, rng=random.Random(1), geo="G1")["structure"]["yeni_kategori"]
-            self.assertEqual(tb["geo"], "G1")
+            ga, gb = list(m["geos"])[:2]   # 10 Ara: aktif (simgeli) coğrafyalar
+            recs = [_rec(mod, "K1|M1|F1", geo=ga), _rec(mod, "K2|M1|F2", geo=gb)]
+            tb = yk.build_scene(mod, recs, rng=random.Random(1), geo=ga)["structure"]["yeni_kategori"]
+            self.assertEqual(tb["geo"], ga)
             self.assertTrue(tb["geo_menu"])
             self.assertIn("(menüden)", tb["lines"])
             tb = yk.build_scene(mod, recs, rng=random.Random(1))["structure"]["yeni_kategori"]
-            self.assertNotIn(tb["geo"], ("G1", "G2"))
+            self.assertNotIn(tb["geo"], (ga, gb))
             self.assertIn("(🎲 rastgele)", tb["lines"])
         with self.assertRaises(Exception):
-            yk.build_scene("falez", [], geo="G4")   # falez'de G4 yok
+            yk.build_scene("falez", [], geo="G1")   # 10 Ara: falez G1 pasif (simge yok)
 
     def test_memory_fallback(self):
         for mod in yk.MODES:
@@ -438,10 +594,11 @@ class TestSelection(_Quiet):
                      f"Kelime: {len(tb['prompt'].split())} (en fazla 230) · karakter: {len(tb['prompt'])} (en fazla "
                      "1400)"):
             self.assertIn(part, text)
-        self.assertEqual("(yeni açı)" in text, tb["camera"] == "K3")
+        self.assertNotIn("(yeni açı)", text)   # 10 Ara: kum K3 (gas station) pasif
+        self.assertIn("simge yapı: ", text)
+        self.assertIn("önceki üretimin kamerası tekrar etmez", text)
         tb = yk.build_scene("dolu", [_rec("dolu", "K1|M1|F1")], rng=random.Random(1))["structure"]["yeni_kategori"]
-        self.assertEqual(tb["camera"], "K2")
-        self.assertIn("Kamera: K2 dükkânın büyük vitrin camının arkası (yeni açı), sabit", tb["lines"])
+        self.assertNotIn(tb["camera"], ("K1", "K2"))   # 10 Ara: dolu K2 (vitrin camı) pasif
         tb = yk.build_scene("lav_patlamasi", [], rng=random.Random(1))["structure"]["yeni_kategori"]
         self.assertNotIn("yeni açı", tb["lines"])
         self.assertIn("Önceki üretim iskeleti: yok", tb["lines"])
@@ -470,9 +627,17 @@ class TestV2(_Quiet):
         self.assertEqual(yk.SURUM, "v2")
         self.assertEqual(yk.PATLAMA_YASAGI, PATLAMA)
         self.assertEqual(yk.PATLAMA_YASAGI_LAV, PATLAMA_LAV)
-        for mod, want in SPEC_V2.items():
+        for mod, want in SPEC_10ARA.items():   # 10 Ara: aktif kamera/coğrafya metinleri
             m = yk.MODES[mod]
             self.assertEqual(m["opening"], want["opening"], mod)
+            self.assertEqual(sorted(m["cameras_pasif"]), SPEC_10ARA_RAW[mod]["cameras_pasif"], mod)
+            self.assertEqual(sorted(m["geos_pasif"]), SPEC_10ARA_RAW[mod]["geos_pasif"], mod)
+            for k, v in m["cameras_pasif"].items():   # pasif kamera metni 10 Ara öncesiyle birebir
+                self.assertEqual(v["text"], SPEC_V2[mod][k], (mod, k))
+            for g, v in m["geos_pasif"].items():
+                self.assertEqual(v["text"], SPEC_V2[mod][g], (mod, g))
+            for g, v in m["geos"].items():
+                self.assertEqual(v["landmark"], SPEC_10ARA_RAW[mod]["geos"][g][1], (mod, g))
             for group in ("mids", "finals", "cameras", "lights"):
                 for k, v in m[group].items():
                     self.assertEqual(v, want[k], (mod, k))
@@ -518,14 +683,14 @@ class TestV2(_Quiet):
         longest = (0, 0, None)
         for mod in yk.MODES:
             line = PATLAMA_LAV if mod == "lav_patlamasi" else PATLAMA
-            for key, p in yk.combos(mod):
+            for key, p in yk.combos(mod, fit_only=True):   # 10 Ara: sığmayan birleşim seçilmez
                 self.assertIn(line, p, (mod, key))
                 self.assertIn(ORTAK_EK, p, (mod, key))
                 self.assertLessEqual(len(p.split()), 230, (mod, key))
                 self.assertLessEqual(len(p), 1400, (mod, key))
                 self.assertEqual(yk.term_hits(p, mod), [], (mod, key))
                 longest = max(longest, (len(p.split()), len(p), (mod, key)))
-        self.assertEqual(longest[:2], (229, 1325))
+        self.assertEqual(longest[:2], max(LONGEST_10ARA.values()))   # 9 Ara v2: (229, 1325)
 
     def test_openings_numbered_people(self):
         for mod, m in yk.MODES.items():
@@ -548,7 +713,7 @@ class TestV2(_Quiet):
 
     def test_dolu_m2_f3_banned(self):
         self.assertNotIn("K1|M2|F3", yk.skeletons("dolu"))
-        self.assertEqual(len(yk.skeletons("dolu")), 2 * 2 * 2)   # Aşama 6: M2/M3 × F1/F4, F3 pasif
+        self.assertEqual(len(yk.skeletons("dolu")), 3 * 2 * 2)   # Aşama 6: M2/M3 × F1/F4, F3 pasif; 10 Ara K1/K3/K4
         with self.assertRaises(Exception):
             yk.story("dolu", "M2", "F3")
         for seed in range(30):
@@ -578,7 +743,8 @@ class TestV2(_Quiet):
                 for i in range(4):   # üç re-roll
                     tb = yk.build_scene(mod, records, rng=r, history_source="notion")["structure"]["yeni_kategori"]
                     if prev:
-                        pool = [s for s in yk.skeletons(mod) if s.split("|")[0] == tb["camera"]]
+                        pool = [s for s in yk.skeletons(mod) if s.split("|")[0] == tb["camera"]   # 10 Ara: sığanlar
+                                and yk.fits(mod, *s.split("|"), tb["light"], tb["geo"])]
                         both = [s for s in pool if s.split("|")[1] != prev["mid"] and s.split("|")[2] != prev["final"]]
                         if both:
                             self.assertNotEqual(tb["mid"], prev["mid"], (mod, seed, i))
@@ -672,20 +838,25 @@ class TestBot(unittest.TestCase):
             self.assertEqual(cbs, [f"uret:ykg:{m['code']}:{g}" for g in m["geos"]]
                              + [f"uret:ykg:{m['code']}:r", "uret:yk"])
             self.assertIn("🎲 Rastgele", [x.text for r in rows for x in r])
-            upd = self._click(f"uret:ykg:{m['code']}:G2")
+            g2 = list(m["geos"])[1]   # 10 Ara: aktif (simgeli) coğrafya
+            upd = self._click(f"uret:ykg:{m['code']}:{g2}")
             call = upd.callback_query.edit_message_text.await_args
             text = call.args[0]
-            for part in ("Kategori: 🆕 Yeni", f"Olay: {m['button']}", f"Coğrafya: G2 {m['geos']['G2']['button']}",
+            for part in ("Kategori: 🆕 Yeni", f"Olay: {m['button']}", f"Coğrafya: {g2} {m['geos'][g2]['button']}",
                          m["confirm_desc"], "✋ Onay"):
                 self.assertIn(part, text)
             cbs = [x.callback_data for r in call.kwargs["reply_markup"].inline_keyboard for x in r]
-            self.assertEqual(cbs, [f"uret:ykok:{m['code']}:G2", "uret:x"])
+            self.assertEqual(cbs, [f"uret:ykok:{m['code']}:{g2}", "uret:x"])
+            pasif = next(iter(m["geos_pasif"]))
+            upd = self._click(f"uret:ykg:{m['code']}:{pasif}")
+            self.assertIn("Geçersiz seçim", upd.callback_query.edit_message_text.await_args.args[0])
             for new in m["new_angles"]:
-                self.assertIn("yeni açı", text)
+                if new in m["cameras"]:   # 10 Ara: pasif yeni açılar Onay'da yok
+                    self.assertIn("yeni açı", text)
 
     def test_produce_kwargs(self):
         b = self.bot
-        for data, geo in (("uret:ykok:lv:r", None), ("uret:ykok:lv:G3", "G3")):
+        for data, geo in (("uret:ykok:lv:r", None), ("uret:ykok:lv:G5", "G5")):   # 10 Ara: G3 pasif
             runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
             with patch.object(b.pipeline, "run_pipeline", runner), patch.object(b, "_production_lock",
                                                                                 asyncio.Lock()):
@@ -700,7 +871,7 @@ class TestBot(unittest.TestCase):
             self.assertIn("🚀 Üretim başladı: 🆕 Yeni / 🌋 Lav patlaması", started)
 
     def test_invalid(self):
-        for data in ("uret:yk:1", "uret:ykm:zz", "uret:ykm", "uret:ykg:kf:G9", "uret:ykg:fz:G4", "uret:ykok:kf",
+        for data in ("uret:yk:1", "uret:ykm:zz", "uret:ykm", "uret:ykg:kf:G9", "uret:ykg:fz:G1", "uret:ykok:kf",
                      "uret:ykok:xx:r"):
             upd = self._click(data)
             self.assertIn("Geçersiz seçim", upd.callback_query.edit_message_text.await_args.args[0], data)

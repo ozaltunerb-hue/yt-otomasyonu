@@ -60,14 +60,15 @@ class TestTahliye(unittest.TestCase):
         self.assertIn("water bucket on a steel cable", t["opening"])
         self.assertIn("where the water hits, the flames go out", t["opening"])
         for kind in at.MODES:
-            for key, p in at.combos(kind):
+            for key, p in at.combos(kind, fit_only=True):   # 10 Ara: sığmayan birleşim seçilmez (at.fits)
                 low = p.lower()
                 self.assertNotIn("refill hose", low)
                 self.assertLessEqual(len(p.split()), 230)
                 self.assertLessEqual(len(p), 1400)
                 self.assertIn("burning houses", low)
-                self.assertIn("right across the street", low)
                 k, m, f, li, g = key
+                if k in ("K1", "K2", "K3"):   # 10 Ara: K4 karşı köşe, K5 daha yüksek ve geride
+                    self.assertIn("right across the street", low)
                 self.assertEqual(at.safety_issues(kind, at.story(kind, m, f), at.kind_tail(kind, k, li, g)), [],
                                  (kind, key))
                 if kind == "heli":

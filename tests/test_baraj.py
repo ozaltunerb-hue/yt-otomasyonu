@@ -306,7 +306,7 @@ class TestScene(_Quiet):
             self.assertEqual(json.loads(d["axes_json"])["excluded"], {"cografya": []})
             self.assertIn(f"Tekrar önleme: coğrafya menüden ({g}) · orta son 1 · final son 1",
                           d["structure"]["baraj"]["lines"])
-        for bad in ("B7", "G1", "b1", "r"):
+        for bad in ("B11", "G1", "b1", "r"):   # 10 Ara: B7 baraj v5 simgeli coğrafyası
             reset()
             with self.assertRaises(es.StructureError):
                 hp.baraj_build_scene(DOMAIN, EVENT, geo=bad)

@@ -47,10 +47,10 @@ class TestDolu(unittest.TestCase):
         self.assertIn("F2", m["finals_pasif"])
         self.assertNotIn("M1", m["mids"])
         self.assertNotIn("F3", m["finals"])
-        self.assertIn("K2", m["cameras"])
-        self.assertIn("large front window", m["cameras"]["K2"])
-        self.assertIn("a red-brick courthouse with a clock tower", m["geos"]["G1"]["text"])
-        self.assertNotIn("American flag", m["geos"]["G1"]["text"])
+        self.assertIn("K2", m["cameras_pasif"])   # 10 Ara: dükkân camı kamerası pasif (metni duruyor)
+        self.assertIn("large front window", m["cameras_pasif"]["K2"]["text"])
+        self.assertIn("a red-brick courthouse with a clock tower", m["geos_pasif"]["G1"]["text"])
+        self.assertNotIn("American flag", m["geos_pasif"]["G1"]["text"])
         self.assertEqual(m["metin_surum"], "v3")
 
     def test_old_texts_kept(self):

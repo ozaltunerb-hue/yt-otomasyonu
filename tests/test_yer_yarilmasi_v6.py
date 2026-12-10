@@ -432,8 +432,8 @@ class TestPipelineAndBot(ty._Quiet):
         row = next(r for r in kb.inline_keyboard if r[0].text == ty.CATEGORY)
         self.assertEqual((len(row), row[0].callback_data), (1, "uret:yy"))
         # 9 Ara (Hat 1): olay menüsüne ⭐ Hit kopyası (yer yarılması) eklendi; eski yye akışı aynen
+        # 10 Ara: yy Hat 1 pasif (230 kelimeye sığmıyor), düğme menüden kalktı
         self.assertEqual(self._buttons(self._cb("uret:yy")), [(ty.EVENT_LABEL, "uret:yye"),
-                                                              ("⭐ Hit kopyası (yer yarılması)", "uret:h1m:h1y"),
                                                               ("🔙 Geri", "uret:back")])
         self.assertEqual(self._buttons(self._cb("uret:yye")),
                          [(buttons[g], f"uret:yyg:{g}") for g in GEOS]

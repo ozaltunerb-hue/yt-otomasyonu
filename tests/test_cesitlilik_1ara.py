@@ -142,10 +142,14 @@ DZ_FINALS = {"F1": "the wave smashes the front wall of a seafront house and pour
              "F2": "the ground floors of a row of shops are swallowed and a roof caves in.",
              "F3": "a fishing boat is carried into the street and slams into the parked cars."}
 DZ_LIGHTS = {"L1": "Overcast light.", "L2": "Midday sun.", "L3": "Late afternoon golden light.", "L4": "Rain squall."}
-DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_runs_40.json")
+DZ_FIXTURE_PRE_10ARA = os.path.join(FIXTURES, "dalga24_v2_runs_40.json")   # 10 Ara öncesi (dosya duruyor)
+# 10 Ara 2026 (kamera çeşitliliği + simge yapı): D1-D6 pasif, D7-D12 simgeli, K2 karşı köşe, K4 eklendi, simge satırı.
+# Aktif mod olduğu için 40 tohum değişti; yeni kilit ayrı dosyada (önceki 290b072f...).
+DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40.json")
 # 3 Ara 2026 (araç kuralı): dev dalga T3 pasif, normal sahnenin rastgele akışı değişti; dalga24 v2 metinleri aynı, 40
 # tohumun 15'inde seçim farklı. Fixture yeniden yazıldı (önceki 38c0a00af5d63c00f986b4436d74889dfcff344fa3db682612c0c81108b0fb7a)
-DZ_V2_SHA256 = "290b072f7f5ab32afd8d74635c885dd23ac5e695d00949dbb5dfdad60028624f"   # 40 tohum (🎲 Rastgele), v2
+DZ_V2_SHA256_PRE_10ARA = "290b072f7f5ab32afd8d74635c885dd23ac5e695d00949dbb5dfdad60028624f"
+DZ_V2_SHA256 = "792b5274183f888b926a5de6e8fdcacc7ff5234376232a3331ef18531cb14f77"   # 40 tohum (🎲 Rastgele), v2 + 10 Ara
 
 
 class TestDalga24V2(_DiversityChecks, _Quiet):
@@ -154,7 +158,9 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
 
     def test_active_version_and_menu(self):
         self.assertEqual(hp.DALGA24_SURUM, "v2")
-        self.assertEqual({g: v["place"] for g, v in hp.DALGA24_V2["geos"].items()}, DZ_PLACES)
+        self.assertEqual({g: v["place"] for g, v in hp.DALGA24_V2["geos"].items() if g in DZ_PLACES}, DZ_PLACES)
+        self.assertEqual(set(hp.DALGA24_V2_GEOS_PASIF), set(DZ_PLACES))   # 10 Ara: simgesiz D1-D6 pasif
+        self.assertEqual(hp.dalga24_v2_geos(), ["D7", "D8", "D9", "D10", "D11", "D12"])
         self.assertEqual({k: v["text"] for k, v in hp.DALGA24_V2["lights"].items()}, DZ_LIGHTS)
         for f, t in DZ_FINALS.items():
             self.assertTrue(hp.DALGA24_V2["finals"][f].endswith(t), f)
@@ -170,23 +176,27 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
         """Kamera noktası ve ışık yuvası hit'e döndürülünce stil eki hit'in (sabit kamera) stil ekiyle bayt bayt aynı;
         açılış hit'in A1/A2 cümlesi (yalnız {place}/{shops} yuvası); insan + çekirdek aksiyon aynen."""
         n = 0
+        import core.kamera_simge as ks
         for (g, k, s, f, li), p in hp.dalga24_v2_combos():
             n += 1
-            tail = hp.dalga24_v2_tail(k, li)
-            back = (tail.replace(hp.DALGA24_V2["cameras"][k]["spot"], hp._DZ2_HIT_TAIL_SPOT)
-                        .replace(hp.DALGA24_V2["lights"][li]["tail"], hp._DZ2_HIT_TAIL_LIGHT))
+            tail = hp.dalga24_v2_tail(k, li, g)
+            lm = " " + ks.landmark_line(hp.DALGA24_V2["geos"][g]["landmark"], short=True)   # 10 Ara: simge satırı
+            self.assertTrue(tail.endswith(lm))
+            back = (tail[:-len(lm)].replace(hp.dalga24_v2_camera(k, g), hp._DZ2_HIT_TAIL_SPOT)
+                    .replace(hp.DALGA24_V2["lights"][li]["tail"], hp._DZ2_HIT_TAIL_LIGHT))
             self.assertEqual(back, DZ_HIT_TAIL_FIXED)
             lay = hp.DALGA24_V2["layouts"][s]
             tmpl = DZ_A1 if lay["opening"] == "A1" else DZ_A2
-            self.assertTrue(p.startswith(tmpl.format(place=DZ_PLACES[g], shops=lay["shops"]) + " "), (g, s))
+            place = hp.DALGA24_V2["geos"][g]["place"]
+            self.assertTrue(p.startswith(tmpl.format(place=place, shops=lay["shops"]) + " "), (g, s))
             self.assertIn(" " + hp._DZ["people"] + " " + hp._DZ["core"] + " Right below the ", p)
             self.assertTrue(p.endswith(" " + tail))
             self.assertIn(DZ_FINALS[f], p)
             self.assertIn("the camera stays fixed", p)
             self.assertNotIn("turns slightly to follow", p)
             self.assertIn(s, hp.DALGA24_V2["camera_layouts"][k])
-        self.assertEqual(n, 432)
-        self.assertEqual(len(hp.dalga24_v2_skeletons()), 18)
+        self.assertEqual(n, 576)   # 10 Ara: 6 simgeli coğrafya × 24 iskelet (K4 eklendi) × 4 ışık, hepsi sığar
+        self.assertEqual(len(hp.dalga24_v2_skeletons()), 24)
         self.assertEqual(hp.dalga24_v2_tail("K1", "L1"), DZ_HIT_TAIL_FIXED)
 
     def test_limits_all_combos(self):
@@ -194,7 +204,7 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
         chars = max(len(p) for _, p in hp.dalga24_v2_combos())
         self.assertLessEqual(words, MAX_WORDS)
         self.assertLessEqual(chars, MAX_CHARS)
-        self.assertEqual((words, chars), (209, 1218))
+        self.assertEqual((words, chars), (217, 1251))   # 10 Ara (önceki 209, 1218)
 
     def test_issues_catch_tamper(self):
         reset()
@@ -456,8 +466,8 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
         upd = _update(data="uret:yye")
         asyncio.run(bot.on_callback(upd, _context()))
         menu = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
-        self.assertEqual([b.callback_data for r in menu.inline_keyboard for b in r][:6],
-                         [f"uret:yyg:C{i}" for i in range(1, 7)])
+        self.assertEqual([b.callback_data for r in menu.inline_keyboard for b in r][:6],   # 10 Ara: v9 simgeli şehirler
+                         [f"uret:yyg:{c}" for c in ("C1", "C2", "C5", "C7", "C8", "C9")])
         upd = _update(data="uret:yyg:C5")
         asyncio.run(bot.on_callback(upd, _context()))
         text = upd.callback_query.edit_message_text.await_args.args[0]

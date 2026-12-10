@@ -27,9 +27,11 @@ import core.hit_prompts as hp   # noqa: E402
 import core.prompt_generator as pg   # noqa: E402
 
 EVENT, DOMAIN = tk.EVENT, tk.DOMAIN
-GEOS = ("G1", "G2", "G3", "G4", "G5", "G6")
-BUTTONS = {"G1": "🇺🇸 ABD Florida", "G2": "🇵🇭 Filipinler", "G3": "🌴 Meksika Karayipleri", "G4": "🇮🇳 Hindistan",
-           "G5": "🇨🇺 Küba", "G6": "🇯🇵 Japonya"}
+BUTTONS_PASIF = {"G1": "🇺🇸 ABD Florida", "G2": "🇵🇭 Filipinler", "G3": "🌴 Meksika Karayipleri",
+                 "G4": "🇮🇳 Hindistan", "G5": "🇨🇺 Küba", "G6": "🇯🇵 Japonya"}
+# 10 Ara 2026: menüde yalnız simgeli aktif coğrafyalar (G1-G6 pasif, düğme adları duruyor)
+GEOS = ("G7", "G8", "G9", "G10")
+BUTTONS = {"G7": "🇺🇸 New Orleans", "G8": "🇺🇸 Honolulu", "G9": "🇵🇷 San Juan", "G10": "🇨🇴 Cartagena"}
 # Değişiklikten ÖNCEKİ kodla (d73e8e5) alınan kayıtlar: 🌀 Kasırga 40 tohum (🎲 Rastgele yolu) ve bütün olaylar +
 # bütün modlar (test_hit_kopya_sel zinciri + ⭐ Hit kopyası (ani sel)) 40 tohum
 KASIRGA_RANDOM_SHA256 = "c96655d503dbad8716b754039b55ca1cf9f760c4dde22663edbc3c9fd16b21e6"   # = tk.KASIRGA_V1_SHA256
@@ -58,11 +60,11 @@ class TestMenuScene(tk._Quiet):
                 sc = d["scenes"][0]
                 self.assertEqual(tb["geo"], g, (g, seed))
                 self.assertEqual(sc["prompt"], hp.kasirga_prompt(g, tb["people"], tb["mid"], tb["vehicle"],
-                                                                 tb["final"]))
-                self.assertIn(tk.PLACES[g][1], sc["prompt"])
+                                                                 tb["final"], tb["camera"]))
+                self.assertIn(tk.ACTIVE[g][1], sc["prompt"])
                 for other in GEOS:
                     if other != g:
-                        self.assertNotIn(tk.PLACES[other][1], sc["prompt"])
+                        self.assertNotIn(tk.ACTIVE[other][1], sc["prompt"])
                 axes = json.loads(d["axes_json"])
                 self.assertEqual(axes["axes"]["cografya"], g)
                 self.assertEqual(axes["axes"]["cografya_secim"], "menu")
@@ -71,8 +73,8 @@ class TestMenuScene(tk._Quiet):
                 self.assertEqual(d["trace"]["cografya_secim"], "menu")
                 self.assertEqual(hp._KASIRGA_GEO_MEMORY[-1], g)   # menü seçimi de sonraki 🎲 için sayılır
                 lines = tb["lines"].split("\n")
-                self.assertEqual(lines[1], tk.VERSION_LINE)   # 21 Kas (2)
-                self.assertEqual(lines[2], f"Coğrafya: {g} {tk.PLACES[g][0]} (menü)")
+                self.assertEqual(lines[1], tk.VERSION_LINE_10ARA)   # 21 Kas (2); 10 Ara
+                self.assertEqual(lines[2], f"Coğrafya: {g} {tk.ACTIVE[g][0]} (menü)")
                 self.assertIn(f"Tekrar önleme: coğrafya menüden ({g}) · araç son 2 · orta son 1 · final son 1",
                               tb["lines"])
 
@@ -80,8 +82,8 @@ class TestMenuScene(tk._Quiet):
         for seed in range(1, 11):
             tk.reset()
             random.seed(seed)
-            runs = [gen_geo("G3")["structure"]["kasirga"] for _ in range(10)]
-            self.assertEqual({r["geo"] for r in runs}, {"G3"})   # son 3'te olsa da sabit
+            runs = [gen_geo("G9")["structure"]["kasirga"] for _ in range(10)]
+            self.assertEqual({r["geo"] for r in runs}, {"G9"})   # son 3'te olsa da sabit
             for key in ("mid", "final"):
                 vals = [r[key] for r in runs]
                 for i in range(1, len(vals)):
@@ -97,13 +99,13 @@ class TestMenuScene(tk._Quiet):
         def rec(g, v, tag):
             return {"eksenler": json.dumps({"event": EVENT, "axes": {"mod": "kasirga", "cografya": g, "arac": v,
                                                                      "beats": tag}})}
-        records = [rec("G1", "SUV", "O1+F1"), rec("G5", "pickup truck", "O2+F2"), rec("G5", "small car", "O3+F3")]
+        records = [rec("G7", "SUV", "O1+F1"), rec("G9", "pickup truck", "O2+F2"), rec("G9", "small car", "O3+F3")]
         for seed in range(1, 11):
             tk.reset()
             random.seed(seed)
-            sc = hp.kasirga_build_scene(DOMAIN, EVENT, [], records, history_source="notion", geo="G5")
+            sc = hp.kasirga_build_scene(DOMAIN, EVENT, [], records, history_source="notion", geo="G9")
             tb = sc["structure"]["kasirga"]
-            self.assertEqual(tb["geo"], "G5")
+            self.assertEqual(tb["geo"], "G9")
             self.assertNotIn(tb["vehicle"], ("pickup truck", "small car"))
             self.assertNotEqual(tb["mid"], "O3")
             self.assertNotEqual(tb["final"], "F3")
@@ -123,22 +125,23 @@ class TestMenuScene(tk._Quiet):
                 self.assertNotIn("cografya_secim", axes["axes"])
                 self.assertNotIn("cografya_secim", d["trace"])
                 tb = d["structure"]["kasirga"]
-                self.assertEqual(tb["lines"].split("\n")[2], f"Coğrafya: {tb['geo']} {tk.PLACES[tb['geo']][0]} "
+                self.assertEqual(tb["lines"].split("\n")[2], f"Coğrafya: {tb['geo']} {tk.ACTIVE[tb['geo']][0]} "
                                                              "(rastgele)")
                 target[str(s)] = {"prompt": sc["prompt"], "story": sc["story"], "suffix": sc["style_suffix"],
                                   "combo": d["combo_key"], "axes": axes}
         self.assertEqual(runs, runs_none)
-        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256_3ARA)   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture); 3 Ara: O1 pasif
+        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256_10ARA)   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture); 3 Ara: O1 pasif; 10 Ara: kamera + simge
 
     def test_bad_geo(self):
-        for bad in ("G7", "g1", "", "r"):
+        for bad in ("G1", "G6", "G11", "g7", "", "r"):   # 10 Ara: G1-G6 pasif
             tk.reset()
             with self.assertRaises(es.StructureError):
                 hp.kasirga_build_scene(DOMAIN, EVENT, [], None, geo=bad)
 
     def test_pools_untouched(self):
-        self.assertEqual(hp.KASIRGA_GEO_BUTTONS, BUTTONS)
-        self.assertEqual({g: (v["name"], v["place"]) for g, v in hp.KASIRGA["geos"].items()}, tk.PLACES)
+        self.assertEqual(hp.KASIRGA_GEO_BUTTONS, {**BUTTONS_PASIF, **BUTTONS})
+        self.assertEqual({g: (v["name"], v["place"]) for g, v in hp.KASIRGA["geos"].items() if g in tk.PLACES},
+                         tk.PLACES)
         self.assertEqual(hp.KASIRGA["vehicles"], tk.VEHICLES)
         self.assertEqual(hp.KASIRGA["tail"], tk.TAIL)
         for t in BUTTONS.values():
@@ -160,7 +163,7 @@ class TestPipelineAndBot(tk._Quiet):
     def test_pipeline_passes_geo(self):
         import main
         from test_tur29_infra import TestPipelineTur29, _Reporter
-        for geo in ("G2", None):
+        for geo in ("G8", None):
             seen = {}
 
             async def fake_gen(config):
@@ -185,8 +188,8 @@ class TestPipelineAndBot(tk._Quiet):
             info = [c[1] for c in rep.calls if c[0] == "approve"][0]
             if geo:
                 self.assertEqual(seen["config"]["kasirga_geo"], geo)
-                self.assertIn(f"\nCoğrafya: {geo} {tk.PLACES[geo][0]} (menü)\n", info["hit_lines"])
-                self.assertIn(tk.PLACES[geo][1], info["prompt"])
+                self.assertIn(f"\nCoğrafya: {geo} {tk.ACTIVE[geo][0]} (menü)\n", info["hit_lines"])
+                self.assertIn(tk.ACTIVE[geo][1], info["prompt"])
             else:
                 self.assertNotIn("kasirga_geo", seen["config"])
                 self.assertIn(" (rastgele)\n", info["hit_lines"])

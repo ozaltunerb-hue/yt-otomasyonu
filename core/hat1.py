@@ -37,6 +37,13 @@ LANDMARK_LINE = "The {landmark} stays standing and untouched in the background."
 # Sınır (230 kelime) aşılırsa önce bu talimatla eklenen MOD_EK kısalır: yer yarılması hit'i zaten ~220 kelime
 LANDMARK_LINE_SHORT = "The {landmark} stays untouched in the background."
 REGIONS = ("ABD", "Avrupa", "LatAm")
+# 10 Ara 2026 (Bahadır), iki kalıcı kural (core/kamera_simge.py): hit kalıbı kalır ama kamera her üretimde farklı
+# açıdan çeker (kamera yuvası {camera}: K1 hit kamerası, K2 karşı köşe aynı yükseklik, K3 daha yüksek/geride geniş +
+# simge yapı) ve her aktif coğrafyanın setting metninde simge yapı arka planda geçer (uyuşmayan coğrafya "pasif").
+KAMERA_YUVASI = "kamera yuvası (10 Ara: K1 hit kamerası, K2 karşı köşe, K3 yüksek ve geride)"
+SURUM_KS = "h1-ks"   # Onay/Notion: kamera + simge yapı katmanı (SURUM aynen: eksen geçmişi kesintisiz)
+CAMERA_BLOCK = 1
+# Hat 1 stil eki: hit'te "no person or face close to the camera" yoksa MOD_EK'e eklenir (insanlar orta/uzak mesafede)
 
 # Yasak fiiller (9 Ara talimatı: rolls, tip, crashes into, slides, tossed, shoves) ve çekimleri; tüm metinde
 YASAK_FIIL_RX = re.compile(
@@ -52,6 +59,9 @@ KAPI_ISTISNALARI = {
               "into the swirling sky.",),
     "sel": ("The surge lifts the parked cars and carries them down the street, crashing into each other.",
             "The surge tips a large box truck onto its side and pushes it along the street."),
+    # 10 Ara (Bahadır, birebir verilen MOD_EK cümlesi): "slow-rolling" çamurun sıfatı, yuvarlanan araç değil
+    "heyelan": ("The mudflow is thick, dark brown mud with rocks and logs, heavy and slow-rolling, never ocean-like "
+                "waves or white foam.",),
 }
 
 
@@ -172,14 +182,20 @@ MODES = {
         "notion_event": "Ateş hortumu", "spot": "rooftop terrace above a wooded residential area", "tag": "H1A",
         "source": ("Ateş hortumu v5 (Aşama 5a) · kaynak: 26 Kas 10:15 UTC üretimi (28 Kas paylaşımı, Yunanistan, "
                    "508.005), huni cümleleri birebir"),
-        "hit": HIT_ATES, "labels": True, "slot": "orta", "tail_start": "Handheld footage filmed on a rooftop terrace",
+        "hit": HIT_ATES, "labels": True, "slot": "orta", "tail_start": "Handheld footage filmed",
         "replacements": (
             ("residential area of Greece,", "residential area of {geo},", "coğrafya yuvası"),
             ("Neighbors flee down the street below", "Six neighbors flee down the street below",
              "Aşama 3: rakamlı insan"),
             ("The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind it.",
              "{beat}", "beat yuvası (orta): hit ortası yasak fiil (shoved)"),
+            ("on a rooftop terrace above a wooded residential area", "{camera}", KAMERA_YUVASI),
         ),
+        "cameras": {
+            "K1": "on a rooftop terrace above a wooded residential area",
+            "K2": "on the rooftop terrace of a house on the opposite corner, at the same height, looking diagonally",
+            "K3": "on a hillside terrace higher up and further back, the whole neighborhood and the {landmark} in view",
+        },
         "beats": {
             "M_HIT": {"text": "The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past "
                               "right behind it.", "active": False,
@@ -190,21 +206,38 @@ MODES = {
                              "flames.", "active": False, "kanit": None},
         },
         "geos": {
-            "A1": _geo("Kaliforniya tepeleri", "ABD", "🇺🇸 Kaliforniya",
-                       "the California foothills, Spanish-style houses with red tile roofs among dry oaks, pickup "
-                       "trucks"),
-            "A2": _geo("Colorado dağ kasabası", "ABD", "🇺🇸 Colorado",
-                       "a Colorado mountain town, log houses among pines below snowy peaks, pickup trucks"),
+            # 10 Ara: simge yapı zorunlu (setting metninde + landmark alanında); uyuşmayanlar pasif
+            "A1": _geo("Los Angeles tepeleri", "ABD", "🇺🇸 Los Angeles",
+                       "the Hollywood Hills of Los Angeles, Spanish-style houses among dry oaks below the Hollywood "
+                       "Sign", landmark="Hollywood Sign",
+                       eski="the California foothills, Spanish-style houses with red tile roofs among dry oaks, pickup "
+                            "trucks"),
+            "A2": _geo("Colorado Springs", "ABD", "🇺🇸 Colorado",
+                       "Colorado Springs, log houses among pines below snowy Pikes Peak, pickup trucks",
+                       landmark="summit of Pikes Peak",
+                       eski="a Colorado mountain town, log houses among pines below snowy peaks, pickup trucks"),
             "A3": _geo("Teksas kasabası", "ABD", "🇺🇸 Teksas",
-                       "a Texas Hill Country town, ranch houses near a tall white water tower, pickup trucks"),
+                       "a Texas Hill Country town, ranch houses near a tall white water tower, pickup trucks",
+                       pasif="simge yapı yok (aday listesinde orman/kasaba simgesi yok)"),
             "A4": _geo("New England", "ABD", "🇺🇸 New England",
-                       "a New England town, white clapboard houses and red barns near a white church steeple"),
+                       "a New England town, white clapboard houses and red barns near a white church steeple",
+                       pasif="simge yapı yok"),
             "A5": _geo("Yunanistan (hit)", "Avrupa", "🇬🇷 Yunanistan",
-                       "Greece, white houses with blue domes among pine trees, small cars and scooters"),
-            "A6": _geo("Portekiz", "Avrupa", "🇵🇹 Portekiz",
-                       "central Portugal, granite houses with orange roofs among eucalyptus, small cars"),
+                       "Greece, white houses with blue domes among pine trees, small cars and scooters",
+                       pasif="aday listesinde Yunan simge yapısı yok"),
+            "A6": _geo("Lizbon tepeleri", "Avrupa", "🇵🇹 Lizbon",
+                       "the wooded hills of Lisbon, orange roofs among eucalyptus, the 25 de Abril Bridge in the "
+                       "distance", landmark="25 de Abril Bridge",
+                       eski="central Portugal, granite houses with orange roofs among eucalyptus, small cars"),
             "A7": _geo("Şili", "LatAm", "🇨🇱 Şili",
-                       "central Chile, colorful tin-roof houses among pines with the Andes behind, pickup trucks"),
+                       "central Chile, colorful tin-roof houses among pines with the Andes behind, pickup trucks",
+                       pasif="aday listesinde Şili simge yapısı yok"),
+            "A8": _geo("Washington", "ABD", "🇺🇸 Washington",
+                       "a Washington State town, wooden houses among tall firs below snowy Mount Rainier",
+                       landmark="peak of Mount Rainier"),
+            "A9": _geo("Bavyera", "Avrupa", "🇩🇪 Bavyera",
+                       "a Bavarian village, wooden chalets among pines below Neuschwanstein Castle, small cars",
+                       landmark="Neuschwanstein Castle"),
         },
         # Aşama 5a: huni dili; hikâyede column/plume/pillar/explosion/blast kapısı (FIRE_TORNADO_BAD_RX)
         "mod_ek": "The fire tornado is a visibly rotating funnel of bright flame, never a smoke column.",
@@ -217,7 +250,7 @@ MODES = {
         "notion_event": "Orman yangını", "spot": "balcony of a hillside house", "tag": "H1O",
         "source": "Kaynak: 9 Eki 21:52 üretimi (19 Eki paylaşımı, 8.013.350), birebir",
         "hit": HIT_ORMAN, "labels": True, "slot": "final",
-        "tail_start": "Handheld footage shot by a person standing on a balcony",
+        "tail_start": "Handheld footage shot by a person standing",
         "replacements": (
             ("The advancing fire consumes an entire line of trees, their tops exploding into fiery embers, rising into "
              "the swirling sky.", "{beat}", "beat yuvası (final): hit finali (exploding) kapı istisnasıyla aktif, havuz F_HIT + F_CATI"),
@@ -225,7 +258,16 @@ MODES = {
              "{geo} overlooking", "coğrafya yuvası"),
             ("eye level, normal lens; slight hand shake, the camera pans to follow the wall of flames;",
              "high vantage, normal lens; slight hand shake, " + NEVER_FOLLOWS + ";", "kamera kuralı (eye level, pans)"),
+            ("on a balcony of a hillside house in {geo} overlooking the street and the burning slope", "{camera}",
+             KAMERA_YUVASI + " (coğrafya kamera cümlesinin içinde)"),
         ),
+        "cameras": {
+            "K1": "on a balcony of a hillside house in {geo} overlooking the street and the burning slope",
+            "K2": ("on a balcony of a house on the opposite corner of the street in {geo}, at the same height, looking "
+                   "diagonally at the street and the burning slope"),
+            "K3": ("on a balcony of a higher hillside house further back in {geo}, the whole street, the burning slope "
+                   "and the {landmark} in view"),
+        },
         "beats": {
             "F_HIT": {"text": "The advancing fire consumes an entire line of trees, their tops exploding into fiery "
                               "embers, rising into the swirling sky.", "active": True,
@@ -235,13 +277,30 @@ MODES = {
                        "kanit": "23 Kas Hit kopyası orman v3, 8,5"},
         },
         "geos": {
-            "O1": _geo("Kaliforniya", "ABD", "🇺🇸 Kaliforniya", "a California hillside suburb of red tile roofs"),
-            "O2": _geo("Colorado", "ABD", "🇺🇸 Colorado", "a Colorado mountain town of log houses"),
-            "O3": _geo("Teksas", "ABD", "🇺🇸 Teksas", "a Texas Hill Country town with a white water tower"),
-            "O4": _geo("New England", "ABD", "🇺🇸 New England", "a New England town with a white church steeple"),
-            "O5": _geo("Yunanistan", "Avrupa", "🇬🇷 Yunanistan", "a Greek village of white houses"),
-            "O6": _geo("Portekiz", "Avrupa", "🇵🇹 Portekiz", "a Portuguese village of orange-roofed houses"),
-            "O7": _geo("Şili", "LatAm", "🇨🇱 Şili", "a Chilean town below the Andes"),
+            "O1": _geo("Los Angeles", "ABD", "🇺🇸 Los Angeles",
+                       "a Los Angeles hillside suburb of red tile roofs below the Hollywood Sign",
+                       landmark="Hollywood Sign", eski="a California hillside suburb of red tile roofs"),
+            "O2": _geo("Colorado Springs", "ABD", "🇺🇸 Colorado", "a Colorado Springs suburb of log houses below "
+                       "snowy Pikes Peak", landmark="summit of Pikes Peak", eski="a Colorado mountain town of log houses"),
+            "O3": _geo("Teksas", "ABD", "🇺🇸 Teksas", "a Texas Hill Country town with a white water tower",
+                       pasif="simge yapı yok"),
+            "O4": _geo("New England", "ABD", "🇺🇸 New England", "a New England town with a white church steeple",
+                       pasif="simge yapı yok"),
+            "O5": _geo("Yunanistan", "Avrupa", "🇬🇷 Yunanistan", "a Greek village of white houses",
+                       pasif="aday listesinde Yunan simge yapısı yok"),
+            "O6": _geo("Portekiz", "Avrupa", "🇵🇹 Portekiz", "a Portuguese village of orange-roofed houses",
+                       pasif="simge yapı yok (Lizbon köprüsü yanan yamaçla zorlama)"),
+            "O7": _geo("Şili", "LatAm", "🇨🇱 Şili", "a Chilean town below the Andes",
+                       pasif="aday listesinde Şili simge yapısı yok"),
+            "O8": _geo("Washington", "ABD", "🇺🇸 Washington",
+                       "a Washington State town of wooden houses below snowy Mount Rainier",
+                       landmark="peak of Mount Rainier"),
+            "O9": _geo("Big Sur", "ABD", "🇺🇸 Big Sur",
+                       "a Big Sur hillside of wooden houses above the coast, Bixby Bridge in the distance",
+                       landmark="Bixby Bridge"),
+            "O10": _geo("Bavyera", "Avrupa", "🇩🇪 Bavyera",
+                        "a Bavarian village of wooden chalets below Neuschwanstein Castle",
+                        landmark="Neuschwanstein Castle"),
         },
         "mod_ek": "",
         "check": ("⚠️ Hit karşılaştırması: alev duvarı ilk saniyelerde yamaçtan inip mahalleye çarpıyor mu, beyaz van "
@@ -252,12 +311,22 @@ MODES = {
         "notion_event": "Kül bulutu", "spot": "hillside terrace above the village", "tag": "H1K",
         "source": "Kaynak: 13 Eki 11:23 üretimi (13 Eki paylaşımı, 2.128.943), birebir",
         "hit": HIT_KUL, "labels": True, "slot": "orta",
-        "tail_start": "Handheld footage shot by a person standing on a hillside terrace",
+        "tail_start": "Handheld footage shot by a person standing",
         "replacements": (
             ("slams into a village street.", "slams into a village street in {geo}.", "coğrafya yuvası"),
             ("The deadly cloud crashes through, snapping street trees like twigs and toppling power poles, striking the "
              "ground with force.", "{beat}", "beat yuvası (orta, hit'te daha zayıf olan)"),
+            ("on a hillside terrace above the village, high vantage looking down over the village street toward the "
+             "erupting volcano", "{camera}", KAMERA_YUVASI),
         ),
+        "cameras": {
+            "K1": ("on a hillside terrace above the village, high vantage looking down over the village street toward "
+                   "the erupting volcano"),
+            "K2": ("on the rooftop terrace of a house on the opposite corner, high vantage looking diagonally toward "
+                   "the erupting volcano"),
+            "K3": ("on a higher hillside terrace further back, high vantage over the whole village and the erupting "
+                   "volcano, the {landmark} in view"),
+        },
         "beats": {
             "M_HIT": {"text": "The deadly cloud crashes through, snapping street trees like twigs and toppling power "
                               "poles, striking the ground with force.", "active": True, "kanit": "hit (13 Eki)"},
@@ -265,15 +334,27 @@ MODES = {
                                 "he scrambles up and runs on.", "active": False, "kanit": None},
         },
         "geos": {
-            "V1": _geo("Hawaii", "ABD", "🇺🇸 Hawaii", "a Hawaiian town of wooden plantation houses and palm trees"),
-            "V2": _geo("Kuzeybatı ABD", "ABD", "🇺🇸 Kuzeybatı",
-                       "a Pacific Northwest mountain town of wooden houses among firs"),
-            "V3": _geo("Alaska", "ABD", "🇺🇸 Alaska", "an Alaskan town of colorful wooden houses and pickup trucks"),
-            "V4": _geo("Guatemala", "LatAm", "🇬🇹 Guatemala",
-                       "a Guatemalan town of colorful colonial houses with a white church bell tower"),
+            "V1": _geo("Hawaii (Honolulu)", "ABD", "🇺🇸 Hawaii",
+                       "a Hawaiian town of plantation houses and palm trees, the Diamond Head crater in the distance",
+                       landmark="Diamond Head crater",
+                       eski="a Hawaiian town of wooden plantation houses and palm trees",
+                       zorlama="Oahu'da aktif volkan yok; Diamond Head yalnız arka planda (talimattaki örnek)"),
+            "V2": _geo("Washington", "ABD", "🇺🇸 Washington",
+                       "a Washington State town of wooden houses among firs, snowy Mount Rainier in the distance",
+                       landmark="peak of Mount Rainier",
+                       eski="a Pacific Northwest mountain town of wooden houses among firs",
+                       zorlama="Rainier da bir volkan: patlayan volkanla karışabilir (Onay'da kontrol)"),
+            "V3": _geo("Alaska", "ABD", "🇺🇸 Alaska", "an Alaskan town of colorful wooden houses and pickup trucks",
+                       pasif="simge yapı yok"),
+            "V4": _geo("Antigua Guatemala", "LatAm", "🇬🇹 Guatemala",
+                       "Antigua Guatemala of colorful colonial houses, the cone of Volcán de Agua in the distance",
+                       landmark="cone of Volcán de Agua",
+                       eski="a Guatemalan town of colorful colonial houses with a white church bell tower"),
             "V5": _geo("Ekvador", "LatAm", "🇪🇨 Ekvador",
-                       "an Ecuadorian Andes town of white adobe houses with red tile roofs"),
-            "V6": _geo("Sicilya", "Avrupa", "🇮🇹 Sicilya", "a Sicilian village of stone houses with terracotta roofs"),
+                       "an Ecuadorian Andes town of white adobe houses with red tile roofs",
+                       pasif="Cotopaxi patlayan volkanın kendisi olur (simge sağlam kalamaz)"),
+            "V6": _geo("Sicilya", "Avrupa", "🇮🇹 Sicilya", "a Sicilian village of stone houses with terracotta roofs",
+                       pasif="aday listesinde Sicilya simge yapısı yok"),
         },
         "mod_ek": "",
         "check": ("⚠️ Hit karşılaştırması: bulut ilk karede volkandan inip köy sokağına çarpıyor mu, volkan kadrajın üst "
@@ -283,14 +364,21 @@ MODES = {
         "code": "h1s", "button": "⭐ Hit kopyası (ani sel)", "event": es.FLOOD, "domain": "urban_city_disasters",
         "notion_event": "Ani sel", "spot": "flat rooftop above a dense downtown street", "tag": "H1S",
         "source": "Kaynak: 30 Kas 09:54 UTC üretimi (30 Kas paylaşımı, ABD kıyı kasabası, 2.006.287), birebir",
-        "hit": HIT_SEL, "labels": True, "slot": "final", "tail_start": "Handheld footage filmed on a flat rooftop",
+        "hit": HIT_SEL, "labels": True, "slot": "final", "tail_start": "Handheld footage filmed",
         "replacements": (
             ("The surge lifts the parked cars and carries them down the street, crashing into each other.", "{beat}",
              "beat yuvası (final): hit finali (crashing into) kapı istisnasıyla aktif, havuz F_HIT + F2 + F3"),
             ("the floodwater always in frame", NEVER_FOLLOWS, "kamera kuralı (always in frame)"),
             ("Setting: a city district with wide asphalt roads, low wooden and brick houses, power lines, in driving "
              "rain", "Setting: {geo}, in driving rain", "coğrafya yuvası"),
+            ("on a flat rooftop above a dense downtown street", "{camera}", KAMERA_YUVASI),
         ),
+        "cameras": {
+            "K1": "on a flat rooftop above a dense downtown street",
+            "K2": ("on the flat rooftop of the building on the opposite corner of the street, at the same height, "
+                   "looking diagonally down the street"),
+            "K3": "on a higher rooftop further back, the whole flooded street and the {landmark} in view",
+        },
         "beats": {
             "F_HIT": {"text": "The surge lifts the parked cars and carries them down the street, crashing into each "
                               "other.", "active": True, "kanit": "hit (30 Kas); kapı istisnası (KAPI_ISTISNALARI, 9 Ara (3))"},
@@ -300,21 +388,33 @@ MODES = {
                    "active": True, "kanit": "21 Kas Hit kopyası sel v1, 9; kapı istisnası (KAPI_ISTISNALARI, 9 Ara (3))"},
         },
         "geos": {
-            "S1": _geo("ABD kıyı kasabası (hit)", "ABD", "🇺🇸 ABD kasabası (hit)",
-                       "a city district with wide asphalt roads, low wooden and brick houses, power lines"),
+            "S1": _geo("New Orleans (hit kasabası)", "ABD", "🇺🇸 New Orleans (hit)",
+                       "a New Orleans district with wide asphalt roads, low wooden and brick houses, power lines, St. "
+                       "Louis Cathedral in the distance", landmark="St. Louis Cathedral",
+                       eski="a city district with wide asphalt roads, low wooden and brick houses, power lines"),
             "S2": _geo("Miami", "ABD", "🇺🇸 Miami",
-                       "a Miami district of pastel Art Deco buildings and palm trees, wide asphalt roads"),
+                       "a Miami district of pastel Art Deco buildings and palm trees, wide asphalt roads",
+                       pasif="aday listesinde Miami simge yapısı yok"),
             "S3": _geo("Chicago", "ABD", "🇺🇸 Chicago",
-                       "a Chicago district of brick buildings under elevated train tracks, wide asphalt roads"),
+                       "a Chicago district of brick buildings under elevated train tracks, wide asphalt roads, the "
+                       "Willis Tower on the skyline", landmark="Willis Tower",
+                       eski="a Chicago district of brick buildings under elevated train tracks, wide asphalt roads"),
             "S4": _geo("New York", "ABD", "🇺🇸 New York",
-                       "a New York district of brownstone houses and yellow cabs, wide asphalt roads"),
+                       "a New York district of brownstone houses and yellow cabs, wide asphalt roads, the Empire State "
+                       "Building on the skyline", landmark="Empire State Building",
+                       eski="a New York district of brownstone houses and yellow cabs, wide asphalt roads"),
             "S5": _geo("Paris", "Avrupa", "🇫🇷 Paris",
-                       "a Paris district of cream stone buildings with iron balconies, wide asphalt roads",
-                       landmark="Eiffel Tower"),
+                       "a Paris district of cream stone buildings with iron balconies, wide asphalt roads, the Eiffel "
+                       "Tower in the distance", landmark="Eiffel Tower",
+                       eski="a Paris district of cream stone buildings with iron balconies, wide asphalt roads"),
             "S6": _geo("Lizbon", "Avrupa", "🇵🇹 Lizbon",
-                       "a Lisbon district of tiled houses with yellow trams, wide asphalt roads"),
+                       "a Lisbon district of tiled houses with yellow trams, wide asphalt roads, the 25 de Abril Bridge "
+                       "in the distance", landmark="25 de Abril Bridge",
+                       eski="a Lisbon district of tiled houses with yellow trams, wide asphalt roads"),
             "S7": _geo("Buenos Aires", "LatAm", "🇦🇷 Buenos Aires",
-                       "a Buenos Aires district of old stone buildings, wide asphalt roads", landmark="Obelisco"),
+                       "a Buenos Aires district of old stone buildings, wide asphalt roads, the Obelisco in the "
+                       "distance", landmark="Obelisco",
+                       eski="a Buenos Aires district of old stone buildings, wide asphalt roads"),
         },
         "mod_ek": "",
         "check": ("⚠️ Hit karşılaştırması: su duvarı ilk saniyelerde caddeye giriyor mu, beş kişi kaçıyor mu, yeşil van "
@@ -334,7 +434,15 @@ MODES = {
             ("the tornado always in frame", NEVER_FOLLOWS, "kamera kuralı (always in frame)"),
             ("Setting: a harbor town of colorful terraced houses along a stone quay with small sailboats.",
              "Setting: {geo}.", "coğrafya yuvası"),
+            ("through an open upper-floor window across from a residential coastal street", "{camera}", KAMERA_YUVASI),
         ),
+        "cameras": {
+            "K1": "through an open upper-floor window across from a residential coastal street",
+            "K2": ("through an open upper-floor window of the building on the opposite corner, at the same height, "
+                   "looking diagonally along the coastal street"),
+            "K3": ("through an open top-floor window of a taller building further back, the whole harbor and the "
+                   "{landmark} in view"),
+        },
         "beats": {
             "M_HIT": {"text": "The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb.",
                       "active": False, "kanit": "hit (1 Kas); PASİF: yasak fiil 'shoves', 'crashing into'"},
@@ -346,22 +454,35 @@ MODES = {
         "geos": {
             "T1": _geo("Maine", "ABD", "🇺🇸 Maine",
                        "a Maine lobster harbor of gray shingle houses and a white lighthouse, lobster boats, wide quay "
-                       "road"),
+                       "road", pasif="simge yapı yok"),
             "T2": _geo("New York limanı", "ABD", "🇺🇸 New York",
-                       "a New York harbor waterfront of brick buildings and piers, wide quay road",
-                       landmark="Statue of Liberty"),
+                       "a New York harbor waterfront of brick buildings and piers, wide quay road, the Statue of "
+                       "Liberty in the distance", landmark="Statue of Liberty",
+                       eski="a New York harbor waterfront of brick buildings and piers, wide quay road"),
             "T3": _geo("San Francisco", "ABD", "🇺🇸 San Francisco",
-                       "a San Francisco waterfront of pastel houses on the hills, wide quay road",
-                       landmark="Golden Gate Bridge"),
+                       "a San Francisco waterfront of pastel houses on the hills, wide quay road, the Golden Gate "
+                       "Bridge in the distance", landmark="Golden Gate Bridge",
+                       eski="a San Francisco waterfront of pastel houses on the hills, wide quay road"),
             "T4": _geo("Florida", "ABD", "🇺🇸 Florida",
-                       "a Florida harbor town of pastel Art Deco houses and palm trees, fishing boats, wide quay road"),
+                       "a Florida harbor town of pastel Art Deco houses and palm trees, fishing boats, wide quay road",
+                       pasif="aday listesinde Florida simge yapısı yok"),
             "T5": _geo("Renkli liman (hit)", "Avrupa", "🇪🇺 Renkli liman (hit)",
-                       "a harbor town of colorful terraced houses along a stone quay with small sailboats"),
+                       "a harbor town of colorful terraced houses along a stone quay with small sailboats",
+                       pasif="hit limanı adsız, simge yapı yok"),
             "T6": _geo("Yunan adası", "Avrupa", "🇬🇷 Yunan adası",
-                       "a Greek island harbor of white houses with blue domes and fishing boats, wide quay road"),
+                       "a Greek island harbor of white houses with blue domes and fishing boats, wide quay road",
+                       pasif="aday listesinde Yunan simge yapısı yok"),
             "T7": _geo("Cartagena", "LatAm", "🇨🇴 Cartagena",
                        "a Cartagena harbor of colorful colonial houses with balconies and fishing boats, wide quay "
-                       "road"),
+                       "road, the Clock Tower gate in the distance", landmark="Clock Tower gate",
+                       eski="a Cartagena harbor of colorful colonial houses with balconies and fishing boats, wide "
+                            "quay road"),
+            "T8": _geo("Honolulu", "ABD", "🇺🇸 Honolulu",
+                       "a Honolulu harbor of low pastel buildings and fishing boats, wide quay road, the Diamond Head "
+                       "crater in the distance", landmark="Diamond Head crater"),
+            "T9": _geo("San Juan", "LatAm", "🇵🇷 San Juan",
+                       "an Old San Juan harbor of colorful colonial houses and fishing boats, wide quay road, El Morro "
+                       "fortress in the distance", landmark="El Morro fortress"),
         },
         "mod_ek": "",
         "check": ("⚠️ Hit karşılaştırması: hortum ilk karede karaya çıkıp sahil yolunu geçiyor mu, kamera pencerede "
@@ -372,7 +493,7 @@ MODES = {
         "domain": "coastal_tornado_landfall", "notion_event": "Hortum cadde", "spot": "high balcony over a high-rise avenue",
         "tag": "H1C", "source": "Kaynak: 9 Eki 22:09 üretimi (17 Eki paylaşımı, 763.275), birebir",
         "hit": HIT_CADDE, "labels": True, "slot": "final",
-        "tail_start": "Handheld footage shot by a person standing on a high balcony",
+        "tail_start": "Handheld footage shot by a person standing",
         "replacements": (
             ("sweeps down a palm-lined coastal avenue,", "sweeps down a palm-lined coastal avenue of {geo},",
              "coğrafya yuvası"),
@@ -380,7 +501,14 @@ MODES = {
              "{beat}", "beat yuvası (final, hit'te daha zayıf olan)"),
             ("eye level, normal lens; slight hand shake, the camera pans to follow the tornado;",
              "high vantage, normal lens; slight hand shake, " + NEVER_FOLLOWS + ";", "kamera kuralı (eye level, pans)"),
+            ("on a high balcony across the street, overlooking the avenue", "{camera}", KAMERA_YUVASI),
         ),
+        "cameras": {
+            "K1": "on a high balcony across the street, overlooking the avenue",
+            "K2": ("on a high balcony of the building on the opposite corner, at the same height, looking diagonally "
+                   "along the avenue"),
+            "K3": "on a rooftop terrace higher up and further back, overlooking the whole avenue and the {landmark}",
+        },
         "beats": {
             "F_HIT": {"text": "The fierce twister launches bins and signage into the air, swirling debris still "
                               "tumbling onward.", "active": True, "kanit": "hit (17 Eki)"},
@@ -388,15 +516,25 @@ MODES = {
                            "the camera.", "active": True, "kanit": "17 Kas cadde Yaklaşma, 9"},
         },
         "geos": {
-            "C1": _geo("Miami Beach", "ABD", "🇺🇸 Miami", "Miami Beach, pastel Art Deco hotels"),
+            "C1": _geo("Miami Beach", "ABD", "🇺🇸 Miami", "Miami Beach, pastel Art Deco hotels",
+                       pasif="aday listesinde Miami simge yapısı yok"),
             "C2": _geo("Güney Kaliforniya", "ABD", "🇺🇸 Kaliforniya",
-                       "a Southern California beach town, houses with red tile roofs"),
-            "C3": _geo("Hawaii", "ABD", "🇺🇸 Hawaii", "Honolulu, low pastel hotels and surf shops"),
-            "C4": _geo("Teksas körfezi", "ABD", "🇺🇸 Teksas", "Galveston, Texas, old brick storefronts and pickups"),
-            "C5": _geo("Rio", "LatAm", "🇧🇷 Rio", "Rio de Janeiro, white apartment blocks",
-                       landmark="Christ the Redeemer statue"),
-            "C6": _geo("Lizbon", "Avrupa", "🇵🇹 Lizbon", "Lisbon, tiled buildings and yellow trams",
-                       landmark="red suspension bridge"),
+                       "a Southern California beach town, houses with red tile roofs",
+                       pasif="simge yapı yok (Hollywood Sign sahil caddesinden görünmez)"),
+            "C3": _geo("Hawaii", "ABD", "🇺🇸 Hawaii",
+                       "Honolulu, low pastel hotels and surf shops, the Diamond Head crater behind",
+                       landmark="Diamond Head crater", eski="Honolulu, low pastel hotels and surf shops"),
+            "C4": _geo("Teksas körfezi", "ABD", "🇺🇸 Teksas", "Galveston, Texas, old brick storefronts and pickups",
+                       pasif="simge yapı yok"),
+            "C5": _geo("Rio", "LatAm", "🇧🇷 Rio",
+                       "Rio de Janeiro, white apartment blocks, the Christ the Redeemer statue on the hill",
+                       landmark="Christ the Redeemer statue", eski="Rio de Janeiro, white apartment blocks"),
+            "C6": _geo("Lizbon", "Avrupa", "🇵🇹 Lizbon",
+                       "Lisbon, tiled buildings and yellow trams, the 25 de Abril Bridge behind",
+                       landmark="25 de Abril Bridge", eski="Lisbon, tiled buildings and yellow trams",
+                       eski_landmark="red suspension bridge"),
+            "C7": _geo("San Francisco", "ABD", "🇺🇸 San Francisco",
+                       "San Francisco, the Golden Gate Bridge in the distance", landmark="Golden Gate Bridge"),
         },
         "mod_ek": "",
         "check": ("⚠️ Hit karşılaştırması: hortum ilk karede caddenin ortasında mı, beyaz van havaya kalkıyor mu, kamera "
@@ -407,34 +545,49 @@ MODES = {
         "domain": "fissure_disasters", "notion_event": "Yer yarılması", "spot": "rooftop terrace of a corner building",
         "tag": "H1Y", "source": "Kaynak: 26 Kas 07:19 UTC üretimi (26 Kas paylaşımı, v6 Zürih, 507.476), birebir",
         "hit": HIT_YY, "labels": True, "slot": "orta", "landmark_short": True,
-        "tail_start": "Handheld footage shot by a person standing on the rooftop terrace",
+        "tail_start": "Handheld footage shot by a person standing",
         "replacements": (
             ("a busy avenue of Zurich with tram tracks and the Alps rising behind it", "a busy avenue of {geo}",
              "coğrafya yuvası"),
             ("People sprint away from its edges.", "Eight people sprint away from its edges.", "Aşama 3: rakamlı insan"),
             ("A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of dust as more road "
              "breaks off.", "{beat}", "beat yuvası (orta)"),
+            ("on the rooftop terrace of a corner building diagonally across the street", "{camera}", KAMERA_YUVASI),
         ),
+        "cameras": {
+            "K1": "on the rooftop terrace of a corner building diagonally across the street",
+            "K2": "on the rooftop terrace of the opposite corner building at the same height",
+            "K3": "on a higher rooftop terrace further back, the whole fissure and the {landmark} in view",
+        },
         "beats": {
             "O_TRAM": {"text": "A tram brakes at the edge, tilts sideways and topples into the fissure in a burst of "
                                "dust as more road breaks off.", "active": True, "kanit": "hit (26 Kas)",
-                       "geos": ("Y5",)},
+                       "geos": ("Y5", "Y8")},
             "O_BUS": {"text": "A city bus brakes at the edge, tilts sideways and topples into the fissure in a burst "
                               "of dust as more road breaks off.", "active": True, "kanit": "18 Kas yer yarılması v4, 8,5"},
             "O_SU": {"text": "A water main bursts and muddy water shoots up along the fissure.", "active": False,
                      "kanit": None},
         },
         "geos": {
-            "Y1": _geo("San Francisco", "ABD", "🇺🇸 San Francisco", "San Francisco",
-                       landmark="Golden Gate Bridge"),
-            "Y2": _geo("Seattle", "ABD", "🇺🇸 Seattle", "Seattle with glass towers",
-                       landmark="Space Needle"),
-            "Y3": _geo("Chicago", "ABD", "🇺🇸 Chicago", "Chicago with elevated train tracks and skyscrapers behind it"),
-            "Y4": _geo("Los Angeles", "ABD", "🇺🇸 Los Angeles", "Los Angeles with palm trees and low stucco buildings"),
-            "Y5": _geo("Zürih (hit)", "Avrupa", "🇨🇭 Zürih (hit)", "Zurich with tram tracks and the Alps rising behind it"),
-            "Y6": _geo("Santiago", "LatAm", "🇨🇱 Santiago", "Santiago with the Andes rising behind it"),
-            "Y7": _geo("Buenos Aires", "LatAm", "🇦🇷 Buenos Aires", "Buenos Aires",
-                       landmark="Obelisco"),
+            "Y1": _geo("San Francisco", "ABD", "🇺🇸 San Francisco", "San Francisco with the Golden Gate Bridge behind it",
+                       landmark="Golden Gate Bridge", eski="San Francisco"),
+            "Y2": _geo("Seattle", "ABD", "🇺🇸 Seattle", "Seattle with the Space Needle behind it",
+                       landmark="Space Needle", eski="Seattle with glass towers"),
+            "Y3": _geo("Chicago", "ABD", "🇺🇸 Chicago", "Chicago with the Willis Tower behind it",
+                       landmark="Willis Tower", eski="Chicago with elevated train tracks and skyscrapers behind it"),
+            "Y4": _geo("Los Angeles", "ABD", "🇺🇸 Los Angeles", "Los Angeles with the Hollywood Sign on the hills behind it",
+                       landmark="Hollywood Sign", eski="Los Angeles with palm trees and low stucco buildings"),
+            "Y5": _geo("Zürih (hit)", "Avrupa", "🇨🇭 Zürih (hit)", "Zurich with tram tracks and the Alps rising behind it",
+                       pasif="Zürih'ten aday simge yapı görünmez (Matterhorn uzak)"),
+            "Y6": _geo("Santiago", "LatAm", "🇨🇱 Santiago", "Santiago with the Andes rising behind it",
+                       pasif="aday listesinde Şili simge yapısı yok"),
+            "Y7": _geo("Buenos Aires", "LatAm", "🇦🇷 Buenos Aires", "Buenos Aires with the Obelisco behind it",
+                       landmark="Obelisco", eski="Buenos Aires"),
+            "Y8": _geo("Lizbon", "Avrupa", "🇵🇹 Lizbon", "Lisbon with tram tracks and the 25 de Abril Bridge behind it",
+                       landmark="25 de Abril Bridge"),
+            "Y9": _geo("Mexico City", "LatAm", "🇲🇽 Mexico City",
+                       "Mexico City with the Angel of Independence column behind it",
+                       landmark="Angel of Independence column"),
         },
         "mod_ek": "",
         "check": ("⚠️ Hit karşılaştırması: yarık ilk karede soldan sağa açılıyor mu, köşe binası çöküyor mu, korkuluk "
@@ -446,7 +599,7 @@ MODES = {
         "notion_event": "Heyelan köy", "spot": "high steps on the village square", "tag": "H1L",
         "source": "Kaynak: 1 Eki 22:09 üretimi (2 Eki paylaşımı, 431.486), birebir",
         "hit": HIT_HEYELAN, "labels": False, "slot": "final",
-        "tail_start": "Handheld footage shot by a person standing on the high steps",
+        "tail_start": "Handheld footage shot by a person standing",
         "replacements": (
             ("bursts through the drenched hillside village,", "bursts through {geo},", "coğrafya yuvası (ev tipi dahil)"),
             ("Villagers, caught unaware, sprint desperately towards higher ground as the wall of mud, logs, and rocks "
@@ -454,7 +607,13 @@ MODES = {
              "{beat}", "beat yuvası (final): araç ekseni {vehicle} (5c)"),
             ("eye level, normal lens; slight hand shake, the camera pans to follow the debris torrent;",
              "high vantage, normal lens; slight hand shake, " + NEVER_FOLLOWS + ";", "kamera kuralı (eye level, pans)"),
+            ("on the high steps at the edge of the village square", "{camera}", KAMERA_YUVASI),
         ),
+        "cameras": {
+            "K1": "on the high steps at the edge of the village square",
+            "K2": "on the balcony of a house on the opposite corner of the village square, at the same height",
+            "K3": "on a hillside terrace higher up and further back, the whole village and the {landmark} in view",
+        },
         "beats": {
             "F_HIT": {"text": "Seven villagers, caught unaware, sprint desperately towards higher ground as the wall of mud, "
                               "logs, and rocks slams into houses, ripping through fences and sweeping away a parked "
@@ -464,20 +623,34 @@ MODES = {
         },
         "vehicles": ("pickup truck", "delivery van", "sedan", "school bus"),
         "geos": {
-            "L1": _geo("Colorado", "ABD", "🇺🇸 Colorado", "a drenched Colorado mountain town of log cabins"),
+            "L1": _geo("Colorado", "ABD", "🇺🇸 Colorado",
+                       "a drenched Colorado Springs hillside town of log cabins below Pikes Peak",
+                       landmark="summit of Pikes Peak", eski="a drenched Colorado mountain town of log cabins"),
             "L2": _geo("Kaliforniya tepeleri", "ABD", "🇺🇸 Kaliforniya",
-                       "the drenched California hills of stucco houses with red tile roofs"),
+                       "the drenched Los Angeles hills of stucco houses with red tile roofs below the Hollywood Sign",
+                       landmark="Hollywood Sign",
+                       eski="the drenched California hills of stucco houses with red tile roofs"),
             "L3": _geo("Appalachia", "ABD", "🇺🇸 Appalachia",
-                       "a drenched Appalachian town of white wooden houses with a church steeple"),
+                       "a drenched Appalachian town of white wooden houses with a church steeple",
+                       pasif="simge yapı yok"),
             "L4": _geo("Washington", "ABD", "🇺🇸 Washington",
-                       "a drenched Washington State hillside town of gray shingle houses among firs"),
-            "L5": _geo("İsviçre Alp köyü", "Avrupa", "🇨🇭 İsviçre", "a drenched Swiss Alpine village of wooden chalets"),
+                       "a drenched Washington State hillside town of gray shingle houses below Mount Rainier",
+                       landmark="peak of Mount Rainier",
+                       eski="a drenched Washington State hillside town of gray shingle houses among firs"),
+            "L5": _geo("İsviçre Alp köyü", "Avrupa", "🇨🇭 İsviçre",
+                       "a drenched Swiss Alpine village of wooden chalets below the Matterhorn", landmark="Matterhorn",
+                       eski="a drenched Swiss Alpine village of wooden chalets"),
             "L6": _geo("Brezilya yamaç mahallesi", "LatAm", "🇧🇷 Brezilya",
-                       "a drenched Brazilian hillside neighborhood of brick houses"),
+                       "a drenched Rio de Janeiro hillside neighborhood of brick houses below the Christ the Redeemer "
+                       "statue", landmark="Christ the Redeemer statue",
+                       eski="a drenched Brazilian hillside neighborhood of brick houses"),
             "L7": _geo("Kolombiya And kasabası", "LatAm", "🇨🇴 Kolombiya",
-                       "a drenched Colombian Andes town of colorful colonial houses"),
+                       "a drenched Colombian Andes town of colorful colonial houses",
+                       pasif="aday listesinde And kasabası simge yapısı yok"),
         },
-        "mod_ek": "",
+        # 10 Ara: çamur akıntısı gerçekçilik satırı (dalga/köpük gibi görünmesin)
+        "mod_ek": ("The mudflow is thick, dark brown mud with rocks and logs, heavy and slow-rolling, never ocean-like "
+                   "waves or white foam."),
         "check": ("⚠️ Hit karşılaştırması: çamur akıntısı ilk karede köyün ana caddesini nehre çeviriyor mu, insanlar "
                   "yukarı koşuyor mu, araç sürükleniyor mu, kamera merdivende yüksek ve sabit mi?"),
     },
@@ -496,7 +669,19 @@ MODES = {
              "shopfronts.", "{beat}", "beat yuvası (final)"),
             ("the camera stays in place and turns slightly to follow the water", NEVER_FOLLOWS,
              "kamera kuralı (follow)"),
+            ("a high balcony of a seafront building looking along the street, the balcony railing visible in the "
+             "foreground", "{camera}", KAMERA_YUVASI),
+            ("no face close to the camera", "no person or face close to the camera",
+             "10 Ara gerçekçilik satırı (insanlar orta/uzak mesafede)"),
         ),
+        "cameras": {
+            "K1": ("a high balcony of a seafront building looking along the street, the balcony railing visible in the "
+                   "foreground"),
+            "K2": ("a high balcony of the building on the opposite corner, at the same height, looking diagonally "
+                   "along the street, the balcony railing visible in the foreground"),
+            "K3": ("a high balcony of a taller building further back, the whole street, the sea and the {landmark} in "
+                   "view, the balcony railing in the foreground"),
+        },
         "beats": {
             "F1": {"text": "Right below the balcony, the flood slams the cars against the building and tears away its "
                            "ground-floor shopfronts.", "active": True,
@@ -510,20 +695,29 @@ MODES = {
                            "rises on the horizon.", "active": False, "kanit": None},
         },
         "geos": {
-            "D1": _geo("New York", "ABD", "🇺🇸 New York", "a New York harbor street",
-                       shops="the row of brick shops and diners", landmark="Statue of Liberty"),
+            "D1": _geo("New York", "ABD", "🇺🇸 New York", "a New York harbor street with the Statue of Liberty in the "
+                       "distance", shops="the row of brick shops and diners", landmark="Statue of Liberty",
+                       eski="a New York harbor street"),
             "D2": _geo("Miami Beach", "ABD", "🇺🇸 Miami", "Miami Beach",
-                       shops="the row of pastel Art Deco hotels and cafés"),
-            "D3": _geo("San Francisco", "ABD", "🇺🇸 San Francisco", "a San Francisco waterfront street",
-                       shops="the row of pastel shops and cafés", landmark="Golden Gate Bridge"),
+                       shops="the row of pastel Art Deco hotels and cafés", pasif="aday listesinde Miami simge yapısı yok"),
+            "D3": _geo("San Francisco", "ABD", "🇺🇸 San Francisco", "a San Francisco waterfront street with the Golden "
+                       "Gate Bridge in the distance", shops="the row of pastel shops and cafés",
+                       landmark="Golden Gate Bridge", eski="a San Francisco waterfront street"),
             "D4": _geo("New England", "ABD", "🇺🇸 New England", "a New England harbor town",
-                       shops="the row of white clapboard shops"),
+                       shops="the row of white clapboard shops", pasif="simge yapı yok"),
             "D5": _geo("İngiltere (hit)", "Avrupa", "🇬🇧 İngiltere (hit)", "a grey British seaside town",
-                       shops="the row of seafront shops and cafés with awnings"),
+                       shops="the row of seafront shops and cafés with awnings",
+                       pasif="sahil kasabasından aday simge yapı görünmez (Big Ben Londra'da)"),
             "D6": _geo("Yunan adası", "Avrupa", "🇬🇷 Yunan adası",
-                       "a Greek island town of white houses with blue domes", shops="the row of whitewashed tavernas"),
-            "D7": _geo("Rio", "LatAm", "🇧🇷 Rio", "Rio de Janeiro", shops="the row of beachfront apartment blocks",
-                       landmark="Christ the Redeemer statue"),
+                       "a Greek island town of white houses with blue domes", shops="the row of whitewashed tavernas",
+                       pasif="aday listesinde Yunan simge yapısı yok"),
+            "D7": _geo("Rio", "LatAm", "🇧🇷 Rio", "Rio de Janeiro with the Christ the Redeemer statue on the hill",
+                       shops="the row of beachfront apartment blocks", landmark="Christ the Redeemer statue",
+                       eski="Rio de Janeiro"),
+            "D8": _geo("Honolulu", "ABD", "🇺🇸 Honolulu", "Waikiki in Honolulu with the Diamond Head crater in the "
+                       "distance", shops="the row of beachfront hotels and surf shops", landmark="Diamond Head crater"),
+            "D9": _geo("Lizbon", "Avrupa", "🇵🇹 Lizbon", "a Lisbon riverfront street with the 25 de Abril Bridge in the "
+                       "distance", shops="the row of tiled shops and cafés", landmark="25 de Abril Bridge"),
         },
         "mod_ek": "",
         "check": ("⚠️ Hit karşılaştırması: dalga ilk karede dükkânların arkasından yükselip caddeye çöküyor mu, "
@@ -541,8 +735,20 @@ def mode_of(value) -> str | None:
     return value if value in MODES else None
 
 
+# 10 Ara 2026 (Bahadır): pasif Hat 1 modları (kod ve metin duruyor, menüde yok, üretilmez). yy: hit metni ~225-229
+# kelime; simge (setting + satır) ve yakın insan satırı zorunlu eklenince 244-254 kelime, hit'e dokunmadan 230'a
+# sığmıyor. Yer yarılması v9 (kod hikâye) aktif kalır.
+MODES_PASIF = {"yy": "10 Ara: simge + yakın insan satırıyla 230 kelimeye sığmıyor (yer yarılması v9 aktif)"}
+
+
+def active_modes() -> list[str]:
+    return [k for k in MODES if k not in MODES_PASIF]
+
+
 def by_code(code: str | None) -> str | None:
-    return CODES.get(code or "")
+    """Kısa kod → aktif mod (pasif mod None)."""
+    mod = CODES.get(code or "")
+    return mod if mod not in MODES_PASIF else None
 
 
 def template(mod: str) -> str:
@@ -581,25 +787,51 @@ def hat2_candidates(mod: str) -> list[str]:
     return [b for b, v in MODES[mod]["beats"].items() if not v["active"]]
 
 
-def geos(mod: str) -> list[str]:
-    return list(MODES[mod]["geos"])
+def geos(mod: str, include_pasif: bool = False) -> list[str]:
+    """Aktif coğrafyalar (10 Ara: simge yapısı olmayan/uyuşmayan coğrafya "pasif", seçilmez; kayıt için durur)."""
+    return [g for g, v in MODES[mod]["geos"].items() if include_pasif or not v.get("pasif")]
+
+
+def pasif_geos(mod: str) -> dict[str, str]:
+    return {g: v["pasif"] for g, v in MODES[mod]["geos"].items() if v.get("pasif")}
+
+
+def cameras(mod: str) -> list[str]:
+    return list(MODES[mod]["cameras"])
+
+
+def camera_text(mod: str, camera: str, geo: str) -> str:
+    """Kamera yuvasının metni (coğrafya ve simge yapıyla biçimlenir: orman K1-K3 "{geo}", K3 "{landmark}")."""
+    m = MODES[mod]
+    if camera not in m["cameras"]:
+        raise es.StructureError(f"{m['button']}: kamera yok ({camera})")
+    g = m["geos"][geo]
+    return m["cameras"][camera].format(geo=g["text"], landmark=g.get("landmark") or "")
 
 
 def vehicles(mod: str) -> tuple[str, ...]:
     return MODES[mod].get("vehicles", ())
 
 
+def close_line(mod: str) -> str:
+    """10 Ara: hit'in stil ekinde "no person or face close to the camera" yoksa eklenen gerçekçilik satırı."""
+    import core.kamera_simge as ks
+    if ks.CLOSE_PHRASE in template(mod).lower():
+        return ""
+    return ks.CLOSE_LINE_SHORT if MODES[mod].get("landmark_short") else ks.CLOSE_LINE
+
+
 def mod_ek(mod: str, geo: str) -> str:
-    """MOD_EK: modun sabit eki + simge yapı cümlesi (varsa)."""
+    """MOD_EK: modun sabit eki + yakın insan yasağı (hit'te yoksa) + simge yapı cümlesi."""
     m = MODES[mod]
-    parts = [m.get("mod_ek") or ""]
+    parts = [m.get("mod_ek") or "", close_line(mod)]
     lm = m["geos"][geo].get("landmark")
     if lm:
         parts.append((LANDMARK_LINE_SHORT if m.get("landmark_short") else LANDMARK_LINE).format(landmark=lm))
     return " ".join(p for p in parts if p)
 
 
-def _fill(mod: str, geo: str, beat: str, vehicle: str | None) -> str:
+def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1") -> str:
     m = MODES[mod]
     if geo not in m["geos"]:
         raise es.StructureError(f"{m['button']}: coğrafya yok ({geo})")
@@ -610,7 +842,8 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None) -> str:
         raise es.StructureError(f"{m['button']}: araç yok ({vehicle})")
     g = m["geos"][geo]
     beat_text = m["beats"][beat]["text"].format(vehicle=vehicle) if veh else m["beats"][beat]["text"]
-    return template(mod).format(geo=g["text"], beat=beat_text, shops=g.get("shops", ""))
+    return template(mod).format(geo=g["text"], beat=beat_text, shops=g.get("shops", ""),
+                                camera=camera_text(mod, camera, geo))
 
 
 def _split(mod: str, text: str) -> tuple[str, str]:
@@ -619,37 +852,63 @@ def _split(mod: str, text: str) -> tuple[str, str]:
     return text[:i], text[i + 1:]
 
 
-def story(mod: str, geo: str, beat: str, vehicle: str | None = None) -> str:
-    return _split(mod, _fill(mod, geo, beat, vehicle))[0]
+def story(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: str = "K1") -> str:
+    return _split(mod, _fill(mod, geo, beat, vehicle, camera))[0]
 
 
-def tail(mod: str, geo: str, beat: str = None, vehicle: str | None = None) -> str:
+def tail(mod: str, geo: str, beat: str = None, vehicle: str | None = None, camera: str = "K1") -> str:
     beat = beat or next(iter(MODES[mod]["beats"]))
     veh = vehicle or (vehicles(mod)[0] if vehicles(mod) else None)
-    t = _split(mod, _fill(mod, geo, beat, veh))[1]
+    t = _split(mod, _fill(mod, geo, beat, veh, camera))[1]
     ek = mod_ek(mod, geo)
     return f"{t} {ek}" if ek else t
 
 
-def prompt(mod: str, geo: str, beat: str, vehicle: str | None = None) -> str:
-    return f"{story(mod, geo, beat, vehicle)} {tail(mod, geo, beat, vehicle)}"
+def prompt(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: str = "K1") -> str:
+    return f"{story(mod, geo, beat, vehicle, camera)} {tail(mod, geo, beat, vehicle, camera)}"
+
+
+def fits(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: str = "K1") -> bool:
+    """Sığma koruması (10 Ara): simge yapı + kamera konumu eklenince ≤230 kelime ve ≤1400 karakter."""
+    p = prompt(mod, geo, beat, vehicle, camera)
+    return len(p.split()) <= MAX_WORDS and len(p) <= MAX_CHARS
 
 
 def combos(mod: str, active_only: bool = True):
-    """(geo, beat, vehicle) -> prompt; aktif beat'ler (geo kısıtı dahil)."""
+    """(geo, beat, vehicle, kamera) -> prompt. active_only: aktif coğrafya + aktif beat (geo kısıtı dahil) + sığan;
+    False: bütün coğrafya/beat/kamera (sınır süzgeci yok)."""
     m = MODES[mod]
-    for g in m["geos"]:
+    for g in geos(mod, include_pasif=not active_only):
         bs = active_beats(mod, g) if active_only else list(m["beats"])
         for b in bs:
             for v in (vehicles(mod) or (None,)):
-                yield (g, b, v), prompt(mod, g, b, v)
+                for k in cameras(mod):
+                    if active_only and not fits(mod, g, b, v, k):
+                        continue
+                    yield (g, b, v, k), prompt(mod, g, b, v, k)
 
 
 def region_counts(mod: str) -> dict:
+    """Aktif coğrafyaların bölge sayısı."""
     out = {r: 0 for r in REGIONS}
-    for g in MODES[mod]["geos"].values():
-        out[g["region"]] += 1
+    for gid in geos(mod):
+        out[MODES[mod]["geos"][gid]["region"]] += 1
     return out
+
+
+def ks_view(mod: str) -> dict:
+    """core/kamera_simge.views(): testlerin tüm aktif modları tek yerden gezdiği görünüm."""
+    m = MODES[mod]
+    return {
+        "key": f"hat1:{mod}", "region_of": lambda g: m["geos"][g]["region"],
+        "cameras": {k: (lambda g, k=k: camera_text(mod, k, g)) for k in cameras(mod)},
+        "geos": {g: {"landmark": m["geos"][g].get("landmark"), "setting": m["geos"][g]["text"],
+                     "region": m["geos"][g]["region"]} for g in geos(mod)},
+        "pasif_geos": pasif_geos(mod),
+        "beats": [v["text"] for v in m["beats"].values()],
+        "mod_ek": lambda g: mod_ek(mod, g),
+        "prompts": lambda: [(key, p) for key, p in combos(mod)],
+    }
 
 
 def lint(mod: str, text: str) -> list[str]:
@@ -712,7 +971,9 @@ def history(records: list | None, mod: str) -> list[dict] | None:
         axes = data.get("axes") if isinstance(data, dict) else None
         if (isinstance(axes, dict) and data.get("event") == m["event"] and axes.get("mod") == f"hat1_{mod}"
                 and axes.get("surum") == SURUM):
+            # 10 Ara: kamera ekseni; öncesindeki kayıtlar hit kamerasıyla (K1) üretildi
             out.append({"cografya": axes.get("cografya"), "beat": axes.get("beat"), "arac": axes.get("arac"),
+                        "kamera": axes.get("kamera") or "K1",
                         "shared": bool(rec.get("shared")), "kalici": bool(rec.get("kalici"))})
     return out
 
@@ -725,8 +986,8 @@ def shared_combos(hist: list[dict]) -> set[tuple]:
 def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None) -> dict:
     import core.hit_prompts as hp
     banned = shared_combos(hist)
-    hist = hp.div_live(hist)   # eski paylaşımlar ("kalici") yalnız kalıcı elemede
-    seen = {x: [h.get(x) for h in hist if h.get(x)] for x in ("cografya", "beat", "arac")}
+    full_hist, hist = hist, hp.div_live(hist)   # eski paylaşımlar ("kalici") yalnız kalıcı elemede
+    seen = {x: [h.get(x) for h in hist if h.get(x)] for x in ("cografya", "beat", "arac", "kamera")}
     geo_fixed = geo is not None
     vehs = list(vehicles(mod)) or [None]
 
@@ -750,7 +1011,13 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None) -> dict:
             import logging
             logging.getLogger("Hat1").warning(f"⚠️ Hat 1 {mod}: paylaşılmış birleşim elenemedi (aday yok): "
                                               f"{geo}/{beat}/{vehicle}")
-    return {"geo": geo, "beat": beat, "vehicle": vehicle}
+    # 10 Ara: kamera önceki üretimle aynı olamaz; (kamera, coğrafya) paylaşılmış birleşimi kalıcı elenir; sığmayan
+    # kamera seçilmez
+    import core.kamera_simge as ks
+    fit_cams = [k for k in cameras(mod) if fits(mod, geo, beat, vehicle, k)] or cameras(mod)
+    cam_pool = ks.camera_pool(fit_cams, hist, geo, ks.shared_cam_geo(full_hist))
+    camera = hp._div_pick(cam_pool, seen["kamera"], CAMERA_BLOCK, rng)
+    return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera}
 
 
 def lines(tb: dict) -> str:
@@ -760,13 +1027,15 @@ def lines(tb: dict) -> str:
     b = m["beats"][tb["beat"]]
     out = [
         f"Mod: {m['button']} · HAT 1 (hit birebir, dondurulmuş)",
-        f"Sürüm: {SURUM}",
+        f"Sürüm: {SURUM} · {SURUM_KS} (kamera çeşitliliği + simge yapı)",
         m["source"],
         f"Coğrafya: {tb['geo']} {g['name']} ({g['region']})" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
         + f" «{g['text']}»" + (f" · simge yapı: {g['landmark']} (arka planda, dokunulmaz)" if g.get("landmark") else ""),
         f"Beat yuvası ({m['slot']}): {tb['beat']} «{b['text'].format(vehicle=tb.get('vehicle'))}» · kanıt: {b['kanit']}",
         f"Araç: {tb['vehicle']}" if tb.get("vehicle") else None,
-        f"Kamera: hit kamerası, yüksek ve sabit ({NEVER_FOLLOWS})",
+        f"Kamera: {tb.get('camera', 'K1')} {CAMERA_ROLES.get(tb.get('camera', 'K1'), '')}, yüksek ve sabit "
+        f"({NEVER_FOLLOWS}) «{camera_text(tb['mod'], tb.get('camera', 'K1'), tb['geo'])}» · önceki üretimin kamerası "
+        f"tekrar etmez, paylaşılmış kamera+coğrafya elenir",
         f"Kelime: {len(text.split())} (en fazla {MAX_WORDS}) · karakter: {len(text)} (en fazla {MAX_CHARS})",
         tb.get("axes_line"),
         m["check"],
@@ -782,6 +1051,9 @@ def confirm_desc(mod: str) -> str:
             "Hikâye için GPT çağrılmaz.")
 
 
+CAMERA_ROLES = {"K1": "(hit kamerası)", "K2": "(karşı köşe, aynı yükseklik)", "K3": "(daha yüksek ve geride, geniş)"}
+
+
 def build_scene(mod: str, records: list | None = None, rng=None, history_source: str = "bellek",
                 geo: str | None = None) -> dict:
     """Sahne (GPT yok, normal hat yok). records = Notion "Eksenler" ham kayıtları (None = okunamadı: süreç hafızası).
@@ -790,21 +1062,23 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     import core.axes_history as ah
     import core.hit_prompts as hp
     from core.skeleton_pipeline import SKELETON_CAMERA
+    if mod in MODES_PASIF:
+        raise es.StructureError(f"{MODES[mod]['button']}: HAT 1 modu pasif ({MODES_PASIF[mod]})")
     if mod not in MODES:
         raise es.StructureError(f"Hat 1 modu yok: {mod}")
     m = MODES[mod]
-    if geo is not None and geo not in m["geos"]:
-        raise es.StructureError(f"{m['button']}: coğrafya yok ({geo})")
+    if geo is not None and geo not in geos(mod):
+        raise es.StructureError(f"{m['button']}: coğrafya yok ya da pasif ({geo})")
     r = rng or random
     hist = history(records, mod)
     if hist is None:
         hist = list(_MEMORY[mod])
     geo_menu = geo is not None
     ax = pick(mod, hist, r, geo)
-    geo, beat, vehicle = ax["geo"], ax["beat"], ax["vehicle"]
-    hp.div_remember(_MEMORY[mod], {"cografya": geo, "beat": beat, "arac": vehicle})
-    st_text = story(mod, geo, beat, vehicle)
-    tl = tail(mod, geo, beat, vehicle)
+    geo, beat, vehicle, camera = ax["geo"], ax["beat"], ax["vehicle"], ax["camera"]
+    hp.div_remember(_MEMORY[mod], {"cografya": geo, "beat": beat, "arac": vehicle, "kamera": camera})
+    st_text = story(mod, geo, beat, vehicle, camera)
+    tl = tail(mod, geo, beat, vehicle, camera)
     text = f"{st_text} {tl}"
     beat_text = m["beats"][beat]["text"].format(vehicle=vehicle)
     a, b, c = es.SLICE_LABELS
@@ -812,33 +1086,36 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
         opening = st_text.split(f" {b}: ")[0][len(f"{a}: "):]
         mid_text = st_text.split(f" {b}: ")[1].split(f" {c}: ")[0]
         final_text = st_text.split(f" {c}: ")[1]
-    else:
-        opening, mid_text, final_text = st_text, "-", beat_text
+    else:   # 10 Ara: etiketsiz hikâyede final cümlesi açılıştan ayrılır (Onay'da iki kez görünmesin)
+        assert st_text.endswith(beat_text), (mod, beat)
+        opening, mid_text, final_text = st_text[:-len(beat_text)].rstrip(), "-", beat_text
     plain = " ".join(x for x in (opening, mid_text, final_text) if x != "-")
     slot_code = beat
     mid = (slot_code, mid_text) if m["slot"] == "orta" else ("HIT", mid_text)
     final = (slot_code, final_text) if m["slot"] == "final" else ("HIT", final_text)
     repeat = (f"coğrafya son {GEO_BLOCK}" + (" (menü seçimi, elenmedi)" if geo_menu else "") + f" · beat son {BEAT_BLOCK}"
-              + (f" · araç son {VEHICLE_BLOCK}" if vehicle else "") + f" (geçmiş: {history_source}, iptaller sayılmaz)")
+              + (f" · araç son {VEHICLE_BLOCK}" if vehicle else "") + f" · kamera son {CAMERA_BLOCK} · paylaşılan "
+              f"kamera+coğrafya kalıcı (geçmiş: {history_source}, iptaller sayılmaz)")
     g = m["geos"][geo]
     base_trace = {"pipeline": "creative", "structured": True, "domain": m["domain"], "event": m["event"],
                   "ship": "None", "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": g["text"],
                   "outcome": "-", "recent_count": 0}
     label = f"{m['button']} · HAT 1"
     trace, axes_line = hp.mode_display(
-        {"trace": base_trace}, {}, mode=label, camera=f"hit kamerası, sabit ({NEVER_FOLLOWS})",
+        {"trace": base_trace}, {}, mode=label,
+        camera=f"{camera} {CAMERA_ROLES.get(camera, '')}, sabit ({NEVER_FOLLOWS}); {camera_text(mod, camera, geo)}",
         opening=opening, mid=mid, final=final, plain=plain, vehicle=vehicle, spot=m["spot"],
         axes={"sürüm": SURUM, "coğrafya": f"{geo} {g['name']}" + (" (menü)" if geo_menu else ""), "beat": beat,
-              "araç": vehicle, "kamera modu": "sabit"},
+              "araç": vehicle, "kamera": camera, "kamera modu": "sabit"},
         repeat=repeat)
     trace = {**trace, "mode": f"hat1_{mod}", "surum": SURUM, "cografya": geo, "axes_source": history_source}
     tb = {"mod": mod, "event": m["event"], "surum": SURUM, "geo": geo, "geo_menu": geo_menu, "beat": beat,
-          "vehicle": vehicle, "story": st_text, "suffix": tl, "prompt": text, "axes_line": axes_line}
+          "vehicle": vehicle, "camera": camera, "story": st_text, "suffix": tl, "prompt": text, "axes_line": axes_line}
     tb["lines"] = lines(tb)
     axes = {"spot": m["spot"], "view": None, "light": None, "vehicle": vehicle, "people": None,
             "beats": f"{m['tag']}:{geo}:{beat}", "mod": f"hat1_{mod}", "surum": SURUM, "kategori": m["notion_event"],
-            "cografya": geo, "cografya_menu": geo_menu, "beat": beat, "arac": vehicle,
-            "iskelet": f"{geo}|{beat}"}
+            "cografya": geo, "cografya_menu": geo_menu, "beat": beat, "arac": vehicle, "kamera": camera,
+            "simge": g.get("landmark"), "iskelet": f"{geo}|{beat}"}
     axes_json = ah.axes_json(m["event"], axes, {"cografya": []})
     structure = {CONFIG_KEY: tb, "axes_json": axes_json, "axes_line": None,
                  "environment": f"Coğrafya: {geo} {g['name']} · {label}",
@@ -866,12 +1143,19 @@ def issues(structure: dict, info: dict) -> list[str]:
     m = MODES[mod]
     if tb.get("surum") != SURUM:
         return [f"{m['button']}: sürüm yok ({tb.get('surum')})"]
+    cam = tb.get("camera", "K1")
     try:
-        want_story = story(mod, tb.get("geo"), tb.get("beat"), tb.get("vehicle"))
-        want_tail = tail(mod, tb.get("geo"), tb.get("beat"), tb.get("vehicle"))
-    except (es.StructureError, KeyError, TypeError) as e:
+        want_story = story(mod, tb.get("geo"), tb.get("beat"), tb.get("vehicle"), cam)
+        want_tail = tail(mod, tb.get("geo"), tb.get("beat"), tb.get("vehicle"), cam)
+    except (es.StructureError, KeyError, TypeError, ValueError) as e:
         return [str(e)]
     out = []
+    import core.kamera_simge as ks
+    if tb.get("geo") not in geos(mod):
+        out.append(f"coğrafya pasif ({tb.get('geo')})")
+    if not m["geos"][tb["geo"]].get("landmark"):
+        out.append(f"simge yapı yok ({tb.get('geo')})")
+    out += ks.camera_issues(camera_text(mod, cam, tb["geo"]))
     if tb.get("beat") not in active_beats(mod, tb.get("geo")):
         out.append(f"beat aktif değil ({tb.get('beat')})")
     if info.get("style_suffix") != want_tail:

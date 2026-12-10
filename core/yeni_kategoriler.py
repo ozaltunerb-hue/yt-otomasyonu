@@ -524,6 +524,158 @@ _V3 = {
 }
 MIN_ACTIVE_PER_SLICE = 2   # Aşama 6: her dilimde (M, F) en az 2 aktif seçenek (tests/test_asama6_yeni.py)
 
+# ── 10 Ara 2026 (Bahadır), iki kalıcı kural (core/kamera_simge.py) ───────────────────────────────────────────────────
+# (1) Kamera çeşitliliği: her modda ≥3 aktif YÜKSEK ve SABİT kamera (K1 mevcut + K2 rolü karşı köşe aynı yükseklik + K3
+#     rolü daha yüksek/geride geniş, simge yapı kadrajda). Alçak/yerden açılar (benzinlik saçağı, dashcam, vitrin içi)
+#     pasif ("cameras_pasif", metniyle durur). Kamera cümlesindeki {landmark} coğrafyanın simge yapısıyla dolar.
+# (2) Simge yapı zorunlu: her aktif coğrafyanın setting cümlesinde simge yapı arka planda + "landmark" alanı. Uyuşmayan
+#     coğrafya pasif ("geos_pasif": {G: gerekçe}); yerine uyanı eklenir. Köprüde simge köprü olamaz, falezde çöken falez
+#     olamaz, lavda volkanın kendisi değil (Diamond Head / Volcán de Agua arka planda).
+_V4 = {
+    "kum_firtinasi": {
+        "cameras": {"K4": ("Handheld footage filmed from the top floor of a tall building further back, high vantage over "
+                           "the whole town and the incoming dust wall, the {landmark} in view; slight hand shake,")},
+        "camera_labels": {"K4": "geride yüksek binanın en üst katı, bütün kasaba ve simge yapı"},
+        "cameras_pasif": {"K3": "alçak açı (benzinlik saçağının altı)"},
+        "geos": {
+            "G5": {"name": "Las Vegas", "button": "🇺🇸 Las Vegas", "landmark": "Las Vegas Strip skyline",
+                   "text": ("Setting: the desert outskirts of Las Vegas, stucco houses, wide roads and pickup trucks, the "
+                            "Las Vegas Strip skyline in the distance.")},
+            "G6": {"name": "Dallas", "button": "🇺🇸 Dallas", "landmark": "Reunion Tower",
+                   "text": ("Setting: a Dallas district of low brick shops, wide roads and pickup trucks, Reunion Tower "
+                            "in the distance."),
+                   "zorlama": "Dallas'ta toz fırtınası nadir ama gerçek (Batı Teksas'tan gelen haboob)"},
+            "G7": {"name": "Mexico City", "button": "🇲🇽 Mexico City", "landmark": "Angel of Independence column",
+                   "text": ("Setting: a Mexico City avenue of colonial stone buildings and small cars, the Angel of "
+                            "Independence column in the distance.")},
+        },
+        "geos_pasif": {"G1": "simge yapı yok (adsız Güneybatı çöl şehri)", "G2": "simge yapı yok (Batı Teksas kasabası)",
+                       "G3": "G5 Las Vegas'a dönüştü (adsız casino silueti)", "G4": "simge yapı yok (Kuzey Meksika)"},
+    },
+    "nehir_kopru": {
+        "cameras": {"K4": ("Handheld footage filmed from the top floor of a building on the opposite bank, same "
+                           "height, looking diagonally at the bridge; slight hand shake,")},
+        "camera_labels": {"K4": "karşı kıyıdaki binanın üst katı, aynı yükseklik, çapraz"},
+        "cameras_pasif": {"K3": "alçak açı (köprü önünde duran arabanın dashcam'i)"},
+        # K2 (yamaç terası) K3 rolü: simge yapı kadrajda
+        "camera_text": {"K2": ("Handheld footage filmed from a hillside terrace above the river town, high vantage "
+                               "looking down at the bridge and the {landmark}; slight hand shake,")},
+        "landmark_short": True,
+        "geos": {
+            "G5": {"name": "St. Louis", "button": "🇺🇸 St. Louis", "landmark": "Gateway Arch",
+                   "text": "Setting: a St. Louis riverside street with a steel road bridge, the Gateway Arch behind."},
+            "G6": {"name": "Washington", "button": "🇺🇸 Washington", "landmark": "peak of Mount Rainier",
+                   "text": "Setting: a Washington river town with a steel truss bridge below snowy Mount Rainier."},
+            "G7": {"name": "Pisa", "button": "🇮🇹 Pisa", "landmark": "Leaning Tower of Pisa",
+                   "text": "Setting: riverside Pisa with a stone arch bridge, the Leaning Tower of Pisa behind."},
+            "G8": {"name": "Bavyera", "button": "🇩🇪 Bavyera", "landmark": "Neuschwanstein Castle",
+                   "text": "Setting: a Bavarian river town with a stone bridge, Neuschwanstein Castle on the hill."},
+        },
+        "geos_pasif": {"G1": "simge yapı yok (adsız Ortabatı kasabası)", "G2": "simge köprünün kendisi (Vermont kapalı "
+                       "köprü)", "G3": "simge yapı yok (Alman vadi kasabası)", "G4": "simge yapı yok (Kuzey İtalya)"},
+    },
+    "dolu": {
+        "cameras": {"K3": ("Handheld footage filmed from the top floor of the building on the opposite corner, at the "
+                           "same height, looking diagonally down the street; slight hand shake,"),
+                    "K4": ("Handheld footage filmed from a rooftop terrace higher up and further back, high vantage over "
+                           "the whole street and the {landmark}; slight hand shake,")},
+        "camera_labels": {"K3": "karşı köşedeki binanın üst katı, aynı yükseklik, çapraz",
+                          "K4": "daha yüksek ve geride çatı terası, bütün cadde ve simge yapı"},
+        "cameras_pasif": {"K2": "alçak açı (dükkân vitrininin içi)"},
+        "geos": {
+            "G5": {"name": "Dallas", "button": "🇺🇸 Dallas", "landmark": "Reunion Tower",
+                   "text": ("Setting: a Dallas street of low brick shops, wide street and pickup trucks, Reunion Tower "
+                            "in the distance.")},
+            "G6": {"name": "Colorado Springs", "button": "🇺🇸 Colorado Springs", "landmark": "summit of Pikes Peak",
+                   "text": ("Setting: a Colorado Springs street of brick buildings and pickup trucks, snowy Pikes Peak "
+                            "behind.")},
+            "G7": {"name": "Chicago", "button": "🇺🇸 Chicago", "landmark": "Willis Tower",
+                   "text": ("Setting: a Chicago street of brick buildings under elevated train tracks and yellow cabs, "
+                            "the Willis Tower on the skyline.")},
+            "G8": {"name": "Barselona", "button": "🇪🇸 Barselona", "landmark": "Sagrada Família",
+                   "text": ("Setting: a Barcelona street of stone buildings with iron balconies and small cars, the "
+                            "Sagrada Família in the distance.")},
+        },
+        "geos_pasif": {"G1": "G5 Dallas'a dönüştü (adsız Teksas kasabası)", "G2": "G6 Colorado Springs'e dönüştü",
+                       "G3": "simge yapı yok (Kuzey İtalya meydanı)", "G4": "G8 Barselona'ya dönüştü (adsız İspanya)"},
+    },
+    "falez": {
+        "cameras": {"K3": ("Handheld footage filmed from a higher clifftop lookout further back, high vantage over the "
+                           "whole cliff, the boats and the {landmark}; slight hand shake,")},
+        "camera_labels": {"K3": "daha yüksek ve geride falez seyir noktası, bütün falez ve simge yapı"},
+        "geos": {
+            "G4": {"name": "Big Sur", "button": "🇺🇸 Big Sur", "landmark": "Bixby Bridge",
+                   "text": ("Setting: a Big Sur sea cliff above a cove with kayaks and small tour boats, Bixby Bridge "
+                            "in the distance.")},
+            "G5": {"name": "San Francisco", "button": "🇺🇸 San Francisco", "landmark": "Golden Gate Bridge",
+                   "text": ("Setting: a sea cliff at the edge of San Francisco Bay with tour boats and sailboats, the "
+                            "Golden Gate Bridge in the distance.")},
+            "G6": {"name": "Rio", "button": "🇧🇷 Rio", "landmark": "Christ the Redeemer statue",
+                   "text": ("Setting: a granite sea cliff in Rio de Janeiro bay with tour boats, the Christ the Redeemer "
+                            "statue on the far hill.")},
+        },
+        "geos_pasif": {"G1": "simge yapı yok (Arizona kanyon gölü)", "G2": "G4 Big Sur'a dönüştü (adsız Kaliforniya "
+                       "falezi)", "G3": "simge yapı yok (Portekiz falezi)"},
+    },
+    "yagmur_bombasi": {
+        "cameras": {"K4": ("Handheld footage filmed from the top floor of a waterfront building across the harbor, same "
+                           "height, looking diagonally at the lake; slight hand shake,")},
+        "camera_labels": {"K4": "limanın karşı yakasındaki binanın üst katı, aynı yükseklik, çapraz"},
+        # K2 (yamaç terası) K3 rolü: simge yapı kadrajda
+        "camera_text": {"K2": ("Handheld footage filmed from a hillside terrace above the lake town, high vantage, the "
+                               "{landmark} in view; slight hand shake,")},
+        "geos": {
+            "G4": {"name": "Chicago", "button": "🇺🇸 Chicago", "landmark": "Willis Tower",
+                   "text": "Setting: the Chicago lakefront with a harbor and boats, the Willis Tower on the skyline."},
+            "G5": {"name": "Seattle", "button": "🇺🇸 Seattle", "landmark": "Space Needle",
+                   "text": "Setting: the Lake Union waterfront in Seattle with houseboats, the Space Needle behind."},
+            "G6": {"name": "Bavyera", "button": "🇩🇪 Bavyera", "landmark": "Neuschwanstein Castle",
+                   "text": "Setting: a Bavarian lake town with small boats, Neuschwanstein Castle on the hill."},
+        },
+        "geos_pasif": {"G1": "simge yapı yok (Arizona göl kasabası)", "G2": "simge yapı yok (Ortabatı göl kasabası)",
+                       "G3": "simge yapı yok (İtalyan gölü)"},
+    },
+    "lav_patlamasi": {
+        "cameras": {"K3": ("Handheld footage filmed from a higher hillside terrace further back, over the whole town, "
+                           "the volcano and the {landmark}; slight hand shake,")},
+        "camera_labels": {"K3": "daha yüksek ve geride yamaç terası, bütün kasaba, volkan ve simge yapı"},
+        "landmark_short": True,
+        "geos": {
+            "G1": {"name": "Hawaii (ABD)", "button": "🇺🇸 Hawaii (ABD)", "landmark": "Diamond Head crater",
+                   "text": "Setting: a Hawaiian town of plantation houses, Diamond Head crater behind.",
+                   "zorlama": "talimattaki örnek: Diamond Head arka planda (Oahu'da aktif volkan yok)"},
+            "G5": {"name": "Washington (ABD)", "button": "🇺🇸 Washington (ABD)", "landmark": "peak of Mount Rainier",
+                   "text": "Setting: a Washington town of wooden houses, snowy Mount Rainier behind.",
+                   "zorlama": "Rainier da volkan: patlayan volkanla karışabilir (Onay'da kontrol)"},
+            "G7": {"name": "Antigua Guatemala", "button": "🇬🇹 Antigua", "landmark": "Volcán de Agua cone",
+                   "text": "Setting: Antigua Guatemala of colonial houses, Volcán de Agua behind."},
+        },
+        "geos_pasif": {"G2": "simge yapı yok (Meksika kasabası)", "G3": "simge yapı yok (Sicilya)",
+                       "G4": "simge yapı yok (Güney Şili)", "G6": "simge yapı yok (Alaska)"},
+    },
+}
+
+
+def _apply_v4(out: dict) -> dict:
+    """10 Ara yaması: kameralar/coğrafyalar ekle, eski metinleri "*_pasif" altına (metniyle) taşı."""
+    for mod, patch in _V4.items():
+        m = out[mod]
+        m["cameras_pasif"] = {k: {"text": m["cameras"].pop(k), "neden": why}
+                              for k, why in patch.get("cameras_pasif", {}).items()}
+        m["cameras_eski"] = {k: m["cameras"][k] for k in patch.get("camera_text", {})}
+        m["cameras"].update(patch.get("camera_text", {}))
+        m["cameras"].update(patch.get("cameras", {}))
+        m["camera_labels"] = {**m["camera_labels"], **patch.get("camera_labels", {})}
+        if patch.get("landmark_short"):
+            m["landmark_short"] = True
+        m["geos_eski"] = {g: dict(m["geos"][g]) for g in patch.get("geos", {}) if g in m["geos"]}
+        m["geos"].update({g: dict(v) for g, v in patch.get("geos", {}).items()})
+        m["geos_pasif"] = {g: {**m["geos"].pop(g), "neden": why} for g, why in patch.get("geos_pasif", {}).items()}
+    return out
+
+
+
+
 
 def _build_v2() -> dict:
     """MODES_V1 + _V2 (+ Aşama 6 _V3): değişen metinler yerinde, eklenenler sona, pasifler "mids_pasif"/"finals_pasif"
@@ -549,8 +701,9 @@ def _build_v2() -> dict:
     return out
 
 
-MODES = _build_v2()
+MODES = _apply_v4(_build_v2())
 CODES = {m["code"]: mod for mod, m in MODES.items()}
+
 
 _MEMORY: dict[str, list] = {mod: [] for mod in MODES}
 # Re-roll (9 Ara 2026): bu süreçteki son ✋ Onay'ın eksenleri (mod -> {"iskelet", "mid", "final"}). İptal edilen
@@ -597,6 +750,17 @@ def by_event(event: str | None) -> str | None:
     return None
 
 
+def landmark_line(mod: str, geo: str) -> str:
+    import core.kamera_simge as ks
+    return ks.landmark_line(MODES[mod]["geos"][geo].get("landmark"), short=bool(MODES[mod].get("landmark_short")))
+
+
+def camera_text(mod: str, camera: str, geo: str) -> str:
+    """Kamera cümlesi; K3 rolündeki {landmark} coğrafyanın simge yapısıyla dolar (10 Ara)."""
+    m = MODES[mod]
+    return m["cameras"][camera].format(landmark=m["geos"][geo].get("landmark") or "")
+
+
 def is_new_angle(mod: str, camera: str) -> bool:
     return camera in MODES[mod]["new_angles"]
 
@@ -629,11 +793,11 @@ def tail(mod: str, camera: str, light: str, geo: str) -> str:
     m = MODES[mod]
     if camera not in m["cameras"] or light not in m["lights"] or geo not in m["geos"]:
         raise es.StructureError(f"{m['button']}: kamera/ışık/coğrafya yok ({camera}, {light}, {geo})")
-    parts = [m["lights"][light], m["cameras"][camera], ORTAK_EK]
+    parts = [m["lights"][light], camera_text(mod, camera, geo), ORTAK_EK]
     if m.get("mod_ek"):
         parts.append(m["mod_ek"])
-    if m["geos"][geo].get("landmark"):   # 9 Ara (2): simge yapı arka planda, dokunulmaz
-        parts.append(LANDMARK_LINE.format(landmark=m["geos"][geo]["landmark"]))
+    if m["geos"][geo].get("landmark"):   # 9 Ara (2): simge yapı arka planda, dokunulmaz (10 Ara: sınır için kısa hal)
+        parts.append(landmark_line(mod, geo))
     parts.append(m["geos"][geo]["text"])
     return " ".join(parts)
 
@@ -642,13 +806,40 @@ def prompt(mod: str, camera: str, mid: str, final: str, light: str, geo: str) ->
     return f"{story(mod, mid, final)} {tail(mod, camera, light, geo)}"
 
 
-def combos(mod: str):
+def combos(mod: str, fit_only: bool = False):
     m = MODES[mod]
     for sk in skeletons(mod):
         k, a, b = sk.split("|")
         for li in m["lights"]:
             for g in m["geos"]:
-                yield (k, a, b, li, g), prompt(mod, k, a, b, li, g)
+                p = prompt(mod, k, a, b, li, g)
+                if fit_only and not _fits_text(p):
+                    continue
+                yield (k, a, b, li, g), p
+
+
+def _fits_text(p: str) -> bool:
+    return len(p.split()) <= MAX_WORDS and len(p) <= MAX_CHARS
+
+
+def fits(mod: str, camera: str, mid: str, final: str, light: str, geo: str) -> bool:
+    """Sığma koruması (10 Ara): simge yapı + kamera konumu eklenince bazı birleşimler 230 kelimeyi aşar; seçilmez."""
+    return _fits_text(prompt(mod, camera, mid, final, light, geo))
+
+
+def ks_view(mod: str) -> dict:
+    """core/kamera_simge.views() görünümü."""
+    m = MODES[mod]
+    return {
+        "key": f"yeni:{mod}", "region_of": lambda g: region(mod, g),
+        "cameras": {k: (lambda g, k=k: camera_text(mod, k, g)) for k in m["cameras"]},
+        "geos": {g: {"landmark": v.get("landmark"), "setting": v["text"], "region": region(mod, g)}
+                 for g, v in m["geos"].items()},
+        "pasif_geos": {g: v["neden"] for g, v in m.get("geos_pasif", {}).items()},
+        "beats": [m["opening"], *m["mids"].values(), *m["finals"].values()],
+        "mod_ek": lambda g: " ".join(x for x in (m.get("mod_ek") or "", landmark_line(mod, g)) if x),
+        "prompts": lambda: list(combos(mod, fit_only=True)),
+    }
 
 
 def sentences(mod: str) -> list[tuple[str, str]]:
@@ -728,15 +919,31 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
     m = MODES[mod]
     full_hist, hist = hist, hp.div_live(hist)   # Aşama 4: eski paylaşımlar yalnız kalıcı elemede
     seen = {x: [h.get(x) for h in hist if h.get(x)] for x in ("iskelet", "cografya", "isik")}
-    cams = list(m["cameras"])
-    seen_k = [s.split("|")[0] for s in seen["iskelet"]]
-    camera = hp._div_pick(cams, seen_k, len(cams) - 1, rng)
-    pool = reroll_pool([s for s in skeletons(mod) if s.split("|")[0] == camera], avoid)
-    sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, rng)
+    import core.kamera_simge as ks
     geo_fixed = geo is not None
     if geo is None:
         geo = hp._div_pick(list(m["geos"]), seen["cografya"], GEO_BLOCK, rng)
     light = hp._div_pick(list(m["lights"]), seen["isik"], LIGHT_BLOCK, rng)
+    # 10 Ara: sığan iskeletler (bu coğrafya + ışık); (kamera, coğrafya) paylaşılmış birleşimi kalıcı elenir
+    fit_sks = [s for s in skeletons(mod) if fits(mod, *s.split("|"), light, geo)]
+    if not fit_sks:
+        light = next((li for li in m["lights"] if any(fits(mod, *s.split("|"), li, geo) for s in skeletons(mod))),
+                     light)
+        fit_sks = [s for s in skeletons(mod) if fits(mod, *s.split("|"), light, geo)] or skeletons(mod)
+    cam_hist = [{"kamera": s.split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
+                for h in full_hist for s in [h.get("iskelet") or ""] if s]
+    cam_banned = ks.shared_cam_geo(cam_hist)
+    cams = sorted({s.split("|")[0] for s in fit_sks})
+    cams = [c for c in cams if (c, geo) not in cam_banned] or cams
+    if avoid:   # re-roll: önceki Onay'ın M'si de F'si de farklı sığan iskeleti olan kameralar önce
+        def _both(c):
+            return [s for s in fit_sks if s.split("|")[0] == c and s.split("|")[1] != avoid.get("mid")
+                    and s.split("|")[2] != avoid.get("final")]
+        cams = [c for c in cams if _both(c)] or cams
+    seen_k = [s.split("|")[0] for s in seen["iskelet"]]
+    camera = hp._div_pick(cams, seen_k, max(len(m["cameras"]) - 1, 1), rng)
+    pool = reroll_pool([s for s in fit_sks if s.split("|")[0] == camera], avoid)
+    sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, rng)
     banned = hp.shared_pairs(full_hist)
     if (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez (aynı kamera havuzu önce)
         sk, geo = hp.avoid_shared(sk, geo, pool if any((s, geo) not in banned for s in pool) else skeletons(mod),
@@ -753,11 +960,13 @@ def lines(tb: dict) -> str:
     out = [
         f"Mod: {m['button']} · kod hikâye ({MENU_LABEL})",
         f"Sürüm: {tb.get('surum') or SURUM}" + (f" · metin {m['metin_surum']} (Aşama 6)" if m.get("metin_surum") else ""),
-        f"Kamera: {tb['camera']} {camera_label(tb['mod'], tb['camera'])}, sabit «{m['cameras'][tb['camera']]}»",
+        f"Kamera: {tb['camera']} {camera_label(tb['mod'], tb['camera'])}, sabit "
+        f"«{camera_text(tb['mod'], tb['camera'], tb['geo'])}» · önceki üretimin kamerası tekrar etmez",
         f"Orta (4-9s): {tb['mid']} «{m['mids'][tb['mid']]}»",
         f"Final (9-15s): {tb['final']} «{m['finals'][tb['final']]}»",
         f"Coğrafya: {tb['geo']} {m['geos'][tb['geo']]['name']}"
-        + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)") + f" «{m['geos'][tb['geo']]['text']}»",
+        + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)") + f" «{m['geos'][tb['geo']]['text']}»"
+        + f" · simge yapı: {m['geos'][tb['geo']].get('landmark')} (arka planda, dokunulmaz)",
         f"Işık: {tb['light']} «{m['lights'][tb['light']]}»",
         f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; K art arda aynı gelmez; coğrafya son "
         f"{GEO_BLOCK} (yalnız rastgele), ışık son {LIGHT_BLOCK})",
@@ -824,7 +1033,8 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     tb["lines"] = lines(tb)
     axes = {"spot": None, "view": None, "light": None, "vehicle": None, "people": None, "beats": f"{m['tag']}:{sk}",
             "mod": mod, "surum": SURUM, "kategori": m["notion_event"], "kamera": camera, "orta": mid, "final": final,
-            "isik": light, "cografya": geo, "cografya_menu": geo_menu, "iskelet": sk}
+            "isik": light, "cografya": geo, "cografya_menu": geo_menu, "iskelet": sk,
+            "simge": m["geos"][geo].get("landmark")}
     axes_json = ah.axes_json(event, axes, {"cografya": []})
     structure = {"yeni_kategori": tb, "axes_json": axes_json, "axes_line": None,
                  "environment": f"Coğrafya: {geo} {m['geos'][geo]['name']} · kamera = {camera} ({label})",
@@ -858,6 +1068,10 @@ def issues(structure: dict, info: dict) -> list[str]:
     except (es.StructureError, KeyError, TypeError) as e:
         return [str(e)]
     out = []
+    import core.kamera_simge as ks
+    if not m["geos"][tb["geo"]].get("landmark"):
+        out.append(f"simge yapı yok ({tb['geo']})")
+    out += ks.camera_issues(camera_text(mod, tb["camera"], tb["geo"]))
     if tb.get("iskelet") != skeleton_key(tb["camera"], tb["mid"], tb["final"]):
         out.append("iskelet anahtarı eksenlerle aynı değil")
     if info.get("style_suffix") != want_tail:

@@ -33,7 +33,9 @@ HIT_SHA = {
     "heyelan": "ed4edb707565e4648367da93ad41bc1910d51f6f5381c0250db4954443e978de",
     "dalga": "1497bb3985db0724f066e998f0a621ca7f4288e7f4b21151e7c6e2e0a94ec975",
 }
-TEMPLATE_SHA = {
+# 10 Ara 2026 (kamera çeşitliliği): hit kamera ifadesi {camera} yuvasına (K1 = hit'in kendi ifadesi), ates/orman/sel/
+# cadde/dalga yakın insan ifadesi, heyelan çamur cümlesi. Hit metni (HIT_SHA) aynı. Önceki şablon hash'leri:
+TEMPLATE_SHA_PRE_10ARA = {
     "ates": "29b12711f74bf3817e97945fc2f39f3c482e933a3aa1e077a2979096ed940e60",
     "orman": "f21873457ab019e2226d2dbfb83d6437866aa4b560aafd2ccf8a98120a6edf09",
     "kul": "33e1782e937fa4ef9010e0bb89ffc1506cdcfe3cb8470a04cf3e3c6a040a687b",
@@ -43,6 +45,17 @@ TEMPLATE_SHA = {
     "yy": "0cc044f3da44096a6853210ebc6c8ecd10764e59d5a2e4b0829ff04ba6806d2a",
     "heyelan": "7ca58ea9e9681ad906916a7a40ec1a3d9b590443c53651932d3770a057b25b09",
     "dalga": "869b66dcdb815da531fc86a1385842a175b2bd20b2431a8f73c235514f373841",
+}
+TEMPLATE_SHA = {
+    "ates": "283231d9154e5acf8263e9dd2a2c82d2731013751d765d3335d85bbc4eeca259",
+    "orman": "8e3a2718547c55b8ae7d3d91eaf6106d837f8dce7831f3a43151d80ad0e54545",
+    "kul": "de5a92d5d8619934b69053c92fc0387d7f8e8300e61e4d9146bd8540cec8ffc0",
+    "sel": "6cccea2e8f46ca8bf41f2ba62a7cf2cd33dd958dad94a4e4bdea7fa3568c9bff",
+    "hortum": "152abc52003cad92daad5f34889b1a486b616401a39cd256e0b4e760404a9645",
+    "cadde": "8df180fc72be151f493fc0f06a1e5f21247a3eddeff1d8fe7834a85840fda626",
+    "yy": "c00a8b6ce50691cfa8edf45a91935d0f72592f4dfd46b99973203a54f2593447",
+    "heyelan": "7829751395db3a37dbd49ad4012536d69d4a9cf65d33096dac95765d5c6f8ded",
+    "dalga": "75daef94d56a84a7f31b381825efb35746d27d61cf3f2f3d66057c485339fba5",
 }
 FOLLOW_PHRASES = ("always in frame", "pans to follow", "eye level", "turns slightly to follow", "camera follows")
 ASIA = ("Japan", "Japanese", "Indonesia", "Javanese", "Vietnam", "China", "Chinese", "Korea", "India", "Philippin",
@@ -69,7 +82,9 @@ class TestFreeze(unittest.TestCase):
         for mod, m in h1.MODES.items():
             t = h1.template(mod)
             self.assertEqual(t.count("{beat}"), 1, mod)
-            self.assertIn("{geo}", t, mod)
+            # 10 Ara: kamera yuvası; orman'da coğrafya yuvası kamera cümlesinin içinde
+            self.assertEqual(t.count("{camera}"), 1, mod)
+            self.assertTrue("{geo}" in t or all("{geo}" in c for c in m["cameras"].values()), mod)
             # hit'in yuva dışı her parçası şablonda aynen
             for old, new, why in m["replacements"]:
                 self.assertTrue(why, mod)
@@ -98,9 +113,12 @@ class TestFreeze(unittest.TestCase):
 
 class TestLimitsAndGates(unittest.TestCase):
     def test_limits(self):
+        """10 Ara: aktif modların aktif (coğrafya, beat, araç, kamera) birleşimleri; sığmayan birleşim seçilmez
+        (h1.fits). yy pasif (MODES_PASIF): simge + yakın insan satırıyla sığmıyor."""
         longest = (0, 0)
-        for mod in h1.MODES:
-            for key, p in h1.combos(mod, active_only=False):
+        for mod in h1.active_modes():
+            self.assertTrue(list(h1.combos(mod)), mod)
+            for key, p in h1.combos(mod):
                 self.assertLessEqual(len(p.split()), 230, (mod, key))
                 self.assertLessEqual(len(p), 1400, (mod, key))
                 longest = max(longest, (len(p.split()), len(p)))
@@ -146,7 +164,10 @@ class TestLimitsAndGates(unittest.TestCase):
         sel_fhit = "The surge lifts the parked cars and carries them down the street, crashing into each other."
         sel_f3 = "The surge tips a large box truck onto its side and pushes it along the street."
         want = {("orman", "F_HIT"): orman_fhit, ("sel", "F_HIT"): sel_fhit, ("sel", "F3"): sel_f3}
-        self.assertEqual(h1.KAPI_ISTISNALARI, {"orman": (orman_fhit,), "sel": (sel_fhit, sel_f3)})
+        heyelan_ek = ("The mudflow is thick, dark brown mud with rocks and logs, heavy and slow-rolling, never ocean-like "
+                      "waves or white foam.")   # 10 Ara: Bahadır'ın birebir MOD_EK cümlesi ("slow-rolling" çamur sıfatı)
+        self.assertEqual(h1.KAPI_ISTISNALARI, {"orman": (orman_fhit,), "sel": (sel_fhit, sel_f3),
+                                               "heyelan": (heyelan_ek,)})
         for (mod, b), text in want.items():
             v = h1.MODES[mod]["beats"][b]
             self.assertEqual(v["text"], text, (mod, b))            # metin birebir (dokunulmadı)
@@ -181,9 +202,10 @@ class TestLimitsAndGates(unittest.TestCase):
             self.assertTrue(h1.beat_lint("orman", "FX"))
 
     def test_yy_tram_only_in_tram_city(self):
-        self.assertEqual(h1.active_beats("yy", "Y5"), ["O_TRAM", "O_BUS"])
+        # 10 Ara: Y5 Zürih pasif (simge yok), tramvaylı Y8 Lizbon (yy Hat 1 modu pasif, metinler duruyor)
+        self.assertEqual(h1.active_beats("yy", "Y8"), ["O_TRAM", "O_BUS"])
         for g in h1.geos("yy"):
-            if g != "Y5":
+            if g != "Y8":
                 self.assertEqual(h1.active_beats("yy", g), ["O_BUS"])
 
     def test_hortum_lights_passive(self):
@@ -195,28 +217,31 @@ class TestLimitsAndGates(unittest.TestCase):
 class TestGeography(unittest.TestCase):
     def test_regions(self):
         for mod, m in h1.MODES.items():
-            rc = h1.region_counts(mod)
-            self.assertGreaterEqual(rc["ABD"] * 2, len(m["geos"]), mod)
-            self.assertEqual(sum(rc.values()), len(m["geos"]), mod)
-            for g in m["geos"].values():
+            rc = h1.region_counts(mod)   # 10 Ara: aktif coğrafyalar
+            self.assertGreaterEqual(len(h1.geos(mod)), 3, mod)
+            self.assertGreaterEqual(rc["ABD"] * 2, len(h1.geos(mod)), mod)
+            self.assertEqual(sum(rc.values()), len(h1.geos(mod)), mod)
+            for g in (m["geos"][x] for x in h1.geos(mod)):
                 self.assertIn(g["region"], h1.REGIONS)
                 for a in ASIA:
                     self.assertNotIn(a, g["text"] + g.get("shops", ""), (mod, a))
 
     def test_landmark_only_background(self):
         for mod, m in h1.MODES.items():
-            for gid, g in m["geos"].items():
+            for gid in h1.geos(mod):
+                g = m["geos"][gid]
                 lm = g.get("landmark")
-                if not lm:
-                    continue
+                self.assertTrue(lm, (mod, gid))   # 10 Ara: her aktif coğrafyada simge yapı zorunlu
                 ek = h1.mod_ek(mod, gid)
                 self.assertIn(f"The {lm} stays", ek)
                 self.assertIn("untouched in the background.", ek)
                 for b in m["beats"].values():
                     self.assertNotIn(lm.lower(), b["text"].lower(), (mod, lm))
                 for b in h1.active_beats(mod, gid):
-                    st = h1.story(mod, gid, b, (h1.vehicles(mod) or (None,))[0])
-                    self.assertNotIn(lm, st, (mod, gid))
+                    p = h1.prompt(mod, gid, b, (h1.vehicles(mod) or (None,))[0], "K1")
+                    # 10 Ara: simge yalnız setting metninde ve MOD_EK satırında (arka planda), başka yerde yok
+                    self.assertIn(g["text"], p, (mod, gid))
+                    self.assertNotIn(lm, p.replace(g["text"], "").replace(ek, ""), (mod, gid))
 
     def test_heyelan_axes(self):
         m = h1.MODES["heyelan"]
@@ -238,7 +263,7 @@ class TestScene(unittest.TestCase):
             v.clear()
 
     def test_build_and_issues(self):
-        for mod in h1.MODES:
+        for mod in h1.active_modes():   # 10 Ara: yy pasif
             sc = h1.build_scene(mod, rng=random.Random(3))
             info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
             self.assertEqual(h1.issues(sc["structure"], info), [], mod)
@@ -257,11 +282,12 @@ class TestScene(unittest.TestCase):
     def test_generate_creative_prompts(self):
         import core.prompt_generator as pg
         from core.creative_pipeline import submit_issues
-        for mod, m in h1.MODES.items():
+        for mod in h1.active_modes():   # 10 Ara: yy pasif
+            m = h1.MODES[mod]
             random.seed(5)
             with patch.object(pg, "_call_gpt", AsyncMock(side_effect=AssertionError("GPT"))):
                 d = asyncio.run(pg.generate_creative_prompts({"domain": m["domain"], "event": m["event"], "hat1": mod,
-                                                              "hat1_geo": list(m["geos"])[0],
+                                                              "hat1_geo": h1.geos(mod)[0],
                                                               "used_combos": [], "recent_topics": []}))
             sc = d["scenes"][0]
             self.assertEqual(submit_issues(d["structure"], {"prompt": sc["prompt"], "story": sc["story"],
@@ -289,7 +315,7 @@ class TestBot(unittest.TestCase):
         asyncio.run(bot.on_callback(upd, ctx))
         kb = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
         cbs = [b.callback_data for r in kb.inline_keyboard for b in r]
-        self.assertEqual(cbs[:7], [f"uret:h1g:h1l:L{i}" for i in range(1, 8)])
+        self.assertEqual(cbs[:5], [f"uret:h1g:h1l:L{i}" for i in (1, 2, 4, 5, 6)])   # 10 Ara: L3/L7 pasif
         self.assertIn("uret:h1g:h1l:r", cbs)
         upd = _update(data="uret:h1g:h1l:L5")
         asyncio.run(bot.on_callback(upd, ctx))
@@ -303,7 +329,8 @@ class TestBot(unittest.TestCase):
         kw = runner.await_args.kwargs
         self.assertEqual((kw["hat1"], kw["hat1_geo"], kw["event"]),
                          ("heyelan", "L5", "Mud and debris torrent tears through a hillside village"))
-        for bad in ("uret:h1m", "uret:h1m:zz", "uret:h1g:h1l:Q9", "uret:h1ok:h1l"):
+        for bad in ("uret:h1m", "uret:h1m:zz", "uret:h1g:h1l:Q9", "uret:h1ok:h1l", "uret:h1g:h1l:L3",
+                    "uret:h1m:h1y"):   # 10 Ara: pasif coğrafya ve pasif yy Hat 1
             upd = _update(data=bad)
             asyncio.run(bot.on_callback(upd, ctx))
             self.assertIn("Geçersiz", upd.callback_query.edit_message_text.await_args.args[0])
@@ -320,7 +347,7 @@ class TestBot(unittest.TestCase):
                 for b in r:
                     self.assertLessEqual(len(b.callback_data.encode()), 64)
         cbs = [b.callback_data for r in bot.yer_yarilmasi_event_keyboard().inline_keyboard for b in r]
-        self.assertIn("uret:h1m:h1y", cbs)
+        self.assertNotIn("uret:h1m:h1y", cbs)   # 10 Ara: yy Hat 1 pasif
         self.assertIn("uret:yye", cbs)   # eski yer yarılması akışı menüde aynen
 
 

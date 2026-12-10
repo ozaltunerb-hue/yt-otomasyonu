@@ -1,0 +1,1082 @@
+{
+ "1": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O3+F1",
+    "cografya": "G8",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "10": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O2+F1",
+    "cografya": "G7",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "11": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O3+F3",
+    "cografya": "G10",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "Clock Tower gate",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F3|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera. Handheld footage shot by a person standing on a higher balcony further back over the street and the Clock Tower gate, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the Clock Tower gate, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background."
+ },
+ "12": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O2+F2",
+    "cografya": "G10",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "Clock Tower gate",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background."
+ },
+ "13": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O2+F3",
+    "cografya": "G9",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "El Morro fortress",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F3|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background."
+ },
+ "14": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O3+F3",
+    "cografya": "G7",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F3|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "15": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O2+F1",
+    "cografya": "G8",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked pickup truck, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked pickup truck, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "16": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O3+F2",
+    "cografya": "G9",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "El Morro fortress",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background."
+ },
+ "17": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O3+F1",
+    "cografya": "G10",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "Clock Tower gate",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a higher balcony further back over the street and the Clock Tower gate, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the Clock Tower gate, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background."
+ },
+ "18": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O3+F1",
+    "cografya": "G8",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "19": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O2+F2",
+    "cografya": "G7",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "2": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O3+F1",
+    "cografya": "G7",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a higher balcony further back over the street and the St. Louis Cathedral, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the St. Louis Cathedral, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "20": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O3+F3",
+    "cografya": "G8",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F3|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "21": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O3+F2",
+    "cografya": "G8",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "22": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O3+F1",
+    "cografya": "G8",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a higher balcony further back over the street and the Diamond Head crater, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the Diamond Head crater, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "23": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O3+F2",
+    "cografya": "G9",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "El Morro fortress",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background."
+ },
+ "24": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O2+F1",
+    "cografya": "G10",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Clock Tower gate",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background."
+ },
+ "25": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O3+F3",
+    "cografya": "G10",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Clock Tower gate",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F3|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background."
+ },
+ "26": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O3+F3",
+    "cografya": "G8",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F3|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera. Handheld footage shot by a person standing on a higher balcony further back over the street and the Diamond Head crater, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the Diamond Head crater, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "27": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O3+F1",
+    "cografya": "G10",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "Clock Tower gate",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background."
+ },
+ "28": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O2+F1",
+    "cografya": "G7",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "29": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O2+F3",
+    "cografya": "G7",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F3|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "3": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O3+F3",
+    "cografya": "G8",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F3|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "30": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O2+F2",
+    "cografya": "G9",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "El Morro fortress",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background."
+ },
+ "31": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O3+F1",
+    "cografya": "G7",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a higher balcony further back over the street and the St. Louis Cathedral, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the St. Louis Cathedral, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "32": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O3+F3",
+    "cografya": "G7",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F3|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Across the street, a large blank billboard rips loose and cartwheels down the road toward the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "33": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O3+F2",
+    "cografya": "G8",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a higher balcony further back over the street and the Diamond Head crater, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the Diamond Head crater, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "34": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O2+F1",
+    "cografya": "G9",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "El Morro fortress",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background."
+ },
+ "35": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O2+F2",
+    "cografya": "G9",
+    "kamera": "K2",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "El Morro fortress",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked pickup truck, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked pickup truck, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony on the opposite corner, same height, looking diagonally, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background."
+ },
+ "36": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O3+F1",
+    "cografya": "G9",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "El Morro fortress",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked pickup truck, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background."
+ },
+ "37": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O3+F2",
+    "cografya": "G7",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "38": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O2+F2",
+    "cografya": "G10",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Clock Tower gate",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a higher balcony further back over the street and the Clock Tower gate, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the Clock Tower gate, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background."
+ },
+ "39": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O2+F1",
+    "cografya": "G8",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "4": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O3+F2",
+    "cografya": "G8",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked SUV, crushing its roof. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "40": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O2+F2",
+    "cografya": "G10",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 4,
+    "simge": "Clock Tower gate",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a higher balcony further back over the street and the Clock Tower gate, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Four people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the Clock Tower gate, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background."
+ },
+ "5": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O2+F2",
+    "cografya": "G9",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "El Morro fortress",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F2|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked small car, smashing its windshield. 9-15s: Right across the street, a wooden power pole snaps at its base and crashes down across the road, live wires whipping and sparking.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background."
+ },
+ "6": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O2+F1",
+    "cografya": "G7",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "St. Louis Cathedral",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a New Orleans street of balconied houses, St. Louis Cathedral behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The St. Louis Cathedral stays untouched in the background."
+ },
+ "7": {
+  "axes": {
+   "axes": {
+    "arac": "pickup truck",
+    "beats": "O2+F1",
+    "cografya": "G9",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "El Morro fortress",
+    "spot": "high balcony across the street",
+    "vehicle": "pickup truck",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked pickup truck, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a higher balcony further back over the street and the El Morro fortress, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in an Old San Juan street of colonial houses, El Morro fortress behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked pickup truck, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the El Morro fortress, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The El Morro fortress stays untouched in the background."
+ },
+ "8": {
+  "axes": {
+   "axes": {
+    "arac": "SUV",
+    "beats": "O2+F1",
+    "cografya": "G8",
+    "kamera": "K3",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "Diamond Head crater",
+    "spot": "high balcony across the street",
+    "vehicle": "SUV",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O2+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a higher balcony further back over the street and the Diamond Head crater, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Honolulu street of pastel buildings, Diamond Head crater behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A shop awning rips loose and slams down onto a parked SUV, smashing its windshield. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a higher balcony further back over the street and the Diamond Head crater, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Diamond Head crater stays untouched in the background."
+ },
+ "9": {
+  "axes": {
+   "axes": {
+    "arac": "small car",
+    "beats": "O3+F1",
+    "cografya": "G10",
+    "kamera": "K1",
+    "kategori": "Kasırga",
+    "light": null,
+    "mod": "kasirga",
+    "people": 5,
+    "simge": "Clock Tower gate",
+    "spot": "high balcony across the street",
+    "vehicle": "small car",
+    "view": null
+   },
+   "event": "Hurricane winds batter a coastal town",
+   "excluded": {
+    "cografya": []
+   },
+   "v": 1
+  },
+  "combo": "hurricane_disasters|none|hurricane winds batter a coastal town|high balcony across the street##O3+F1|bystander_handheld",
+  "prompt": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera. Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background.",
+  "story": "0-4s: Category 5 hurricane winds and torrential sideways rain hammer a street in a Cartagena street of colonial houses, the Clock Tower gate behind, palm trees bent almost flat, one palm torn out by its roots and hurled across the road, branches, roof sheets and debris flying everywhere in total chaos. Five people struggle along the sidewalk toward the camera, bent double against the wind, clinging to railings, one knocked off his feet by a gust. 4-9s: A big tree is ripped out by its roots and crashes across the road onto a parked small car, crushing its roof. 9-15s: Right across the street, the wind peels the whole roof off a house, metal sheets and tiles flying past the camera.",
+  "suffix": "Handheld footage shot by a person standing on a high balcony across the street, high vantage, normal lens; the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion. The Clock Tower gate stays untouched in the background."
+ }
+}

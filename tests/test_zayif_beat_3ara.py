@@ -458,7 +458,7 @@ class TestYerYarilmasiV8(_Quiet):
     def test_bot_texts(self):
         import core.yy_v9 as y9   # 9 Ara 2026 (5e): bot aktif sürümü (v9) gösterir
         self.assertEqual(hp.yer_yarilmasi_menu_texts()[1], y9.VERSION_LINE)
-        self.assertEqual(hp.yer_yarilmasi_menu_geos(), [f"C{i}" for i in range(1, 7)])
+        self.assertEqual(hp.yer_yarilmasi_menu_geos(), ["C1", "C2", "C5", "C7", "C8", "C9"])   # 10 Ara: v9 simgeli şehirler
         self.assertNotIn("—", hp.YER_YARILMASI_V8_CONFIRM_DESC)
 
 

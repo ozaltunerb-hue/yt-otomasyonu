@@ -947,13 +947,14 @@ def hat1_modes_for(domain: str) -> list[str]:
     if not domain_active(domain):
         return []
     evs = domain_events(domain)
-    return [k for k, m in _h1().MODES.items() if m["domain"] == domain and m["event"] in evs]
+    return [k for k in _h1().active_modes()   # 10 Ara: pasif Hat 1 modu (yy) menüde yok
+            if _h1().MODES[k]["domain"] == domain and _h1().MODES[k]["event"] in evs]
 
 
 def parse_hat1_geo(mod: str, gid: str) -> tuple[bool, str | None]:
     if gid == RANDOM_ID:
         return True, None
-    if gid in _h1().MODES[mod]["geos"]:
+    if gid in _h1().geos(mod):   # 10 Ara: yalnız aktif (simgeli) coğrafyalar
         return True, gid
     return False, None
 
@@ -961,8 +962,8 @@ def parse_hat1_geo(mod: str, gid: str) -> tuple[bool, str | None]:
 def hat1_geo_keyboard(mod: str) -> InlineKeyboardMarkup:
     h1 = _h1()
     m = h1.MODES[mod]
-    buttons = [InlineKeyboardButton(g["button"], callback_data=f"{CALLBACK_PREFIX}h1g:{m['code']}:{gid}")
-               for gid, g in m["geos"].items()]
+    buttons = [InlineKeyboardButton(m["geos"][gid]["button"], callback_data=f"{CALLBACK_PREFIX}h1g:{m['code']}:{gid}")
+               for gid in h1.geos(mod)]   # 10 Ara: pasif coğrafya menüde yok
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}h1g:{m['code']}:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
@@ -1341,7 +1342,7 @@ def parse_kasirga_geo(gid: str) -> tuple[bool, str | None]:
     """Kısa kod → (geçerli mi, G). 'r' = 🎲 Rastgele (None)."""
     if gid == RANDOM_ID:
         return True, None
-    if gid in _hp().KASIRGA["geos"]:
+    if gid in _hp().kasirga_geos():   # 10 Ara: yalnız aktif (simgeli) coğrafyalar
         return True, gid
     return False, None
 
@@ -1350,7 +1351,7 @@ def kasirga_geo_keyboard() -> InlineKeyboardMarkup:
     """G1-G6 (okunur ad) + 🎲 Rastgele (son 3 coğrafya elenir) + 🔙 Geri (Kasırga olay menüsüne)."""
     hp = _hp()
     buttons = [InlineKeyboardButton(hp.KASIRGA_GEO_BUTTONS[g], callback_data=f"{CALLBACK_PREFIX}ksg:{g}")
-               for g in hp.KASIRGA["geos"]]
+               for g in hp.kasirga_geos()]
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}ksg:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}ks")])
@@ -1396,7 +1397,9 @@ def yer_yarilmasi_event_keyboard() -> InlineKeyboardMarkup:
     """Tek olay + 🔙 Geri (🎲 Rastgele yok: kategoride tek olay var)."""
     return InlineKeyboardMarkup([
         [InlineKeyboardButton(_hp().YER_YARILMASI_EVENT_LABEL, callback_data=f"{CALLBACK_PREFIX}yye")],
-        [InlineKeyboardButton(_h1().MODES["yy"]["button"], callback_data=f"{CALLBACK_PREFIX}h1m:h1y")],   # 9 Ara: Hat 1
+        # 9 Ara: Hat 1 düğmesi; 10 Ara: yy Hat 1 pasif (core/hat1.py MODES_PASIF), düğme yalnız aktifse
+        *([[InlineKeyboardButton(_h1().MODES["yy"]["button"], callback_data=f"{CALLBACK_PREFIX}h1m:h1y")]]
+          if "yy" in _h1().active_modes() else []),
         [InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")],
     ])
 
@@ -1481,7 +1484,7 @@ def parse_baraj_geo(gid: str) -> tuple[bool, str | None]:
 def baraj_geo_keyboard() -> InlineKeyboardMarkup:
     """B1-B6 (okunur ad) + 🎲 Rastgele (son 2 coğrafya elenir) + 🔙 Geri (Baraj olay menüsüne)."""
     hp = _hp()
-    buttons = [InlineKeyboardButton(hp.BARAJ_GEO_BUTTONS[g], callback_data=f"{CALLBACK_PREFIX}bjg:{g}")
+    buttons = [InlineKeyboardButton(hp.baraj_geo_buttons()[g], callback_data=f"{CALLBACK_PREFIX}bjg:{g}")
                for g in hp.baraj_active_geos()]   # 9 Ara (5d): v5'te Asya (B3) pasif
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}bjg:{RANDOM_ID}")])
@@ -1491,7 +1494,7 @@ def baraj_geo_keyboard() -> InlineKeyboardMarkup:
 
 def baraj_geo_text(geo: str | None) -> str:
     hp = _hp()
-    return (f"{geo} {hp.BARAJ_GEO_BUTTONS[geo]}" if geo
+    return (f"{geo} {hp.baraj_geo_buttons()[geo]}" if geo
             else f"🎲 Rastgele (son {hp.BARAJ_GEO_BLOCK} coğrafya elenir)")
 
 

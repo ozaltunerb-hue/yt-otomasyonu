@@ -73,6 +73,31 @@ CAMERAS_V3 = {
 }
 CAMERA_LABELS_V3 = {"K1": "hemen karşıdaki yüksek balkon", "K2": "hemen karşıdaki çatı terası",
                     "K3": "hemen karşıdaki üst kat penceresi"}
+# 10 Ara 2026 (Bahadır), iki kalıcı kural (core/kamera_simge.py), yalnız aktif sürümler (mahalle v2, heli v3; pasif
+# sürümler bayt bayt aynı): kamera K1-K3 (hemen karşı) + K4 karşı köşe aynı yükseklik çapraz + K5 daha yüksek ve geride
+# (bütün sokak ve simge yapı kadrajda); kamera önceki üretimle aynı olamaz. Coğrafya: simgeli GEOS_KS (G1-G5 bu
+# sürümlerde pasif: aday listesinde simge yapı yok). Stil ekinin sonuna simge yapı satırı (kısa hal).
+CAMERAS_KS = {
+    **CAMERAS_V3,
+    "K4": "an upper floor on the opposite corner, same height, looking diagonally",
+    "K5": "a higher rooftop further back, the {landmark} in view",
+}
+CAMERA_LABELS_KS = {**CAMERA_LABELS_V3, "K4": "karşı köşedeki binanın üst katı, aynı yükseklik, çapraz",
+                    "K5": "daha yüksek ve geride çatı terası, bütün sokak ve simge yapı"}
+GEOS_KS = {
+    "G6": {"name": "Los Angeles", "landmark": "Hollywood Sign", "region": "ABD",
+           "text": "Setting: a Los Angeles hillside suburb, the Hollywood Sign behind."},
+    "G7": {"name": "Colorado Springs", "landmark": "summit of Pikes Peak", "region": "ABD",
+           "text": "Setting: a Colorado Springs suburb among pines, Pikes Peak behind."},
+    "G8": {"name": "Washington", "landmark": "peak of Mount Rainier", "region": "ABD",
+           "text": "Setting: a Washington town among firs, Mount Rainier behind."},
+    "G9": {"name": "Bavyera", "landmark": "Neuschwanstein Castle", "region": "Avrupa",
+           "text": "Setting: a Bavarian village, Neuschwanstein Castle on the hill."},
+}
+GEOS_KS_PASIF = {"G1": "simge yapı yok (Kaliforniya banliyösü; G6 Los Angeles eklendi)",
+                 "G2": "aday listesinde Portekiz köyü simge yapısı yok", "G3": "aday listesinde Avustralya yok",
+                 "G4": "simge yapı yok (Yunan banliyösü)", "G5": "aday listesinde Kanada yok"}
+CAMERA_BLOCK = 1
 HELI_SIVIL = "The helicopter is civilian, never military."
 STYLE_V2_ANCHOR = "no Hollywood explosions."
 STYLE_V2_ADD = "Where water lands, flames die into white smoke and never flare up."
@@ -271,13 +296,14 @@ def texts(kind: str, surum: str | None = None) -> dict:
         style = STYLE.replace(STYLE_V2_ANCHOR, f"{STYLE_V2_ANCHOR} {STYLE_V2_ADD}")
     if v.get("style_extra"):
         style = f"{style} {v['style_extra']}"
-    v3cam = bool(v.get("camera_v3"))
+    v3cam = bool(v.get("camera_v3"))   # 10 Ara: aktif sürümler = kamera K1-K5 + simgeli coğrafya
     return {"surum": sv, "opening": v.get("opening", m["opening"]), "mids": {**m["mids"], **v.get("mids", {})},
             "finals": {**m["finals"], **v.get("finals", {})}, "names": {**m["names"], **v.get("names", {})},
             "style": style, "confirm_desc": v.get("confirm_desc", m["confirm_desc"]),
             "check": v.get("check", m["check"]), "required": REQUIRED + tuple(v.get("required", ())),
-            "camera_tpl": CAMERA_V3 if v3cam else CAMERA, "cameras": CAMERAS_V3 if v3cam else CAMERAS,
-            "camera_labels": CAMERA_LABELS_V3 if v3cam else CAMERA_LABELS,
+            "camera_tpl": CAMERA_V3 if v3cam else CAMERA, "cameras": CAMERAS_KS if v3cam else CAMERAS,
+            "camera_labels": CAMERA_LABELS_KS if v3cam else CAMERA_LABELS, "geos": GEOS_KS if v3cam else GEOS,
+            "ks": v3cam,
             "forbidden": tuple(m.get("forbidden", ())) + (tuple(m.get("forbidden_v3", ())) if sv == "v3" else ())}
 
 
@@ -296,10 +322,12 @@ def skeleton_key(camera: str, mid: str, final: str) -> str:
     return f"{camera}|{mid}|{final}"
 
 
-def skeletons(kind: str) -> list[str]:
+def skeletons(kind: str, surum: str | None = "v1") -> list[str]:
+    """İskeletler. surum v1 (varsayılan, eski davranış) = K1-K3; aktif sürümler (10 Ara) K1-K5."""
     m = MODES[kind]
     pasif = m.get("finals_pasif", ())
-    return [skeleton_key(k, a, b) for k in CAMERAS for a in m["mids"] for b in m["finals"] if b not in pasif]
+    cams = texts(kind, surum)["cameras"] if surum != "v1" else CAMERAS
+    return [skeleton_key(k, a, b) for k in cams for a in m["mids"] for b in m["finals"] if b not in pasif]
 
 
 def story(kind: str, mid: str, final: str, surum: str | None = None) -> str:
@@ -311,30 +339,67 @@ def story(kind: str, mid: str, final: str, surum: str | None = None) -> str:
 
 
 def tail(camera: str, light: str, geo: str, style: str = STYLE, camera_tpl: str = CAMERA,
-         cameras: dict | None = None) -> str:
+         cameras: dict | None = None, geos: dict | None = None, landmark: bool = False) -> str:
     """KAMERA + IŞIK + STİL + COĞRAFYA (Kie'ye stil eki olarak ayrı gider). style: sürümün stil eki (v1 = STYLE).
-    camera_tpl/cameras: sürümün kamera cümlesi (Aşama 5b: v2 mahalle / v3 heli = CAMERA_V3)."""
+    camera_tpl/cameras: sürümün kamera cümlesi (Aşama 5b: v2 mahalle / v3 heli = CAMERA_V3).
+    geos/landmark (10 Ara): aktif sürümlerin simgeli coğrafyası + sonda simge yapı satırı."""
     cameras = CAMERAS if cameras is None else cameras
-    if camera not in cameras or light not in LIGHTS or geo not in GEOS:
+    geos = GEOS if geos is None else geos
+    if camera not in cameras or light not in LIGHTS or geo not in geos:
         raise es.StructureError(f"kamera/ışık/coğrafya yok ({camera}, {light}, {geo})")
-    return f"{camera_tpl.format(k=cameras[camera])} {LIGHTS[light]} {style} {GEOS[geo]['text']}"
+    out = (f"{camera_tpl.format(k=cameras[camera].format(landmark=geos[geo].get('landmark') or ''))} {LIGHTS[light]} "
+           f"{style} {geos[geo]['text']}")
+    if landmark:
+        import core.kamera_simge as ks
+        out = f"{out} {ks.landmark_line(geos[geo]['landmark'], short=True)}"
+    return out
+
+
+def camera_text(kind: str, camera: str, geo: str, surum: str | None = None) -> str:
+    t = texts(kind, surum)
+    return t["cameras"][camera].format(landmark=t["geos"][geo].get("landmark") or "")
 
 
 def kind_tail(kind: str, camera: str, light: str, geo: str, surum: str | None = None) -> str:
     t = texts(kind, surum)
-    return tail(camera, light, geo, t["style"], t["camera_tpl"], t["cameras"])
+    return tail(camera, light, geo, t["style"], t["camera_tpl"], t["cameras"], t["geos"], t["ks"])
+
+
+def fits(kind: str, camera: str, mid: str, final: str, light: str, geo: str, surum: str | None = None) -> bool:
+    p = prompt(kind, camera, mid, final, light, geo, surum)
+    return len(p.split()) <= MAX_WORDS and len(p) <= MAX_CHARS
+
+
+def ks_view(kind: str) -> dict:
+    """core/kamera_simge.views() görünümü (aktif sürüm)."""
+    import core.kamera_simge as ks
+    t = texts(kind)
+    return {
+        "key": f"ates_tahliye:{kind}", "region_of": lambda g: GEOS_KS[g]["region"],
+        "cameras": {k: (lambda g, k=k: CAMERA_V3.format(k=camera_text(kind, k, g))) for k in t["cameras"]},
+        "geos": {g: {"landmark": v["landmark"], "setting": v["text"], "region": v["region"]}
+                 for g, v in t["geos"].items()},
+        "pasif_geos": dict(GEOS_KS_PASIF),
+        "beats": [t["opening"], *t["mids"].values(), *t["finals"].values()],
+        "mod_ek": lambda g: ks.landmark_line(GEOS_KS[g]["landmark"], short=True),
+        "prompts": lambda: list(combos(kind, fit_only=True)),
+    }
 
 
 def prompt(kind: str, camera: str, mid: str, final: str, light: str, geo: str, surum: str | None = None) -> str:
     return f"{story(kind, mid, final, surum)} {kind_tail(kind, camera, light, geo, surum)}"
 
 
-def combos(kind: str, surum: str | None = None):
-    for sk in skeletons(kind):
+def combos(kind: str, surum: str | None = None, fit_only: bool = False):
+    t = texts(kind, surum)
+    for sk in skeletons(kind, t["surum"]):
         k, a, b = sk.split("|")
         for li in LIGHTS:
-            for g in GEOS:
-                yield (k, a, b, li, g), prompt(kind, k, a, b, li, g, surum)
+            for g in t["geos"]:
+                p = prompt(kind, k, a, b, li, g, surum)
+                if fit_only and (len(p.split()) > MAX_WORDS or len(p) > MAX_CHARS):
+                    continue
+                yield (k, a, b, li, g), p
 
 
 def pin_pending(records: list | None, kind: str, memory: list | None = None) -> bool:
@@ -366,12 +431,15 @@ def lines(tb: dict) -> str:
     out = [
         f"Mod: {m['label']}",
         f"Sürüm: {t['surum']}" if len(SURUMLER[tb["kind"]]) > 1 else None,
-        f"Kamera noktası: {tb['camera']} ({t['camera_labels'][tb['camera']]}), sabit",
+        (f"Kamera noktası: {tb['camera']} ({t['camera_labels'][tb['camera']]}), sabit «"
+         f"{camera_text(tb['kind'], tb['camera'], tb['geo'], tb.get('surum'))}» · önceki üretimin kamerası tekrar etmez"
+         if t["ks"] else f"Kamera noktası: {tb['camera']} ({t['camera_labels'][tb['camera']]}), sabit"),
         f"Orta (4-9s): {tb['mid']} «{t['mids'][tb['mid']]}»",
         f"Final (9-15s): {tb['final']} «{t['finals'][tb['final']]}»",
         m["pin_line"] if tb.get("pinned") else None,
         f"Işık: {tb['light']} «{LIGHTS[tb['light']]}»",
-        f"Coğrafya: {tb['geo']} {GEOS[tb['geo']]['name']} «{GEOS[tb['geo']]['text']}»",
+        f"Coğrafya: {tb['geo']} {t['geos'][tb['geo']]['name']} «{t['geos'][tb['geo']]['text']}»"
+        + (f" · simge yapı: {t['geos'][tb['geo']]['landmark']} (arka planda, dokunulmaz)" if t["ks"] else ""),
         f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; coğrafya son {GEO_BLOCK}, ışık son "
         f"{LIGHT_BLOCK})",
         f"Kelime: {len(text.split())} (en fazla {MAX_WORDS}) · karakter: {len(text)} (en fazla {MAX_CHARS})",
@@ -406,16 +474,28 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
     full_hist, hist = hist, hp.div_live(hist)   # Aşama 4: eski paylaşımlar yalnız kalıcı elemede
     seen = {x: [h.get(x) for h in hist if h.get(x)] for x in ("iskelet", "cografya", "isik")}
     pinned = pin_pending(records, kind, _MEMORY[kind])
-    pool = skeletons(kind)
+    geos = t["geos"]
+    pool = skeletons(kind, sv)
     if pinned:   # tek sefer: M/F sabit, kamera noktası iskelet LRU'su ile
         pool = [s for s in pool if s.split("|")[1:] == list(m["pin"])]
-    sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, r)
+    if t["ks"]:   # 10 Ara: coğrafya/ışık önce; sığan iskelet; kamera önceki üretimle aynı değil; (kamera, coğrafya)
+        import core.kamera_simge as ks   # paylaşılmışı kalıcı elenir
+        geo = hp._div_pick(list(geos), seen["cografya"], GEO_BLOCK, r)
+        light = hp._div_pick(list(LIGHTS), seen["isik"], LIGHT_BLOCK, r)
+        pool = [x for x in pool if fits(kind, *x.split("|"), light, geo, sv)] or pool
+        cam_hist = [{"kamera": h["iskelet"].split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
+                    for h in full_hist if h.get("iskelet")]
+        live_cams = [{"kamera": x.split("|")[0]} for x in seen["iskelet"]]
+        pool = ks.skeleton_camera_filter(pool, live_cams, geo, ks.shared_cam_geo(cam_hist))
+        sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, r)
+    else:
+        sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, r)
+        geo = hp._div_pick(list(geos), seen["cografya"], GEO_BLOCK, r)
+        light = hp._div_pick(list(LIGHTS), seen["isik"], LIGHT_BLOCK, r)
     camera, mid, final = sk.split("|")
-    geo = hp._div_pick(list(GEOS), seen["cografya"], GEO_BLOCK, r)
-    light = hp._div_pick(list(LIGHTS), seen["isik"], LIGHT_BLOCK, r)
     banned = hp.shared_pairs(full_hist)
     if (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez
-        sk, geo = hp.avoid_shared(sk, geo, pool, list(GEOS), banned, seen["iskelet"], seen["cografya"],
+        sk, geo = hp.avoid_shared(sk, geo, pool, list(geos), banned, seen["iskelet"], seen["cografya"],
                                   SKELETON_BLOCK, GEO_BLOCK, r)
         camera, mid, final = sk.split("|")
     hp.div_remember(_MEMORY[kind], {"iskelet": sk, "cografya": geo, "isik": light})
@@ -428,7 +508,7 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
     if pinned:
         repeat = f"{m['pin_line']} · {repeat}"
     base_trace = {"pipeline": "creative", "structured": True, "domain": DOMAIN, "event": event, "ship": "None",
-                  "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": GEOS[geo]["text"],
+                  "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": geos[geo]["text"],
                   "outcome": "-", "recent_count": 0}
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=m["label"],
@@ -436,7 +516,7 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
         opening=t["opening"], mid=(mid, t["mids"][mid]), final=(final, t["finals"][final]), plain=plain,
         spot=t["camera_labels"][camera], weather=LIGHTS[light],
         axes={"sürüm": sv, "kamera noktası": camera, "orta": mid, "final": final, "ışık": light,
-              "coğrafya": f"{geo} {GEOS[geo]['name']}", "kamera modu": "elde, sabit"},
+              "coğrafya": f"{geo} {geos[geo]['name']}", "kamera modu": "elde, sabit"},
         repeat=repeat)
     trace = {**trace, "mode": mod, "surum": sv, "cografya": geo, "axes_source": history_source,
              "no_vehicle_axis": True, "no_people_axis": True}
@@ -449,11 +529,13 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
     axes = {"spot": None, "view": None, "light": None, "vehicle": None, "people": None, "beats": f"{m['tag']}:{sk}",
             "mod": mod, "surum": sv, "kamera": camera, "orta": mid, "final": final, "isik": light,
             "cografya": geo, "iskelet": sk}
+    if t["ks"]:
+        axes["simge"] = geos[geo]["landmark"]
     if pinned:
         axes["sabitleme"] = "+".join(m["pin"])
     axes_json = ah.axes_json(event, axes, {"cografya": []})
     structure = {"ates_tahliye": tb, "axes_json": axes_json, "axes_line": None,
-                 "environment": f"Coğrafya: {geo} {GEOS[geo]['name']} · kamera = {camera} ({m['label']})",
+                 "environment": f"Coğrafya: {geo} {geos[geo]['name']} · kamera = {camera} ({m['label']})",
                  "story_source": f"Hikâye: kod (birebir) · {m['label']}", "story_source_kind": "code",
                  "caption_info": {"opening": t["opening"], "people": None, "kadraj": None,
                                   "beat_2": hp.donma_caption_beat(t["mids"][mid]),
@@ -505,6 +587,11 @@ def issues(structure: dict, info: dict) -> list[str]:
     except (es.StructureError, KeyError, TypeError) as e:
         return [str(e)]
     out = []
+    if texts(kind, sv)["ks"]:   # 10 Ara: kamera lint + simge yapı
+        import core.kamera_simge as ks
+        out += ks.camera_issues(CAMERA_V3.format(k=camera_text(kind, tb["camera"], tb["geo"], sv)))
+        if not GEOS_KS[tb["geo"]].get("landmark"):
+            out.append(f"simge yapı yok ({tb['geo']})")
     if tb.get("iskelet") != skeleton_key(tb["camera"], tb["mid"], tb["final"]):
         out.append("iskelet anahtarı eksenlerle aynı değil")
     if info.get("style_suffix") != want_tail:

@@ -1,0 +1,193 @@
+"""Kamera çeşitliliği + simge yapı zorunluluğu (10 Ara 2026, Bahadır): iki kalıcı kural, tüm aktif üretim modları.
+
+core/kamera_simge.views() Hat 1 (9 mod) + Yeni 6 + kasırga + yer yarılması v9 + baraj v5 + mahalle/helikopter tahliyesi
++ dev dalga 24 Eyl v2 görünümlerini verir; bu dosya hepsini aynı kurallarla gezer:
+- en az 3 aktif kamera; hiçbir kamera cümlesinde takip/çevirme/göz hizası/yer seviyesi yok
+- en az 3 aktif coğrafya, en az yarısı ABD, Asya yok; her coğrafyada simge yapı alanı dolu ve setting metninde geçiyor
+- simge yapı hiçbir beat'te geçmiyor; MOD_EK simge satırı var
+- her aktif prompt ≤230 kelime ve ≤1400 karakter ve simge satırını içeriyor
+- art arda iki üretimde aynı kamera yok (süreç hafızasıyla 12 üretim)
+- (kamera, coğrafya) paylaşılmış birleşimi kalıcı elenir
+- Heyelan Hat 1 Onay "Hikâye" bölümünde final cümlesi bir kez
+"""
+import json
+import os
+import random
+import unittest
+
+for _k, _v in {"KIE_API_KEY": "ci-dummy", "OPENAI_API_KEY": "sk-ci-dummy", "NOTION_SOCIAL_TOKEN": "ci-dummy",
+               "NOTION_DB_YOUTUBE_OTOMASYON": "ci-dummy"}.items():
+    os.environ.setdefault(_k, _v)
+
+import core.event_structure as es   # noqa: E402,F401  (döngüsel import sırası)
+import core.hit_prompts as hp   # noqa: E402
+import core.kamera_simge as ks   # noqa: E402
+
+VIEWS = ks.views()
+EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum", "cadde", "heyelan", "dalga")}
+                 | {f"yeni:{m}" for m in ("kum_firtinasi", "nehir_kopru", "dolu", "falez", "yagmur_bombasi",
+                                          "lav_patlamasi")}
+                 | {"kasirga", "yer_yarilmasi", "baraj", "ates_tahliye:mahalle", "ates_tahliye:heli", "dalga24"})
+
+
+def _cam_of(result: dict) -> str:
+    axes = json.loads(result["axes_json"])["axes"]
+    return axes.get("kamera") or axes["iskelet"].split("|")[0]
+
+
+class TestViews(unittest.TestCase):
+    def test_all_active_modes_covered(self):
+        self.assertEqual({v["key"] for v in VIEWS}, EXPECTED_KEYS)
+
+    def test_three_cameras(self):
+        for v in VIEWS:
+            self.assertGreaterEqual(len(v["cameras"]), 3, v["key"])
+
+    def test_camera_sentences_high_fixed(self):
+        for v in VIEWS:
+            for k, f in v["cameras"].items():
+                for g in v["geos"]:
+                    text = f(g)
+                    self.assertEqual(ks.camera_issues(text), [], (v["key"], k, g, text))
+                    self.assertNotIn("{landmark}", text)
+
+    def test_geos_landmark_region(self):
+        for v in VIEWS:
+            geos = v["geos"]
+            self.assertGreaterEqual(len(geos), 3, v["key"])
+            regions = [g["region"] for g in geos.values()]
+            self.assertGreaterEqual(regions.count("ABD") * 2, len(regions), (v["key"], regions))
+            self.assertTrue(set(regions) <= {"ABD", "Avrupa", "LatAm"}, (v["key"], regions))
+            for gid, g in geos.items():
+                self.assertTrue(g["landmark"], (v["key"], gid))
+                self.assertIn(ks.landmark_core(g["landmark"]).lower(), g["setting"].lower(), (v["key"], gid))
+
+    def test_landmark_never_in_beats(self):
+        for v in VIEWS:
+            beats = " ".join(v["beats"]).lower()
+            for gid, g in v["geos"].items():
+                self.assertNotIn(ks.landmark_core(g["landmark"]).lower(), beats, (v["key"], gid))
+
+    def test_mod_ek_landmark_line(self):
+        for v in VIEWS:
+            for gid, g in v["geos"].items():
+                line = v["mod_ek"](gid)
+                self.assertTrue(ks.landmark_line(g["landmark"]) in line
+                                or ks.landmark_line(g["landmark"], short=True) in line, (v["key"], gid, line))
+
+    def test_pasif_geos_have_reason(self):
+        for v in VIEWS:
+            for gid, why in v["pasif_geos"].items():
+                self.assertNotIn(gid, v["geos"], v["key"])
+                self.assertTrue(why, (v["key"], gid))
+
+    def test_prompts_fit_and_carry_landmark(self):
+        for v in VIEWS:
+            rows = v["prompts"]()
+            self.assertTrue(rows, v["key"])
+            lines = {ks.landmark_line(g["landmark"], short=s) for g in v["geos"].values() for s in (False, True)}
+            for key, p in rows:
+                self.assertLessEqual(len(p.split()), 230, (v["key"], key))
+                self.assertLessEqual(len(p), 1400, (v["key"], key))
+                self.assertTrue(any(x in p for x in lines), (v["key"], key))
+                self.assertEqual(ks.camera_issues(p), [], (v["key"], key))
+
+
+class TestHat1CloseLine(unittest.TestCase):
+    def test_close_line_and_mudflow(self):
+        import core.hat1 as h1
+        for mod in h1.MODES:
+            for key, p in h1.combos(mod, active_only=False):
+                self.assertIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
+        self.assertIn("The mudflow is thick, dark brown mud with rocks and logs, heavy and slow-rolling, never "
+                      "ocean-like waves or white foam.", h1.mod_ek("heyelan", h1.geos("heyelan")[0]))
+
+    def test_heyelan_onay_final_once(self):
+        import core.hat1 as h1
+        h1._MEMORY["heyelan"].clear()
+        for seed in range(6):
+            res = h1.build_scene("heyelan", None, rng=random.Random(seed))
+            tb = res["structure"]["hat1"]
+            final = h1.MODES["heyelan"]["beats"][tb["beat"]]["text"]
+            tr = res["trace"]   # Onay "Hikâye" bölümü = açılış + orta + final (hp.mode_display)
+            hik = " ".join(x for x in (tr["key_visual"], tr["beat_2_text"], tr["beat_3_text"]) if x and x != "-")
+            self.assertEqual(hik.count(final.split("{")[0]), 1, (seed, hik))
+
+
+class TestYyHat1Pasif(unittest.TestCase):
+    """10 Ara (Bahadır): yy Hat 1 230 kelimeye sığmıyor -> pasif (kod duruyor, menüde yok); yer yarılması v9 aktif."""
+    def test_pasif(self):
+        import core.hat1 as h1
+        self.assertIn("yy", h1.MODES)
+        self.assertIn("yy", h1.MODES_PASIF)
+        self.assertNotIn("yy", h1.active_modes())
+        self.assertIsNone(h1.by_code(h1.MODES["yy"]["code"]))
+        with self.assertRaises(es.StructureError):
+            h1.build_scene("yy", None, rng=random.Random(1))
+
+    def test_bot_menu(self):
+        import bot
+        cbs = [b.callback_data for r in bot.yer_yarilmasi_event_keyboard().inline_keyboard for b in r]
+        self.assertFalse(any(":h1m:h1y" in c or c.endswith("h1m:h1y") for c in cbs), cbs)
+        for dom in bot.DOMAIN_KEYS:
+            self.assertNotIn("yy", bot.hat1_modes_for(dom), dom)
+
+
+class TestCameraRotation(unittest.TestCase):
+    N = 12
+
+    def _run(self, name, build, reset):
+        reset()
+        cams = [_cam_of(build(random.Random(s))) for s in range(self.N)]
+        for a, b in zip(cams, cams[1:]):
+            self.assertNotEqual(a, b, (name, cams))
+        self.assertGreaterEqual(len(set(cams)), 3, (name, cams))
+
+    def test_hat1(self):
+        import core.hat1 as h1
+        for mod in h1.active_modes():
+            self._run(f"hat1:{mod}", lambda r, m=mod: h1.build_scene(m, None, rng=r), h1._MEMORY[mod].clear)
+
+    def test_yeni(self):
+        import core.yeni_kategoriler as yk
+        for mod in yk.MODES:
+            self._run(f"yeni:{mod}", lambda r, m=mod: yk.build_scene(m, None, rng=r), yk._MEMORY[mod].clear)
+
+    def test_kasirga(self):
+        def reset():
+            hp._KASIRGA_CAMERA_MEMORY.clear()
+            hp._KASIRGA_GEO_MEMORY.clear()
+        self._run("kasirga", lambda r: hp.kasirga_build_scene(hp.KASIRGA_DOMAIN, hp.KASIRGA_EVENT, rng=r), reset)
+
+    def test_yy_v9(self):
+        import core.yy_v9 as y9
+        self._run("yy_v9", lambda r: y9.build_scene(hp.YER_YARILMASI_DOMAIN, hp.YER_YARILMASI_EVENT, rng=r),
+                  y9._MEMORY.clear)
+
+    def test_baraj_v5(self):
+        import core.baraj_v5 as b5
+        self._run("baraj_v5", lambda r: b5.build_scene(hp.BARAJ_DOMAIN, hp.BARAJ_EVENT, rng=r), b5._MEMORY.clear)
+
+    def test_tahliye(self):
+        import core.ates_tahliye as at
+        for kind in at.MODES:
+            self._run(f"tahliye:{kind}", lambda r, k=kind: at.build_scene(k, None, rng=r), at._MEMORY[kind].clear)
+
+
+class TestSharedCameraGeo(unittest.TestCase):
+    def test_pool(self):
+        hist = [{"kamera": "K2", "cografya": "G1", "shared": True}, {"kamera": "K1", "cografya": "G2"}]
+        banned = ks.shared_cam_geo(hist)
+        self.assertEqual(banned, {("K2", "G1")})
+        self.assertEqual(ks.camera_pool(["K1", "K2", "K3"], hist, "G1", banned), ["K3"])
+        self.assertEqual(ks.camera_pool(["K1", "K2", "K3"], hist, "G2", banned), ["K2", "K3"])
+
+    def test_skeleton_filter(self):
+        sks = ["K1|M1|F1", "K2|M1|F1", "K3|M1|F1"]
+        hist = [{"kamera": "K3"}]
+        out = ks.skeleton_camera_filter(sks, hist, "G1", {("K1", "G1")})
+        self.assertEqual(out, ["K2|M1|F1"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -6,6 +6,12 @@ koruması AYNEN. Değişen yalnız metin:
 - O_SU (su borusu) ≤12 kelime: "A water main bursts and muddy water shoots high along the fissure."
 - Aşama 4: paylaşılmış iskelet + şehir bir daha seçilmez.
 v8 config "yer_yarilmasi_surum": "v8" ile bayt bayt aynı (fixture kilidi).
+
+10 Ara 2026 (Bahadır), iki kalıcı kural (core/kamera_simge.py): v9'un kendi şehir tablosu (CITIES; v7/v8'in _YY7
+tablosu kilitli, dokunulmaz) her şehirde simge yapı ("lined with ..." karakterinde + MOD_EK kısa satırı); simgesi
+olmayan şehir pasif (CITIES_PASIF). Kamera: K1 sağa bakan / K2 sola bakan (karşı köşe, aynı yükseklik) köşe çatı terası
++ K3 daha yüksek ve geride (bütün yarık ve simge yapı kadrajda). Kamera önceki üretimle aynı olamaz; (kamera, şehir)
+paylaşılmış birleşimi kalıcı elenir.
 """
 from __future__ import annotations
 
@@ -14,22 +20,93 @@ import core.hit_prompts as hp
 
 SURUM = "v9"
 MODE_LABEL = "Yer yarılması · kod hikâye (v9: rakamlı insanlar, kısa su borusu)"
-VERSION_LINE = "Sürüm: yer_yar v9 (v8 + 'eight people' ilk kareden, O_SU 12 kelime; iskelet ve eksenler v8 ile aynı)"
+VERSION_LINE = ("Sürüm: yer_yar v9 (v8 + 'eight people' ilk kareden, O_SU 12 kelime) · 10 Ara: kamera K1-K3 + simge "
+                "yapı")
 PEOPLE_NEW = "From the first frame eight people sprint away from its edges toward the camera."
 O_SU = "A water main bursts and muddy water shoots high along the fissure."
 O_SU_MAX_WORDS = 12
 CONFIRM_DESC = hp.YER_YARILMASI_V8_CONFIRM_DESC.replace("ilk kareden bir kalabalık", "ilk kareden sekiz kişi")
 _MEMORY: list = []
 
+# 10 Ara: v9 şehirleri (simge yapı "character" metninde ve "landmark" alanında)
+CITIES = {
+    "C1": {"name": "Lizbon", "city": "Lisbon", "character": "tiled facades and tram tracks, the 25 de Abril Bridge "
+           "behind", "tram": True, "landmark": "25 de Abril Bridge", "region": "Avrupa"},
+    "C2": {"name": "Mexico City", "city": "Mexico City", "character": "colonial stone facades, the Angel of Independence "
+           "column behind", "tram": False, "landmark": "Angel of Independence column", "region": "LatAm"},
+    "C5": {"name": "New York", "city": "New York", "character": "brick buildings and yellow taxis, the Empire State "
+           "Building behind", "tram": False, "landmark": "Empire State Building", "region": "ABD"},
+    "C7": {"name": "San Francisco", "city": "San Francisco", "character": "painted houses, the Golden Gate Bridge "
+           "behind", "tram": False, "landmark": "Golden Gate Bridge", "region": "ABD"},
+    "C8": {"name": "Seattle", "city": "Seattle", "character": "high-rise offices, the Space Needle behind", "tram": False,
+           "landmark": "Space Needle", "region": "ABD"},
+    "C9": {"name": "Los Angeles", "city": "Los Angeles", "character": "palm trees, the Hollywood Sign on the hills "
+           "behind", "tram": False, "landmark": "Hollywood Sign", "region": "ABD"},
+}
+CITIES_PASIF = {"C3": "simge yapı yok (Napoli)", "C4": "Afrika, aday listesinde yok (Cape Town)",
+                "C6": "Zürih'ten aday simge yapı görünmez"}
+GEO_BUTTONS = {"C1": "🇵🇹 Lizbon (tramvay)", "C2": "🇲🇽 Mexico City", "C5": "🇺🇸 New York", "C7": "🇺🇸 San Francisco",
+               "C8": "🇺🇸 Seattle", "C9": "🇺🇸 Los Angeles"}
+# Kamera: K1/K2 v8'in köşe çatı terası (sağa/sola bakan), K3 yeni
+CAMERAS = {**hp._YY7["cameras"],
+           "K3": {"desc": "daha yüksek ve geride çatı terası, bütün yarık ve simge yapı", "side": "further back",
+                  "taraf": "right"}}
+_K3_SLOT = "on the rooftop terrace of a corner building diagonally across the street, normal lens;"
+_K3_TEXT = "on a higher rooftop terrace further back, the whole fissure and the {landmark} in view, normal lens;"
+# K3'te köşe çatı terasının iki zorunlu ifadesi yok
+_K1K2_ONLY_REQUIRED = ("rooftop terrace of a corner building", "diagonally across the street")
+
 
 def opening(city: str, layout: str) -> str:
-    base = hp.yer_yarilmasi_v8_opening(city, layout)
-    assert base.count(hp._YY8_PEOPLE_NEW) == 1
-    return base.replace(hp._YY8_PEOPLE_NEW, PEOPLE_NEW)
+    """v8 açılışı (insan cümlesi v9) + v9 şehri: "{düzen} in {şehir}, lined with {karakter + simge}"."""
+    if city not in CITIES:
+        raise es.StructureError(f"{MODE_LABEL}: {city} aktif şehir değil")
+    ref = hp._YY7["cities"]["C5"]
+    t = hp._YY7["layouts"][layout]["text"]
+    lay = f"{t[0].upper()}{t[1:]}"
+    base = hp.yer_yarilmasi_v8_opening("C5", layout)
+    head_old = f"{lay} in {ref['city']}, lined with {ref['character']}"
+    assert base.startswith(head_old) and base.count(hp._YY8_PEOPLE_NEW) == 1
+    c = CITIES[city]
+    out = f"{lay} in {c['city']}, lined with {c['character']}" + base[len(head_old):]
+    return out.replace(hp._YY8_PEOPLE_NEW, PEOPLE_NEW)
 
 
 def mids(city: str) -> dict[str, str]:
-    return {**hp.yer_yarilmasi_v8_mids(city), "O_SU": O_SU}
+    return {**hp.YER_YARILMASI_V6_MIDS, **(hp.YER_YARILMASI_V6_TRAM_MIDS if CITIES[city]["tram"] else {}),
+            **hp.YER_YARILMASI_V8_NEW_MIDS, "O_SU": O_SU}
+
+
+def final_text(camera: str, final: str) -> str:
+    return hp._YY7["finals"][final].format(taraf=CAMERAS[camera]["taraf"])
+
+
+def camera_text(camera: str, city: str) -> str:
+    """Kamera cümlesi (stil ekindeki konum yuvası)."""
+    if camera == "K3":
+        return _K3_TEXT.format(landmark=CITIES[city]["landmark"])
+    return f"on the rooftop terrace of a corner building diagonally across the street, {CAMERAS[camera]['side']}"
+
+
+def tail(camera: str, light: str, city: str) -> str:
+    import core.kamera_simge as ks
+    if camera == "K3":
+        base = hp.yer_yarilmasi_v7_tail("K1", light)
+        old = _K3_SLOT.replace("street, normal", f"street, {CAMERAS['K1']['side']}, normal")
+        assert base.count(old) == 1
+        t = base.replace(old, camera_text("K3", city))
+    else:
+        t = hp.yer_yarilmasi_v7_tail(camera, light)
+    return f"{t} {ks.landmark_line(CITIES[city]['landmark'], short=True)}"
+
+
+def skeletons() -> list[str]:
+    return [f"{k}|{s}|{m}|{f}" for k in CAMERAS for s in hp._YY7["layouts"] for m in hp.yer_yarilmasi_v8_all_mids()
+            for f in hp._YY7["finals"] if s in hp._YY7["final_layouts"].get(f, tuple(hp._YY7["layouts"]))]
+
+
+def menu_geos() -> list[str]:
+    return list(CITIES)
 
 
 def story(city: str, camera: str, layout: str, mid: str, final: str) -> str:
@@ -37,12 +114,12 @@ def story(city: str, camera: str, layout: str, mid: str, final: str) -> str:
     ms = mids(city)
     if mid not in ms:
         raise es.StructureError(f"{MODE_LABEL}: {mid} {city} için yok")
-    return f"{a}: {opening(city, layout)} {b}: {ms[mid]} {c}: {hp.yer_yarilmasi_v7_final(camera, final)}"
+    return f"{a}: {opening(city, layout)} {b}: {ms[mid]} {c}: {final_text(camera, final)}"
 
 
 def prompt(city: str, camera: str, layout: str, mid: str, final: str, light: str) -> str:
     from core.creative_engine import join_story_and_style
-    return join_story_and_style(story(city, camera, layout, mid, final), hp.yer_yarilmasi_v7_tail(camera, light))
+    return join_story_and_style(story(city, camera, layout, mid, final), tail(camera, light, city))
 
 
 def fits(*key) -> bool:
@@ -52,14 +129,14 @@ def fits(*key) -> bool:
 
 def fit_options(sk: str, city: str | None = None) -> list[tuple[str, str]]:
     k, s, m, f = sk.split("|")
-    return [(c, li) for c in ([city] if city else hp._YY7["cities"]) if m in mids(c)
+    return [(c, li) for c in ([city] if city else CITIES) if m in mids(c)
             for li in hp._YY7["lights"] if fits(c, k, s, m, f, li)]
 
 
 def all_combos():
-    for sk in hp.yer_yarilmasi_v8_skeletons():
+    for sk in skeletons():
         k, s, m, f = sk.split("|")
-        for c in hp._YY7["cities"]:
+        for c in CITIES:
             if m not in mids(c):
                 continue
             for li in hp._YY7["lights"]:
@@ -70,6 +147,22 @@ def combos():
     for key, p in all_combos():
         if len(p.split()) <= hp.YER_YARILMASI_MAX_WORDS and len(p) <= hp.YER_YARILMASI_MAX_CHARS:
             yield key, p
+
+
+def ks_view() -> dict:
+    """core/kamera_simge.views() görünümü."""
+    import core.kamera_simge as ks
+    return {
+        "key": "yer_yarilmasi", "region_of": lambda g: CITIES[g]["region"],
+        "cameras": {k: (lambda g, k=k: camera_text(k, g)) for k in CAMERAS},
+        "geos": {g: {"landmark": c["landmark"], "setting": f"{c['city']}, lined with {c['character']}",
+                     "region": c["region"]} for g, c in CITIES.items()},
+        "pasif_geos": dict(CITIES_PASIF),
+        "beats": [*hp.YER_YARILMASI_V6_MIDS.values(), *hp.YER_YARILMASI_V6_TRAM_MIDS.values(),
+                  *hp.YER_YARILMASI_V8_NEW_MIDS.values(), O_SU, *hp._YY7["finals"].values()],
+        "mod_ek": lambda g: ks.landmark_line(CITIES[g]["landmark"], short=True),
+        "prompts": lambda: list(combos()),
+    }
 
 
 def history(records: list | None) -> list[dict] | None:
@@ -86,7 +179,13 @@ def choose(full: list[dict], geo: str | None, rng) -> tuple[str, str, str]:
     seen = {k: [h.get(k) for h in hist if h.get(k)] for k in ("iskelet", "cografya", "isik", "orta")}
     banned = hp.shared_pairs(full)
     past_finals = [x.split("|")[3] for x in seen["iskelet"]]
-    fitting = [s for s in hp.yer_yarilmasi_v8_skeletons() if fit_options(s, geo)]
+    fitting = [s for s in skeletons() if fit_options(s, geo)]
+    # 10 Ara: kamera önceki üretimle aynı olamaz; (kamera, şehir) paylaşılmış birleşimi kalıcı elenir
+    import core.kamera_simge as ks
+    cam_hist = [{"kamera": h["iskelet"].split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
+                for h in full if h.get("iskelet")]
+    live_cams = [{"kamera": h["iskelet"].split("|")[0]} for h in hist if h.get("iskelet")]
+    fitting = ks.skeleton_camera_filter(fitting, live_cams, geo, ks.shared_cam_geo(cam_hist))
     if geo is not None:
         fitting = [s for s in fitting if (s, geo) not in banned] or fitting
     if not fitting:
@@ -107,6 +206,9 @@ def choose(full: list[dict], geo: str | None, rng) -> tuple[str, str, str]:
     cities = sorted({o[0] for o in opts})
     if geo is None and banned:
         cities = [c for c in cities if (sk, c) not in banned] or cities
+    if geo is None:   # 10 Ara: (kamera, şehir) paylaşılmış birleşimi
+        cam_banned = ks.shared_cam_geo(cam_hist)
+        cities = [c for c in cities if (sk.split("|")[0], c) not in cam_banned] or cities
     city = geo if geo is not None else hp._block_pick(cities, seen["cografya"], hp.DIV_GEO_BLOCK, rng)
     light = hp._block_pick(sorted({o[1] for o in opts if o[0] == city}), seen["isik"], hp.DIV_LIGHT_BLOCK, rng)
     return sk, city, light
@@ -114,17 +216,19 @@ def choose(full: list[dict], geo: str | None, rng) -> tuple[str, str, str]:
 
 def lines(tb: dict) -> str:
     text = tb["prompt"]
-    c = hp._YY7["cities"][tb["geo"]]
+    c = CITIES[tb["geo"]]
     names = {**hp.YER_YARILMASI_V8_MID_NAMES, "O_SU": "su borusu patlar, çamurlu su fışkırır (12 kelime)"}
     out = [
         f"Mod: {MODE_LABEL}",
         VERSION_LINE,
-        f"Şehir: {tb['geo']} {c['name']} «{c['city']}, lined with {c['character']}» ({tb['geo_source']})",
-        f"Kamera tarafı: {tb['camera']} ({hp._YY7['cameras'][tb['camera']]['side']}), sabit",
+        f"Şehir: {tb['geo']} {c['name']} «{c['city']}, lined with {c['character']}» ({tb['geo_source']}) · simge "
+        f"yapı: {c['landmark']} (arka planda, dokunulmaz)",
+        f"Kamera: {tb['camera']} {CAMERAS[tb['camera']]['desc']} «{camera_text(tb['camera'], tb['geo'])}», sabit · "
+        "önceki üretimin kamerası tekrar etmez",
         f"Düzen: {tb['layout']} ({hp._YY7['layouts'][tb['layout']]['desc']})",
         f"Işık: {tb['light']} ({hp._YY7['lights'][tb['light']]})",
         f"Orta (4-9s): {tb['mid']} ({names[tb['mid']]}) «{mids(tb['geo'])[tb['mid']]}»",
-        f"Final (9-15s): {tb['final']} «{hp.yer_yarilmasi_v7_final(tb['camera'], tb['final'])}»",
+        f"Final (9-15s): {tb['final']} «{final_text(tb['camera'], tb['final'])}»",
         f"İskelet: {tb['iskelet']} (son {hp.DIV_SKELETON_BLOCK} üretimde tekrar etmez; orta son "
         f"{hp.YER_YARILMASI_V8_MID_BLOCK}; final son {hp.YER_YARILMASI_V7_FINAL_BLOCK}; paylaşılan iskelet+şehir "
         "kalıcı elenir)",
@@ -145,8 +249,8 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
     from core.skeleton_pipeline import SKELETON_CAMERA
     if domain not in (None, hp.YER_YARILMASI_DOMAIN) or not hp.yer_yarilmasi_is_active(event):
         raise es.StructureError(f"{MODE_LABEL} kurulamadı: {domain} / {event}")
-    if geo is not None and geo not in hp._YY7["cities"]:
-        raise es.StructureError(f"{MODE_LABEL}: {geo} bu kategoride yok (şehir C1-C6)")
+    if geo is not None and geo not in CITIES:
+        raise es.StructureError(f"{MODE_LABEL}: {geo} bu kategoride yok ya da pasif")
     r = rng or random
     full = history(records)
     if full is None:
@@ -159,12 +263,12 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
     es.remember_beats(hp.YER_YARILMASI_EVENT, tag)
     hp.div_remember(_MEMORY, {"iskelet": sk, "cografya": city, "isik": light, "orta": mid})
     st = story(city, camera, layout, mid, final)
-    tl = hp.yer_yarilmasi_v7_tail(camera, light)
+    tl = tail(camera, light, city)
     text = prompt(city, camera, layout, mid, final, light)
-    c = hp._YY7["cities"][city]
+    c = CITIES[city]
     op = opening(city, layout)
-    mid_text, final_text = mids(city)[mid], hp.yer_yarilmasi_v7_final(camera, final)
-    plain = " ".join([op, mid_text, final_text])
+    mid_text, fin_text = mids(city)[mid], final_text(camera, final)
+    plain = " ".join([op, mid_text, fin_text])
     repeat = (f"iskelet (K|S|ORTA|F) son {hp.DIV_SKELETON_BLOCK} · orta son {hp.YER_YARILMASI_V8_MID_BLOCK} · final "
               f"son {hp.YER_YARILMASI_V7_FINAL_BLOCK} · şehir son {hp.DIV_GEO_BLOCK} (yalnız rastgele) · ışık son "
               f"{hp.DIV_LIGHT_BLOCK} · paylaşılan iskelet+şehir kalıcı (geçmiş: {history_source} + v8 tohumu)")
@@ -174,10 +278,9 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
                   "people_running": 8, "outcome": "-", "recent_count": 0}
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=MODE_LABEL,
-        camera=(f"hit kamerası (the camera stays fixed on the fissure); köşe çatı terası, "
-                f"{hp._YY7['cameras'][camera]['side']}"),
-        opening=op, mid=(mid, mid_text), final=(final, final_text), plain=plain, vehicle=None,
-        spot=f"Rooftop terrace of a corner building, {hp._YY7['cameras'][camera]['side']}",
+        camera=f"{camera} {CAMERAS[camera]['desc']} (the camera stays fixed on the fissure); {camera_text(camera, city)}",
+        opening=op, mid=(mid, mid_text), final=(final, fin_text), plain=plain, vehicle=None,
+        spot=f"Rooftop terrace, {CAMERAS[camera]['side']}",
         weather=hp._YY7["lights"][light],
         axes={"sürüm": SURUM, "şehir": f"{city} {c['name']} ({geo_source})", "kamera tarafı": camera,
               "düzen": layout, "ışık": light, "orta": mid, "final": final, "kamera modu": "elde, sabit"},
@@ -192,13 +295,13 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
     axes = {"spot": hp.YER_YARILMASI_SPOT, "view": None, "light": None, "vehicle": None, "people": 8, "beats": tag,
             "mod": hp.YER_YARILMASI_MOD, "kategori": hp.YER_YARILMASI_NOTION_CATEGORY, "cografya": city,
             "cografya_kaynak": geo_source, "surum": SURUM, "kamera": camera, "duzen": layout,
-            "final": final, "orta": mid, "isik": light, "iskelet": sk}
+            "final": final, "orta": mid, "isik": light, "iskelet": sk, "simge": c["landmark"]}
     axes_json = ah.axes_json(hp.YER_YARILMASI_EVENT, axes, {"cografya": []})
     structure = {hp.YER_YARILMASI_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
                  "story_source": f"Hikâye: kod (birebir) · {MODE_LABEL}", "story_source_kind": "code",
                  "caption_info": {"opening": op, "people": 8, "kadraj": "teras",
                                   "beat_2": hp.donma_caption_beat(mid_text),
-                                  "beat_3": hp.donma_caption_beat(final_text)},
+                                  "beat_3": hp.donma_caption_beat(fin_text)},
                  "caption_candidates": None}
     problems = issues(structure, {"prompt": text, "story": st, "style_suffix": tl})
     if problems:
@@ -213,8 +316,11 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
 def issues(structure: dict, info: dict) -> list[str]:
     import core.hat1 as h1
     tb = structure[hp.YER_YARILMASI_MOD]
-    for part, key in (("cities", "geo"), ("cameras", "camera"), ("layouts", "layout"), ("lights", "light"),
-                      ("finals", "final")):
+    if tb.get("geo") not in CITIES:
+        return [f"geo aktif değil ({tb.get('geo')})"]
+    if tb.get("camera") not in CAMERAS:
+        return [f"camera geçersiz ({tb.get('camera')})"]
+    for part, key in (("layouts", "layout"), ("lights", "light"), ("finals", "final")):
         if tb.get(key) not in hp._YY7[part]:
             return [f"{key} geçersiz ({tb.get(key)})"]
     if tb.get("mid") not in mids(tb["geo"]):
@@ -224,7 +330,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     key = (tb["geo"], tb["camera"], tb["layout"], tb["mid"], tb["final"])
     out = []
     want_story = story(*key)
-    if info.get("style_suffix") != hp.yer_yarilmasi_v7_tail(tb["camera"], tb["light"]):
+    if info.get("style_suffix") != tail(tb["camera"], tb["light"], tb["geo"]):
         out.append("stil eki v9 kalıbı değil")
     if info.get("story") != want_story:
         out.append("hikâye v9 kalıbıyla yeniden kurulanla birebir aynı değil")
@@ -233,7 +339,11 @@ def issues(structure: dict, info: dict) -> list[str]:
     text = info.get("prompt", "") or ""
     low = text.lower()
     req = hp.YER_YARILMASI_V8_MID_REQUIRED[tb["mid"]]
-    for need in hp.YER_YARILMASI_V7_REQUIRED + (req, hp.YER_YARILMASI_V7_FINAL_REQUIRED[tb["final"]], PEOPLE_NEW):
+    base_req = tuple(x for x in hp.YER_YARILMASI_V7_REQUIRED
+                     if not (tb["camera"] == "K3" and x in _K1K2_ONLY_REQUIRED))
+    import core.kamera_simge as ks
+    out += ks.camera_issues(camera_text(tb["camera"], tb["geo"]))
+    for need in base_req + (req, hp.YER_YARILMASI_V7_FINAL_REQUIRED[tb["final"]], PEOPLE_NEW):
         if need.lower() not in low:
             out.append(f'"{need}" eksik')
     for bad in hp.YER_YARILMASI_V6_FORBIDDEN + (hp._YY8_PEOPLE_OLD, hp._YY8_PEOPLE_NEW):
