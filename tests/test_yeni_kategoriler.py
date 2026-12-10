@@ -299,6 +299,29 @@ SPEC_10ARA_RAW = {'kum_firtinasi': {'cameras': {'K1': 'Handheld footage filmed o
                    'cameras_pasif': [],
                    'geos_pasif': ['G2', 'G3', 'G4', 'G6'],
                    'short': True}}
+# 10 Ara (2) (Bahadır): kum G7 Mexico City pasif -> G8 Dubai; lav G1 Kīlauea (simge patlayan volkanın kendisi, satır
+# yok), G5 St. Helens patlar + Rainier birebir satırı, G7 Fuego patlar + Agua sağlam (kısa satır), yeni G8 Napoli
+# (patlayan Vezüv). 10 Ara ilk hâli SPEC_10ARA_ILK'te kilit olarak duruyor.
+import copy as _copy   # noqa: E402
+SPEC_10ARA_ILK = _copy.deepcopy(SPEC_10ARA_RAW)
+SPEC_10ARA_RAW['kum_firtinasi']['geos'].pop('G7')
+SPEC_10ARA_RAW['kum_firtinasi']['geos']['G8'] = (
+    'Setting: Dubai, low desert neighborhood of sand-colored villas and SUVs, with the Burj Khalifa in the background.',
+    'Burj Khalifa')
+SPEC_10ARA_RAW['kum_firtinasi']['geos_pasif'] = ['G1', 'G2', 'G3', 'G4', 'G7']
+SPEC_10ARA_RAW['lav_patlamasi']['geos'] = {
+    'G1': ("Setting: a town of plantation houses below Kīlauea on Hawaii's Big Island.", 'Kīlauea'),
+    'G5': ('Setting: a Washington town of wooden houses below the erupting Mount St. Helens.',
+           'peak of Mount Rainier'),
+    'G7': ('Setting: colonial Antigua Guatemala below the erupting Volcán de Fuego, Volcán de Agua behind.',
+           'Volcán de Agua cone'),
+    'G8': ('Setting: Naples, with Mount Vesuvius erupting above the city.', 'Mount Vesuvius')}
+LINES_10ARA2 = {('lav_patlamasi', 'G1'): '', ('lav_patlamasi', 'G8'): '',
+                ('lav_patlamasi', 'G5'): 'Mount Rainier stands untouched far in the distance.',
+                ('lav_patlamasi', 'G7'): 'Volcán de Agua stays untouched.'}
+ERUPTS_10ARA2 = {('lav_patlamasi', 'G1'), ('lav_patlamasi', 'G8')}
+CAM_ERUPTS_10ARA2 = {'lav_patlamasi': {'K3': 'Handheld footage filmed from a higher hillside terrace further back, '
+                                              'over the whole town and the erupting volcano; slight hand shake,'}}
 SPEC_10ARA = {}
 for _mod, _want in SPEC_V2.items():
     _raw = SPEC_10ARA_RAW[_mod]
@@ -308,12 +331,20 @@ for _mod, _want in SPEC_V2.items():
 
 # 10 Ara: sığan birleşim sayısı ve en uzun prompt (kelime, karakter)
 N_FIT_10ARA = {"kum_firtinasi": 72, "nehir_kopru": 89, "dolu": 96, "falez": 72, "yagmur_bombasi": 96,
-               "lav_patlamasi": 68}
+               "lav_patlamasi": 92}   # 10 Ara (2): lav 68 -> 92 (G8 Napoli)
 LONGEST_10ARA = {"kum_firtinasi": (224, 1301), "nehir_kopru": (230, 1359), "dolu": (210, 1231), "falez": (221, 1271),
-                 "yagmur_bombasi": (226, 1297), "lav_patlamasi": (230, 1392)}
+                 "yagmur_bombasi": (226, 1297), "lav_patlamasi": (230, 1372)}   # 10 Ara (2): lav (230, 1392) idi
+
+
+def cam_10ara(mod: str, k: str, g: str, want: dict) -> str:
+    if (mod, g) in ERUPTS_10ARA2 and k in CAM_ERUPTS_10ARA2.get(mod, {}):
+        return CAM_ERUPTS_10ARA2[mod][k]
+    return want[k].format(landmark=SPEC_10ARA_RAW[mod]["geos"][g][1])
 
 
 def landmark_line_10ara(mod: str, geo: str) -> str:
+    if (mod, geo) in LINES_10ARA2:
+        return LINES_10ARA2[(mod, geo)]
     lm = SPEC_10ARA_RAW[mod]["geos"][geo][1]
     return (f"The {lm} stays untouched in the background." if SPEC_10ARA_RAW[mod]["short"]
             else f"The {lm} stays standing and untouched in the background.")
@@ -373,10 +404,11 @@ class TestTexts(unittest.TestCase):
     def test_prompt_order(self):
         for mod, want in SPEC_10ARA.items():
             for (k, a, b, li, g), p in yk.combos(mod):
-                cam = want[k].format(landmark=SPEC_10ARA_RAW[mod]["geos"][g][1])
+                cam = cam_10ara(mod, k, g, want)
                 parts = [f"0-4s: {want['opening']}", f"4-9s: {want[a]}", f"9-15s: {want[b]}", want[li], cam,
                          ORTAK_EK] + ([want["MOD_EK"]] if "MOD_EK" in want else []) + [landmark_line_10ara(mod, g),
                                                                                        want[g]]
+                parts = [x for x in parts if x]   # 10 Ara (2): patlayan simgede satır yok
                 self.assertEqual(p, " ".join(parts), (mod, k, a, b, li, g))
 
     def test_all_combinations_limits(self):
@@ -634,8 +666,9 @@ class TestV2(_Quiet):
             self.assertEqual(sorted(m["geos_pasif"]), SPEC_10ARA_RAW[mod]["geos_pasif"], mod)
             for k, v in m["cameras_pasif"].items():   # pasif kamera metni 10 Ara öncesiyle birebir
                 self.assertEqual(v["text"], SPEC_V2[mod][k], (mod, k))
-            for g, v in m["geos_pasif"].items():
-                self.assertEqual(v["text"], SPEC_V2[mod][g], (mod, g))
+            for g, v in m["geos_pasif"].items():   # 10 Ara (2): kum G7 10 Ara metniyle pasif
+                old = SPEC_10ARA_ILK[mod]["geos"][g][0] if g in SPEC_10ARA_ILK[mod]["geos"] else SPEC_V2[mod][g]
+                self.assertEqual(v["text"], old, (mod, g))
             for g, v in m["geos"].items():
                 self.assertEqual(v["landmark"], SPEC_10ARA_RAW[mod]["geos"][g][1], (mod, g))
             for group in ("mids", "finals", "cameras", "lights"):

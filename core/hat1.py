@@ -228,7 +228,8 @@ MODES = {
             "A6": _geo("Lizbon tepeleri", "Avrupa", "🇵🇹 Lizbon",
                        "the wooded hills of Lisbon, orange roofs among eucalyptus, the 25 de Abril Bridge in the "
                        "distance", landmark="25 de Abril Bridge",
-                       eski="central Portugal, granite houses with orange roofs among eucalyptus, small cars"),
+                       eski="central Portugal, granite houses with orange roofs among eucalyptus, small cars",
+                       pasif="10 Ara (2): A10 Sintra'ya dönüştü (köprü ormanlık tepelerden zorlama)"),
             "A7": _geo("Şili", "LatAm", "🇨🇱 Şili",
                        "central Chile, colorful tin-roof houses among pines with the Andes behind, pickup trucks",
                        pasif="aday listesinde Şili simge yapısı yok"),
@@ -238,6 +239,10 @@ MODES = {
             "A9": _geo("Bavyera", "Avrupa", "🇩🇪 Bavyera",
                        "a Bavarian village, wooden chalets among pines below Neuschwanstein Castle, small cars",
                        landmark="Neuschwanstein Castle"),
+            # 10 Ara (2) (Bahadır): A6 Lizbon yerine, metin birebir
+            "A10": _geo("Sintra", "Avrupa", "🇵🇹 Sintra",
+                        "the forested hills of Sintra, Portugal, stone villas among pines, with Pena Palace on the "
+                        "hilltop in the background", landmark="Pena Palace"),
         },
         # Aşama 5a: huni dili; hikâyede column/plume/pillar/explosion/blast kapısı (FIRE_TORNADO_BAD_RX)
         "mod_ek": "The fire tornado is a visibly rotating funnel of bright flame, never a smoke column.",
@@ -333,28 +338,37 @@ MODES = {
             "M_DIREK": {"text": "One falls; right in front of him a power pole crashes across the road in sparks, and "
                                 "he scrambles up and runs on.", "active": False, "kanit": None},
         },
+        # 10 Ara (2) (Bahadır): "erupts" = simge patlayan volkanın kendisi (MOD_EK "stays untouched" satırı yok, K3
+        # simgeyi ayrıca saymaz); "landmark_line" = coğrafyaya özel simge satırı (birebir verilen cümle)
+        "cameras_erupts": {
+            "K3": "on a higher hillside terrace further back, high vantage over the whole village and the erupting volcano",
+        },
         "geos": {
-            "V1": _geo("Hawaii (Honolulu)", "ABD", "🇺🇸 Hawaii",
-                       "a Hawaiian town of plantation houses and palm trees, the Diamond Head crater in the distance",
-                       landmark="Diamond Head crater",
-                       eski="a Hawaiian town of wooden plantation houses and palm trees",
-                       zorlama="Oahu'da aktif volkan yok; Diamond Head yalnız arka planda (talimattaki örnek)"),
+            "V1": _geo("Hawaii (Big Island)", "ABD", "🇺🇸 Hawaii",
+                       "a town of plantation houses and palm trees below Kīlauea on Hawaii's Big Island",
+                       landmark="Kīlauea", erupts=True,
+                       eski="a Hawaiian town of plantation houses and palm trees, the Diamond Head crater in the distance",
+                       eski_landmark="Diamond Head crater (10 Ara (2): başka adada ve sönmüş, kaldırıldı)"),
             "V2": _geo("Washington", "ABD", "🇺🇸 Washington",
-                       "a Washington State town of wooden houses among firs, snowy Mount Rainier in the distance",
+                       "a Washington State town of wooden houses among firs below the erupting Mount St. Helens",
                        landmark="peak of Mount Rainier",
-                       eski="a Pacific Northwest mountain town of wooden houses among firs",
-                       zorlama="Rainier da bir volkan: patlayan volkanla karışabilir (Onay'da kontrol)"),
+                       landmark_line="Mount Rainier stands untouched far in the distance.",
+                       eski="a Washington State town of wooden houses among firs, snowy Mount Rainier in the distance",
+                       eski_landmark="peak of Mount Rainier (10 Ara (2): patlayan Mount St. Helens, Rainier asla "
+                                     "patlamaz)"),
             "V3": _geo("Alaska", "ABD", "🇺🇸 Alaska", "an Alaskan town of colorful wooden houses and pickup trucks",
                        pasif="simge yapı yok"),
             "V4": _geo("Antigua Guatemala", "LatAm", "🇬🇹 Guatemala",
-                       "Antigua Guatemala of colorful colonial houses, the cone of Volcán de Agua in the distance",
-                       landmark="cone of Volcán de Agua",
-                       eski="a Guatemalan town of colorful colonial houses with a white church bell tower"),
+                       "Antigua Guatemala of colonial houses below the erupting Volcán de Fuego, Volcán de Agua in the "
+                       "distance", landmark="cone of Volcán de Agua",
+                       eski="Antigua Guatemala of colorful colonial houses, the cone of Volcán de Agua in the distance"),
             "V5": _geo("Ekvador", "LatAm", "🇪🇨 Ekvador",
                        "an Ecuadorian Andes town of white adobe houses with red tile roofs",
                        pasif="Cotopaxi patlayan volkanın kendisi olur (simge sağlam kalamaz)"),
             "V6": _geo("Sicilya", "Avrupa", "🇮🇹 Sicilya", "a Sicilian village of stone houses with terracotta roofs",
                        pasif="aday listesinde Sicilya simge yapısı yok"),
+            "V7": _geo("Napoli", "Avrupa", "🇮🇹 Napoli", "Naples, with Mount Vesuvius erupting above the city",
+                       landmark="Mount Vesuvius", erupts=True),
         },
         "mod_ek": "",
         "check": ("⚠️ Hit karşılaştırması: bulut ilk karede volkandan inip köy sokağına çarpıyor mu, volkan kadrajın üst "
@@ -806,7 +820,9 @@ def camera_text(mod: str, camera: str, geo: str) -> str:
     if camera not in m["cameras"]:
         raise es.StructureError(f"{m['button']}: kamera yok ({camera})")
     g = m["geos"][geo]
-    return m["cameras"][camera].format(geo=g["text"], landmark=g.get("landmark") or "")
+    # 10 Ara (2): simge patlayan volkanın kendisiyse K3 simgeyi ayrıca saymaz ("cameras_erupts")
+    text = (m.get("cameras_erupts") or {}).get(camera) if g.get("erupts") else None
+    return (text or m["cameras"][camera]).format(geo=g["text"], landmark=g.get("landmark") or "")
 
 
 def vehicles(mod: str) -> tuple[str, ...]:
@@ -824,11 +840,27 @@ def close_line(mod: str) -> str:
 def mod_ek(mod: str, geo: str) -> str:
     """MOD_EK: modun sabit eki + yakın insan yasağı (hit'te yoksa) + simge yapı cümlesi."""
     m = MODES[mod]
-    parts = [m.get("mod_ek") or "", close_line(mod)]
-    lm = m["geos"][geo].get("landmark")
-    if lm:
-        parts.append((LANDMARK_LINE_SHORT if m.get("landmark_short") else LANDMARK_LINE).format(landmark=lm))
+    parts = [m.get("mod_ek") or "", close_line(mod), landmark_line(mod, geo)]
     return " ".join(p for p in parts if p)
+
+
+def landmark_line(mod: str, geo: str) -> str:
+    """Simge satırı. 10 Ara (2): "landmark_line" coğrafyaya özel birebir cümle; "erupts" (simge patlayan volkanın
+    kendisi) satır yok."""
+    m = MODES[mod]
+    g = m["geos"][geo]
+    if g.get("landmark_line"):
+        return g["landmark_line"]
+    if g.get("erupts") or not g.get("landmark"):
+        return ""
+    return (LANDMARK_LINE_SHORT if m.get("landmark_short") else LANDMARK_LINE).format(landmark=g["landmark"])
+
+
+def landmark_note(g: dict) -> str:
+    """Onay satırı: simge yapının rolü."""
+    if g.get("erupts"):
+        return f" · simge: {g['landmark']} (patlayan volkanın kendisi)"
+    return f" · simge yapı: {g['landmark']} (arka planda, dokunulmaz)" if g.get("landmark") else ""
 
 
 def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1") -> str:
@@ -903,7 +935,8 @@ def ks_view(mod: str) -> dict:
         "key": f"hat1:{mod}", "region_of": lambda g: m["geos"][g]["region"],
         "cameras": {k: (lambda g, k=k: camera_text(mod, k, g)) for k in cameras(mod)},
         "geos": {g: {"landmark": m["geos"][g].get("landmark"), "setting": m["geos"][g]["text"],
-                     "region": m["geos"][g]["region"]} for g in geos(mod)},
+                     "region": m["geos"][g]["region"], "line": landmark_line(mod, g),
+                     "erupts": bool(m["geos"][g].get("erupts"))} for g in geos(mod)},
         "pasif_geos": pasif_geos(mod),
         "beats": [v["text"] for v in m["beats"].values()],
         "mod_ek": lambda g: mod_ek(mod, g),
@@ -1030,7 +1063,7 @@ def lines(tb: dict) -> str:
         f"Sürüm: {SURUM} · {SURUM_KS} (kamera çeşitliliği + simge yapı)",
         m["source"],
         f"Coğrafya: {tb['geo']} {g['name']} ({g['region']})" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
-        + f" «{g['text']}»" + (f" · simge yapı: {g['landmark']} (arka planda, dokunulmaz)" if g.get("landmark") else ""),
+        + f" «{g['text']}»" + landmark_note(g),
         f"Beat yuvası ({m['slot']}): {tb['beat']} «{b['text'].format(vehicle=tb.get('vehicle'))}» · kanıt: {b['kanit']}",
         f"Araç: {tb['vehicle']}" if tb.get("vehicle") else None,
         f"Kamera: {tb.get('camera', 'K1')} {CAMERA_ROLES.get(tb.get('camera', 'K1'), '')}, yüksek ve sabit "

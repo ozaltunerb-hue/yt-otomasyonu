@@ -701,7 +701,54 @@ def _build_v2() -> dict:
     return out
 
 
-MODES = _apply_v4(_build_v2())
+# ── 10 Ara (2) (Bahadır): küçük düzeltmeler (kamera/simge talimatının devamı). Metinler birebir verildiği gibi; çıkan
+# coğrafya "geos_pasif" altında metniyle durur, değişenin eski hâli "geos_eski" altında. Coğrafya alanları:
+#   "erupts": simge patlayan volkanın kendisi (MOD_EK "stays untouched" satırı yok, K3 "cameras_erupts" metni)
+#   "landmark_line": coğrafyaya özel birebir simge satırı (Washington: Rainier patlamaz, St. Helens patlar)
+_V5 = {
+    "kum_firtinasi": {
+        "geos": {
+            "G8": {"name": "Dubai", "button": "🇦🇪 Dubai", "landmark": "Burj Khalifa",
+                   "text": ("Setting: Dubai, low desert neighborhood of sand-colored villas and SUVs, with the Burj "
+                            "Khalifa in the background.")},
+        },
+        "geos_pasif": {"G7": "10 Ara (2): G8 Dubai'ye dönüştü (Mexico City toz fırtınası için zorlama)"},
+    },
+    "lav_patlamasi": {
+        "cameras_erupts": {"K3": ("Handheld footage filmed from a higher hillside terrace further back, over the whole "
+                                  "town and the erupting volcano; slight hand shake,")},
+        "geos": {
+            "G1": {"name": "Hawaii (Big Island)", "button": "🇺🇸 Hawaii (ABD)", "landmark": "Kīlauea", "erupts": True,
+                   "text": "Setting: a town of plantation houses below Kīlauea on Hawaii's Big Island."},
+            "G5": {"name": "Washington (ABD)", "button": "🇺🇸 Washington (ABD)", "landmark": "peak of Mount Rainier",
+                   "landmark_line": "Mount Rainier stands untouched far in the distance.",
+                   "text": "Setting: a Washington town of wooden houses below the erupting Mount St. Helens."},
+            # sınır için kısa simge satırı (patlayan Fuego + sağlam Agua eklenince 24 birleşimin 8'i sığıyordu)
+            "G7": {"name": "Antigua Guatemala", "button": "🇬🇹 Antigua", "landmark": "Volcán de Agua cone",
+                   "landmark_line": "Volcán de Agua stays untouched.",
+                   "text": ("Setting: colonial Antigua Guatemala below the erupting Volcán de Fuego, Volcán de Agua "
+                            "behind.")},
+            "G8": {"name": "Napoli", "button": "🇮🇹 Napoli", "landmark": "Mount Vesuvius", "erupts": True,
+                   "text": "Setting: Naples, with Mount Vesuvius erupting above the city."},
+        },
+    },
+}
+
+
+def _apply_v5(out: dict) -> dict:
+    for mod, patch in _V5.items():
+        m = out[mod]
+        if patch.get("cameras_erupts"):
+            m["cameras_erupts"] = dict(patch["cameras_erupts"])
+        m["geos_eski"] = {**m.get("geos_eski", {}),
+                          **{g: dict(m["geos"][g]) for g in patch.get("geos", {}) if g in m["geos"]}}
+        m["geos"].update({g: dict(v) for g, v in patch.get("geos", {}).items()})
+        m["geos_pasif"] = {**m.get("geos_pasif", {}),
+                           **{g: {**m["geos"].pop(g), "neden": why} for g, why in patch.get("geos_pasif", {}).items()}}
+    return out
+
+
+MODES = _apply_v5(_apply_v4(_build_v2()))
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 
@@ -714,8 +761,10 @@ _LAST_ONAY: dict[str, dict] = {}
 
 # ── Coğrafya kuralı (9 Ara (2) Aşama 2): en az yarısı ABD, kalanı Avrupa ve Latin Amerika, Asya yok (pasif). Simge
 # yapı (geo "landmark") yalnız MOD_EK'te arka planda durur, asla beat hedefi olmaz (lint: tests/test_hat1_asama2).
-REGIONS = ("ABD", "Avrupa", "LatAm")
+REGIONS = ("ABD", "Avrupa", "LatAm", "Orta Doğu")
 _LATAM_FLAGS = ("🇲🇽", "🇨🇱", "🇧🇷", "🇦🇷", "🇨🇴", "🇪🇨", "🇬🇹", "🇵🇪")
+# 10 Ara (2) (Bahadır): kum fırtınasında Dubai (Asya kuralının dışında, açık talimat)
+_MIDEAST_FLAGS = ("🇦🇪",)
 LANDMARK_LINE = "The {landmark} stays standing and untouched in the background."
 
 
@@ -725,6 +774,8 @@ def region(mod: str, geo: str) -> str:
         return "ABD"
     if button.startswith(_LATAM_FLAGS):
         return "LatAm"
+    if button.startswith(_MIDEAST_FLAGS):
+        return "Orta Doğu"
     return "Avrupa"
 
 
@@ -751,14 +802,24 @@ def by_event(event: str | None) -> str | None:
 
 
 def landmark_line(mod: str, geo: str) -> str:
+    """Simge satırı. 10 Ara (2): "landmark_line" coğrafyaya özel birebir cümle; "erupts" (simge patlayan volkanın
+    kendisi) satır yok."""
     import core.kamera_simge as ks
-    return ks.landmark_line(MODES[mod]["geos"][geo].get("landmark"), short=bool(MODES[mod].get("landmark_short")))
+    g = MODES[mod]["geos"][geo]
+    if g.get("landmark_line"):
+        return g["landmark_line"]
+    if g.get("erupts"):
+        return ""
+    return ks.landmark_line(g.get("landmark"), short=bool(MODES[mod].get("landmark_short")))
 
 
 def camera_text(mod: str, camera: str, geo: str) -> str:
-    """Kamera cümlesi; K3 rolündeki {landmark} coğrafyanın simge yapısıyla dolar (10 Ara)."""
+    """Kamera cümlesi; K3 rolündeki {landmark} coğrafyanın simge yapısıyla dolar (10 Ara). 10 Ara (2): simge patlayan
+    volkanın kendisiyse "cameras_erupts" metni."""
     m = MODES[mod]
-    return m["cameras"][camera].format(landmark=m["geos"][geo].get("landmark") or "")
+    g = m["geos"][geo]
+    text = (m.get("cameras_erupts") or {}).get(camera) if g.get("erupts") else None
+    return (text or m["cameras"][camera]).format(landmark=g.get("landmark") or "")
 
 
 def is_new_angle(mod: str, camera: str) -> bool:
@@ -796,7 +857,7 @@ def tail(mod: str, camera: str, light: str, geo: str) -> str:
     parts = [m["lights"][light], camera_text(mod, camera, geo), ORTAK_EK]
     if m.get("mod_ek"):
         parts.append(m["mod_ek"])
-    if m["geos"][geo].get("landmark"):   # 9 Ara (2): simge yapı arka planda, dokunulmaz (10 Ara: sınır için kısa hal)
+    if landmark_line(mod, geo):   # 9 Ara (2): simge yapı arka planda, dokunulmaz (10 Ara: sınır için kısa hal)
         parts.append(landmark_line(mod, geo))
     parts.append(m["geos"][geo]["text"])
     return " ".join(parts)
@@ -833,8 +894,8 @@ def ks_view(mod: str) -> dict:
     return {
         "key": f"yeni:{mod}", "region_of": lambda g: region(mod, g),
         "cameras": {k: (lambda g, k=k: camera_text(mod, k, g)) for k in m["cameras"]},
-        "geos": {g: {"landmark": v.get("landmark"), "setting": v["text"], "region": region(mod, g)}
-                 for g, v in m["geos"].items()},
+        "geos": {g: {"landmark": v.get("landmark"), "setting": v["text"], "region": region(mod, g),
+                     "line": landmark_line(mod, g), "erupts": bool(v.get("erupts"))} for g, v in m["geos"].items()},
         "pasif_geos": {g: v["neden"] for g, v in m.get("geos_pasif", {}).items()},
         "beats": [m["opening"], *m["mids"].values(), *m["finals"].values()],
         "mod_ek": lambda g: " ".join(x for x in (m.get("mod_ek") or "", landmark_line(mod, g)) if x),
@@ -966,7 +1027,9 @@ def lines(tb: dict) -> str:
         f"Final (9-15s): {tb['final']} «{m['finals'][tb['final']]}»",
         f"Coğrafya: {tb['geo']} {m['geos'][tb['geo']]['name']}"
         + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)") + f" «{m['geos'][tb['geo']]['text']}»"
-        + f" · simge yapı: {m['geos'][tb['geo']].get('landmark')} (arka planda, dokunulmaz)",
+        + (f" · simge: {m['geos'][tb['geo']].get('landmark')} (patlayan volkanın kendisi)"
+           if m['geos'][tb['geo']].get("erupts")
+           else f" · simge yapı: {m['geos'][tb['geo']].get('landmark')} (arka planda, dokunulmaz)"),
         f"Işık: {tb['light']} «{m['lights'][tb['light']]}»",
         f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; K art arda aynı gelmez; coğrafya son "
         f"{GEO_BLOCK} (yalnız rastgele), ışık son {LIGHT_BLOCK})",

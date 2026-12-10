@@ -32,8 +32,10 @@ class TestYeniGeography(unittest.TestCase):
     def test_lav_usa(self):
         # 10 Ara: simge yapı zorunlu; G1 Hawaii (Diamond Head), G5 Washington (Mount Rainier), G7 Antigua (Volcán de Agua)
         # aktif, simgesizler pasif (geos_pasif, metniyle)
-        self.assertEqual(yk.region_counts("lav_patlamasi"), {"ABD": 2, "Avrupa": 0, "LatAm": 1})
-        self.assertEqual(list(yk.MODES["lav_patlamasi"]["geos"]), ["G1", "G5", "G7"])
+        # 10 Ara (2): G1 Kīlauea (patlayan), G5 St. Helens patlar + Rainier sağlam, G7 Fuego patlar + Agua sağlam,
+        # yeni G8 Napoli (patlayan Vezüv)
+        self.assertEqual(yk.region_counts("lav_patlamasi"), {"ABD": 2, "Avrupa": 1, "LatAm": 1, "Orta Doğu": 0})
+        self.assertEqual(list(yk.MODES["lav_patlamasi"]["geos"]), ["G1", "G5", "G7", "G8"])
         self.assertEqual(sorted(yk.MODES["lav_patlamasi"]["geos_pasif"]), ["G2", "G3", "G4", "G6"])
 
     def test_landmark_never_beat(self):

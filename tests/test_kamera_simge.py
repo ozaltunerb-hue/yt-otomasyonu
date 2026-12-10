@@ -57,10 +57,15 @@ class TestViews(unittest.TestCase):
             self.assertGreaterEqual(len(geos), 3, v["key"])
             regions = [g["region"] for g in geos.values()]
             self.assertGreaterEqual(regions.count("ABD") * 2, len(regions), (v["key"], regions))
-            self.assertTrue(set(regions) <= {"ABD", "Avrupa", "LatAm"}, (v["key"], regions))
+            # 10 Ara (2) (Bahadır): kum fırtınasında Dubai (Orta Doğu) açık talimatla
+            allowed = {"ABD", "Avrupa", "LatAm"} | ({"Orta Doğu"} if v["key"] == "yeni:kum_firtinasi" else set())
+            self.assertTrue(set(regions) <= allowed, (v["key"], regions))
             for gid, g in geos.items():
                 self.assertTrue(g["landmark"], (v["key"], gid))
-                self.assertIn(ks.landmark_core(g["landmark"]).lower(), g["setting"].lower(), (v["key"], gid))
+                # 10 Ara (2): coğrafyaya özel simge satırı ("line") varsa simge o satırda da sayılır (Washington:
+                # setting'de patlayan St. Helens, Rainier yalnız "stands untouched" satırında)
+                where = g["setting"] + " " + (g.get("line") or "")
+                self.assertIn(ks.landmark_core(g["landmark"]).lower(), where.lower(), (v["key"], gid))
 
     def test_landmark_never_in_beats(self):
         for v in VIEWS:
@@ -72,8 +77,15 @@ class TestViews(unittest.TestCase):
         for v in VIEWS:
             for gid, g in v["geos"].items():
                 line = v["mod_ek"](gid)
-                self.assertTrue(ks.landmark_line(g["landmark"]) in line
-                                or ks.landmark_line(g["landmark"], short=True) in line, (v["key"], gid, line))
+                if g.get("erupts"):   # 10 Ara (2): simge patlayan volkanın kendisi, "stays untouched" satırı yok
+                    self.assertEqual(g["line"], "", (v["key"], gid))
+                    self.assertNotIn(g["landmark"], line, (v["key"], gid))
+                elif g.get("line") is not None:
+                    self.assertTrue(g["line"], (v["key"], gid))
+                    self.assertIn(g["line"], line, (v["key"], gid))
+                else:
+                    self.assertTrue(ks.landmark_line(g["landmark"]) in line
+                                    or ks.landmark_line(g["landmark"], short=True) in line, (v["key"], gid, line))
 
     def test_pasif_geos_have_reason(self):
         for v in VIEWS:
@@ -86,6 +98,8 @@ class TestViews(unittest.TestCase):
             rows = v["prompts"]()
             self.assertTrue(rows, v["key"])
             lines = {ks.landmark_line(g["landmark"], short=s) for g in v["geos"].values() for s in (False, True)}
+            lines |= {g["line"] for g in v["geos"].values() if g.get("line")}
+            lines |= {g["setting"] for g in v["geos"].values() if g.get("erupts")}   # 10 Ara (2): simge = volkan
             for key, p in rows:
                 self.assertLessEqual(len(p.split()), 230, (v["key"], key))
                 self.assertLessEqual(len(p), 1400, (v["key"], key))

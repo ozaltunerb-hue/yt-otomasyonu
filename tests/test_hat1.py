@@ -233,8 +233,16 @@ class TestGeography(unittest.TestCase):
                 lm = g.get("landmark")
                 self.assertTrue(lm, (mod, gid))   # 10 Ara: her aktif coğrafyada simge yapı zorunlu
                 ek = h1.mod_ek(mod, gid)
-                self.assertIn(f"The {lm} stays", ek)
-                self.assertIn("untouched in the background.", ek)
+                if g.get("erupts"):   # 10 Ara (2): simge patlayan volkanın kendisi (Kīlauea, Vezüv), satır yok
+                    self.assertNotIn("stays", h1.landmark_line(mod, gid))
+                    self.assertNotIn(lm, ek)
+                    self.assertIn(lm, g["text"])
+                elif g.get("landmark_line"):   # 10 Ara (2): Washington, Rainier birebir satır
+                    self.assertIn(g["landmark_line"], ek)
+                    self.assertIn("untouched", g["landmark_line"])
+                else:
+                    self.assertIn(f"The {lm} stays", ek)
+                    self.assertIn("untouched in the background.", ek)
                 for b in m["beats"].values():
                     self.assertNotIn(lm.lower(), b["text"].lower(), (mod, lm))
                 for b in h1.active_beats(mod, gid):
