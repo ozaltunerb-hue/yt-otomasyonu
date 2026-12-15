@@ -1300,6 +1300,14 @@ async def generate_creative_prompts(config: dict) -> dict:
         recs = seen_records.get("records")
         scene = hp.cadde_apply(scene, history, geo_used=hp.cadde_axes_history(recs, "cografya"),
                                vehicle_used=hp.cadde_axes_history(recs, "arac"))
+    elif config.get("kayitli"):   # 16 Ara (Aşama 6d): /kayitli ile seçilen prompt AYNEN (yeniden seçim yok)
+        import core.kayitli as kayit
+        scene = kayit.build_scene(config.get("kayitli"))
+    elif config.get("hat2"):   # 16 Ara (Aşama 9): HAT 2 test modu (core/hat2.py). Hikâye koddan birebir, GPT yok
+        import core.hat2 as h2
+        if h2.mode_of(config.get("hat2")) is None:
+            raise ValueError(f"Hat 2 modu geçersiz: {config.get('hat2')!r}")
+        scene = h2.build_scene(config.get("hat2"))
     elif config.get("hat1"):   # 9 Ara: HAT 1 (Hit kopyası dondurma, core/hat1.py). Hit prompt'u birebir, GPT yok
         import core.hat1 as h1
         hmod = h1.mode_of(config.get("hat1"))
@@ -1315,7 +1323,8 @@ async def generate_creative_prompts(config: dict) -> dict:
             except Exception as e:   # noqa: BLE001 - okuma hatası üretimi durdurmaz
                 log.warning(f"⚠️ Hat 1 eksen geçmişi okunamadı, süreç hafızasıyla devam: {e}")
                 records, source = None, "bellek"
-        scene = h1.build_scene(hmod, records, history_source=source, geo=config.get(h1.GEO_KEY) or None)
+        scene = h1.build_scene(hmod, records, history_source=source, geo=config.get(h1.GEO_KEY) or None,
+                               camera=config.get(h1.CAMERA_KEY) or None)   # 16 Ara: kamera menüsü
     elif config.get("donma_firtina"):   # 15 Kas: ❄️ Donduran fırtına (yeni kategori, tek olay). GPT yok, normal hat yok
         import core.hit_prompts as hp
         records, source, raw_loader = None, "yok", config.get("axes_loader")

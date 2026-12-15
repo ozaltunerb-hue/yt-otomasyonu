@@ -622,7 +622,8 @@ class TestOtherModesUntouched(_Quiet):
             for m in ("follows the tornado only slightly", *PEOPLE.values()):
                 self.assertNotIn(m, prompts[-1])
         self.assertEqual(hashlib.sha256("\n".join(prompts).encode()).hexdigest(),
-                         "d4475419559609d8f5419c1aaff05d72d52ec4961c0d1ee52fe0634f2e63777e")   # 3 Ara 2026 (araç kuralı): hortum O1 pasif
+                         # 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki d4475419559609d8...
+                         "8c65784d9ba84ae9aa9b952b5c8f0a76bcdffbf5a6683d147a690223e2adc8f7")   # 3 Ara 2026 (araç kuralı): hortum O1 pasif
 
 
 if __name__ == "__main__":

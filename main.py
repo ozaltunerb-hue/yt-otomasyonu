@@ -104,6 +104,20 @@ async def _credit(kie) -> float | None:
         return None
 
 
+def _autosave(meta: dict, reason: str) -> None:
+    """16 Ara (Aşama 6c): Kie reddi / hata / zaman aşımında Kie'ye gidecek prompt kaydedilir (/kayitli). Prompt
+    henüz kurulmadıysa (Kie aşamasına gelinmediyse) kayıt yok. Kayıt hatası üretim sonucunu değiştirmez."""
+    k = meta.get("_kayit") if isinstance(meta, dict) else None
+    if not k:
+        return
+    try:
+        import core.kayitli as kayit
+        kayit.save(k["info"], k.get("structure"), reason, event=k.get("event", ""), domain=k.get("domain", ""),
+                   page_id=k.get("page_id", ""))
+    except Exception as e:   # noqa: BLE001
+        log.warning(f"⚠️ Otomatik prompt kaydı yapılamadı: {e}")
+
+
 async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_path: str = "",
                        domain: str | None = None, trigger: str = "auto", event: str | None = None,
                        mode: str | None = None, reporter: PipelineReporter | None = None, view: str | None = None,
@@ -118,7 +132,8 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                        hit_kopya_hortum: bool = False, hit_kopya_hortum_geo: str | None = None,
                        kovalamaca: bool = False, kovalamaca_geo: str | None = None,
                        ates_tahliye: str | None = None, yeni_kategori: str | None = None,
-                       yeni_kategori_geo: str | None = None, hat1: str | None = None, hat1_geo: str | None = None):
+                       yeni_kategori_geo: str | None = None, hat1: str | None = None, hat1_geo: str | None = None,
+                       hat1_cam: str | None = None, hat2: str | None = None, kayitli: str | None = None):
     """
     Tam otonom video üretim pipeline'ı.
 
@@ -159,6 +174,9 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
     yeni_kategori_geo: 8 Ara, coğrafya menüsünden seçilen G (None = 🎲 Rastgele, son 2 elenir).
     hat1: 9 Ara, HAT 1 modu (core.hat1.MODES anahtarı): Hit kopyası dondurma, hit prompt'u birebir, GPT yok.
     hat1_geo: 9 Ara, Hat 1 coğrafya menüsünden seçilen coğrafya (None = 🎲 Rastgele, son 2 elenir).
+    hat1_cam: 16 Ara, Hat 1 kamera menüsünden seçilen kamera (None = 🎲 Rastgele, son 2 + re-roll elenir).
+    hat2: 16 Ara, HAT 2 test modu (core.hat2.MODES anahtarı), hikâye koddan birebir, GPT yok.
+    kayitli: 16 Ara, /kayitli ile seçilen kayıt kimliği: prompt AYNEN, ✋ Onay zorunlu (bot açar).
     hit_kopya_orman: 20 Kas, ⭐ Hit kopyası (orman yangını) v2: 9 Eki hit iskeleti, coğrafya + araç + engel (GPT yok).
     hit_kopya_sel: 21 Kas, ⭐ Hit kopyası (ani sel) v1: 5 Kas hit iskeleti, görünüm + araç + M + F + kişi + ışık (GPT yok).
     """
@@ -239,6 +257,9 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                 **({"yeni_kategori_geo": yeni_kategori_geo} if yeni_kategori and yeni_kategori_geo else {}),
                 **({"hat1": hat1} if hat1 else {}),
                 **({"hat1_geo": hat1_geo} if hat1 and hat1_geo else {}),
+                **({"hat1_cam": hat1_cam} if hat1 and hat1_cam else {}),
+                **({"hat2": hat2} if hat2 else {}),
+                **({"kayitli": kayitli} if kayitli else {}),
             )
             return result
         except (ContentFilterError, PreflightError) as err:
@@ -306,6 +327,9 @@ async def _execute_pipeline(
     yeni_kategori_geo: str | None = None,
     hat1: str | None = None,
     hat1_geo: str | None = None,
+    hat1_cam: str | None = None,
+    hat2: str | None = None,
+    kayitli: str | None = None,
 ) -> dict:
     """
     Pipeline'ın asıl implementasyonu.
@@ -361,6 +385,9 @@ async def _execute_pipeline(
         **({"yeni_kategori_geo": yeni_kategori_geo} if yeni_kategori and yeni_kategori_geo else {}),   # menü G
         **({"hat1": hat1} if hat1 else {}),   # 9 Ara: HAT 1 (Hit kopyası dondurma, core/hat1.py)
         **({"hat1_geo": hat1_geo} if hat1 and hat1_geo else {}),   # menüden seçilen coğrafya
+        **({"hat1_cam": hat1_cam} if hat1 and hat1_cam else {}),   # 16 Ara: menüden seçilen kamera
+        **({"hat2": hat2} if hat2 else {}),   # 16 Ara: HAT 2 test modu (core/hat2.py)
+        **({"kayitli": kayitli} if kayitli else {}),   # 16 Ara: /kayitli ile seçilen prompt (core/kayitli.py)
         # 21 Eki (Gece 1 / Aşama 3): seçimden önce kategorinin eksen geçmişi Notion'dan (iptaller dahil)
         "axes_loader": tracker.get_axes_records,
         # 21 Eki (Aşama 7): caption geçmişi (Paylaşımlar + son 20 üretilmiş caption)
@@ -510,6 +537,10 @@ async def _execute_pipeline(
                 info["hit_lines"] = structure["yeni_kategori"]["lines"]
             if structure and structure.get("hat1"):   # 9 Ara: HAT 1 onay satırları
                 info["hit_lines"] = structure["hat1"]["lines"]
+            if structure and structure.get("hat2"):   # 16 Ara: HAT 2 onay satırları
+                info["hit_lines"] = structure["hat2"]["lines"]
+            if structure and structure.get("kayitli"):   # 16 Ara: /kayitli onay satırları
+                info["hit_lines"] = structure["kayitli"]["lines"]
             meta.update({"final_prompt": info["prompt"], "story": info.get("story", ""),
                          "style_suffix": info.get("style_suffix", ""), "preflight": info.get("preflight") or {}})
             await asyncio.to_thread(tracker.record_final_prompt, info["prompt"], selection, commit)
@@ -519,6 +550,13 @@ async def _execute_pipeline(
                 await asyncio.to_thread(tracker.record_env_option, structure["env_option"])
             await asyncio.to_thread(tracker.append_body, [format_final_prompt(info)])
             await _report(reporter.final_prompt(info))
+            # 16 Ara (Aşama 6): Onay'da Kie kredisi (üretim başında okunan; ek çağrı yok) + 💾 Kaydet / otomatik kayıt
+            info["kie_credit"] = meta.get("credit_before")
+            info["kayit"] = {"info": {k: info.get(k) for k in ("prompt", "story", "style_suffix")},
+                             "structure": {"axes_json": (structure or {}).get("axes_json") or ""},
+                             "event": selection.get("event") or "", "domain": selection.get("domain_id") or "",
+                             "page_id": tracker.page_id or ""}
+            meta["_kayit"] = info["kayit"]
             if reporter.needs_approval:
                 await asyncio.to_thread(tracker.update_status, STATUS_AWAITING_APPROVAL)
                 if not await reporter.approve(info):
@@ -708,6 +746,7 @@ async def _execute_pipeline(
         # Kayıt hata olarak kapatılmaz: "Video Üretiliyor" + Kie Task ID ile kalır, kurtarma devam eder
         log.warning(f"⏳ Kie zaman aşımı, task ID ile devam edilecek: {te.task_id}")
         status.fail(f"Kie zaman aşımı, task {te.task_id} takip ediliyor")
+        _autosave(meta, "⏳ zaman aşımı")
         return {"success": False, "reason": "kie_timeout", "error": str(te), "task_id": te.task_id,
                 "notion_page_id": tracker.page_id or "", "mode": mode, "archive_dir": archive_dir}
 
@@ -719,6 +758,7 @@ async def _execute_pipeline(
         label = f"Preflight ({err.kind})" if isinstance(err, PreflightError) else "Kie içerik filtresi"
         await asyncio.to_thread(tracker.update_with_error, f"{label}: {err}")
         status.fail(f"{label}: {err}")
+        _autosave(meta, "🚫 Kie reddi")
         raise
 
     except NoValidScenarioError as nvse:
@@ -737,6 +777,7 @@ async def _execute_pipeline(
         log.error(f"❌ Pipeline HATASI ({elapsed:.1f}s): {error_msg}", exc_info=True)
         await asyncio.to_thread(tracker.update_with_error, error_msg)
         status.fail(error_msg)
+        _autosave(meta, "❌ hata")
         return {"success": False, "error": error_msg}
 
     finally:

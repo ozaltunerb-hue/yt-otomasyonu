@@ -51,6 +51,9 @@ GEO_BUTTONS = {"C1": "🇵🇹 Lizbon (tramvay)", "C2": "🇲🇽 Mexico City", 
 CAMERAS = {**hp._YY7["cameras"],
            "K3": {"desc": "daha yüksek ve geride çatı terası, bütün yarık ve simge yapı", "side": "further back",
                   "taraf": "right"}}
+# 16 Ara (4b): uzak geniş kamera K3 pasif (metni duruyor)
+CAMERAS_PASIF = {"K3": "16 Ara (4b): uzak geniş kamera (bütün yarık, insanlar ve simge küçük)"}
+MOD_KEY = "yer_yarilmasi"
 _K3_SLOT = "on the rooftop terrace of a corner building diagonally across the street, normal lens;"
 _K3_TEXT = "on a higher rooftop terrace further back, the whole fissure and the {landmark} in view, normal lens;"
 # K3'te köşe çatı terasının iki zorunlu ifadesi yok
@@ -97,11 +100,11 @@ def tail(camera: str, light: str, city: str) -> str:
         t = base.replace(old, camera_text("K3", city))
     else:
         t = hp.yer_yarilmasi_v7_tail(camera, light)
-    return f"{t} {ks.landmark_line(CITIES[city]['landmark'], short=True)}"
+    return f"{t} {ks.landmark_line(CITIES[city]['landmark'], short=True, mod_key=MOD_KEY)}"
 
 
 def skeletons() -> list[str]:
-    return [f"{k}|{s}|{m}|{f}" for k in CAMERAS for s in hp._YY7["layouts"] for m in hp.yer_yarilmasi_v8_all_mids()
+    return [f"{k}|{s}|{m}|{f}" for k in CAMERAS if k not in CAMERAS_PASIF for s in hp._YY7["layouts"] for m in hp.yer_yarilmasi_v8_all_mids()
             for f in hp._YY7["finals"] if s in hp._YY7["final_layouts"].get(f, tuple(hp._YY7["layouts"]))]
 
 
@@ -154,13 +157,13 @@ def ks_view() -> dict:
     import core.kamera_simge as ks
     return {
         "key": "yer_yarilmasi", "region_of": lambda g: CITIES[g]["region"],
-        "cameras": {k: (lambda g, k=k: camera_text(k, g)) for k in CAMERAS},
+        "cameras": {k: (lambda g, k=k: camera_text(k, g)) for k in CAMERAS if k not in CAMERAS_PASIF},
         "geos": {g: {"landmark": c["landmark"], "setting": f"{c['city']}, lined with {c['character']}",
                      "region": c["region"]} for g, c in CITIES.items()},
         "pasif_geos": dict(CITIES_PASIF),
         "beats": [*hp.YER_YARILMASI_V6_MIDS.values(), *hp.YER_YARILMASI_V6_TRAM_MIDS.values(),
                   *hp.YER_YARILMASI_V8_NEW_MIDS.values(), O_SU, *hp._YY7["finals"].values()],
-        "mod_ek": lambda g: ks.landmark_line(CITIES[g]["landmark"], short=True),
+        "mod_ek": lambda g: ks.landmark_line(CITIES[g]["landmark"], short=True, mod_key=MOD_KEY),
         "prompts": lambda: list(combos()),
     }
 
@@ -185,7 +188,7 @@ def choose(full: list[dict], geo: str | None, rng) -> tuple[str, str, str]:
     cam_hist = [{"kamera": h["iskelet"].split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
                 for h in full if h.get("iskelet")]
     live_cams = [{"kamera": h["iskelet"].split("|")[0]} for h in hist if h.get("iskelet")]
-    fitting = ks.skeleton_camera_filter(fitting, live_cams, geo, ks.shared_cam_geo(cam_hist))
+    fitting = ks.skeleton_camera_filter(fitting, live_cams, geo, ks.shared_cam_geo(cam_hist), mod_key=MOD_KEY)
     if geo is not None:
         fitting = [s for s in fitting if (s, geo) not in banned] or fitting
     if not fitting:
@@ -258,6 +261,8 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
     full = [dict(x) for x in hp.YER_YARILMASI_V8_SEED] + full
     sk, city, light = choose(full, geo, r)
     camera, layout, mid, final = sk.split("|")
+    import core.kamera_simge as ks
+    ks.remember_onay(MOD_KEY, camera)   # 16 Ara (4a): re-roll bu kamerayı eler
     geo_source = "menü" if geo is not None else "rastgele"
     tag = es.beat_tag(mid, final)
     es.remember_beats(hp.YER_YARILMASI_EVENT, tag)
@@ -318,7 +323,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     tb = structure[hp.YER_YARILMASI_MOD]
     if tb.get("geo") not in CITIES:
         return [f"geo aktif değil ({tb.get('geo')})"]
-    if tb.get("camera") not in CAMERAS:
+    if tb.get("camera") not in CAMERAS or tb.get("camera") in CAMERAS_PASIF:
         return [f"camera geçersiz ({tb.get('camera')})"]
     for part, key in (("layouts", "layout"), ("lights", "light"), ("finals", "final")):
         if tb.get(key) not in hp._YY7[part]:

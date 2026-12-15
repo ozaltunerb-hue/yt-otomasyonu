@@ -134,7 +134,8 @@ CONFIRM_DESC = ("Kar ve buz fırtınası cephesi caddeden kameraya doğru gelir;
                 "insanlar ve köpek buz heykel gibi donar (kan yok), araç donup kayar ya da devrilir; final kameranın "
                 "balkonunda.")
 # Diğer 19 olay (normal yol) + 12 mod, 40 tohum: değişiklikten ÖNCEKİ kodla (4cbdd4f) üretilen kaydın SHA-256'sı
-OTHERS_SHA256 = "d651fa4985c878bec19e64f0e248a540aaa40f9ce55f26241f1b88afc1898436"
+# 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki d651fa4985c878be...
+OTHERS_SHA256 = "9786d461c940f0cb81c8ae298293ea683a7b080fd0db601fb0eb153ee5a0b682"
 
 
 class _Quiet(unittest.TestCase):
@@ -454,7 +455,7 @@ class TestDonmaScene(_Quiet):
             geos |= set(g)
             mids |= {r["mid"] for r in runs}
             finals |= {r["final"] for r in runs}
-        self.assertEqual(geos, set(PLACES))
+        self.assertEqual(geos, set(PLACES) - {"G6"})   # 16 Ara (3c): Hindistan pasif
         self.assertEqual(mids, set(MIDS))
         self.assertEqual(finals, set(FINALS))
 

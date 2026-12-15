@@ -46,6 +46,8 @@ def reset_memory() -> None:
         mem.clear()
     import core.marina_axes as ma
     ma._MEMORY.clear()   # 2 Ara: marina iskelet hafızası
+    import core.kamera_simge as ks
+    ks._LAST_ONAY_CAM.clear()   # 16 Ara: re-roll kamera hafızası
 
 
 async def _fake_gpt(*args, **kwargs):

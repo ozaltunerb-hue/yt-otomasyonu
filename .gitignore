@@ -52,3 +52,6 @@ arsiv/
 
 # Hibrit hikâye kaynağı istatistiği (16 Eki, runtime; tools/fallback_report.py okur)
 data/story_source_log.jsonl
+# 16 Ara: /kayitli kayıtları (tam prompt'lar; repoya girmez)
+data/kayitli_promptlar.json
+data/kayitli_promptlar.json.tmp

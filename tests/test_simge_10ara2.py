@@ -9,6 +9,7 @@
 - Dolu: "lakeside hotel" / "harbor" geçen aktif kamera yok (yağmur bombası kameraları dolu'ya düşmemiş).
 """
 import os
+import random
 import unittest
 
 for _k, _v in {"KIE_API_KEY": "ci-dummy", "OPENAI_API_KEY": "sk-ci-dummy", "NOTION_SOCIAL_TOKEN": "ci-dummy",
@@ -18,6 +19,7 @@ for _k, _v in {"KIE_API_KEY": "ci-dummy", "OPENAI_API_KEY": "sk-ci-dummy", "NOTI
 import core.event_structure as es   # noqa: E402,F401
 import core.hat1 as h1   # noqa: E402
 import core.yeni_kategoriler as yk   # noqa: E402
+import bot   # noqa: E402
 
 RAINIER = "Mount Rainier stands untouched far in the distance."
 
@@ -44,10 +46,19 @@ class TestVolkanHat1(unittest.TestCase):
             self.assertNotIn("Kīlauea stays", p)
 
     def test_washington_st_helens(self):
+        # 16 Ara (3b): V2 (Rainier birebir satırı) pasif, satırı landmark_line_eski'de; Washington V8 olarak geri,
+        # simge patlayan St. Helens'in kendisi (satır yok)
         g = h1.MODES["kul"]["geos"]["V2"]
+        self.assertNotIn("V2", h1.geos("kul"))
+        self.assertEqual(g["landmark_line_eski"], RAINIER)
+        v8 = h1.MODES["kul"]["geos"]["V8"]
+        self.assertEqual((v8["landmark"], v8.get("erupts")), ("Mount St. Helens", True))
+        self.assertEqual(h1.landmark_line("kul", "V8"), "")
+        for p in _h1_prompts("kul", "V8"):
+            self.assertNotIn("Rainier", p)
         self.assertIn("erupting Mount St. Helens", g["text"])
         self.assertNotIn("Rainier", g["text"])
-        self.assertEqual(h1.landmark_line("kul", "V2"), RAINIER)
+        return
         for b in h1.MODES["kul"]["beats"].values():
             self.assertNotIn("Rainier", b["text"])
         ps = _h1_prompts("kul", "V2")
@@ -68,10 +79,12 @@ class TestVolkanHat1(unittest.TestCase):
         g = h1.MODES["kul"]["geos"]["V4"]
         self.assertIn("erupting Volcán de Fuego", g["text"])
         self.assertIn("Volcán de Agua", g["text"])
+        # 16 Ara (3b): yakın simge satırıyla hiçbir kamerada sığmıyor: pasif (metni duruyor)
+        self.assertNotIn("V4", h1.geos("kul"))
+        self.assertIn("sığmıyor", g["pasif"])
         self.assertEqual(h1.landmark_line("kul", "V4"),
-                         "The cone of Volcán de Agua stays standing and untouched in the background.")
-        for k in h1.cameras("kul"):   # her kamera sığar
-            self.assertTrue(h1.fits("kul", "V4", "M_HIT", None, k), k)
+                         "The cone of Volcán de Agua stands close and large right behind the action, filling a large "
+                         "part of the background, clearly recognizable, standing and untouched.")
 
     def test_k3_erupting_geo(self):
         for gid in ("V1", "V7"):
@@ -81,36 +94,27 @@ class TestVolkanHat1(unittest.TestCase):
 
 
 class TestLav(unittest.TestCase):
-    def test_geos(self):
-        m = yk.MODES["lav_patlamasi"]
+    """16 Ara (7b): 🌋 lav patlaması v2 pasif. Eski içerik kilitleri (simge satırı, üretilen prompt'lar) üretimi olan
+    moda aitti; artık pasifliğin kendisi kilitlenir: veri silinmedi, üretim reddedilir, menüde yok."""
+
+    def test_pasif(self):
+        self.assertIn("lav_patlamasi", yk.MODES_PASIF)
+        self.assertNotIn("lav_patlamasi", yk.active_modes())
+        with self.assertRaisesRegex(Exception, "mod pasif"):
+            yk.build_scene("lav_patlamasi", [], rng=random.Random(1))
+        labels = [b.text for r in bot.yeni_mode_keyboard().inline_keyboard for b in r]
+        self.assertNotIn("🌋 Lav patlaması", labels)
+
+    def test_geos_kept(self):
+        m = yk.MODES["lav_patlamasi"]   # kod ve metinler duruyor (silinmedi)
         self.assertEqual(m["geos"]["G1"]["landmark"], "Kīlauea")
         self.assertIn("Kīlauea on Hawaii's Big Island", m["geos"]["G1"]["text"])
         self.assertIn("erupting Mount St. Helens", m["geos"]["G5"]["text"])
-        self.assertEqual(yk.landmark_line("lav_patlamasi", "G5"), RAINIER)
         self.assertIn("erupting Volcán de Fuego", m["geos"]["G7"]["text"])
-        self.assertEqual(yk.landmark_line("lav_patlamasi", "G7"), "Volcán de Agua stays untouched.")
         self.assertEqual(m["geos"]["G8"]["text"], "Setting: Naples, with Mount Vesuvius erupting above the city.")
         self.assertEqual(yk.region("lav_patlamasi", "G8"), "Avrupa")
-        # eski metinler geos_eski altında (silinmedi)
         self.assertIn("Diamond Head", m["geos_eski"]["G1"]["text"])
         self.assertIn("Rainier", m["geos_eski"]["G5"]["text"])
-
-    def test_prompts(self):
-        for gid in ("G1", "G8"):
-            self.assertEqual(yk.landmark_line("lav_patlamasi", gid), "")
-            for p in _yk_prompts("lav_patlamasi", gid):
-                self.assertNotIn("stays untouched", p)
-                self.assertNotIn("Diamond Head", p)
-        ps = _yk_prompts("lav_patlamasi", "G5")
-        self.assertTrue(ps)
-        for p in ps:
-            self.assertIn(RAINIER, p)
-            self.assertEqual(p.count("Rainier"), 2 if "the peak of Mount Rainier;" in p else 1, p)
-            self.assertNotRegex(p, r"erupting (?:the )?(?:peak of )?Mount Rainier|Rainier erupt")
-        for gid in yk.MODES["lav_patlamasi"]["geos"]:
-            for k in yk.MODES["lav_patlamasi"]["cameras"]:
-                self.assertTrue(any(key[0] == k and key[4] == gid
-                                    for key, _ in yk.combos("lav_patlamasi", fit_only=True)), (k, gid))
 
 
 class TestAtesSintra(unittest.TestCase):
@@ -121,9 +125,9 @@ class TestAtesSintra(unittest.TestCase):
         self.assertEqual(geos["A10"]["text"], "the forested hills of Sintra, Portugal, stone villas among pines, with "
                                               "Pena Palace on the hilltop in the background")
         self.assertEqual(geos["A10"]["landmark"], "Pena Palace")
-        self.assertIn("A10", h1.geos("ates"))
-        for p in (p for (g, *_), p in h1.combos("ates") if g == "A10"):
-            self.assertIn("The Pena Palace stays standing and untouched in the background.", p)
+        # 16 Ara (3b): yakın simge satırıyla sığmıyor: pasif (metni duruyor)
+        self.assertNotIn("A10", h1.geos("ates"))
+        self.assertIn("sığmıyor", geos["A10"]["pasif"])
 
 
 class TestKumDubai(unittest.TestCase):
@@ -136,7 +140,7 @@ class TestKumDubai(unittest.TestCase):
                                                   "SUVs, with the Burj Khalifa in the background.")
         self.assertEqual(m["geos"]["G8"]["landmark"], "Burj Khalifa")
         for p in _yk_prompts("kum_firtinasi", "G8"):
-            self.assertIn("The Burj Khalifa stays standing and untouched in the background.", p)
+            self.assertIn("The Burj Khalifa stands close and large right behind the action", p)   # 16 Ara (3b)
 
 
 class TestDoluKamera(unittest.TestCase):

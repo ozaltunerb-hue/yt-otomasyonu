@@ -86,7 +86,8 @@ CAMERA_FIXED = ("Handheld footage filmed on a flat rooftop above a dense downtow
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "hit_kopya_sel_v1_runs_40.json")
 
 # Değişiklikten önceki kod (1f6a24d): test_hit_kopya_orman kaydı (19 olay + 16 mod) + ⭐ Hit kopyası (orman) v3; 40 tohum
-OTHERS_SHA256 = "5aeb3fb1150949f7bed4264588d50ba05bf821a9770911771ea7122d34f457ab"
+# 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki 5aeb3fb1150949f7...
+OTHERS_SHA256 = "aeb40203428c257ca29ddade0f3d7d74bd8d84bd905cb785fe33c3ed16c38fa4"
 # ⭐ Hit kopyası (ani sel) v1, 40 tohum kilidi (prompt / hikâye / stil eki / combo / eksenler; caption hariç)
 HIT_KOPYA_SEL_SHA256 = "ecdaac4c460778176ea27a535b82a422f1bd94c0c3f8afa01c18880cddf2bb90"
 

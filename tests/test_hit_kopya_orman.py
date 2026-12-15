@@ -132,7 +132,8 @@ V2_FIXTURE = os.path.join(ROOT, "tests", "fixtures", "hit_kopya_orman_v2_runs_40
 
 # Değişiklikten önceki kod (14063ac): test_yer_yarilmasi kaydı (19 olay + modlar, orman v3 fixture'ı) + 🌍 Yer
 # yarılması, 40 tohum. Canlı orman Yaklaşma v7 ayrıca ORMAN_SHA256 ile.
-OTHERS_SHA256 = "d719e05d8370ca2d526710ba8814f6860a6d320ffdd3076908fcd36ad76c49f2"
+# 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki d719e05d8370ca2d...
+OTHERS_SHA256 = "c983f149eb7dc09bc9b688b36168d74b4bbf8281d534d8d57eef015710994d1a"
 ORMAN_SHA256 = "b3ecda2ac3cb673b68ffb22c1024d978057d64419e993b720e825684c0541fc5"   # orman Yaklaşma v7 (değişmez)
 # ⭐ Hit kopyası (orman yangını) 40 tohum kilidi (prompt / hikâye / stil eki / combo / eksenler; caption hariç)
 HIT_KOPYA_ORMAN_V1_SHA256 = "f0e9e1576c0142bf102813c3f8e1bccfe0104c71defb61242a3170397d5e4d35"   # v1 (fixture)

@@ -98,6 +98,8 @@ GEOS_KS_PASIF = {"G1": "simge yapı yok (Kaliforniya banliyösü; G6 Los Angeles
                  "G2": "aday listesinde Portekiz köyü simge yapısı yok", "G3": "aday listesinde Avustralya yok",
                  "G4": "simge yapı yok (Yunan banliyösü)", "G5": "aday listesinde Kanada yok"}
 CAMERA_BLOCK = 1
+# 16 Ara (4b): uzak geniş kamera K5 pasif (aktif sürümlerde; metni CAMERAS_KS içinde duruyor)
+CAMERAS_KS_PASIF = {"K5": "16 Ara (4b): daha yüksek ve geride çatı, bütün sokak (insanlar ve simge küçük)"}
 HELI_SIVIL = "The helicopter is civilian, never military."
 STYLE_V2_ANCHOR = "no Hollywood explosions."
 STYLE_V2_ADD = "Where water lands, flames die into white smoke and never flare up."
@@ -327,7 +329,9 @@ def skeletons(kind: str, surum: str | None = "v1") -> list[str]:
     m = MODES[kind]
     pasif = m.get("finals_pasif", ())
     cams = texts(kind, surum)["cameras"] if surum != "v1" else CAMERAS
-    return [skeleton_key(k, a, b) for k in cams for a in m["mids"] for b in m["finals"] if b not in pasif]
+    off = CAMERAS_KS_PASIF if cams is CAMERAS_KS else {}
+    return [skeleton_key(k, a, b) for k in cams if k not in off for a in m["mids"] for b in m["finals"]
+            if b not in pasif]
 
 
 def story(kind: str, mid: str, final: str, surum: str | None = None) -> str:
@@ -339,7 +343,8 @@ def story(kind: str, mid: str, final: str, surum: str | None = None) -> str:
 
 
 def tail(camera: str, light: str, geo: str, style: str = STYLE, camera_tpl: str = CAMERA,
-         cameras: dict | None = None, geos: dict | None = None, landmark: bool = False) -> str:
+         cameras: dict | None = None, geos: dict | None = None, landmark: bool = False,
+         mod_key: str | None = None) -> str:
     """KAMERA + IŞIK + STİL + COĞRAFYA (Kie'ye stil eki olarak ayrı gider). style: sürümün stil eki (v1 = STYLE).
     camera_tpl/cameras: sürümün kamera cümlesi (Aşama 5b: v2 mahalle / v3 heli = CAMERA_V3).
     geos/landmark (10 Ara): aktif sürümlerin simgeli coğrafyası + sonda simge yapı satırı."""
@@ -351,7 +356,7 @@ def tail(camera: str, light: str, geo: str, style: str = STYLE, camera_tpl: str 
            f"{style} {geos[geo]['text']}")
     if landmark:
         import core.kamera_simge as ks
-        out = f"{out} {ks.landmark_line(geos[geo]['landmark'], short=True)}"
+        out = f"{out} {ks.landmark_line(geos[geo]['landmark'], short=True, mod_key=mod_key)}"
     return out
 
 
@@ -362,7 +367,8 @@ def camera_text(kind: str, camera: str, geo: str, surum: str | None = None) -> s
 
 def kind_tail(kind: str, camera: str, light: str, geo: str, surum: str | None = None) -> str:
     t = texts(kind, surum)
-    return tail(camera, light, geo, t["style"], t["camera_tpl"], t["cameras"], t["geos"], t["ks"])
+    return tail(camera, light, geo, t["style"], t["camera_tpl"], t["cameras"], t["geos"], t["ks"],
+                mod_key=f"ates_tahliye:{kind}")
 
 
 def fits(kind: str, camera: str, mid: str, final: str, light: str, geo: str, surum: str | None = None) -> bool:
@@ -376,12 +382,13 @@ def ks_view(kind: str) -> dict:
     t = texts(kind)
     return {
         "key": f"ates_tahliye:{kind}", "region_of": lambda g: GEOS_KS[g]["region"],
-        "cameras": {k: (lambda g, k=k: CAMERA_V3.format(k=camera_text(kind, k, g))) for k in t["cameras"]},
+        "cameras": {k: (lambda g, k=k: CAMERA_V3.format(k=camera_text(kind, k, g))) for k in t["cameras"]
+                    if k not in CAMERAS_KS_PASIF},
         "geos": {g: {"landmark": v["landmark"], "setting": v["text"], "region": v["region"]}
                  for g, v in t["geos"].items()},
         "pasif_geos": dict(GEOS_KS_PASIF),
         "beats": [t["opening"], *t["mids"].values(), *t["finals"].values()],
-        "mod_ek": lambda g: ks.landmark_line(GEOS_KS[g]["landmark"], short=True),
+        "mod_ek": lambda g: ks.landmark_line(GEOS_KS[g]["landmark"], short=True, mod_key=f"ates_tahliye:{kind}"),
         "prompts": lambda: list(combos(kind, fit_only=True)),
     }
 
@@ -486,7 +493,8 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
         cam_hist = [{"kamera": h["iskelet"].split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
                     for h in full_hist if h.get("iskelet")]
         live_cams = [{"kamera": x.split("|")[0]} for x in seen["iskelet"]]
-        pool = ks.skeleton_camera_filter(pool, live_cams, geo, ks.shared_cam_geo(cam_hist))
+        pool = ks.skeleton_camera_filter(pool, live_cams, geo, ks.shared_cam_geo(cam_hist),
+                                         mod_key=f"ates_tahliye:{kind}")
         sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, r)
     else:
         sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, r)
@@ -499,6 +507,9 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
                                   SKELETON_BLOCK, GEO_BLOCK, r)
         camera, mid, final = sk.split("|")
     hp.div_remember(_MEMORY[kind], {"iskelet": sk, "cografya": geo, "isik": light})
+    if t["ks"]:
+        import core.kamera_simge as ks
+        ks.remember_onay(f"ates_tahliye:{kind}", camera)   # 16 Ara (4a): re-roll bu kamerayı eler
     st_text = story(kind, mid, final, sv)
     tl = kind_tail(kind, camera, light, geo, sv)
     text = prompt(kind, camera, mid, final, light, geo, sv)

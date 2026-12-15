@@ -732,6 +732,12 @@ async def rewrite_structured(structure: dict, reason: str, call_gpt) -> str:
     if structure.get("ates_tahliye"):   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi, GPT yok, spec yok; aynı hikâye
         entry["result"] = "🔥 Ateş tahliye modu: yeniden yazım yok, aynı hikâye"
         return structure["ates_tahliye"]["story"]
+    if structure.get("kayitli"):   # 16 Ara: /kayitli, aynı prompt (yeniden yazım yok)
+        entry["result"] = "💾 Kayıtlı prompt: yeniden yazım yok, aynı hikâye"
+        return structure["kayitli"]["story"]
+    if structure.get("hat2"):   # 16 Ara: HAT 2 test modu, GPT yok; aynı hikâye
+        entry["result"] = "🆕 Hat 2: yeniden yazım yok, aynı hikâye"
+        return structure["hat2"]["story"]
     if structure.get("yeni_kategori"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod), GPT yok, spec yok; aynı hikâye
         entry["result"] = "🆕 Yeni kategori: yeniden yazım yok, aynı hikâye"
         return structure["yeni_kategori"]["story"]
@@ -804,6 +810,12 @@ async def rewrite_structured(structure: dict, reason: str, call_gpt) -> str:
 def submit_issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce (main.before_submit): gönderilecek metin structure'dan yeniden kurulanla birebir aynı mı,
     stil eki beklenen mi, son denetim temiz mi. Boş liste = gönderilebilir."""
+    if structure.get("kayitli"):   # 16 Ara: /kayitli, kayıttakiyle birebir
+        import core.kayitli as kayit
+        return kayit.issues(structure, info)
+    if structure.get("hat2"):   # 16 Ara: HAT 2 test modu, birebir + limit + açılış kapısı
+        import core.hat2 as h2
+        return h2.issues(structure, info)
     if structure.get("hat1"):   # 9 Ara: HAT 1 (hit birebir), dondurulmuş cümleler + yasak fiil/patlama kapısı
         import core.hat1 as h1
         return h1.issues(structure, info)

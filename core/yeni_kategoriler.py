@@ -748,7 +748,81 @@ def _apply_v5(out: dict) -> dict:
     return out
 
 
-MODES = _apply_v5(_apply_v4(_build_v2()))
+YAGMUR_ACILIS_16ARA = ("In the very first frame a wall of torrential rain slams straight down onto the town and the water "
+                       "explodes outward along the ground in every direction, flattening trees and sweeping across "
+                       "the street.")
+# ── 16 Ara 2026 (Bahadır, birleşik talimat): ilk saniyeden aksiyon, simge yakın ve büyük, kamera, yağmur bombası,
+# lav pasif. Değişen metinlerin eski hâli "*_eski" / "*_pasif" altında durur (silinmez).
+_V6 = {
+    "falez": {
+        # Aşama 2a: açılış fiili kapısı ("starts to lean" yavaş başlangıç kökü); yalnız fiil değişti
+        "opening": ("From the first frame a huge slab of the canyon wall above a lake cracks loose and is already "
+                    "leaning out over the water; twelve tourist boats, each carrying eight people, float right below "
+                    "it."),
+        "cameras_pasif": {"K3": "16 Ara (4b): uzak geniş kamera (insanlar ve simge küçük)"},
+    },
+    "kum_firtinasi": {"cameras_pasif": {"K4": "16 Ara (4b): uzak geniş kamera (bütün kasaba)"}},
+    "nehir_kopru": {"cameras_pasif": {"K2": "16 Ara (4b): uzak yamaç terası (bütün kasaba)"}},
+    "dolu": {"cameras_pasif": {"K4": "16 Ara (4b): uzak geniş kamera (bütün cadde, geride)"}},
+    "lav_patlamasi": {"cameras_pasif": {"K3": "16 Ara (4b): uzak geniş kamera (bütün kasaba)"}},
+    "yagmur_bombasi": {
+        "cameras_pasif": {"K2": "16 Ara (4b): uzak yamaç terası (bütün göl kasabası)"},
+        # Aşama 8: açılış birebir (Bahadır) + somut kaçış hedefli insan cümlesi
+        "opening": (YAGMUR_ACILIS_16ARA + " Eight people sprint into the building across the street."),
+        "mids": {"M3": "A large tree snaps and falls across the waterfront street as four people run into the hotel."},
+        # column/funnel/spinning/rotating/vortex/twister tüm metinde yasak: eski olumsuz kalıp ("no funnel, ...
+        # nothing spinning") çıktı; açılış zaten yağmurun dimdik düşüp yerde yayıldığını söylüyor (sınır 230)
+        "mod_ek": PATLAMA_YASAGI,
+        "metin_surum": "v4",
+        "check": ("⚠️ Kontrol: ilk karede sağanak duvarı kasabaya dimdik çarpıp su yerde her yöne yayılıyor mu, "
+                  "ağaçlar yatıyor mu, sekiz kişi karşıdaki binaya koşuyor mu, dönen bir şey yok mu, kamera sabit mi?"),
+        "confirm_desc": ("İlk karede sağanak duvarı kasabaya dimdik çarpar, su yerde her yöne yayılır, ağaçları yatırıp "
+                         "caddeyi süpürür; sahildeki sekiz kişi karşıdaki binaya koşar. Ortada rüzgâr patlaması göl "
+                         "kenarı parkını geçip ağaçları yatırır, sekiz kişi otel lobisine koşar (M1) ya da büyük bir "
+                         "ağaç kırılıp sahil caddesine devrilir, dört kişi otele koşar (M3). Finalde yağmur duvarı sahil "
+                         "caddesine çarpar, göl kenarı kafenin çatısını koparır (F1) ya da rüzgâr patlaması iskeledeki "
+                         "tekneleri kaldırıp iskelenin üstüne atar (F3). Sütun, huni, dönme yok."),
+    },
+}
+# Aşama 8 (16 Ara): yağmur bombası metninde (tüm prompt) yasak kelimeler
+YAGMUR_YASAK_RX = re.compile(r"\b(?:columns?|funnels?|spinning|rotating|vortex(?:es)?|vortices|twisters?)\b", re.I)
+# Aşama 7b (16 Ara): menüden çıkan yeni kategori modları (kod ve metin duruyor, üretilmez)
+MODES_PASIF = {"lav_patlamasi": "16 Ara (7b): lav patlaması v2 menüden çıktı; volkan bombası Hat 1'e geçti"}
+
+
+def _close_text(text: str) -> str:
+    """Aşama 3b: simge için uzak mesafe ifadesi yerine yakın ifade."""
+    return text.replace(" in the distance", " right behind").replace(" on the far hill", " on the hill right behind")
+
+
+def _apply_v6(out: dict) -> dict:
+    for mod, patch in _V6.items():
+        m = out[mod]
+        if "opening" in patch:
+            m["opening_eski"] = m["opening"]
+            m["opening"] = patch["opening"]
+        for k, why in patch.get("cameras_pasif", {}).items():
+            m.setdefault("cameras_pasif", {})[k] = {"text": m["cameras"].pop(k), "neden": why}
+        for group in ("mids", "finals"):
+            for k, v in patch.get(group, {}).items():
+                m.setdefault(f"{group}_eski_16ara", {})[k] = m[group][k]
+                m[group][k] = v
+        for key in ("mod_ek", "metin_surum", "check", "confirm_desc"):
+            if key in patch:
+                m[f"{key}_eski_16ara"] = m.get(key)
+                m[key] = patch[key]
+    for mod, m in out.items():   # 3b: simge yakın ve büyük (uzak ifadeler ve coğrafyaya özel uzak satır yok)
+        for g, v in m["geos"].items():
+            new = _close_text(v["text"])
+            if new != v["text"]:
+                v["eski_16ara"] = v["text"]
+                v["text"] = new
+            if v.get("landmark_line"):
+                v["landmark_line_eski"] = v.pop("landmark_line")
+    return out
+
+
+MODES = _apply_v6(_apply_v5(_apply_v4(_build_v2())))
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 
@@ -787,7 +861,13 @@ def region_counts(mod: str) -> dict:
 
 
 def by_code(code: str | None) -> str | None:
-    return CODES.get(code or "")
+    mod = CODES.get(code or "")
+    return mod if mod not in MODES_PASIF else None   # 16 Ara (7b): pasif mod seçilemez
+
+
+def active_modes() -> list[str]:
+    """Menüde üretime açık modlar (16 Ara: lav patlaması pasif)."""
+    return [m for m in MODES if m not in MODES_PASIF]
 
 
 def mod_of(value) -> str | None:
@@ -810,7 +890,7 @@ def landmark_line(mod: str, geo: str) -> str:
         return g["landmark_line"]
     if g.get("erupts"):
         return ""
-    return ks.landmark_line(g.get("landmark"), short=bool(MODES[mod].get("landmark_short")))
+    return ks.landmark_line(g.get("landmark"), short=bool(MODES[mod].get("landmark_short")), mod_key=f"yeni:{mod}")
 
 
 def camera_text(mod: str, camera: str, geo: str) -> str:
@@ -987,9 +1067,10 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
     light = hp._div_pick(list(m["lights"]), seen["isik"], LIGHT_BLOCK, rng)
     # 10 Ara: sığan iskeletler (bu coğrafya + ışık); (kamera, coğrafya) paylaşılmış birleşimi kalıcı elenir
     fit_sks = [s for s in skeletons(mod) if fits(mod, *s.split("|"), light, geo)]
-    if not fit_sks:
-        light = next((li for li in m["lights"] if any(fits(mod, *s.split("|"), li, geo) for s in skeletons(mod))),
-                     light)
+    if not fit_sks:   # 16 Ara: yedek ışıkta da son ışık önce elenir (dönüşüm bozulmasın)
+        recent_l = seen["isik"][-LIGHT_BLOCK:]
+        ok_l = [li for li in m["lights"] if any(fits(mod, *s.split("|"), li, geo) for s in skeletons(mod))]
+        light = next((li for li in ok_l if li not in recent_l), ok_l[0] if ok_l else light)
         fit_sks = [s for s in skeletons(mod) if fits(mod, *s.split("|"), light, geo)] or skeletons(mod)
     cam_hist = [{"kamera": s.split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
                 for h in full_hist for s in [h.get("iskelet") or ""] if s]
@@ -1000,9 +1081,14 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
         def _both(c):
             return [s for s in fit_sks if s.split("|")[0] == c and s.split("|")[1] != avoid.get("mid")
                     and s.split("|")[2] != avoid.get("final")]
-        cams = [c for c in cams if _both(c)] or cams
+        def _pair(c):   # 16 Ara: ikisi birden olmuyorsa en azından (M, F) çifti farklı bir iskeleti olan kamera
+            return [s for s in fit_sks if s.split("|")[0] == c
+                    and (s.split("|")[1], s.split("|")[2]) != (avoid.get("mid"), avoid.get("final"))]
+        cams = [c for c in cams if _both(c)] or [c for c in cams if _pair(c)] or cams
     seen_k = [s.split("|")[0] for s in seen["iskelet"]]
-    camera = hp._div_pick(cams, seen_k, max(len(m["cameras"]) - 1, 1), rng)
+    # 16 Ara (4a): son 2 üretimin kamerası + re-roll'un kamerası (son ✋ Onay) elenir; reddedilen çift seçilmez (4d)
+    pool_k = ks.camera_pool(cams, [{"kamera": k} for k in seen_k], geo, set(), mod_key=f"yeni:{mod}")
+    camera = (rng or __import__("random")).choice(pool_k)
     pool = reroll_pool([s for s in fit_sks if s.split("|")[0] == camera], avoid)
     sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, rng)
     banned = hp.shared_pairs(full_hist)
@@ -1051,6 +1137,8 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     from core.skeleton_pipeline import SKELETON_CAMERA
     if mod not in MODES:
         raise es.StructureError(f"yeni kategori modu yok: {mod}")
+    if mod in MODES_PASIF:
+        raise es.StructureError(f"{MODES[mod]['button']}: mod pasif ({MODES_PASIF[mod]})")
     m = MODES[mod]
     if geo is not None and geo not in m["geos"]:
         raise es.StructureError(f"{m['button']}: coğrafya yok ({geo})")
@@ -1066,6 +1154,8 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
                                           ax["iskelet"])
     hp.div_remember(_MEMORY[mod], {"iskelet": sk, "cografya": geo, "isik": light})
     _LAST_ONAY[mod] = {"iskelet": sk, "mid": mid, "final": final}
+    import core.kamera_simge as ks
+    ks.remember_onay(f"yeni:{mod}", camera)   # 16 Ara (4a): re-roll bu kamerayı eler
     st_text = story(mod, mid, final)
     tl = tail(mod, camera, light, geo)
     text = prompt(mod, camera, mid, final, light, geo)
@@ -1150,7 +1240,11 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append("mod eki eksik")
     if m.get("patlama_satiri", PATLAMA_YASAGI) not in text:
         out.append("patlama yasağı satırı eksik")
-    for hit in BOOM_WORDS.findall(info.get("story", "") or ""):
+    story_text = info.get("story", "") or ""
+    if mod == "yagmur_bombasi":   # 16 Ara (8): birebir açılıştaki "explodes outward" suyun yayılması, patlama değil
+        story_text = story_text.replace(YAGMUR_ACILIS_16ARA, " ")
+        out += [f"yağmur bombası yasak kelime: {x.group(0)}" for x in YAGMUR_YASAK_RX.finditer(text)]
+    for hit in BOOM_WORDS.findall(story_text):
         out.append(f"hikâyede patlama/ateş kelimesi: {hit}")
     out += story_lint(mod, info.get("story", "") or "")
     for term in term_hits(text, mod):

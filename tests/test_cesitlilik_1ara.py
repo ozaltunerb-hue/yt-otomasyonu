@@ -127,7 +127,11 @@ DZ_HIT_TAIL_FIXED = (
     "cuts, no face close to the camera. Civilians in everyday clothes, never CGI. Raw natural overcast light under a "
     "grey sky, never glossy or cinematic; muddy brown water with real foam and debris. Real time, never slow motion, "
     "people run at full speed. No readable signs, text or flags.")
-DZ_A1 = "A colossal tidal wave rises behind {shops} across the street in {place} and crashes over their roofs into the street."
+DZ_A1_ESKI = ("A colossal tidal wave rises behind {shops} across the street in {place} and crashes over their roofs into the "
+              "street.")
+# 16 Ara 2026 (2a/2b): açılış kapısı "rises" yakaladı; Hat 1 dalga ile aynı onaylı ilk kare cümlesi
+DZ_A1 = ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} across the street in "
+         "{place} and pouring into the street.")
 DZ_A2 = ("A colossal tidal wave surges in from the sea at the far end of the street in {place} and rushes down it toward "
          "the camera, between {shops} on both sides.")
 DZ_PLACES = {
@@ -145,11 +149,14 @@ DZ_LIGHTS = {"L1": "Overcast light.", "L2": "Midday sun.", "L3": "Late afternoon
 DZ_FIXTURE_PRE_10ARA = os.path.join(FIXTURES, "dalga24_v2_runs_40.json")   # 10 Ara öncesi (dosya duruyor)
 # 10 Ara 2026 (kamera çeşitliliği + simge yapı): D1-D6 pasif, D7-D12 simgeli, K2 karşı köşe, K4 eklendi, simge satırı.
 # Aktif mod olduğu için 40 tohum değişti; yeni kilit ayrı dosyada (önceki 290b072f...).
-DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40.json")
+DZ_FIXTURE_PRE_16ARA = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40.json")   # 10 Ara kaydı (dosya duruyor)
+# 16 Ara 2026 (birleşik talimat): A1 açılışı (2b), yakın simge satırı (3b), K4 pasif (4b), kamera son 2 (4a)
+DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_16ara.json")
 # 3 Ara 2026 (araç kuralı): dev dalga T3 pasif, normal sahnenin rastgele akışı değişti; dalga24 v2 metinleri aynı, 40
 # tohumun 15'inde seçim farklı. Fixture yeniden yazıldı (önceki 38c0a00af5d63c00f986b4436d74889dfcff344fa3db682612c0c81108b0fb7a)
 DZ_V2_SHA256_PRE_10ARA = "290b072f7f5ab32afd8d74635c885dd23ac5e695d00949dbb5dfdad60028624f"
-DZ_V2_SHA256 = "792b5274183f888b926a5de6e8fdcacc7ff5234376232a3331ef18531cb14f77"   # 40 tohum (🎲 Rastgele), v2 + 10 Ara
+DZ_V2_SHA256_PRE_16ARA = "792b5274183f888b926a5de6e8fdcacc7ff5234376232a3331ef18531cb14f77"   # v2 + 10 Ara
+DZ_V2_SHA256 = "eb87c161fe88129bcd28e491d2de9ad4f7b5f68048ef079b8495222d334176dd"   # 40 tohum (🎲 Rastgele), 16 Ara
 
 
 class TestDalga24V2(_DiversityChecks, _Quiet):
@@ -180,7 +187,7 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
         for (g, k, s, f, li), p in hp.dalga24_v2_combos():
             n += 1
             tail = hp.dalga24_v2_tail(k, li, g)
-            lm = " " + ks.landmark_line(hp.DALGA24_V2["geos"][g]["landmark"], short=True)   # 10 Ara: simge satırı
+            lm = " " + ks.landmark_line(hp.DALGA24_V2["geos"][g]["landmark"], short=True, mod_key="dalga24")
             self.assertTrue(tail.endswith(lm))
             back = (tail[:-len(lm)].replace(hp.dalga24_v2_camera(k, g), hp._DZ2_HIT_TAIL_SPOT)
                     .replace(hp.DALGA24_V2["lights"][li]["tail"], hp._DZ2_HIT_TAIL_LIGHT))
@@ -195,8 +202,9 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
             self.assertIn("the camera stays fixed", p)
             self.assertNotIn("turns slightly to follow", p)
             self.assertIn(s, hp.DALGA24_V2["camera_layouts"][k])
-        self.assertEqual(n, 576)   # 10 Ara: 6 simgeli coğrafya × 24 iskelet (K4 eklendi) × 4 ışık, hepsi sığar
-        self.assertEqual(len(hp.dalga24_v2_skeletons()), 24)
+        # 16 Ara: K4 pasif (18 iskelet); yakın simge satırıyla 230 kelimeye sığanlar (sığmayan seçilmez)
+        self.assertEqual(n, 428)
+        self.assertEqual(len(hp.dalga24_v2_skeletons()), 18)
         self.assertEqual(hp.dalga24_v2_tail("K1", "L1"), DZ_HIT_TAIL_FIXED)
 
     def test_limits_all_combos(self):
@@ -204,7 +212,7 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
         chars = max(len(p) for _, p in hp.dalga24_v2_combos())
         self.assertLessEqual(words, MAX_WORDS)
         self.assertLessEqual(chars, MAX_CHARS)
-        self.assertEqual((words, chars), (217, 1251))   # 10 Ara (önceki 209, 1218)
+        self.assertEqual((words, chars), (230, 1369))   # 16 Ara (önceki 217, 1251)
 
     def test_issues_catch_tamper(self):
         reset()

@@ -56,6 +56,9 @@ CAMERAS = {
 }
 CAMERAS["K2"]["spot"] = ("a hillside road above the town, looking across the rooftops toward the dam and the "
                          "{landmark}")
+# 16 Ara (4b): uzak yamaç yolu kamerası K2 pasif (metni duruyor)
+CAMERAS_PASIF = {"K2": "16 Ara (4b): uzak yamaç yolu, bütün kasaba (insanlar ve simge küçük)"}
+MOD_KEY = "baraj"
 _SLOTS = ("the rooftop terrace of a house in the town, high vantage looking toward the dam",
           "the camera stays fixed on the terrace", "a corner of the terrace railing")
 OPENING = ("0-4s: Behind {place}, a towering concrete dam fills the upper half of the frame; from the very first frame "
@@ -126,7 +129,7 @@ def story(geo: str, mid: str, final: str) -> str:
 def tail(camera: str, light: str, geo: str) -> str:
     import core.kamera_simge as ks
     return (hp.BARAJ_V3_LIGHTS[light] + style(camera, geo) + " "
-            + ks.landmark_line(GEOS[geo]["landmark"], short=True))
+            + ks.landmark_line(GEOS[geo]["landmark"], short=True, mod_key=MOD_KEY))
 
 
 def prompt(geo: str, camera: str, mid: str, final: str, light: str) -> str:
@@ -139,7 +142,8 @@ def fits(geo: str, camera: str, mid: str, final: str, light: str) -> bool:
 
 
 def skeletons() -> list[str]:
-    return [hp.div_skeleton_key(k, m, f) for k in CAMERAS for m in hp.BARAJ_MIDS for f in hp.BARAJ_FINALS]
+    return [hp.div_skeleton_key(k, m, f) for k in CAMERAS if k not in CAMERAS_PASIF for m in hp.BARAJ_MIDS
+            for f in hp.BARAJ_FINALS]
 
 
 def combos(fit_only: bool = True):
@@ -157,11 +161,11 @@ def ks_view() -> dict:
     import core.kamera_simge as ks
     return {
         "key": "baraj", "region_of": lambda g: GEOS[g]["region"],
-        "cameras": {k: (lambda g, k=k: camera_spot(k, g)) for k in CAMERAS},
+        "cameras": {k: (lambda g, k=k: camera_spot(k, g)) for k in CAMERAS if k not in CAMERAS_PASIF},
         "geos": {g: {"landmark": v["landmark"], "setting": v["place"], "region": v["region"]} for g, v in GEOS.items()},
         "pasif_geos": dict(GEOS_PASIF_10ARA),
         "beats": [OPENING, *MIDS.values(), *FINALS.values()],
-        "mod_ek": lambda g: ks.landmark_line(GEOS[g]["landmark"], short=True),
+        "mod_ek": lambda g: ks.landmark_line(GEOS[g]["landmark"], short=True, mod_key=MOD_KEY),
         "prompts": lambda: list(combos()),
     }
 
@@ -247,13 +251,14 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
     cam_hist = [{"kamera": h["iskelet"].split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
                 for h in full if h.get("iskelet")]
     live_cams = [{"kamera": x.split("|")[0]} for x in seen["iskelet"]]
-    sks = ks.skeleton_camera_filter(sks, live_cams, g_id, ks.shared_cam_geo(cam_hist))
+    sks = ks.skeleton_camera_filter(sks, live_cams, g_id, ks.shared_cam_geo(cam_hist), mod_key=MOD_KEY)
     sk = hp._div_pick(sks, seen["iskelet"], hp.DIV_SKELETON_BLOCK, r)
     banned = hp.shared_pairs(full)
     if (sk, g_id) in banned:   # Aşama 4
         sk, g_id = hp.avoid_shared(sk, g_id, sks, geos(), banned, seen["iskelet"], seen["cografya"],
                                    hp.DIV_SKELETON_BLOCK, hp.DIV_GEO_BLOCK, r, geo_fixed=geo is not None)
     camera, mid, final = sk.split("|")
+    ks.remember_onay(MOD_KEY, camera)   # 16 Ara (4a): re-roll bu kamerayı eler
     tag = es.beat_tag(mid, final)
     es.remember_beats(hp.BARAJ_EVENT, tag)
     hp.div_remember(_MEMORY, {"iskelet": sk, "cografya": g_id, "isik": light})
@@ -309,7 +314,7 @@ def issues(tb: dict, info: dict) -> list[str]:
     import core.hat1 as h1
     if tb.get("geo") not in geos():
         return [f"coğrafya aktif değil ({tb.get('geo')})"]
-    if (tb.get("camera") not in CAMERAS or tb.get("mid") not in MIDS or tb.get("final") not in FINALS
+    if (tb.get("camera") not in CAMERAS or tb.get("camera") in CAMERAS_PASIF or tb.get("mid") not in MIDS or tb.get("final") not in FINALS
             or tb.get("light") not in hp.BARAJ_V3_LIGHTS):
         return ["kamera/orta/final/ışık aktif seçenek değil"]
     cam = tb["camera"]

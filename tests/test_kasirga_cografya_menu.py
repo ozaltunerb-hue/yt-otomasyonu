@@ -37,7 +37,8 @@ BUTTONS = {"G7": "🇺🇸 New Orleans", "G8": "🇺🇸 Honolulu", "G9": "🇵�
 KASIRGA_RANDOM_SHA256 = "c96655d503dbad8716b754039b55ca1cf9f760c4dde22663edbc3c9fd16b21e6"   # = tk.KASIRGA_V1_SHA256
 # 21 Kas (2): kasırga v2 (açılış + F2) bilerek değişti; canlı 🎲 Rastgele kaydı artık tk.KASIRGA_SHA256 (v2 fixture).
 # Zincirdeki kasırga kaydı v1 fixture'ından gelir, FULL_SHA256 değişmez.
-FULL_SHA256 = "4db630349122185e7437b1dd501802a43cbeedaabcffc56367bced930ef4fbeb"
+# 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki 4db630349122185e...
+FULL_SHA256 = "1826ac12e46fcd0ae509e87f99ba65ba1ad8c74b3ef72c1192f2db6350078e1a"
 
 
 def _hash(data) -> str:
@@ -130,7 +131,7 @@ class TestMenuScene(tk._Quiet):
                 target[str(s)] = {"prompt": sc["prompt"], "story": sc["story"], "suffix": sc["style_suffix"],
                                   "combo": d["combo_key"], "axes": axes}
         self.assertEqual(runs, runs_none)
-        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256_10ARA)   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture); 3 Ara: O1 pasif; 10 Ara: kamera + simge
+        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256_16ARA)   # 16 Ara   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture); 3 Ara: O1 pasif; 10 Ara: kamera + simge
 
     def test_bad_geo(self):
         for bad in ("G1", "G6", "G11", "g7", "", "r"):   # 10 Ara: G1-G6 pasif

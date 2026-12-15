@@ -190,6 +190,7 @@ BOT_COMMANDS = [
     BotCommand("test", "🧪 TEST moduna geç (YouTube'a yüklenmez)"),
     BotCommand("yayin", "📢 Yayın moduna geç (onaylı; şu an kilitli)"),
     BotCommand("teslim", "🔁 Teslim edilemeyen videoları yeniden gönder"),
+    BotCommand("kayitli", "💾 Kayıtlı prompt'lar (yeni ✋ Onay ile aynen)"),   # 16 Ara (Aşama 6d)
 ]
 
 # ── Teslim güvencesi (14 Eki 2026, Bahadır) ────────────────────────────────────────────────────────────────────────
@@ -268,6 +269,8 @@ def domain_keyboard(cfg: dict | None = None) -> InlineKeyboardMarkup:
     rows.append([InlineKeyboardButton(BARAJ_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}bj")])
     # 8 Ara: 🆕 Yeni, 6 kod hikâyeli yeni kategori tek başlık altında (normal havuzda yok; sıra numaraları değişmez)
     rows.append([InlineKeyboardButton(YENI_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}yk")])
+    # 16 Ara (Aşama 9): 🆕 Hat 2 test modları (core/hat2.py)
+    rows.append([InlineKeyboardButton(HAT2_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}h2")])
     if cfg is not None:
         rows.append([InlineKeyboardButton(f"🔍 Ayrıntı: {_onoff(cfg['detail'])}", callback_data=f"{CALLBACK_PREFIX}t:d"),
                      InlineKeyboardButton(f"✋ Onay: {_onoff(cfg['approval'])}", callback_data=f"{CALLBACK_PREFIX}t:o")])
@@ -954,7 +957,7 @@ def hat1_modes_for(domain: str) -> list[str]:
 def parse_hat1_geo(mod: str, gid: str) -> tuple[bool, str | None]:
     if gid == RANDOM_ID:
         return True, None
-    if gid in _h1().geos(mod):   # 10 Ara: yalnız aktif (simgeli) coğrafyalar
+    if gid in _h1().fitting_geos(mod):   # 10 Ara: yalnız aktif (simgeli); 16 Ara: sığan
         return True, gid
     return False, None
 
@@ -963,7 +966,7 @@ def hat1_geo_keyboard(mod: str) -> InlineKeyboardMarkup:
     h1 = _h1()
     m = h1.MODES[mod]
     buttons = [InlineKeyboardButton(m["geos"][gid]["button"], callback_data=f"{CALLBACK_PREFIX}h1g:{m['code']}:{gid}")
-               for gid in h1.geos(mod)]   # 10 Ara: pasif coğrafya menüde yok
+               for gid in h1.fitting_geos(mod)]   # 10 Ara: pasif coğrafya menüde yok; 16 Ara: sığmayan da yok
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}h1g:{m['code']}:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
@@ -978,11 +981,56 @@ def hat1_geo_text(mod: str, geo: str | None) -> str:
     return f"🎲 Rastgele (son {h1.GEO_BLOCK} coğrafya elenir)"
 
 
-def hat1_produce_keyboard(mod: str, gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
+def hat1_produce_keyboard(mod: str, gid: str = RANDOM_ID, kid: str = RANDOM_ID) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([[
-        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}h1ok:{_h1().MODES[mod]['code']}:{gid}"),
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}h1ok:{_h1().MODES[mod]['code']}:{gid}:{kid}"),
         InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
     ]])
+
+
+# ── 16 Ara 2026 (Aşama 5, Bahadır): coğrafyadan sonra kamera menüsü. Modun aktif kameraları kısa Türkçe adla +
+# 🎲 Rastgele; son kullanılan kameranın yanında "✓ son". Seçilen kamera re-roll'da korunur (diğer eksenler değişir);
+# 🎲 Rastgele'de son 2 üretimin ve re-roll'un kamerası elenir (core/kamera_simge.camera_pool).
+HAT1_CAM_LAST = "✓ son"
+
+
+def parse_hat1_cam(mod: str, kid: str) -> tuple[bool, str | None]:
+    if kid == RANDOM_ID:
+        return True, None
+    if kid in _h1().cameras(mod):
+        return True, kid
+    return False, None
+
+
+def hat1_camera_keyboard(mod: str, gid: str, last: str | None = None) -> InlineKeyboardMarkup:
+    h1 = _h1()
+    code = h1.MODES[mod]["code"]
+    buttons = [InlineKeyboardButton(h1.CAMERA_BUTTONS.get(k, k) + (f" {HAT1_CAM_LAST}" if k == last else ""),
+                                    callback_data=f"{CALLBACK_PREFIX}h1k:{code}:{gid}:{k}")
+               for k in h1.cameras(mod)]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}h1k:{code}:{gid}:{RANDOM_ID}")])
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}h1m:{code}")])
+    return InlineKeyboardMarkup(rows)
+
+
+def hat1_camera_text(mod: str, cam: str | None) -> str:
+    h1 = _h1()
+    if cam:
+        return f"{cam} {h1.CAMERA_BUTTONS.get(cam, cam)} (menüden, re-roll'da korunur)"
+    return f"🎲 Rastgele (son {h1.CAMERA_BLOCK} üretimin ve re-roll'un kamerası elenir)"
+
+
+async def hat1_last_camera(mod: str) -> str | None:
+    """Son kullanılan kamera: Notion eksen geçmişi (iptaller sayılmaz), okunamazsa süreç hafızası."""
+    h1 = _h1()
+    try:
+        records = await asyncio.wait_for(asyncio.to_thread(NotionTracker().get_axes_records,
+                                                           h1.MODES[mod]["domain"]), timeout=8)
+    except Exception as e:   # noqa: BLE001 - menü okuma hatası akışı durdurmaz
+        log.warning(f"⚠️ Hat 1 son kamera okunamadı: {e}")
+        records = None
+    return h1.last_camera(mod, records)
 
 
 def hat1_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None) -> str:
@@ -1002,7 +1050,8 @@ def hat1_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None)
 
 
 async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> None:
-    """HAT 1 adımları: h1m:<kod> (coğrafya) → h1g:<kod>:<G|r> (onay metni) → h1ok:<kod>:<G|r> (üretim)."""
+    """HAT 1 adımları: h1m:<kod> (coğrafya) → h1g:<kod>:<G|r> (kamera, 16 Ara) → h1k:<kod>:<G|r>:<K|r> (onay metni)
+    → h1ok:<kod>:<G|r>[:<K|r>] (üretim)."""
     h1 = _h1()
     mod = h1.by_code(args[0]) if args else None
     if mod is None:
@@ -1015,12 +1064,19 @@ async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> N
             return
         await query.edit_message_text(f"{m['button']} · HAT 1\nHangi coğrafya?", reply_markup=hat1_geo_keyboard(mod))
         return
-    ok, geo = parse_hat1_geo(mod, args[1]) if len(args) == 2 else (False, None)
-    if not ok:
+    ok, geo = parse_hat1_geo(mod, args[1]) if len(args) in (2, 3) else (False, None)
+    ok_cam, cam = parse_hat1_cam(mod, args[2]) if len(args) == 3 else (True, None)
+    if not ok or not ok_cam or (action == "h1k" and len(args) != 3) or (action == "h1g" and len(args) != 2):
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
-    if action == "h1g":
-        await query.edit_message_text(hat1_confirm_text(mod, cfg, geo), reply_markup=hat1_produce_keyboard(mod, args[1]))
+    if action == "h1g":   # 16 Ara (Aşama 5): kamera menüsü
+        last = await hat1_last_camera(mod)
+        await query.edit_message_text(f"{m['button']} · HAT 1\nCoğrafya: {hat1_geo_text(mod, geo)}\nHangi kamera?",
+                                      reply_markup=hat1_camera_keyboard(mod, args[1], last))
+        return
+    if action == "h1k":
+        await query.edit_message_text(hat1_confirm_text(mod, cfg, geo) + f"\nKamera: {hat1_camera_text(mod, cam)}",
+                                      reply_markup=hat1_produce_keyboard(mod, args[1], args[2]))
         return
     run_cfg = dict(cfg)
     async with _production_lock:
@@ -1033,7 +1089,58 @@ async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> N
         except Exception as e:
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), m["domain"], m["event"], cfg=run_cfg,
-                      bot_data=context.bot_data, hat1=mod, hat1_geo=geo)
+                      bot_data=context.bot_data, hat1=mod, hat1_geo=geo, hat1_cam=cam)
+
+
+# ── 🆕 Hat 2 (16 Ara 2026, Aşama 9): test modları, hikâye koddan birebir. Adımlar: h2 (modlar + 🔙 Geri) →
+# h2m:<kod> (onay metni) → h2ok:<kod> (üretim). Kie yine ✋ Onay'a bağlı.
+HAT2_CATEGORY_BUTTON = "🆕 Hat 2"
+
+
+def hat2_mode_keyboard() -> InlineKeyboardMarkup:
+    import core.hat2 as h2
+    rows = [[InlineKeyboardButton(h2.MODES[k]["button"], callback_data=f"{CALLBACK_PREFIX}h2m:{h2.MODES[k]['code']}")]
+            for k in h2.active_modes()]
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
+    return InlineKeyboardMarkup(rows)
+
+
+def hat2_confirm_text(mod: str, cfg: dict | None = None) -> str:
+    import core.hat2 as h2
+    m = h2.MODES[mod]
+    cfg = cfg or default_cfg()
+    return (f"Kategori: {HAT2_CATEGORY_BUTTON}\nMod: {m['button']} (test)\nCoğrafya: {m['geo']} · simge: {m['landmark']}\n"
+            f"Mod: {mode_label(cfg['mode'])}\n🔍 Ayrıntı: {_onoff(cfg['detail'])} · ✋ Onay: {_onoff(cfg['approval'])}\n"
+            "Tahmini maliyet: ~175 Kie kredisi (hikâye için GPT yok)\n\nÜretim sadece ✅ Üret'e basınca başlar."
+            + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else ""))
+
+
+async def _on_hat2(query, context, action: str, args: list[str], cfg: dict) -> None:
+    import core.hat2 as h2
+    if action == "h2":
+        await query.edit_message_text(f"{HAT2_CATEGORY_BUTTON}: hangi test modu?", reply_markup=hat2_mode_keyboard())
+        return
+    mod = h2.by_code(args[0]) if len(args) == 1 else None
+    if mod is None:
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    m = h2.MODES[mod]
+    if action == "h2m":
+        await query.edit_message_text(hat2_confirm_text(mod, cfg), reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}h2ok:{m['code']}"),
+            InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x")]]))
+        return
+    run_cfg = dict(cfg)
+    async with _production_lock:
+        started = (f"🚀 Üretim başladı: {HAT2_CATEGORY_BUTTON} / {m['button']}\nMod: {mode_label(run_cfg['mode'])}\n"
+                   + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
+                      else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
+        try:
+            await tg_retry(lambda: query.edit_message_text(started))
+        except Exception as e:
+            log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
+        await produce(context.bot, _allowed_chat(context), h2.DOMAIN, m["event"], cfg=run_cfg,
+                      bot_data=context.bot_data, hat2=mod)
 
 
 # ── 🆕 Yeni (8 Ara 2026, Bahadır): 6 kod hikâyeli yeni kategori tek başlık altında (core/yeni_kategoriler.py). Hikâye
@@ -1051,7 +1158,7 @@ def yeni_mode_keyboard() -> InlineKeyboardMarkup:
     """6 mod (her biri ayrı satır) + 🔙 Geri (kategori menüsüne)."""
     yk = _yk()
     rows = [[InlineKeyboardButton(m["button"], callback_data=f"{CALLBACK_PREFIX}ykm:{m['code']}")]
-            for m in yk.MODES.values()]
+            for k, m in yk.MODES.items() if k in yk.active_modes()]   # 16 Ara (7b): lav patlaması pasif
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
     return InlineKeyboardMarkup(rows)
 
@@ -1278,7 +1385,9 @@ CODE_DOMAIN_LABELS = {"frozen_storm_disasters": DONMA_CATEGORY_BUTTON,
                       "fissure_disasters": YER_YARILMASI_CATEGORY_BUTTON,   # 17 Kas: + 🌍 Yer yarılması
                       "dam_disasters": BARAJ_CATEGORY_BUTTON,   # 27 Kas: + 💧 Baraj
                       "tornado_chase_highway": "🌪️ Kıyı Hortumu",   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
-                      "yeni_disasters": "🆕 Yeni"}   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod)
+                      "yeni_disasters": "🆕 Yeni",
+                      "hat2_disasters": "🆕 Hat 2",   # 16 Ara: Hat 2 test modları
+                      "kayitli_prompt": "💾 Kayıtlı prompt"}   # 16 Ara: /kayitli
 CODE_EVENT_LABELS = {"Storm's eye freezes the city": "❄️ Buz fırtınası şehri dondurur",   # 15 Kas (3): sadece etiket
                      "Hurricane winds batter a coastal town": "🌀 Kasırga kıyı kasabasını döver",   # 15 Kas (4)
                      "Earthquake fissure splits a city avenue": "🌍 Cadde yarılır",   # 17 Kas
@@ -1528,10 +1637,45 @@ def baraj_confirm_text(cfg: dict | None = None, geo: str | None = None) -> str:
             + " Orta (M1 / M2), final (F1 / F2 / F3), kelime sayısı ve tam prompt ✋ Onay mesajında.")
 
 
-def approval_keyboard(token: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([[
+def approval_keyboard(token: str, save: bool = False) -> InlineKeyboardMarkup:
+    rows = [[
         InlineKeyboardButton("✅ Kie'ye gönder", callback_data=f"{CALLBACK_PREFIX}ap:{token}:y"),
         InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}ap:{token}:n"),
+    ]]
+    if save:   # 16 Ara (Aşama 6b): 💾 Kaydet (onayı bozmaz; Kie'ye göndermez)
+        rows.append([InlineKeyboardButton("💾 Kaydet", callback_data=f"{CALLBACK_PREFIX}sv:{token}")])
+    return InlineKeyboardMarkup(rows)
+
+
+# ── 16 Ara 2026 (Aşama 6a): Onay'da Kie kredi bakiyesi. Kaynak: KieClient.get_credit (GET {base}/chat/credit, ücretsiz),
+# üretim başında okunan değer (main meta["credit_before"]); Onay için ek çağrı yok. Bir video ~175,5 kredi
+# (seedance-2-fast, 15 sn).
+KIE_VIDEO_KREDI = 175.5
+
+
+def credit_line(credit) -> str:
+    if credit is None:
+        return "💳 Kie kredisi: okunamadı (bakiye doğrulanamadı)"
+    try:
+        value = float(credit)
+    except (TypeError, ValueError):
+        return f"💳 Kie kredisi: okunamadı ({str(credit)[:40]})"
+    line = f"💳 Kie kredisi: {value:g} (bu video ~{KIE_VIDEO_KREDI:g})"
+    if value < KIE_VIDEO_KREDI:
+        line += "\n⚠️ Kredi yetersiz"
+    return line
+
+
+def saved_list_keyboard(records: list[dict]) -> InlineKeyboardMarkup:
+    import core.kayitli as kayit
+    return InlineKeyboardMarkup([[InlineKeyboardButton(kayit.label(r), callback_data=f"{CALLBACK_PREFIX}kl:{r['id']}")]
+                                 for r in records])
+
+
+def saved_confirm_keyboard(rid: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([[
+        InlineKeyboardButton("✅ Onay'a getir", callback_data=f"{CALLBACK_PREFIX}kok:{rid}"),
+        InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
     ]])
 
 
@@ -1635,9 +1779,11 @@ class TelegramReporter(pipeline.PipelineReporter):
     Onay beklenirken restart olursa future kaybolur, Kie çağrılmaz."""
 
     def __init__(self, bot, chat_id: int, loop: asyncio.AbstractEventLoop, approvals: dict,
-                 detail: bool, approval: bool, labels: dict | None = None, timeout: float = APPROVAL_TIMEOUT):
+                 detail: bool, approval: bool, labels: dict | None = None, timeout: float = APPROVAL_TIMEOUT,
+                 saves: dict | None = None):
         self.bot, self.chat_id, self.loop, self.approvals = bot, chat_id, loop, approvals
         self.detail, self.needs_approval, self.labels, self.timeout = detail, approval, labels or {}, timeout
+        self.saves = saves if saves is not None else {}   # 16 Ara: 💾 Kaydet (token -> kayıt bilgisi)
 
     async def _on_bot_loop(self, coro):
         return await asyncio.wrap_future(asyncio.run_coroutine_threadsafe(coro, self.loop))
@@ -1666,9 +1812,13 @@ class TelegramReporter(pipeline.PipelineReporter):
         fut: concurrent.futures.Future = concurrent.futures.Future()
         self.approvals[token] = fut
         title, body = format_final_prompt(info)
+        can_save = bool(info.get("kayit"))
+        if can_save:   # 16 Ara (Aşama 6b): 💾 Kaydet için Kie'ye gidecek prompt bu süreçte tutulur
+            self.saves[token] = info["kayit"]
         sent = await self._send_sections(
-            [(title, body + "\n\n✋ Kie'ye gönderilsin mi? Onay gelmeden ücretli çağrı yapılmaz.")],
-            approval_keyboard(token))
+            [(title, body + "\n\n" + credit_line(info.get("kie_credit"))
+              + "\n\n✋ Kie'ye gönderilsin mi? Onay gelmeden ücretli çağrı yapılmaz.")],
+            approval_keyboard(token, save=can_save))
         if not sent:   # 14 Eki: onay mesajı gitmediyse görünmeyen onayı 30 dk beklemek yerine iptal (Kie çağrılmaz)
             self.approvals.pop(token, None)
             log.error("❌ Onay mesajı Telegram'a gönderilemedi; Kie'ye gönderilmedi.")
@@ -1756,6 +1906,12 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action == "ap" and len(args) == 2 and args[1] in ("y", "n"):
         await _on_approval(query, context, *args)
         return
+    if action == "sv" and len(args) == 1:   # 16 Ara (Aşama 6b): 💾 Kaydet
+        await _on_save(query, context, args[0])
+        return
+    if action in ("kl", "kok") and len(args) == 1:   # 16 Ara (Aşama 6d): /kayitli seçimi → yeni ✋ Onay
+        await _on_saved(query, context, action, args[0], cfg)
+        return
     if action == "r" and len(args) == 2 and args[1] in RATINGS:
         await _on_rating(query, context, *args)
         return
@@ -1796,8 +1952,11 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action in ("kv", "kvok"):   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
         await _on_kovalamaca(query, context, action, args, cfg)
         return
-    if action in ("h1m", "h1g", "h1ok"):   # 9 Ara: HAT 1 (Hit kopyası dondurma)
+    if action in ("h1m", "h1g", "h1k", "h1ok"):   # 9 Ara: HAT 1 (Hit kopyası dondurma); 16 Ara: h1k kamera
         await _on_hat1(query, context, action, args, cfg)
+        return
+    if action in ("h2", "h2m", "h2ok"):   # 16 Ara (Aşama 9): 🆕 Hat 2 test modları
+        await _on_hat2(query, context, action, args, cfg)
         return
     if action in ("yk", "ykm", "ykg", "ykok"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod)
         await _on_yeni(query, context, action, args, cfg)
@@ -2500,6 +2659,56 @@ async def _on_approval(query, context, token: str, answer: str) -> None:
                     else "❌ İptal edildi. Kie'ye gönderilmeyecek, kredi harcanmayacak.")
 
 
+async def _on_save(query, context, token: str) -> None:
+    """💾 Kaydet: Onay mesajındaki prompt + mod + coğrafya + kamera + tarih (core/kayitli.py). Onayı bozmaz."""
+    import core.kayitli as kayit
+    k = context.bot_data.setdefault("saves", {}).get(token)
+    if not k:
+        await safe_send(context.bot, _allowed_chat(context), "Bu prompt artık kaydedilemiyor (bot yeniden başladı).")
+        return
+    rid = await asyncio.to_thread(kayit.save, k["info"], k.get("structure"), kayit.NEDEN_ELLE, k.get("event", ""),
+                                  k.get("domain", ""), k.get("page_id", ""))
+    await safe_send(context.bot, _allowed_chat(context),
+                    f"💾 Kaydedildi ({rid}). /kayitli ile geri getirilir." if rid else "⚠️ Prompt kaydedilemedi.")
+
+
+async def cmd_kayitli(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """/kayitli (16 Ara, Aşama 6d): son kayıtlı prompt'lar. Seçilen prompt yeni ✋ Onay'da AYNEN döner."""
+    import core.kayitli as kayit
+    if not is_authorized(update, _allowed_chat(context)):
+        return
+    records = await asyncio.to_thread(kayit.recent)
+    if not records:
+        await update.effective_message.reply_text("💾 Kayıtlı prompt yok.")
+        return
+    await update.effective_message.reply_text(f"💾 Son {len(records)} kayıtlı prompt:",
+                                              reply_markup=saved_list_keyboard(records))
+
+
+async def _on_saved(query, context, action: str, rid: str, cfg: dict) -> None:
+    import core.kayitli as kayit
+    rec = await asyncio.to_thread(kayit.get, rid)
+    if not rec:
+        await query.edit_message_text("Kayıt bulunamadı. /kayitli ile tekrar dene.")
+        return
+    if action == "kl":
+        await query.edit_message_text(
+            f"💾 {kayit.label(rec)}\n\n{rec['prompt'][:3000]}\n\n✋ Onay her zaman açık: önce yeni Onay mesajı gelir, "
+            "Onay'sız Kie'ye gitmez.", reply_markup=saved_confirm_keyboard(rid))
+        return
+    if _production_lock.locked():
+        await query.edit_message_text(BUSY_TEXT)
+        return
+    run_cfg = {**cfg, "approval": True}   # Onay'sız Kie'ye asla gitmez
+    async with _production_lock:
+        try:
+            await tg_retry(lambda: query.edit_message_text(f"🚀 Kayıtlı prompt {rid} hazırlanıyor, ✋ Onay gelecek."))
+        except Exception as e:
+            log.warning(f"⚠️ 'Kayıtlı prompt' mesajı güncellenemedi: {e}")
+        await produce(context.bot, _allowed_chat(context), rec.get("domain") or kayit.DOMAIN, None, cfg=run_cfg,
+                      bot_data=context.bot_data, kayitli=rid)
+
+
 async def _on_rating(query, context, page: str, code: str) -> None:
     value, icon = RATINGS[code]
     await asyncio.to_thread(NotionTracker(page_id=page).set_rating, value)
@@ -2553,7 +2762,8 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
                   hit_kopya_hortum_geo: str | None = None, kovalamaca: bool = False,
                   kovalamaca_geo: str | None = None, ates_tahliye: str | None = None,
                   yeni_kategori: str | None = None, yeni_kategori_geo: str | None = None,
-                  hat1: str | None = None, hat1_geo: str | None = None) -> None:
+                  hat1: str | None = None, hat1_geo: str | None = None, hat1_cam: str | None = None,
+                  hat2: str | None = None, kayitli: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -2562,7 +2772,8 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
     reporter = TelegramReporter(bot, chat_id, asyncio.get_running_loop(), bot_data.setdefault("approvals", {}),
                                 cfg["detail"], cfg["approval"],
                                 {"domain": DOMAIN_LABELS.get(domain) or CODE_DOMAIN_LABELS.get(domain, domain),
-                                 "event": selection_label(event)})
+                                 "event": selection_label(event)},
+                                saves=bot_data.setdefault("saves", {}))
     kwargs = {"domain": domain, "event": event, "trigger": "manual", "mode": cfg["mode"],
               "skip_upload": cfg["mode"] == MODE_TEST, "reporter": reporter, "view": view}
     if hit_env:   # 12 Kas: ⭐ Hit kalıbı (Telegram'da seçilen ortam)
@@ -2621,6 +2832,12 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
         kwargs["hat1"] = hat1
         if hat1_geo:   # coğrafya menüsü (None = Rastgele)
             kwargs["hat1_geo"] = hat1_geo
+        if hat1_cam:   # 16 Ara: kamera menüsü (None = Rastgele)
+            kwargs["hat1_cam"] = hat1_cam
+    if hat2:   # 16 Ara: HAT 2 test modu (core.hat2.MODES anahtarı)
+        kwargs["hat2"] = hat2
+    if kayitli:   # 16 Ara: /kayitli kaydı (prompt aynen, Onay zorunlu)
+        kwargs["kayitli"] = kayitli
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True
         if baraj_geo:   # coğrafya menüsü (None = Rastgele)
@@ -2901,6 +3118,7 @@ def build_application(token: str, allowed_chat_id: int) -> Application:
     app.add_handler(CommandHandler("test", cmd_test))
     app.add_handler(CommandHandler("yayin", cmd_yayin))
     app.add_handler(CommandHandler("teslim", cmd_teslim))
+    app.add_handler(CommandHandler("kayitli", cmd_kayitli))   # 16 Ara (Aşama 6d)
     app.add_handler(CallbackQueryHandler(on_callback, pattern=f"^{CALLBACK_PREFIX}"))
     app.add_error_handler(on_error)
     return app

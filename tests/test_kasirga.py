@@ -191,9 +191,13 @@ KASIRGA_SHA256 = "9e9b0103832b81e2b8afa1d0bc3c855c89981acd03800d156bad49c9665439
 KASIRGA_SHA256_3ARA = "e41085ae4b1d199636d8f68c89c4dc3e7cd57c44913e2acc2598d905c39bc891"
 # 10 Ara 2026 (kamera + simge yapı): canlı 40 tohum (FIXTURE_10ARA)
 KASIRGA_SHA256_10ARA = "0252e02776d8bf81080cc839da71ad65c9681f7cc4fb8da385039e246b9e461e"
+# 16 Ara 2026 (birleşik talimat): K3 pasif (4b) + kamera son 2 (4a); simge satırı eski (LANDMARK_ESKI_MODLAR)
+FIXTURE_16ARA = os.path.join(ROOT, "tests", "fixtures", "kasirga_ks_runs_40_16ara.json")
+KASIRGA_SHA256_16ARA = "523dba16351eea56ef18de805a6694a84cb9c9ba14da830267a6c462c655e8fc"
 # Diğer 19 olay (normal yol) + 12 mod + ❄️ Donduran fırtına, 40 tohum: değişiklikten ÖNCEKİ kodla (ed5a9ab) üretilen
 # kaydın SHA-256'sı
-OTHERS_SHA256 = "0f17e5f5bec700860e7bdff73111d8518d651936a1dd62e276dcbaa75f96f860"
+# 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki 0f17e5f5bec70086...
+OTHERS_SHA256 = "6adfba6b6d8f892dcceffe0e6e846b642de43e2c4371f5b9a5268e96de1a95a2"
 
 
 class _Quiet(unittest.TestCase):
@@ -474,7 +478,7 @@ class TestTexts(_Quiet):
             self.assertLessEqual(len(p), 1400)
             self.assertEqual(hp.kasirga_camera_issues(p, g), [], (g, k))
             self.assertNotIn("eye level", p)
-        self.assertEqual(n, 418)
+        self.assertEqual(n, 288)   # 16 Ara (4b): K3 pasif (önceki 418)
 
     def test_event_gate_without_synonym(self):
         """Olay kapısı bu olayda da açık ve geçiyor: iç anahtarın kökleri (hurr, wind, batt, coas, town) içinden
@@ -1016,10 +1020,12 @@ class TestKasirgaV3Lock(_Quiet):
         self.assertEqual(snapshot_hash(v3), KASIRGA_SHA256)
         # 3 Ara 2026 (araç kuralı): O1 pasif, canlı hâl v3 fixture'dan ayrıldı (v3 fixture değişiklik öncesi kayıt)
         # 10 Ara 2026: kamera + simge yapı; canlı kayıt FIXTURE_10ARA (3 Ara canlı hash'i KASIRGA_SHA256_3ARA idi)
+        with open(FIXTURE_10ARA, encoding="utf-8") as fh:   # 10 Ara kaydı (dosya duruyor)
+            self.assertEqual(snapshot_hash(json.load(fh)), KASIRGA_SHA256_10ARA)
         live = TestKasirgaV2Lock.live_runs()
-        with open(FIXTURE_10ARA, encoding="utf-8") as fh:
+        with open(FIXTURE_16ARA, encoding="utf-8") as fh:   # 16 Ara canlı kayıt
             self.assertEqual(live, json.load(fh))
-        self.assertEqual(snapshot_hash(live), KASIRGA_SHA256_10ARA)
+        self.assertEqual(snapshot_hash(live), KASIRGA_SHA256_16ARA)
 
     def test_live_3ara_differs_only_where_o1_was(self):
         """3 Ara 2026: v3 fixture'da O1 seçilmeyen tohumlar da rastgele akış değiştiği için değişebilir; canlı hâlde O1

@@ -369,7 +369,8 @@ FIXTURE_V1 = os.path.join(ROOT, "tests", "fixtures", "hit_kopya_kul_v1_runs_40.j
 # (ani sel), FULL_SHA256 4db63034) + canlı 🌀 Kasırga v3 🎲 Rastgele (KASIRGA_SHA256 9e9b0103); 40 tohum. 24 Kas v4
 # öncesi (ec6beed) yeniden alındı: aynı. 24 Kas v5 öncesi (1b1d43d) yeniden alındı: aynı. 24 Kas v6 öncesi (75b841e)
 # yeniden alındı: aynı. 24 Kas v7 öncesi (4cf5b06) yeniden alındı: aynı. 25 Kas v8 öncesi (0bc9d75) yeniden alındı: aynı.
-OTHERS_SHA256 = "f35ab4dfb22a337016f7ea2cf36f8162470415eb385adb0bfc648e9f9806d854"
+# 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki f35ab4dfb22a3370...
+OTHERS_SHA256 = "34c22da4e38f9ed1353a50429a4399cc52381ef45f5e7a328a98d841dad1256f"
 # ⭐ Hit kopyası (kül bulutu) v8, 40 tohum kilidi (prompt / hikâye / stil eki / combo / eksenler; caption hariç)
 HIT_KOPYA_KUL_SHA256 = "65761faffe15a38cb8f3af1b4a16ddddff4f47abf130c2e05362e5a9a6d6de25"
 # v7 kilidi (pasif fixture)
@@ -1167,10 +1168,11 @@ class TestPipelineAndBot(_Quiet):
         asyncio.run(bot.on_callback(upd, ctx))
         kb = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
         rows = [[b.text for b in r] for r in kb.inline_keyboard]
-        self.assertEqual(rows[-2:], [["⭐ Hit kopyası (kül bulutu)"], ["🔙 Geri"]])
-        self.assertEqual(rows[-3], ["🎲 Rastgele"])
+        # 16 Ara (7a): kül bulutu Hat 1'in altına ⭐ Hit kopyası (volkan bombası) eklendi
+        self.assertEqual(rows[-3:], [["⭐ Hit kopyası (kül bulutu)"], ["⭐ Hit kopyası (volkan bombası)"], ["🔙 Geri"]])
+        self.assertEqual(rows[-4], ["🎲 Rastgele"])
         # 9 Ara (Hat 1): kategori menüsündeki düğme core/hat1.py'ye bağlı; eski hkk adımları kodda duruyor
-        self.assertEqual(kb.inline_keyboard[-2][0].callback_data, "uret:h1m:h1k")
+        self.assertEqual(kb.inline_keyboard[-3][0].callback_data, "uret:h1m:h1k")
         # coğrafya menüsü (v7-v8): V2, V4, V5, V6 + 🎲 Rastgele + 🔙 Geri (V1 İtalya, V3 Japonya yok)
         upd = _update(data="uret:hkk")
         asyncio.run(bot.on_callback(upd, ctx))

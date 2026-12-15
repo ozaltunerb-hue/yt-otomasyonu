@@ -87,7 +87,8 @@ class TestHat1(unittest.TestCase):
         hist = h1.history(recs, "heyelan")
         for s in range(30):
             ax = h1.pick("heyelan", hist, random.Random(s), geo="L5")
-            self.assertEqual((ax["geo"], ax["vehicle"]), ("L5", "school bus"))
+            # 16 Ara (3d): ABD dışında "school bus" yerine "city bus"
+            self.assertEqual((ax["geo"], ax["vehicle"]), ("L5", "city bus"))
 
 
 class TestYeni(unittest.TestCase):

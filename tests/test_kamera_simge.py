@@ -24,9 +24,9 @@ import core.hit_prompts as hp   # noqa: E402
 import core.kamera_simge as ks   # noqa: E402
 
 VIEWS = ks.views()
-EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum", "cadde", "heyelan", "dalga")}
-                 | {f"yeni:{m}" for m in ("kum_firtinasi", "nehir_kopru", "dolu", "falez", "yagmur_bombasi",
-                                          "lav_patlamasi")}
+# 16 Ara 2026: + hat1:bomba (7a), - yeni:lav_patlamasi (7b, pasif)
+EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum", "cadde", "heyelan", "dalga", "bomba")}
+                 | {f"yeni:{m}" for m in ("kum_firtinasi", "nehir_kopru", "dolu", "falez", "yagmur_bombasi")}
                  | {"kasirga", "yer_yarilmasi", "baraj", "ates_tahliye:mahalle", "ates_tahliye:heli", "dalga24"})
 
 
@@ -40,8 +40,9 @@ class TestViews(unittest.TestCase):
         self.assertEqual({v["key"] for v in VIEWS}, EXPECTED_KEYS)
 
     def test_three_cameras(self):
+        # 16 Ara (4b): uzak/geniş K3 tipi kameralar pasif; her modda en az 2, Hat 1'de en az 4 (4c: 2 yakın kamera)
         for v in VIEWS:
-            self.assertGreaterEqual(len(v["cameras"]), 3, v["key"])
+            self.assertGreaterEqual(len(v["cameras"]), 4 if v["key"].startswith("hat1:") else 2, v["key"])
 
     def test_camera_sentences_high_fixed(self):
         for v in VIEWS:
@@ -84,8 +85,9 @@ class TestViews(unittest.TestCase):
                     self.assertTrue(g["line"], (v["key"], gid))
                     self.assertIn(g["line"], line, (v["key"], gid))
                 else:
-                    self.assertTrue(ks.landmark_line(g["landmark"]) in line
-                                    or ks.landmark_line(g["landmark"], short=True) in line, (v["key"], gid, line))
+                    self.assertTrue(ks.landmark_line(g["landmark"], mod_key=v["key"]) in line
+                                    or ks.landmark_line(g["landmark"], short=True, mod_key=v["key"]) in line,
+                                    (v["key"], gid, line))
 
     def test_pasif_geos_have_reason(self):
         for v in VIEWS:
@@ -97,7 +99,8 @@ class TestViews(unittest.TestCase):
         for v in VIEWS:
             rows = v["prompts"]()
             self.assertTrue(rows, v["key"])
-            lines = {ks.landmark_line(g["landmark"], short=s) for g in v["geos"].values() for s in (False, True)}
+            lines = {ks.landmark_line(g["landmark"], short=s, mod_key=v["key"])   # 16 Ara: eski satırlı modlar
+                     for g in v["geos"].values() for s in (False, True)}
             lines |= {g["line"] for g in v["geos"].values() if g.get("line")}
             lines |= {g["setting"] for g in v["geos"].values() if g.get("erupts")}   # 10 Ara (2): simge = volkan
             for key, p in rows:
@@ -155,7 +158,9 @@ class TestCameraRotation(unittest.TestCase):
         cams = [_cam_of(build(random.Random(s))) for s in range(self.N)]
         for a, b in zip(cams, cams[1:]):
             self.assertNotEqual(a, b, (name, cams))
-        self.assertGreaterEqual(len(set(cams)), 3, (name, cams))
+        # 16 Ara (4b): K3 pasif; 2 kameralı modlarda dönüşüm iki kamera arasında
+        self.assertGreaterEqual(len(set(cams)), 2 if name.split(":")[0] in ("yeni", "kasirga", "yy_v9") else 3,
+                                (name, cams))
 
     def test_hat1(self):
         import core.hat1 as h1
@@ -164,7 +169,7 @@ class TestCameraRotation(unittest.TestCase):
 
     def test_yeni(self):
         import core.yeni_kategoriler as yk
-        for mod in yk.MODES:
+        for mod in yk.active_modes():   # 16 Ara: lav pasif
             self._run(f"yeni:{mod}", lambda r, m=mod: yk.build_scene(m, None, rng=r), yk._MEMORY[mod].clear)
 
     def test_kasirga(self):
@@ -194,7 +199,9 @@ class TestSharedCameraGeo(unittest.TestCase):
         banned = ks.shared_cam_geo(hist)
         self.assertEqual(banned, {("K2", "G1")})
         self.assertEqual(ks.camera_pool(["K1", "K2", "K3"], hist, "G1", banned), ["K3"])
-        self.assertEqual(ks.camera_pool(["K1", "K2", "K3"], hist, "G2", banned), ["K2", "K3"])
+        # 16 Ara (4a): son 2 üretimin kamerası elenir (K2, K1); son 1 ile eski davranış
+        self.assertEqual(ks.camera_pool(["K1", "K2", "K3"], hist, "G2", banned), ["K3"])
+        self.assertEqual(ks.camera_pool(["K1", "K2", "K3"], hist, "G2", banned, block=1), ["K2", "K3"])
 
     def test_skeleton_filter(self):
         sks = ["K1|M1|F1", "K2|M1|F1", "K3|M1|F1"]

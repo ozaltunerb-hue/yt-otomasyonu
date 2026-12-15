@@ -84,7 +84,8 @@ ADD_TAIL_V2 = "The fire tornado keeps moving fast the whole time, never standing
 REQUIRED_V2 = ("several times taller than the houses", "the tornado filling half the frame", "rooftop terrace",
                "never CGI", "racing fast across the neighborhood", "never standing still")
 # Değişiklikten önceki kod (20124a8): 19 olay (normal yol) + 13 mod + 🌀 Kasırga, 40 tohum
-OTHERS_SHA256 = "13591326765059ef0be36cf9b9b75e1ae182c42f21a17c74b61871b99fab17be"
+# 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki 13591326765059ef...
+OTHERS_SHA256 = "e1d86d6b610b7f231ddae6ba9ae534417de41f33f5638059730b16464c4e0bdd"
 
 
 class _Quiet(unittest.TestCase):

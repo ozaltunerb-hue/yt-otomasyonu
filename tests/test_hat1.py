@@ -32,6 +32,8 @@ HIT_SHA = {
     "yy": "ded4be3f6ed19eb9d5ded7f00bd4545c267c1b8982831ceba2c0471b37dfeb45",
     "heyelan": "ed4edb707565e4648367da93ad41bc1910d51f6f5381c0250db4954443e978de",
     "dalga": "1497bb3985db0724f066e998f0a621ca7f4288e7f4b21151e7c6e2e0a94ec975",
+    # 16 Ara (7a): 10 Eki volkan bombası hit'i, Notion 3f5d048d-625e-818e-9dbe-fc3ea785d84e ile bayt bayt
+    "bomba": "11ec08eb57a37b4ee2571fe2cb53b63d49ba41dd22bd26c6de6bf8fb064f0321",
 }
 # 10 Ara 2026 (kamera çeşitliliği): hit kamera ifadesi {camera} yuvasına (K1 = hit'in kendi ifadesi), ates/orman/sel/
 # cadde/dalga yakın insan ifadesi, heyelan çamur cümlesi. Hit metni (HIT_SHA) aynı. Önceki şablon hash'leri:
@@ -46,7 +48,9 @@ TEMPLATE_SHA_PRE_10ARA = {
     "heyelan": "7ca58ea9e9681ad906916a7a40ec1a3d9b590443c53651932d3770a057b25b09",
     "dalga": "869b66dcdb815da531fc86a1385842a175b2bd20b2431a8f73c235514f373841",
 }
-TEMPLATE_SHA = {
+# 16 Ara 2026 (birleşik talimat): dalga açılışı (2b), orman/kul/cadde/heyelan stil satırı (2c), yeni bomba (7a).
+# Hit metinleri (HIT_SHA) aynı. Önceki şablon hash'leri:
+TEMPLATE_SHA_PRE_16ARA = {
     "ates": "283231d9154e5acf8263e9dd2a2c82d2731013751d765d3335d85bbc4eeca259",
     "orman": "8e3a2718547c55b8ae7d3d91eaf6106d837f8dce7831f3a43151d80ad0e54545",
     "kul": "de5a92d5d8619934b69053c92fc0387d7f8e8300e61e4d9146bd8540cec8ffc0",
@@ -56,6 +60,18 @@ TEMPLATE_SHA = {
     "yy": "c00a8b6ce50691cfa8edf45a91935d0f72592f4dfd46b99973203a54f2593447",
     "heyelan": "7829751395db3a37dbd49ad4012536d69d4a9cf65d33096dac95765d5c6f8ded",
     "dalga": "75daef94d56a84a7f31b381825efb35746d27d61cf3f2f3d66057c485339fba5",
+}
+TEMPLATE_SHA = {
+    "ates": "283231d9154e5acf8263e9dd2a2c82d2731013751d765d3335d85bbc4eeca259",
+    "orman": "a4252fe6061b35fa6f4768e1fb4312c4010d15caf8a58a015a2549a7a395a7a1",
+    "kul": "08deef889df6dd1f05fb89da04c9d0f599b50060c46406bace3d928020618630",
+    "sel": "6cccea2e8f46ca8bf41f2ba62a7cf2cd33dd958dad94a4e4bdea7fa3568c9bff",
+    "hortum": "152abc52003cad92daad5f34889b1a486b616401a39cd256e0b4e760404a9645",
+    "cadde": "305b4340344cdb371d7cfb2344bdaed837e3b7a4d84a738eb06fa45d67a14a46",
+    "yy": "c00a8b6ce50691cfa8edf45a91935d0f72592f4dfd46b99973203a54f2593447",
+    "heyelan": "47958c4b119e0c5cb8a36af0d9b8ab5e06531e3820650fe2a5c1b4c3bfade74a",
+    "dalga": "f49e5ec9dfd0127748e6a502a2eb8a0d97c907332c04febdd818eacd70fbec2c",
+    "bomba": "0e2f7a5d0cb42ec72043d95668e45c43bbfa199d912d1e11527280fe1706483e",
 }
 FOLLOW_PHRASES = ("always in frame", "pans to follow", "eye level", "turns slightly to follow", "camera follows")
 ASIA = ("Japan", "Japanese", "Indonesia", "Javanese", "Vietnam", "China", "Chinese", "Korea", "India", "Philippin",
@@ -88,7 +104,8 @@ class TestFreeze(unittest.TestCase):
             # hit'in yuva dışı her parçası şablonda aynen
             for old, new, why in m["replacements"]:
                 self.assertTrue(why, mod)
-                self.assertNotIn(old, t, mod)
+                if old not in new:   # 16 Ara: ekleme tipi değişiklik (stil satırı eskinin önüne eklenir)
+                    self.assertNotIn(old, t, mod)
             for s in h1.frozen_sentences(mod):
                 self.assertIn(s, t)
 
@@ -240,9 +257,9 @@ class TestGeography(unittest.TestCase):
                 elif g.get("landmark_line"):   # 10 Ara (2): Washington, Rainier birebir satır
                     self.assertIn(g["landmark_line"], ek)
                     self.assertIn("untouched", g["landmark_line"])
-                else:
-                    self.assertIn(f"The {lm} stays", ek)
-                    self.assertIn("untouched in the background.", ek)
+                else:   # 16 Ara (3b): simge yakın ve büyük
+                    self.assertIn(f"The {lm} stands close and large right behind the action", ek)
+                    self.assertIn("clearly recognizable, standing and untouched.", ek)   # 16 Ara (3b)
                 for b in m["beats"].values():
                     self.assertNotIn(lm.lower(), b["text"].lower(), (mod, lm))
                 for b in h1.active_beats(mod, gid):
@@ -326,10 +343,16 @@ class TestBot(unittest.TestCase):
         self.assertEqual(cbs[:5], [f"uret:h1g:h1l:L{i}" for i in (1, 2, 4, 5, 6)])   # 10 Ara: L3/L7 pasif
         self.assertIn("uret:h1g:h1l:r", cbs)
         upd = _update(data="uret:h1g:h1l:L5")
-        asyncio.run(bot.on_callback(upd, ctx))
+        # 16 Ara (Aşama 5): kamera menüsü; "✓ son" Notion'dan okunur (testte ağ yok, taklit)
+        with patch.object(bot, "hat1_last_camera", AsyncMock(return_value="K4")):
+            asyncio.run(bot.on_callback(upd, ctx))
         text = upd.callback_query.edit_message_text.await_args.args[0]
         self.assertIn("HAT 1", text)
         self.assertIn("L5 İsviçre Alp köyü", text)
+        kb = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
+        labels = [b.text for r in kb.inline_keyboard for b in r]
+        self.assertIn(f"Balkon {bot.HAT1_CAM_LAST}", labels)
+        self.assertEqual(sum(bot.HAT1_CAM_LAST in t for t in labels), 1)
         upd = _update(data="uret:h1ok:h1l:L5")
         runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
         with patch.object(bot.pipeline, "run_pipeline", runner), patch.object(bot, "_production_lock", asyncio.Lock()):
@@ -345,7 +368,8 @@ class TestBot(unittest.TestCase):
 
     def test_buttons_in_category_menus(self):
         import bot
-        want = {"fire_disasters": ["h1a", "h1o"], "volcano_disasters": ["h1k"], "landslide_disasters": ["h1l"],
+        # 16 Ara: volcano_disasters + h1b (volkan bombası)
+        want = {"fire_disasters": ["h1a", "h1o"], "volcano_disasters": ["h1k", "h1b"], "landslide_disasters": ["h1l"],
                 "urban_city_disasters": ["h1s", "h1d"], "coastal_tornado_landfall": ["h1h", "h1c"]}
         for dom, codes in want.items():
             kb = bot.event_keyboard(bot.DOMAIN_KEYS.index(dom))

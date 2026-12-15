@@ -96,7 +96,8 @@ O2_WARNING = "⚠️ Araç savurma ortası (O2): videoda aracın tek parça kal�
 WARNING = "⚠️ Araç ortası: videoda aracın tek parça kalıp kalmadığını kontrol et."
 VEHICLE_WORDS = ("pickup", "truck", "van", "SUV", "car", "vehicle", "{")
 # 3 Ara 2026 (araç kuralı): O1 pasif sonrası 40 tohum prompt özeti ve en uzun kombinasyon (kelime, karakter)
-HORTUM_40_SHA256_3ARA = "d4475419559609d8f5419c1aaff05d72d52ec4961c0d1ee52fe0634f2e63777e"
+# 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki d4475419559609d8...
+HORTUM_40_SHA256_3ARA = "8c65784d9ba84ae9aa9b952b5c8f0a76bcdffbf5a6683d147a690223e2adc8f7"
 LONGEST_3ARA = (191, 1127)   # G1 + pickup truck + O2 + F2
 TURKEY = ("Turkish", "Turkey", "Türk", "Istanbul", "İstanbul", "Izmir", "Bodrum")
 
@@ -337,7 +338,7 @@ class TestHortumMode(_Quiet):
                 self.assertTrue(all(a != b for a, b in zip(vals, vals[1:])), (seed, key, vals))
         self.assertEqual(mids, {"O2"})   # 3 Ara: O1 pasif
         self.assertEqual(finals, {"F1", "F2", "F3"})
-        self.assertEqual(geos, set(PLACES) - {"G3"})   # G3 tohum: ilk 3 üretimde gelmez
+        self.assertEqual(geos, set(PLACES) - {"G3", "G6"})   # G3 tohum: ilk 3 üretimde gelmez; 16 Ara: G6 Hindistan pasif
         self.assertIsNone(es.HIT_OVERRIDE.get())
 
     def test_consecutive_lru(self):

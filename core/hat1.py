@@ -26,6 +26,7 @@ import core.event_structure as es
 SURUM = "h1"
 CONFIG_KEY = "hat1"          # config["hat1"] = mod anahtarı (ör. "ates")
 GEO_KEY = "hat1_geo"         # config: menüden seçilen coğrafya (yoksa 🎲 Rastgele)
+CAMERA_KEY = "hat1_cam"      # 16 Ara: config: menüden seçilen kamera (yoksa 🎲 Rastgele)
 MAX_WORDS = 230
 MAX_CHARS = 1400
 GEO_BLOCK = 2
@@ -33,16 +34,24 @@ BEAT_BLOCK = 1
 VEHICLE_BLOCK = 1
 CANCELLED = "❌ İptal"
 NEVER_FOLLOWS = "the camera never pans, turns or follows"
-LANDMARK_LINE = "The {landmark} stays standing and untouched in the background."
+LANDMARK_LINE_ESKI = "The {landmark} stays standing and untouched in the background."
+# 16 Ara 2026 (Aşama 3b): simge yakın ve büyük (core/kamera_simge.LANDMARK_LINE, birebir; kısa hal yok)
+LANDMARK_LINE = ("The {landmark} stands close and large right behind the action, filling a large part of the "
+                 "background, clearly recognizable, standing and untouched.")
+# 16 Ara 2026 (Aşama 2c): Hat 1 stil ekinde yoksa eklenen satır (hit'in kendi "Everything moves in real time, never in
+# slow motion, people run at full speed." ifadesi aynı kural sayılır, tekrar eklenmez)
+STYLE_LINE = "Real time, never slow motion, people run at full speed."
+STYLE_LINE_WHY = "16 Ara (2c): stil ekine gerçek zaman satırı, olumsuz kısıtlardan önce"
 # Sınır (230 kelime) aşılırsa önce bu talimatla eklenen MOD_EK kısalır: yer yarılması hit'i zaten ~220 kelime
-LANDMARK_LINE_SHORT = "The {landmark} stays untouched in the background."
+LANDMARK_LINE_SHORT_ESKI = "The {landmark} stays untouched in the background."
+LANDMARK_LINE_SHORT = LANDMARK_LINE
 REGIONS = ("ABD", "Avrupa", "LatAm")
 # 10 Ara 2026 (Bahadır), iki kalıcı kural (core/kamera_simge.py): hit kalıbı kalır ama kamera her üretimde farklı
 # açıdan çeker (kamera yuvası {camera}: K1 hit kamerası, K2 karşı köşe aynı yükseklik, K3 daha yüksek/geride geniş +
 # simge yapı) ve her aktif coğrafyanın setting metninde simge yapı arka planda geçer (uyuşmayan coğrafya "pasif").
 KAMERA_YUVASI = "kamera yuvası (10 Ara: K1 hit kamerası, K2 karşı köşe, K3 yüksek ve geride)"
 SURUM_KS = "h1-ks"   # Onay/Notion: kamera + simge yapı katmanı (SURUM aynen: eksen geçmişi kesintisiz)
-CAMERA_BLOCK = 1
+CAMERA_BLOCK = 2   # 16 Ara (4a): son 2 üretimin kamerası + re-roll'un kamerası elenir (eski: 1)
 # Hat 1 stil eki: hit'te "no person or face close to the camera" yoksa MOD_EK'e eklenir (insanlar orta/uzak mesafede)
 
 # Yasak fiiller (9 Ara talimatı: rolls, tip, crashes into, slides, tossed, shoves) ve çekimleri; tüm metinde
@@ -265,6 +274,7 @@ MODES = {
              "high vantage, normal lens; slight hand shake, " + NEVER_FOLLOWS + ";", "kamera kuralı (eye level, pans)"),
             ("on a balcony of a hillside house in {geo} overlooking the street and the burning slope", "{camera}",
              KAMERA_YUVASI + " (coğrafya kamera cümlesinin içinde)"),
+            ("No readable signs, text or flags.", STYLE_LINE + " No readable signs, text or flags.", STYLE_LINE_WHY),
         ),
         "cameras": {
             "K1": "on a balcony of a hillside house in {geo} overlooking the street and the burning slope",
@@ -323,6 +333,7 @@ MODES = {
              "ground with force.", "{beat}", "beat yuvası (orta, hit'te daha zayıf olan)"),
             ("on a hillside terrace above the village, high vantage looking down over the village street toward the "
              "erupting volcano", "{camera}", KAMERA_YUVASI),
+            ("No readable signs, text or flags.", STYLE_LINE + " No readable signs, text or flags.", STYLE_LINE_WHY),
         ),
         "cameras": {
             "K1": ("on a hillside terrace above the village, high vantage looking down over the village street toward "
@@ -516,6 +527,8 @@ MODES = {
             ("eye level, normal lens; slight hand shake, the camera pans to follow the tornado;",
              "high vantage, normal lens; slight hand shake, " + NEVER_FOLLOWS + ";", "kamera kuralı (eye level, pans)"),
             ("on a high balcony across the street, overlooking the avenue", "{camera}", KAMERA_YUVASI),
+            ("no white hazmat suits.", "no white hazmat suits. " + STYLE_LINE, STYLE_LINE_WHY + " (hit'te ayrı "
+             "olumsuz satır yok: stil ekinin sonu)"),
         ),
         "cameras": {
             "K1": "on a high balcony across the street, overlooking the avenue",
@@ -622,6 +635,7 @@ MODES = {
             ("eye level, normal lens; slight hand shake, the camera pans to follow the debris torrent;",
              "high vantage, normal lens; slight hand shake, " + NEVER_FOLLOWS + ";", "kamera kuralı (eye level, pans)"),
             ("on the high steps at the edge of the village square", "{camera}", KAMERA_YUVASI),
+            ("No readable signs, text or flags.", STYLE_LINE + " No readable signs, text or flags.", STYLE_LINE_WHY),
         ),
         "cameras": {
             "K1": "on the high steps at the edge of the village square",
@@ -676,6 +690,11 @@ MODES = {
         "replacements": (
             ("the row of seafront shops and cafés with awnings", "{shops}", "coğrafya yuvası (dükkân sırası)"),
             ("in a grey British seaside town", "in {geo}", "coğrafya yuvası"),
+            # 16 Ara (2b), TEK onaylı Hat 1 açılış değişikliği (ilk saniyeden aksiyon; yer tutucular aynen)
+            ("A colossal tidal wave rises behind {shops} across the street in {geo} and crashes over their roofs into "
+             "the street.", "In the very first frame a colossal tidal wave is already crashing over the roofs of "
+             "{shops} across the street in {geo} and pouring into the street.",
+             "16 Ara (2b): açılış ilk saniyeden aksiyon (rises yasak kök)"),
             ("People watch from the rooftops across the street while others run along the street below.",
              "Five people watch from the rooftops across the street while six others run along the street below.",
              "Aşama 3: rakamlı insan"),
@@ -734,15 +753,191 @@ MODES = {
                        "distance", shops="the row of tiled shops and cafés", landmark="25 de Abril Bridge"),
         },
         "mod_ek": "",
-        "check": ("⚠️ Hit karşılaştırması: dalga ilk karede dükkânların arkasından yükselip caddeye çöküyor mu, "
+        "check": ("⚠️ Hit karşılaştırması: dalga ilk karede dükkânların çatılarının üstünden caddeye çöküyor mu, "
                   "arabalar sürükleniyor mu, kamera balkonda sabit mi?"),
     },
 }
+# ── 16 Ara 2026 (Aşama 7a, Bahadır): 🌋 volkan bombası donmuş hit kopyası. Kaynak: Notion üretim kaydı
+# 3f5d048d-625e-818e-9dbe-fc3ea785d84e (10 Eki 02:06 UTC, R4+T2; video 10 Eki, kayıtta 1.364.179 izlenme IG+FB),
+# reports/hat1_hitler_2026-12-09.md ve dashboard_data/notion_runs.json ile bayt bayt aynı. Hit AYNEN; değişen yalnız
+# coğrafya, simge ve kamera (kamera kuralı: "eye level", "pans to follow" yerine yüksek ve sabit). Beat yuvası hit'in
+# kendi finali (tek aktif beat, değişmez).
+HIT_BOMBA = (
+    "0-4s: Glowing volcanic bombs streak down from the erupting volcano and slam into a village street, punching "
+    "through roofs and igniting cars. Four people sprint away, dodging around the burning vehicles as the village "
+    "transforms into a fiery maze. 4-9s: A projectile collides with a shop sign, sending it crashing down, narrowly "
+    "missing a fleeing pedestrian. 9-15s: Another fiery boulder bounds along the street, smashing into a parked pickup "
+    "truck, which erupts in flames. Handheld footage shot by a person standing on a rooftop terrace across the street, "
+    "facing the erupting volcano, eye level, normal lens; slight hand shake, the camera pans to follow the glowing "
+    "rocks, the erupting volcano always visible above the rooftops; no zoom, no cuts. Bystanders wear civilian clothes, "
+    "never hi-vis PPE on civilians; emergency responders wear service uniforms. Raw natural light matching the weather, "
+    "never glossy or CGI; no white hazmat suits. No readable signs, text or flags.")
+MODES["bomba"] = {
+    "code": "h1b", "button": "⭐ Hit kopyası (volkan bombası)", "event": es.VOLCANIC_BOMBS,
+    "domain": "volcano_disasters", "notion_event": "Volkan bombaları", "spot": "rooftop terrace across the street",
+    "tag": "H1B",
+    "source": ("Kaynak: 10 Eki 02:06 UTC üretimi (Notion 3f5d048d-625e-818e-9dbe-fc3ea785d84e, 10 Eki paylaşımı, "
+               "1.364.179), birebir"),
+    "hit": HIT_BOMBA, "labels": True, "slot": "final", "tail_start": "Handheld footage shot by a person standing",
+    "replacements": (
+        ("slam into a village street,", "slam into a village street in {geo},", "coğrafya yuvası"),
+        ("Another fiery boulder bounds along the street, smashing into a parked pickup truck, which erupts in flames.",
+         "{beat}", "beat yuvası (final): tek aktif beat hit'in kendi finali (16 Ara: yalnız coğrafya/simge/kamera değişir)"),
+        ("eye level, normal lens; slight hand shake, the camera pans to follow the glowing rocks,",
+         "high vantage, normal lens; slight hand shake, " + NEVER_FOLLOWS + ",", "kamera kuralı (eye level, pans)"),
+        ("on a rooftop terrace across the street, facing the erupting volcano", "{camera}", KAMERA_YUVASI),
+        ("No readable signs, text or flags.", STYLE_LINE + " No readable signs, text or flags.", STYLE_LINE_WHY),
+    ),
+    "cameras": {
+        "K1": "on a rooftop terrace across the street, facing the erupting volcano",
+        "K2": "on the rooftop terrace of the building on the opposite corner, facing the erupting volcano",
+    },
+    "beats": {
+        "F_HIT": {"text": "Another fiery boulder bounds along the street, smashing into a parked pickup truck, which "
+                          "erupts in flames.", "active": True, "kanit": "hit (10 Eki, 1.364.179)"},
+    },
+    "geos": {
+        "B1": _geo("Hawaii (Big Island)", "ABD", "🇺🇸 Hawaii",
+                   "a town of plantation houses below Kīlauea on Hawaii's Big Island", landmark="Kīlauea",
+                   erupts=True),
+        "B2": _geo("Washington", "ABD", "🇺🇸 Washington",
+                   "a Washington State town of wooden houses below the erupting Mount St. Helens",
+                   landmark="Mount St. Helens", erupts=True),
+        "B3": _geo("Napoli", "Avrupa", "🇮🇹 Napoli", "Naples, with Mount Vesuvius erupting above the city",
+                   landmark="Mount Vesuvius", erupts=True),
+        "B4": _geo("Antigua Guatemala", "LatAm", "🇬🇹 Guatemala",
+                   "Antigua Guatemala of colonial houses below the erupting Volcán de Fuego, Volcán de Agua right "
+                   "behind", landmark="cone of Volcán de Agua"),
+    },
+    "mod_ek": "",
+    "check": ("⚠️ Hit karşılaştırması: ilk karede parlayan volkan bombaları köy sokağına düşüp çatıları delip geçiyor "
+              "mu, arabalar tutuşuyor mu, volkan çatıların üstünde görünüyor mu, kamera yüksek ve sabit mi?"),
+}
+# ── 16 Ara 2026 (Bahadır, birleşik talimat) ─────────────────────────────────────────────────────────────────────────
+# Aşama 4b: uzak "tüm kasaba" kamerası K3 (insanlar ve simge küçük kalıyordu) bütün Hat 1 modlarında pasif (metni
+# "cameras" içinde durur, seçilmez). Aşama 4c: her modda iki YAKIN, yüksek, sabit kamera (K4 üçüncü kat balkonu tam
+# karşıda, K5 hemen yandaki köşe binasının düz çatısı). Hit'in kamera cümlesinin dil yapısına uyar (yuva "filmed
+# {camera}" / "standing {camera}"; hortumda pencere, kül bulutunda teras: hit stil eki pencere çerçevesi ve teras
+# korkuluğundan söz ediyor). İkinci kat ve yer seviyesi yok; "the camera never pans, turns or follows" hit'in stil
+# ekinde (NEVER_FOLLOWS) zaten var.
+CAMERAS_PASIF = {"K3": "16 Ara (4b): uzak tüm kasaba kamerası, insanlar ve simge küçük kalıyor"}
+_K4 = "on a third-floor balcony directly across the street from the action, looking slightly down"
+_K5 = "on the flat rooftop of the corner building right beside the action, looking diagonally along the street"
+_KAMERA_16ARA = {
+    # ateş hortumu hit'i ~200 kelime: kısa yakın kameralar (K1 dokuz kelime; simge satırıyla sınır 230/1400)
+    "ates": {"K2": "on the rooftop terrace of the house on the opposite corner",
+             "K4": "on a third-floor balcony right across the street",
+             "K5": "on the flat rooftop of the corner building right beside it"},
+    "orman": {"K4": ("on a third-floor balcony in {geo} directly across the street from the action, looking slightly "
+                     "down at the street and the burning slope"),
+              "K5": ("on the flat rooftop of the corner building in {geo} right beside the action, looking diagonally "
+                     "along the street at the burning slope")},
+    "kul": {"K4": ("on a third-floor terrace directly across the village street from the action, looking slightly down "
+                   "toward the erupting volcano"),
+            "K5": ("on the flat rooftop terrace of the corner building right beside the action, looking diagonally "
+                   "along the street toward the erupting volcano")},
+    "sel": {"K4": _K4, "K5": _K5},
+    "hortum": {"K4": ("through an open third-floor window directly across the street from the action, looking slightly "
+                      "down"),
+               "K5": ("through an open top-floor window of the corner building right beside the action, looking "
+                      "diagonally along the quay")},
+    "cadde": {"K4": _K4 + " at the avenue",
+              "K5": ("on the flat rooftop of the corner building right beside the action, looking diagonally along the "
+                     "avenue")},
+    "yy": {"K4": _K4, "K5": _K5},
+    "heyelan": {"K4": ("on a third-floor balcony directly across the main street from the action, looking slightly "
+                       "down"),
+                "K5": ("on the flat rooftop of the corner house right beside the action, looking diagonally along the "
+                       "main street")},
+    "bomba": {"K4": "on a third-floor balcony directly across the street from the action, facing the erupting volcano",
+              "K5": "on the flat rooftop of the corner building right beside the action, facing the erupting volcano"},
+    "dalga": {"K2": ("a high balcony on the opposite corner, looking diagonally along the street, the balcony "
+                     "railing visible in the foreground"),
+              "K4": ("a third-floor balcony directly across the street from the action, looking slightly down, the "
+                     "balcony railing visible at the bottom"),
+              "K5": "the flat rooftop of the corner building right beside the action, looking diagonally along the street"},
+}
+# Telegram kamera menüsü (Aşama 5): kısa Türkçe adlar
+CAMERA_BUTTONS = {"K1": "Hit kamerası", "K2": "Karşı köşe", "K3": "Geniş (pasif)", "K4": "Balkon", "K5": "Köşe çatı"}
+# Aşama 3c: öncelikli coğrafyalar (yalnız olaya uyan modlara; simge yakın ve büyük). Aşama 3d: Rio metni.
+_GEOS_16ARA = {
+    # kül: V2 (Rainier, uzak simge) pasif; Washington, simge patlayan St. Helens'in kendisi olarak geri (Kīlauea gibi;
+    # "en az yarısı ABD" kuralı korunur)
+    "kul": {
+        "V8": _geo("Washington", "ABD", "🇺🇸 Washington",
+                   "a Washington State town of wooden houses among firs below the erupting Mount St. Helens",
+                   landmark="Mount St. Helens", erupts=True),
+    },
+    "sel": {
+        "S8": _geo("St. Louis", "ABD", "🇺🇸 St. Louis",
+                   "a St. Louis riverfront district of brick warehouses, wide asphalt roads, the Gateway Arch right "
+                   "behind", landmark="Gateway Arch"),
+        "S9": _geo("Seattle", "ABD", "🇺🇸 Seattle",
+                   "a Seattle district of brick buildings, wide asphalt roads, the Space Needle right behind",
+                   landmark="Space Needle"),
+        "S10": _geo("Mexico City", "LatAm", "🇲🇽 Mexico City",
+                    "a Mexico City district of colonial stone buildings, wide asphalt roads, the Angel of Independence "
+                    "column right behind", landmark="Angel of Independence column"),
+    },
+    "hortum": {
+        "T10": _geo("Seattle", "ABD", "🇺🇸 Seattle",
+                    "a Seattle waterfront of brick buildings and piers, wide quay road, the Space Needle right behind",
+                    landmark="Space Needle"),
+        "T11": _geo("Rio", "LatAm", "🇧🇷 Rio",
+                    "a Rio de Janeiro harbor of colorful painted buildings and fishing boats, wide quay road, Sugarloaf "
+                    "Mountain right behind", landmark="Sugarloaf Mountain"),
+    },
+    "dalga": {
+        "D10": _geo("Seattle", "ABD", "🇺🇸 Seattle", "a Seattle waterfront street with the Space Needle right behind",
+                    shops="the row of brick shops and seafood cafés", landmark="Space Needle"),
+    },
+}
+_GEO_TEXT_16ARA = {   # (mod, coğrafya): yeni metin (eski metin "eski_16ara" altında)
+    ("heyelan", "L6"): ("a drenched Rio de Janeiro hillside neighborhood of colorful painted concrete houses stacked up "
+                        "the hillside below the Christ the Redeemer statue"),
+}
+# Simge yakın olamayan coğrafya: pasif (Rainier, patlayan St. Helens kasabasından ~80 km uzakta)
+_GEOS_PASIF_16ARA = {("kul", "V2"): "16 Ara (3b): simge (Mount Rainier) patlayan St. Helens kasabasından yakın ve büyük "
+                                    "görünemez",
+                     # 16 Ara (3b): yeni simge satırıyla hiçbir kamerada 230 kelime / 1400 karaktere sığmıyor
+                     ("kul", "V4"): "16 Ara (3b): yakın simge satırıyla sığmıyor (Antigua, uzun coğrafya metni)",
+                     ("ates", "A10"): "16 Ara (3b): yakın simge satırıyla sığmıyor (Sintra, uzun coğrafya metni)"}
+# Aşama 3d: ABD dışı coğrafyada "school bus" yerine "city bus" (araç ekseni)
+NON_US_VEHICLE = {"school bus": "city bus"}
+
+
+def _close_text(text: str) -> str:
+    """Simge için uzak mesafe ifadesi yerine yakın ifade (Aşama 3b)."""
+    return (text.replace(" in the distance", " right behind").replace(" on the far hill", " on the hill right behind"))
+
+
+def _apply_16ara() -> None:
+    for mod, m in MODES.items():
+        for k in CAMERAS_PASIF:
+            if k in m["cameras"]:
+                m.setdefault("cameras_pasif", {})[k] = CAMERAS_PASIF[k]
+        new = _KAMERA_16ARA.get(mod, {})
+        m["cameras_eski"] = {k: m["cameras"][k] for k in new if k in m["cameras"]}   # kısaltılan K2 (sınır)
+        m["cameras"].update(new)
+        for gid, g in _GEOS_16ARA.get(mod, {}).items():
+            m["geos"][gid] = g
+        for gid, g in m["geos"].items():
+            new = _GEO_TEXT_16ARA.get((mod, gid)) or _close_text(g["text"])
+            if new != g["text"]:
+                g["eski_16ara"] = g["text"]
+                g["text"] = new
+            if g.get("landmark_line"):   # coğrafyaya özel uzak satır: 3b kalıbı geçerli (eski satır kayıtta)
+                g["landmark_line_eski"] = g.pop("landmark_line")
+            if (mod, gid) in _GEOS_PASIF_16ARA:
+                g["pasif"] = _GEOS_PASIF_16ARA[(mod, gid)]
+
+
+_apply_16ara()
 CODES = {m["code"]: k for k, m in MODES.items()}
 # Hortum Hit kopyası 2 Ara ışık ekseni (L2 "Midday sun", L3 "Late afternoon golden light") Hat 1'de yok: hit'te ışık
 # cümlesi yoktu. Kayıt (rapor/test): pasif ışıklar
 PASIF_ISIKLAR = {"hortum": ("Midday sun.", "Late afternoon golden light.")}
-_MEMORY: dict[str, list] = {k: [] for k in MODES}
+_MEMORY: dict[str, list] = {k: [] for k in MODES}   # 16 Ara: "bomba" dahil
 
 
 def mode_of(value) -> str | None:
@@ -806,12 +1001,29 @@ def geos(mod: str, include_pasif: bool = False) -> list[str]:
     return [g for g, v in MODES[mod]["geos"].items() if include_pasif or not v.get("pasif")]
 
 
+def fitting_geos(mod: str) -> list[str]:
+    """16 Ara: aktif coğrafyalardan en az bir (beat, araç, kamera) birleşimi 230 kelime / 1400 karaktere sığanlar.
+    Sığmayan coğrafya seçilmez (hit metnine dokunulmaz; raporda "sığmıyor")."""
+    out = []
+    for g in geos(mod):
+        if any(fits(mod, g, b, v, k) for b in active_beats(mod, g) for v in (vehicles(mod, g) or (None,))
+               for k in cameras(mod)):
+            out.append(g)
+    return out
+
+
+def unfit_geos(mod: str) -> list[str]:
+    return [g for g in geos(mod) if g not in fitting_geos(mod)]
+
+
 def pasif_geos(mod: str) -> dict[str, str]:
     return {g: v["pasif"] for g, v in MODES[mod]["geos"].items() if v.get("pasif")}
 
 
-def cameras(mod: str) -> list[str]:
-    return list(MODES[mod]["cameras"])
+def cameras(mod: str, include_pasif: bool = False) -> list[str]:
+    """Aktif kameralar (16 Ara: K3 pasif, K4/K5 yakın kameralar)."""
+    m = MODES[mod]
+    return [k for k in m["cameras"] if include_pasif or k not in m.get("cameras_pasif", {})]
 
 
 def camera_text(mod: str, camera: str, geo: str) -> str:
@@ -825,8 +1037,12 @@ def camera_text(mod: str, camera: str, geo: str) -> str:
     return (text or m["cameras"][camera]).format(geo=g["text"], landmark=g.get("landmark") or "")
 
 
-def vehicles(mod: str) -> tuple[str, ...]:
-    return MODES[mod].get("vehicles", ())
+def vehicles(mod: str, geo: str | None = None) -> tuple[str, ...]:
+    """Araç ekseni. 16 Ara (3d): ABD dışı coğrafyada "school bus" yerine "city bus"."""
+    out = MODES[mod].get("vehicles", ())
+    if geo is not None and MODES[mod]["geos"][geo]["region"] != "ABD":
+        out = tuple(NON_US_VEHICLE.get(v, v) for v in out)
+    return out
 
 
 def close_line(mod: str) -> str:
@@ -869,7 +1085,7 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
         raise es.StructureError(f"{m['button']}: coğrafya yok ({geo})")
     if beat not in m["beats"]:
         raise es.StructureError(f"{m['button']}: beat yok ({beat})")
-    veh = vehicles(mod)
+    veh = vehicles(mod, geo)
     if veh and vehicle not in veh:
         raise es.StructureError(f"{m['button']}: araç yok ({vehicle})")
     g = m["geos"][geo]
@@ -890,7 +1106,7 @@ def story(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: str
 
 def tail(mod: str, geo: str, beat: str = None, vehicle: str | None = None, camera: str = "K1") -> str:
     beat = beat or next(iter(MODES[mod]["beats"]))
-    veh = vehicle or (vehicles(mod)[0] if vehicles(mod) else None)
+    veh = vehicle or (vehicles(mod, geo)[0] if vehicles(mod) else None)
     t = _split(mod, _fill(mod, geo, beat, veh, camera))[1]
     ek = mod_ek(mod, geo)
     return f"{t} {ek}" if ek else t
@@ -913,7 +1129,7 @@ def combos(mod: str, active_only: bool = True):
     for g in geos(mod, include_pasif=not active_only):
         bs = active_beats(mod, g) if active_only else list(m["beats"])
         for b in bs:
-            for v in (vehicles(mod) or (None,)):
+            for v in (vehicles(mod, g) or (None,)):
                 for k in cameras(mod):
                     if active_only and not fits(mod, g, b, v, k):
                         continue
@@ -1011,28 +1227,56 @@ def history(records: list | None, mod: str) -> list[dict] | None:
     return out
 
 
+def last_camera(mod: str, records: list | None = None) -> str | None:
+    """16 Ara (Aşama 5): Telegram kamera menüsündeki "✓ son": Notion geçmişindeki son kamera (iptaller sayılmaz);
+    okunamazsa süreç hafızası."""
+    hist = history(records, mod)
+    if hist is None:
+        hist = _MEMORY[mod]
+    cams = [h.get("kamera") for h in hist if h.get("kamera")]
+    return cams[-1] if cams else None
+
+
 def shared_combos(hist: list[dict]) -> set[tuple]:
     """Aşama 4: paylaşılmış üretimlerin (coğrafya, beat, araç) birleşimi; bu modda bir daha seçilmez."""
     return {(h.get("cografya"), h.get("beat"), h.get("arac")) for h in hist if h.get("shared")}
 
 
-def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None) -> dict:
+def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: str | None = None) -> dict:
+    """Eksen seçimi. 16 Ara: kamera her üretimde yeniden seçilir; son 2 üretimin kamerası + re-roll'un kamerası (son
+    ✋ Onay, iptal edilmiş olabilir) elenir; reddedilen (kamera, coğrafya) çifti seçilmez (ks.REJECTED_PAIRS).
+    camera: Telegram menüsünden seçilen kamera (Aşama 5); verilirse korunur, diğer eksenler ona sığacak şekilde."""
     import core.hit_prompts as hp
+    import core.kamera_simge as ks
     banned = shared_combos(hist)
     full_hist, hist = hist, hp.div_live(hist)   # eski paylaşımlar ("kalici") yalnız kalıcı elemede
     seen = {x: [h.get(x) for h in hist if h.get(x)] for x in ("cografya", "beat", "arac", "kamera")}
     geo_fixed = geo is not None
-    vehs = list(vehicles(mod)) or [None]
+    # 16 Ara (4a): kamera birincil eksen; önce son 2 + re-roll elenmiş kameralar, coğrafya/beat/araç bunlara sığacak
+    # şekilde seçilir (dar coğrafyada elemenin gevşememesi için). Menü kamerası verilirse yalnız o.
+    cams = [camera] if camera else (ks.camera_pool(cameras(mod), hist, None, set(), mod_key=f"hat1:{mod}")
+                                    or cameras(mod))
+
+    def vehs(g):
+        return list(vehicles(mod, g)) or [None]
 
     def open_combos(g):
-        return [(b, v) for b in active_beats(mod, g) for v in vehs if (g, b, v) not in banned]
-    if geo is None:
-        geo = hp._div_pick(geos(mod), seen["cografya"], GEO_BLOCK, rng)
-    beat = hp._div_pick(active_beats(mod, geo), seen["beat"], BEAT_BLOCK, rng)
-    vehicle = hp._div_pick(list(vehicles(mod)), seen["arac"], VEHICLE_BLOCK, rng) if vehicles(mod) else None
+        return [(b, v) for b in active_beats(mod, g) for v in vehs(g) if (g, b, v) not in banned]
+
+    def cam_ok(g):
+        return [g2 for g2 in [g] if any(fits(mod, g, b, v, k) for b in active_beats(mod, g) for v in vehs(g)
+                                        for k in cams)]
+    if geo is None:   # 16 Ara: yalnız sığan birleşimi olan coğrafyalar (kamera seçildiyse o kamerayla)
+        pool = [g for g in fitting_geos(mod) if cam_ok(g)] or fitting_geos(mod) or geos(mod)
+        geo = hp._div_pick(pool, seen["cografya"], GEO_BLOCK, rng)
+    fit_bv = [(b, v) for b in active_beats(mod, geo) for v in vehs(geo) if any(fits(mod, geo, b, v, k) for k in cams)]
+    beat = hp._div_pick(sorted({b for b, _ in fit_bv}) or active_beats(mod, geo), seen["beat"], BEAT_BLOCK, rng)
+    fit_v = [v for b, v in fit_bv if b == beat and v is not None]
+    vehicle = (hp._div_pick(fit_v or list(vehicles(mod, geo)), seen["arac"], VEHICLE_BLOCK, rng)
+               if vehicles(mod) else None)
     if (geo, beat, vehicle) in banned:   # Aşama 4: paylaşılmış birleşim bir daha seçilmez
         if not open_combos(geo) and not geo_fixed:
-            pool = [g for g in geos(mod) if open_combos(g)]
+            pool = [g for g in (fitting_geos(mod) or geos(mod)) if open_combos(g)]
             if pool:
                 geo = hp._div_pick(pool, seen["cografya"], GEO_BLOCK, rng)
         combos_ = open_combos(geo)
@@ -1044,13 +1288,14 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None) -> dict:
             import logging
             logging.getLogger("Hat1").warning(f"⚠️ Hat 1 {mod}: paylaşılmış birleşim elenemedi (aday yok): "
                                               f"{geo}/{beat}/{vehicle}")
-    # 10 Ara: kamera önceki üretimle aynı olamaz; (kamera, coğrafya) paylaşılmış birleşimi kalıcı elenir; sığmayan
-    # kamera seçilmez
-    import core.kamera_simge as ks
-    fit_cams = [k for k in cameras(mod) if fits(mod, geo, beat, vehicle, k)] or cameras(mod)
-    cam_pool = ks.camera_pool(fit_cams, hist, geo, ks.shared_cam_geo(full_hist))
-    camera = hp._div_pick(cam_pool, seen["kamera"], CAMERA_BLOCK, rng)
-    return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera}
+    if camera:   # menü seçimi korunur (re-roll diğer eksenleri değiştirir)
+        return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera, "camera_menu": True}
+    # 16 Ara: sığan kameralar; reddedilen çift, paylaşılmış (kamera, coğrafya), son 2 + re-roll kamerası elenir
+    fit_cams = ([k for k in cams if fits(mod, geo, beat, vehicle, k)]
+                or [k for k in cameras(mod) if fits(mod, geo, beat, vehicle, k)] or cameras(mod))
+    cam_pool = ks.camera_pool(fit_cams, hist, geo, ks.shared_cam_geo(full_hist), mod_key=f"hat1:{mod}")
+    camera = (rng or __import__("random")).choice(cam_pool)
+    return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera, "camera_menu": False}
 
 
 def lines(tb: dict) -> str:
@@ -1067,8 +1312,9 @@ def lines(tb: dict) -> str:
         f"Beat yuvası ({m['slot']}): {tb['beat']} «{b['text'].format(vehicle=tb.get('vehicle'))}» · kanıt: {b['kanit']}",
         f"Araç: {tb['vehicle']}" if tb.get("vehicle") else None,
         f"Kamera: {tb.get('camera', 'K1')} {CAMERA_ROLES.get(tb.get('camera', 'K1'), '')}, yüksek ve sabit "
-        f"({NEVER_FOLLOWS}) «{camera_text(tb['mod'], tb.get('camera', 'K1'), tb['geo'])}» · önceki üretimin kamerası "
-        f"tekrar etmez, paylaşılmış kamera+coğrafya elenir",
+        f"({NEVER_FOLLOWS}) «{camera_text(tb['mod'], tb.get('camera', 'K1'), tb['geo'])}» · "
+        + ("menüden seçildi (re-roll korur)" if tb.get("camera_menu") else
+           f"🎲 son {CAMERA_BLOCK} üretimin ve re-roll'un kamerası elendi") + ", paylaşılmış kamera+coğrafya elenir",
         f"Kelime: {len(text.split())} (en fazla {MAX_WORDS}) · karakter: {len(text)} (en fazla {MAX_CHARS})",
         tb.get("axes_line"),
         m["check"],
@@ -1084,13 +1330,15 @@ def confirm_desc(mod: str) -> str:
             "Hikâye için GPT çağrılmaz.")
 
 
-CAMERA_ROLES = {"K1": "(hit kamerası)", "K2": "(karşı köşe, aynı yükseklik)", "K3": "(daha yüksek ve geride, geniş)"}
+CAMERA_ROLES = {"K1": "(hit kamerası)", "K2": "(karşı köşe, aynı yükseklik)",
+                "K3": "(daha yüksek ve geride, geniş; 16 Ara pasif)", "K4": "(yakın: üçüncü kat balkonu, tam karşıda)",
+                "K5": "(yakın: hemen yandaki köşe binasının çatısı)"}
 
 
 def build_scene(mod: str, records: list | None = None, rng=None, history_source: str = "bellek",
-                geo: str | None = None) -> dict:
+                geo: str | None = None, camera: str | None = None) -> dict:
     """Sahne (GPT yok, normal hat yok). records = Notion "Eksenler" ham kayıtları (None = okunamadı: süreç hafızası).
-    geo: menüden seçilen coğrafya (None = 🎲 Rastgele)."""
+    geo: menüden seçilen coğrafya (None = 🎲 Rastgele). camera: menüden seçilen kamera (None = 🎲 Rastgele, 16 Ara)."""
     import random
     import core.axes_history as ah
     import core.hit_prompts as hp
@@ -1100,14 +1348,18 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     if mod not in MODES:
         raise es.StructureError(f"Hat 1 modu yok: {mod}")
     m = MODES[mod]
-    if geo is not None and geo not in geos(mod):
-        raise es.StructureError(f"{m['button']}: coğrafya yok ya da pasif ({geo})")
+    if geo is not None and geo not in fitting_geos(mod):   # 16 Ara: sığmayan coğrafya da seçilemez
+        raise es.StructureError(f"{m['button']}: coğrafya yok, pasif ya da 230 kelimeye sığmıyor ({geo})")
     r = rng or random
     hist = history(records, mod)
     if hist is None:
         hist = list(_MEMORY[mod])
     geo_menu = geo is not None
-    ax = pick(mod, hist, r, geo)
+    if camera is not None and camera not in cameras(mod):
+        raise es.StructureError(f"{m['button']}: kamera yok ya da pasif ({camera})")
+    ax = pick(mod, hist, r, geo, camera)
+    import core.kamera_simge as ks
+    ks.remember_onay(f"hat1:{mod}", ax["camera"])   # 16 Ara (4a): re-roll bu kamerayı eler
     geo, beat, vehicle, camera = ax["geo"], ax["beat"], ax["vehicle"], ax["camera"]
     hp.div_remember(_MEMORY[mod], {"cografya": geo, "beat": beat, "arac": vehicle, "kamera": camera})
     st_text = story(mod, geo, beat, vehicle, camera)
@@ -1127,8 +1379,9 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     mid = (slot_code, mid_text) if m["slot"] == "orta" else ("HIT", mid_text)
     final = (slot_code, final_text) if m["slot"] == "final" else ("HIT", final_text)
     repeat = (f"coğrafya son {GEO_BLOCK}" + (" (menü seçimi, elenmedi)" if geo_menu else "") + f" · beat son {BEAT_BLOCK}"
-              + (f" · araç son {VEHICLE_BLOCK}" if vehicle else "") + f" · kamera son {CAMERA_BLOCK} · paylaşılan "
-              f"kamera+coğrafya kalıcı (geçmiş: {history_source}, iptaller sayılmaz)")
+              + (f" · araç son {VEHICLE_BLOCK}" if vehicle else "")
+              + (" · kamera menüden (korunur)" if ax.get("camera_menu") else f" · kamera son {CAMERA_BLOCK} + re-roll")
+              + f" · paylaşılan kamera+coğrafya kalıcı (geçmiş: {history_source}, iptaller sayılmaz)")
     g = m["geos"][geo]
     base_trace = {"pipeline": "creative", "structured": True, "domain": m["domain"], "event": m["event"],
                   "ship": "None", "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": g["text"],
@@ -1143,7 +1396,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
         repeat=repeat)
     trace = {**trace, "mode": f"hat1_{mod}", "surum": SURUM, "cografya": geo, "axes_source": history_source}
     tb = {"mod": mod, "event": m["event"], "surum": SURUM, "geo": geo, "geo_menu": geo_menu, "beat": beat,
-          "vehicle": vehicle, "camera": camera, "story": st_text, "suffix": tl, "prompt": text, "axes_line": axes_line}
+          "vehicle": vehicle, "camera": camera, "camera_menu": bool(ax.get("camera_menu")), "story": st_text, "suffix": tl, "prompt": text, "axes_line": axes_line}
     tb["lines"] = lines(tb)
     axes = {"spot": m["spot"], "view": None, "light": None, "vehicle": vehicle, "people": None,
             "beats": f"{m['tag']}:{geo}:{beat}", "mod": f"hat1_{mod}", "surum": SURUM, "kategori": m["notion_event"],
@@ -1189,6 +1442,10 @@ def issues(structure: dict, info: dict) -> list[str]:
     if not m["geos"][tb["geo"]].get("landmark"):
         out.append(f"simge yapı yok ({tb.get('geo')})")
     out += ks.camera_issues(camera_text(mod, cam, tb["geo"]))
+    if cam not in cameras(mod):   # 16 Ara (4b): pasif kamera gönderilmez
+        out.append(f"kamera pasif ({cam})")
+    if cam in ks.rejected(f"hat1:{mod}", tb.get("geo")):   # 4d
+        out.append(f"reddedilen kamera+coğrafya ({cam}, {tb.get('geo')})")
     if tb.get("beat") not in active_beats(mod, tb.get("geo")):
         out.append(f"beat aktif değil ({tb.get('beat')})")
     if info.get("style_suffix") != want_tail:
@@ -1205,6 +1462,9 @@ def issues(structure: dict, info: dict) -> list[str]:
     out += [f"beat: {x}" for x in beat_lint(mod, tb["beat"])]
     out += crowd_issues(want_story)
     out += story_bad(mod, want_story)
+    import core.acilis_kapisi as ak   # 16 Ara (2a): açılış fiili kapısı ("hata" seviyesindeki Hat 1 modları)
+    if ak.level(f"hat1:{mod}") == ak.HATA:
+        out += ak.opening_issues(ak.opening_of(want_story))
     if m["labels"]:
         for lab in es.SLICE_LABELS:
             if f"{lab}: " not in text:

@@ -61,11 +61,13 @@ class TestDolu(unittest.TestCase):
 
 class TestYagmur(unittest.TestCase):
     def test_texts(self):
+        # 16 Ara (Aşama 8): açılış birleşik talimattan aynen + somut kaçış hedefi; ek cümle bütçe için çıktı
+        # (yasak kelimeler artık kod kapısında: YAGMUR_YASAK_RX, tests/test_birlesik_16ara.py)
         m = yk.MODES["yagmur_bombasi"]
-        self.assertEqual(m["opening"], YB_OPEN)
-        self.assertTrue(m["mod_ek"].startswith(YB_EK))
+        self.assertEqual(m["opening"], yk.YAGMUR_ACILIS_16ARA + " Eight people sprint into the building across the street.")
+        self.assertNotEqual(m["opening"], YB_OPEN)
         for key, p in _all("yagmur_bombasi"):
-            self.assertIn(YB_EK, p)
+            self.assertIsNone(yk.YAGMUR_YASAK_RX.search(p), key)
             self.assertEqual(yk.story_lint("yagmur_bombasi", yk.story("yagmur_bombasi", key[1], key[2])), [])
 
     def test_lint(self):
@@ -94,7 +96,8 @@ class TestCommon(unittest.TestCase):
                 sc = yk.build_scene(mod, rng=random.Random(s))
                 info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
                 self.assertEqual(yk.issues(sc["structure"], info), [])
-                self.assertIn("metin v3", sc["structure"]["yeni_kategori"]["lines"])
+                self.assertIn("metin v4" if mod == "yagmur_bombasi" else "metin v3",
+                              sc["structure"]["yeni_kategori"]["lines"])   # 16 Ara: yağmur v4
 
     def test_other_modes_untouched(self):
         for mod in yk.MODES:

@@ -130,7 +130,8 @@ FORBIDDEN_V2 = ("tornado", "funnel", "tsunami", "drone", "aerial", "slow-motion"
 # v2 (8b4341f) 40 tohumun coğrafya seçimleri (tohum 1-40, G1-G6 rakamı): v3'te birebir aynı kalmalı
 V2_GEOS = "2122553245443123526622364661551155536624"
 # Değişiklikten önceki kod (a4d9673): 19 olay (normal yol) + 13 mod + 🌀 Kasırga + ⭐ Hit kopyası, 40 tohum
-OTHERS_SHA256 = "608f98ca3e858ea0192ba221ea34be82d2f8c49b3572c2312974b6b24b8c353f"
+# 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki 608f98ca3e858ea0...
+OTHERS_SHA256 = "91dfc5db7dd36bf818b1a3b428b3e2bc0023ed19ee50f3d1f3962c5d7215ea78"
 # 🌍 Yer yarılması kendi 40 tohum kilidi (prompt / hikâye / stil eki / combo / eksenler)
 YY_SHA256 = "14a7c6076280c10b1679f21b781df33f28caff7b101ea8b2d221e5489ce9c195"      # 18 Kas v4
 YY_V3_SHA256 = "99c49edd54ed8e199503487e7ae02d9beba87f289648910771b0a76ad77106cb"   # 816dc36 (v3)
