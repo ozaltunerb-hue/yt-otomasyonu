@@ -3334,6 +3334,17 @@ KASIRGA_TAIL_YAKIN = (_KS["tail"]
 assert KASIRGA_TAIL_YAKIN.count("railing fixed") == 1 and "pouring rain" not in KASIRGA_TAIL_YAKIN
 KASIRGA_REQUIRED_16ARA = KASIRGA_REQUIRED
 KASIRGA_REQUIRED = tuple(x for x in KASIRGA_REQUIRED_16ARA if x != "pouring rain")
+# 17 Ara 2026 (Bahadır, simge kuralı): dört simgeli coğrafyanın hepsi kurala takılıyor (G7 St. Louis Cathedral ve G9
+# El Morro ile G10 Clock Tower gate onaylı liste dışı, G8 Diamond Head doğal); onaylı listede Cat 5 kasırga + palmiye
+# gerçekçi bir şehir yok -> 🌀 Kasırga PASİF: menüden kalktı, bot girişi kapalı, views()/kamera menüsünde yok. Kod,
+# metinler ve coğrafya tablosu aynen duruyor (yeniden açılırsa önce coğrafyalar simge kuralına göre değişmeli).
+KASIRGA_MENU_AKTIF = False
+KASIRGA_GEOS_KURAL_DISI_17ARA = {"G7": "onaylı liste dışı (St. Louis Cathedral)", "G8": "doğal simge (Diamond Head)",
+                                 "G9": "onaylı liste dışı (El Morro)", "G10": "onaylı liste dışı (Clock Tower gate)"}
+KASIRGA_PASIF_NEDEN = ("17 Ara: simge kuralıyla dört coğrafya da kural dışı; onaylı listede kasırgaya uygun şehir yok, "
+                       "menüden kalktı")
+
+
 _KASIRGA_GEO_MEMORY: list[str] = []
 _KASIRGA_VEHICLE_MEMORY: list[str] = []
 _KASIRGA_CAMERA_MEMORY: list[str] = []
@@ -7156,7 +7167,14 @@ def dalga24_v2_tail(camera: str, light: str, geo: str | None = None) -> str:
     t = (base.replace(_DZ2_HIT_TAIL_SPOT, dalga24_v2_camera(camera, geo))
              .replace(_DZ2_HIT_TAIL_LIGHT, _DZ2["lights"][light]["tail"]))
     lm = _DZ2["geos"][geo].get("landmark") if geo else None
-    return f"{t} {ks.landmark_line(lm, short=True, mod_key='dalga24')}" if lm else t
+    return f"{t} {dalga24_v2_landmark_line(geo)}" if lm else t
+
+
+def dalga24_v2_landmark_line(geo: str) -> str:
+    """Simge satırı; 17 Ara: coğrafyaya özel birebir satır ("landmark_line", Rio istisnası)."""
+    import core.kamera_simge as ks
+    g = _DZ2["geos"][geo]
+    return g.get("landmark_line") or ks.landmark_line(g["landmark"], short=True, mod_key="dalga24")
 
 
 # 16 Ara 2026 (Aşama 2a, açılış fiili kapısı "hata"): v2'de A1 "rises behind" ilk saniyeden aksiyon kalıbına döndü
@@ -7209,10 +7227,12 @@ def dalga24_v2_ks_view() -> dict:
         "cameras": {k: (lambda g, k=k: dalga24_v2_camera(k, g)) for k in _DZ2["cameras"]
                     if k not in DALGA24_V2_CAMERAS_PASIF},
         "geos": {g: {"landmark": _DZ2["geos"][g]["landmark"], "setting": _DZ2["geos"][g]["place"],
-                     "region": _DZ2["geos"][g]["region"]} for g in dalga24_v2_geos()},
+                     "region": _DZ2["geos"][g]["region"],
+                     **({"line": _DZ2["geos"][g]["landmark_line"]} if _DZ2["geos"][g].get("landmark_line") else {})}
+                 for g in dalga24_v2_geos()},
         "pasif_geos": dict(DALGA24_V2_GEOS_PASIF),
         "beats": [_DZ["people"], _DZ["core"], *_DZ2["finals"].values()],
-        "mod_ek": lambda g: ks.landmark_line(_DZ2["geos"][g]["landmark"], short=True, mod_key="dalga24"),
+        "mod_ek": lambda g: dalga24_v2_landmark_line(g),
         "prompts": lambda: list(dalga24_v2_combos()),
     }
 
@@ -7261,7 +7281,18 @@ def dalga24_v2_apply(scene: dict, history: list[str] | None = None, rng=None, re
         if ok:
             import random as _rnd
             r = rng or _rnd
-            sk, geo = r.choice(sorted(ok))
+            # 17 Ara: coğrafya azaldı (4), bu yol sıklaştı; tekrar önleme kademeli korunur (iskelet son 5, coğrafya
+            # son 3; aday kalmazsa sığ derinlik). Eski davranış: bloksuz rastgele.
+            sk_seen = [h["iskelet"] for h in hist if h.get("iskelet")]
+            geo_seen = [h.get("cografya") for h in hist if h.get("iskelet")]
+            for d_sk, d_geo in ((DIV_SKELETON_BLOCK, DIV_GEO_BLOCK), (DIV_SKELETON_BLOCK, 1), (DIV_SKELETON_BLOCK, 0),
+                                (1, 0), (0, 0)):
+                bs = set(sk_seen[-d_sk:]) if d_sk else set()
+                bg = set(geo_seen[-d_geo:]) if d_geo else set()
+                left = [(x, g) for x, g in ok if x not in bs and g not in bg]
+                if left:
+                    sk, geo = r.choice(sorted(left))
+                    break
     camera, layout, final = sk.split("|")
     ks.remember_onay("dalga24", camera)   # 16 Ara (4a): re-roll bu kamerayı eler
     old_tag, new_tag = es.beat_tag(spec["beat_2"], spec["beat_3"]), es.beat_tag(layout, final)
@@ -10176,3 +10207,16 @@ _KOVALAMACA_SURUMLER["v3"] = {
     "check": KOVALAMACA_V3_CHECK, "camera_short": KOVALAMACA_V3_CAMERA_SHORT, "camera_mode": KOVALAMACA_V3_CAMERA_MODE,
 }
 del _k
+
+
+# ── 17 Ara 2026 (Bahadır, simge kuralı; core/hat1.py 17 Ara bölümü): dev dalga 24 Eylül v2 ─────────────────────────
+# D8 San Juan (El Morro, onaylı liste dışı) ve D9 Honolulu (Diamond Head, doğal) pasif; D12 Rio istisna cümlesiyle
+# (setting'de simge için "behind" yok, satır "standing on the mountain peak high above the city ..."). Eski metin
+# "place_eski_17ara" altında.
+DALGA24_V2_GEOS_PASIF.update({"D8": "17 Ara simge kuralı: onaylı liste dışı (El Morro)",
+                              "D9": "17 Ara simge kuralı: doğal simge (Diamond Head)"})
+_DZ2["geos"]["D12"]["place_eski_17ara"] = _DZ2["geos"]["D12"]["place"]
+_DZ2["geos"]["D12"]["place"] = ("Copacabana in Rio of white high-rises below the Christ the Redeemer statue, wide "
+                                "seafront road")
+_DZ2["geos"]["D12"]["landmark_line"] = ("The Christ the Redeemer statue stays standing on the mountain peak high above "
+                                        "the city, large and clearly recognizable, untouched.")

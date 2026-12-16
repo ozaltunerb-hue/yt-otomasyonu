@@ -370,6 +370,16 @@ N_FIT_16ARA3 = {**N_FIT_16ARA2, "nehir_kopru": 72, "yagmur_bombasi": 64}
 LONGEST_16ARA3 = {**LONGEST_16ARA2, "nehir_kopru": (230, 1380), "yagmur_bombasi": (230, 1339)}
 # 16 Ara (4): 🌧 yağmur bombası pasif (menüde yok, aktif modlar döngüsünden çıktı); diğer değerler aynen
 LONGEST_16ARA4 = {k: v for k, v in LONGEST_16ARA3.items() if k != "yagmur_bombasi"}
+# 17 Ara (simge kuralı): 🧊 dolu pasif (yerini Hat 2 aldı); köprü yeni açılış + G10 DC/G11 Paris (72/72 sığar); falez
+# G4 Big Sur ve G6 Rio pasif, G7 Rio istisna cümlesiyle (2 coğrafya: 48)
+N_FIT_17ARA = {"nehir_kopru": 72, "falez": 48}
+LONGEST_17ARA = {"nehir_kopru": (229, 1352), "falez": (225, 1313)}
+
+
+def _dolu_aktif():
+    """17 Ara: eski 🧊 dolu pasif; metin/kapı testleri pasifi test süresince kaldırır."""
+    from unittest.mock import patch as _p
+    return _p.dict(yk.MODES_PASIF, {k: v for k, v in yk.MODES_PASIF.items() if k != "dolu"}, clear=True)
 
 
 def cam_10ara(mod: str, k: str, g: str, want: dict) -> str:
@@ -461,14 +471,14 @@ class TestTexts(unittest.TestCase):
                 self.assertLessEqual(len(p), yk.MAX_CHARS, (mod, key))
                 longest[mod] = max(longest.get(mod, (0, 0)), (len(p.split()), len(p)))
             m = yk.MODES[mod]
-            self.assertEqual(n, N_FIT_16ARA3[mod], mod)   # 16 Ara (3) (önceki N_FIT_16ARA2, N_FIT_EK16ARA, ...)
+            self.assertEqual(n, N_FIT_17ARA[mod], mod)   # 17 Ara (önceki N_FIT_16ARA3, N_FIT_16ARA2, ...)
             self.assertLessEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
             for k in m["cameras"]:   # her kamera × coğrafya en az bir sığan birleşim
                 for g in m["geos"]:
                     self.assertTrue(any(key[0] == k and key[4] == g for key, _ in yk.combos(mod, fit_only=True)),
                                     (mod, k, g))
         # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325; 10 Ara: kamera + simge yapı
-        self.assertEqual(longest, LONGEST_16ARA4)   # 16 Ara (4): yağmur pasif (önceki LONGEST_16ARA3, ...)
+        self.assertEqual(longest, LONGEST_17ARA)   # 17 Ara (önceki LONGEST_16ARA4, LONGEST_16ARA3, ...)
         for mod, (w, c) in longest.items():
             self.assertLessEqual(w, 230, mod)
             self.assertLessEqual(c, 1400, mod)
@@ -486,7 +496,7 @@ class TestTexts(unittest.TestCase):
             for key, text in yk.sentences(mod):
                 self.assertNotIn("a crowd", text.lower(), (mod, key))
                 self.assertIsNone(re.search(r"\d+\s+(?:people|tourist|boats)", text), (mod, key))
-        counts = {"kum_firtinasi": "ten people", "nehir_kopru": "eight people", "dolu": "six people",
+        counts = {"kum_firtinasi": "ten people", "nehir_kopru": "six people", "dolu": "six people",   # 17 Ara köprü
                   "falez": "twelve tourist boats, each carrying eight people", "lav_patlamasi": "eight people",
                   "yagmur_bombasi": "eight people"}
         for mod, phrase in counts.items():
@@ -610,7 +620,8 @@ class TestSelection(_Quiet):
                     self.assertNotIn(tb["iskelet"], [p["iskelet"] for p in picks[max(0, i - 5):i]], (mod, seed, i))
                     self.assertNotIn(tb["camera"], [p["camera"] for p in picks[max(0, i - (ncam - 1)):i]],
                                      (mod, seed, i))
-                    self.assertNotIn(tb["geo"], [p["geo"] for p in picks[max(0, i - 2):i]], (mod, seed, i))
+                    gb = min(2, len(m["geos"]) - 1)   # 17 Ara: falez 2 coğrafya -> son 1 (dönüşümlü)
+                    self.assertNotIn(tb["geo"], [p["geo"] for p in picks[max(0, i - gb):i]], (mod, seed, i))
                     if i:
                         self.assertNotEqual(tb["light"], picks[i - 1]["light"], (mod, seed, i))
                         self.assertNotEqual(tb["camera"], picks[i - 1]["camera"], (mod, seed, i))
@@ -658,7 +669,10 @@ class TestSelection(_Quiet):
             self.assertTrue(tb["geo_menu"])
             self.assertIn("(menüden)", tb["lines"])
             tb = yk.build_scene(mod, recs, rng=random.Random(1))["structure"]["yeni_kategori"]
-            self.assertNotIn(tb["geo"], (ga, gb))
+            if len(m["geos"]) > 2:   # 17 Ara: falez 2 coğrafya, son kayıttan farklı olanı gelir
+                self.assertNotIn(tb["geo"], (ga, gb))
+            else:
+                self.assertEqual(tb["geo"], ga)
             self.assertIn("(🎲 rastgele)", tb["lines"])
         with self.assertRaises(Exception):
             yk.build_scene("falez", [], geo="G1")   # 10 Ara: falez G1 pasif (simge yok)
@@ -688,7 +702,8 @@ class TestSelection(_Quiet):
         self.assertNotIn("(yeni açı)", text)   # 10 Ara: nehir K3 (dashcam) pasif
         self.assertIn("simge yapı: ", text)
         self.assertIn("önceki üretimin kamerası tekrar etmez", text)
-        tb = yk.build_scene("dolu", [_rec("dolu", "K1|M1|F1")], rng=random.Random(1))["structure"]["yeni_kategori"]
+        with _dolu_aktif():   # 17 Ara: dolu pasif
+            tb = yk.build_scene("dolu", [_rec("dolu", "K1|M1|F1")], rng=random.Random(1))["structure"]["yeni_kategori"]
         self.assertNotIn(tb["camera"], ("K1", "K2"))   # 10 Ara: dolu K2 (vitrin camı) pasif
         tb = yk.build_scene("nehir_kopru", [], rng=random.Random(1))["structure"]["yeni_kategori"]   # 16 Ara: lav pasif
         self.assertNotIn("yeni açı", tb["lines"])
@@ -799,7 +814,7 @@ class TestV2(_Quiet):
                 self.assertLessEqual(len(p), 1400, (mod, key))
                 self.assertEqual(yk.term_hits(p, mod), [], (mod, key))
                 longest = max(longest, (len(p.split()), len(p), (mod, key)))
-        self.assertEqual(longest[:2], max(LONGEST_16ARA2.values()))   # 16 Ara (2) (önceki LONGEST_EK16ARA)
+        self.assertEqual(longest[:2], max(LONGEST_17ARA.values()))   # 17 Ara (önceki LONGEST_16ARA2, LONGEST_EK16ARA)
 
     def test_openings_numbered_people(self):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
@@ -826,11 +841,13 @@ class TestV2(_Quiet):
         with self.assertRaises(Exception):
             yk.story("dolu", "M2", "F3")
         for seed in range(30):
-            tb = yk.build_scene("dolu", [], rng=random.Random(seed))["structure"]["yeni_kategori"]
+            with _dolu_aktif():   # 17 Ara: dolu pasif
+                tb = yk.build_scene("dolu", [], rng=random.Random(seed))["structure"]["yeni_kategori"]
             self.assertNotEqual((tb["mid"], tb["final"]), ("M2", "F3"))
 
     def test_pasif_in_onay_rejected(self):
-        sc = yk.build_scene("dolu", [], rng=random.Random(3))   # 16 Ara ek (2): kum pasif; dolu F2 pasif
+        with _dolu_aktif():   # 17 Ara: dolu pasif
+            sc = yk.build_scene("dolu", [], rng=random.Random(3))   # 16 Ara ek (2): kum pasif; dolu F2 pasif
         st = sc["structure"]
         info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
         self.assertEqual(yk.issues(st, info), [])
@@ -937,8 +954,8 @@ class TestBot(unittest.TestCase):
         upd = self._click("uret:yk")
         call = upd.callback_query.edit_message_text.await_args
         labels = [x.text for r in call.kwargs["reply_markup"].inline_keyboard for x in r]
-        self.assertEqual(labels, ["🌉 Nehir taşkını ve köprü", "🧊 Dev dolu fırtınası",
-                                  "🪨 Falez çöküşü", "🔙 Geri"])   # 16 Ara (7b): lav pasif; ek (2): kum; (4): yağmur
+        self.assertEqual(labels, ["🌉 Nehir taşkını ve köprü",
+                                  "🪨 Falez çöküşü", "🔙 Geri"])   # 17 Ara: dolu pasif (yerini Hat 2 aldı)   # 16 Ara (7b): lav pasif; ek (2): kum; (4): yağmur
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
             upd = self._click(f"uret:ykm:{m['code']}")
             call = upd.callback_query.edit_message_text.await_args

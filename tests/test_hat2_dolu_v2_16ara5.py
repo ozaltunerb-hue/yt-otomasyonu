@@ -62,8 +62,8 @@ class TestCombos(unittest.TestCase):
         for g, k, a, b, p in h2.combos():
             first = ak.opening_of(p)
             self.assertEqual(first, h2.OPENING)
-            self.assertIn("tornado already on the ground", first)
-            self.assertIn("smashing the windshields", first)
+            for need in h2.OPENING_NEEDS:   # 17 Ara: ön cam kırılır + dönen huni (16 Ara (5): tornado already on ...)
+                self.assertIn(need, first)
             for w in BUILDUP:
                 self.assertNotRegex(first.lower(), rf"(?<![\w-]){w}(?![\w-])", w)
             self.assertEqual(ak.opening_issues(first), [])
@@ -72,7 +72,8 @@ class TestCombos(unittest.TestCase):
 
     def test_buildup_gate_catches(self):
         sc = h2.build_scene(MOD, rng=random.Random(1))
-        bad = sc["structure"]["hat2"]["story"].replace("already on the ground", "slowly drops")
+        bad = sc["structure"]["hat2"]["story"].replace("reaches down from the green cloud to the ground",
+                                                       "slowly drops toward the ground")   # 17 Ara açılışı
         self.assertTrue(list(h2.BUILDUP_RX.finditer(ak.opening_of(bad))))
 
     def test_rio_no_school_bus_or_brick(self):
@@ -80,7 +81,7 @@ class TestCombos(unittest.TestCase):
             if g == "G4":
                 self.assertNotIn("school bus", p.lower())
                 self.assertNotIn("brick", p.lower())
-                self.assertIn("Christ the Redeemer, the giant white statue with open arms on the mountain peak", p)
+                self.assertIn("Christ the Redeemer standing on the mountain peak high above the city", p)   # 17 Ara
                 self.assertIn("Rio de Janeiro street", p)
 
     def test_texts(self):
@@ -89,7 +90,8 @@ class TestCombos(unittest.TestCase):
         self.assertEqual(h2.GEOS["G1"]["desc"], "a tall concrete tower topped by a lattice ball")
         self.assertEqual(h2.GEOS["G3"]["desc"], "a tall white stone obelisk")
         self.assertEqual(h2.STYLE, "Ordinary civilians in everyday clothes. Real time, never slow motion, people run at "
-                                   "full speed. Raw natural light, never glossy or CGI. No readable signs, text or flags.")
+                                   "full speed. Raw natural light, never glossy or CGI. No readable signs, text or flags."
+                                   " The tornado is a clearly visible rotating funnel, never a smoke cloud.")   # 17 Ara
         for k, cam in h2.CAMERAS.items():
             self.assertTrue(cam.endswith("the camera never pans, turns or follows; one continuous shot, no zoom, "
                                          "no cuts."), k)
@@ -98,13 +100,17 @@ class TestCombos(unittest.TestCase):
                                                     "pickup, at chest height, steady"))
         self.assertIn("hailstones hit the windshield in front of the lens", h2.CAMERAS["K3"])
         for mid in h2.MIDS.values():
-            self.assertIn("the tornado keeps tearing roofs apart on the ground", mid)   # huni yerde, yıkıyor
+            self.assertIn("the funnel keeps tearing roofs apart", mid)   # huni yerde, yıkıyor (17 Ara: "the funnel")
         for g, k, a, b, p in h2.combos():
-            self.assertIn("Six people sprint at full speed past the camera across the street toward", p)
-            self.assertIn("No explosions, fire or mushroom clouds; the tornado never reaches the camera", p)
+            # 17 Ara: "at full speed" stil ekinde zaten var (tekrar birleşti); "the funnel"
+            self.assertIn("Six people sprint past the camera across the street toward", p)
+            self.assertIn("No explosions, fire or mushroom clouds; the funnel never reaches the camera", p)
             self.assertNotIn("In the final seconds", p)
             self.assertNotIn("in the background", p)
-            self.assertIn("close and large right behind the street, clearly recognizable and untouched.", p)
+            if g == "G4":   # 17 Ara: Rio istisnası ("right behind the street" asla)
+                self.assertNotIn("right behind the street", p)
+            else:
+                self.assertIn("close and large right behind the street, clearly recognizable and untouched.", p)
             self.assertIn("No readable signs, text or flags.", p)
             rest = p.replace("No explosions, fire or mushroom clouds", "")
             self.assertNotRegex(rest.lower(), r"explo|fireball|mushroom|\bfire\b|flames")

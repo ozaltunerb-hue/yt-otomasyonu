@@ -18,7 +18,7 @@ OPENING_BAD_RX = re.compile(
     r"begin|begins|start|starts|gather|gathers|slowly)(?![\w-])", re.IGNORECASE)
 UYARI, HATA = "uyari", "hata"
 # Hat 1'de kapı "hata" seviyesinde olan modlar (onaylı açılış değişikliği yapılanlar)
-HAT1_HATA = {"hat1:dalga"}
+HAT1_HATA = {"hat1:dalga", "hat1:meteor"}   # 17 Ara: meteor Hat 1 açılışı onaylı (çarpma anı)
 # views() dışında kalan, hit'ten türetilmiş eski menü modları (uyarı)
 ESKI_HIT_KALIBI = ("kul_yaklasma", "orman_yaklasma", "heli_yaklasma", "hortum_yaklasma", "cadde_yaklasma",
                    "hit:forest_edge", "hit:tree_street", "hit:village_woods")

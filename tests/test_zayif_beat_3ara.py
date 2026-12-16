@@ -458,7 +458,8 @@ class TestYerYarilmasiV8(_Quiet):
     def test_bot_texts(self):
         import core.yy_v9 as y9   # 9 Ara 2026 (5e): bot aktif sürümü (v9) gösterir
         self.assertEqual(hp.yer_yarilmasi_menu_texts()[1], y9.VERSION_LINE)
-        self.assertEqual(hp.yer_yarilmasi_menu_geos(), ["C1", "C2", "C5", "C7", "C8", "C9"])   # 10 Ara: v9 simgeli şehirler
+        # 10 Ara: v9 simgeli şehirler; 17 Ara: C2 Mexico City + C9 Hollywood pasif, C10 Los Angeles · Griffith
+        self.assertEqual(hp.yer_yarilmasi_menu_geos(), ["C1", "C5", "C7", "C8", "C10"])
         self.assertNotIn("—", hp.YER_YARILMASI_V8_CONFIRM_DESC)
 
 

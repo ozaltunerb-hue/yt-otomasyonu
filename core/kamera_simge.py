@@ -167,7 +167,8 @@ def views() -> list[dict]:
         out.append(h1.ks_view(mod))
     for mod in yk.active_modes():   # 16 Ara: lav patlaması pasif
         out.append(yk.ks_view(mod))
-    out.append(hp.kasirga_ks_view())
+    if hp.KASIRGA_MENU_AKTIF:   # 17 Ara: kasırga pasif (simge kuralı)
+        out.append(hp.kasirga_ks_view())
     out.append(y9.ks_view())
     out.append(b5.ks_view())
     for kind in at.MODES:

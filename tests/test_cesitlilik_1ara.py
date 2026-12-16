@@ -151,12 +151,12 @@ DZ_FIXTURE_PRE_10ARA = os.path.join(FIXTURES, "dalga24_v2_runs_40.json")   # 10 
 # Aktif mod olduğu için 40 tohum değişti; yeni kilit ayrı dosyada (önceki 290b072f...).
 DZ_FIXTURE_PRE_16ARA = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40.json")   # 10 Ara kaydı (dosya duruyor)
 # 16 Ara 2026 (birleşik talimat): A1 açılışı (2b), yakın simge satırı (3b), K4 pasif (4b), kamera son 2 (4a)
-DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_16ara.json")
+DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_17ara.json")   # 17 Ara simge kuralı (16 Ara dosyası duruyor)
 # 3 Ara 2026 (araç kuralı): dev dalga T3 pasif, normal sahnenin rastgele akışı değişti; dalga24 v2 metinleri aynı, 40
 # tohumun 15'inde seçim farklı. Fixture yeniden yazıldı (önceki 38c0a00af5d63c00f986b4436d74889dfcff344fa3db682612c0c81108b0fb7a)
 DZ_V2_SHA256_PRE_10ARA = "290b072f7f5ab32afd8d74635c885dd23ac5e695d00949dbb5dfdad60028624f"
 DZ_V2_SHA256_PRE_16ARA = "792b5274183f888b926a5de6e8fdcacc7ff5234376232a3331ef18531cb14f77"   # v2 + 10 Ara
-DZ_V2_SHA256 = "eb87c161fe88129bcd28e491d2de9ad4f7b5f68048ef079b8495222d334176dd"   # 40 tohum (🎲 Rastgele), 16 Ara
+DZ_V2_SHA256 = "eb2fd3720ff0e079df48cc9f91b3bcce3a59f0352f9ad86972fffbe6d06fbd29"   # 40 tohum (🎲 Rastgele), 17 Ara (16 Ara eb87c161)
 
 
 class TestDalga24V2(_DiversityChecks, _Quiet):
@@ -166,8 +166,9 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
     def test_active_version_and_menu(self):
         self.assertEqual(hp.DALGA24_SURUM, "v2")
         self.assertEqual({g: v["place"] for g, v in hp.DALGA24_V2["geos"].items() if g in DZ_PLACES}, DZ_PLACES)
-        self.assertEqual(set(hp.DALGA24_V2_GEOS_PASIF), set(DZ_PLACES))   # 10 Ara: simgesiz D1-D6 pasif
-        self.assertEqual(hp.dalga24_v2_geos(), ["D7", "D8", "D9", "D10", "D11", "D12"])
+        # 10 Ara: simgesiz D1-D6 pasif; 17 Ara simge kuralı: D8 San Juan + D9 Honolulu pasif
+        self.assertEqual(set(hp.DALGA24_V2_GEOS_PASIF), set(DZ_PLACES) | {"D8", "D9"})
+        self.assertEqual(hp.dalga24_v2_geos(), ["D7", "D10", "D11", "D12"])
         self.assertEqual({k: v["text"] for k, v in hp.DALGA24_V2["lights"].items()}, DZ_LIGHTS)
         for f, t in DZ_FINALS.items():
             self.assertTrue(hp.DALGA24_V2["finals"][f].endswith(t), f)
@@ -187,7 +188,8 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
         for (g, k, s, f, li), p in hp.dalga24_v2_combos():
             n += 1
             tail = hp.dalga24_v2_tail(k, li, g)
-            lm = " " + ks.landmark_line(hp.DALGA24_V2["geos"][g]["landmark"], short=True, mod_key="dalga24")
+            lm = " " + (hp.DALGA24_V2["geos"][g].get("landmark_line")   # 17 Ara: Rio istisna satırı
+                        or ks.landmark_line(hp.DALGA24_V2["geos"][g]["landmark"], short=True, mod_key="dalga24"))
             self.assertTrue(tail.endswith(lm))
             back = (tail[:-len(lm)].replace(hp.dalga24_v2_camera(k, g), hp._DZ2_HIT_TAIL_SPOT)
                     .replace(hp.DALGA24_V2["lights"][li]["tail"], hp._DZ2_HIT_TAIL_LIGHT))
@@ -203,7 +205,7 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
             self.assertNotIn("turns slightly to follow", p)
             self.assertIn(s, hp.DALGA24_V2["camera_layouts"][k])
         # 16 Ara: K4 pasif (18 iskelet); yakın simge satırıyla 230 kelimeye sığanlar (sığmayan seçilmez)
-        self.assertEqual(n, 428)
+        self.assertEqual(n, 284)   # 17 Ara: D8/D9 pasif (16 Ara 428)
         self.assertEqual(len(hp.dalga24_v2_skeletons()), 18)
         self.assertEqual(hp.dalga24_v2_tail("K1", "L1"), DZ_HIT_TAIL_FIXED)
 
@@ -212,7 +214,7 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
         chars = max(len(p) for _, p in hp.dalga24_v2_combos())
         self.assertLessEqual(words, MAX_WORDS)
         self.assertLessEqual(chars, MAX_CHARS)
-        self.assertEqual((words, chars), (230, 1369))   # 16 Ara (önceki 217, 1251)
+        self.assertEqual((words, chars), (230, 1363))   # 17 Ara (16 Ara 230, 1369; önceki 217, 1251)
 
     def test_issues_catch_tamper(self):
         reset()
@@ -475,7 +477,7 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
         asyncio.run(bot.on_callback(upd, _context()))
         menu = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
         self.assertEqual([b.callback_data for r in menu.inline_keyboard for b in r][:6],   # 10 Ara: v9 simgeli şehirler
-                         [f"uret:yyg:{c}" for c in ("C1", "C2", "C5", "C7", "C8", "C9")])
+                         [f"uret:yyg:{c}" for c in ("C1", "C5", "C7", "C8", "C10", "r")])   # 17 Ara: C2/C9 pasif
         from unittest.mock import AsyncMock, patch as _patch
         with _patch.object(bot, "mod_last_camera", AsyncMock(return_value=None)):   # 16 Ara (2): kamera menüsü
             upd = _update(data="uret:yyg:C5")

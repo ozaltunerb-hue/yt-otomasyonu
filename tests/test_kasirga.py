@@ -846,6 +846,7 @@ class TestKasirgaPipelineAndBot(_Quiet):
         self.assertEqual(bot.CODE_EVENT_LABELS[EVENT], EVENT_LABEL)
         self.assertEqual(bot.CODE_DOMAIN_LABELS[DOMAIN], "🌀 Kasırga")
 
+    @patch("core.hit_prompts.KASIRGA_MENU_AKTIF", True)   # 17 Ara: kasırga pasif; eski akış kodda duruyor, sınanır
     def test_bot_button_and_flow(self):
         import bot
         from test_tur29_infra import _context, _update

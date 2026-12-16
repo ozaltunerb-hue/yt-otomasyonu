@@ -172,7 +172,9 @@ class TestSelection(_Quiet):
                     self.assertNotIn("sabitleme", tb["lines"])
                 prev = picks[max(0, i - 5):i]
                 self.assertNotIn(tb["iskelet"], [p["iskelet"] for p in prev])
-                self.assertNotIn(tb["geo"], [p["geo"] for p in picks[max(0, i - 3):i]])
+                # 17 Ara: 3 aktif coğrafya, "son 3" imkânsız -> son 2 (at.GEO_BLOCK)
+                self.assertEqual(at.GEO_BLOCK, 2)
+                self.assertNotIn(tb["geo"], [p["geo"] for p in picks[max(0, i - at.GEO_BLOCK):i]])
                 if i:
                     self.assertNotEqual(tb["light"], picks[i - 1]["light"])
                 self.assertEqual(tb["iskelet"], f"{tb['camera']}|{tb['mid']}|{tb['final']}")

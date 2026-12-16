@@ -34,6 +34,8 @@ HIT_SHA = {
     "dalga": "1497bb3985db0724f066e998f0a621ca7f4288e7f4b21151e7c6e2e0a94ec975",
     # 16 Ara (7a): 10 Eki volkan bombası hit'i, Notion 3f5d048d-625e-818e-9dbe-fc3ea785d84e ile bayt bayt
     "bomba": "11ec08eb57a37b4ee2571fe2cb53b63d49ba41dd22bd26c6de6bf8fb064f0321",
+    # 17 Ara: ☄️ meteor Hat 1 (Notion 408d048d hit prompt'u birebir, 0720c52)
+    "meteor": "2bd3ce97cc0554e02ecdc296d01133e811d94c2c17fb64b3ca22002bb0f4b649",
 }
 # 10 Ara 2026 (kamera çeşitliliği): hit kamera ifadesi {camera} yuvasına (K1 = hit'in kendi ifadesi), ates/orman/sel/
 # cadde/dalga yakın insan ifadesi, heyelan çamur cümlesi. Hit metni (HIT_SHA) aynı. Önceki şablon hash'leri:
@@ -63,8 +65,10 @@ TEMPLATE_SHA_PRE_16ARA = {
 }
 # 16 Ara 2026 (3): yalnız volkan bombası şablonu değişti (taşlar, terasın altı, Seven people, glowing rock). Önceki:
 TEMPLATE_SHA_PRE_16ARA3 = {"bomba": "0e2f7a5d0cb42ec72043d95668e45c43bbfa199d912d1e11527280fe1706483e"}
+# 17 Ara 2026: ateş hortumu coğrafya yuvası "into a residential area of Greece," -> "into {geo}," (huni cümleleri aynen).
+TEMPLATE_SHA_PRE_17ARA = {"ates": "283231d9154e5acf8263e9dd2a2c82d2731013751d765d3335d85bbc4eeca259"}
 TEMPLATE_SHA = {
-    "ates": "283231d9154e5acf8263e9dd2a2c82d2731013751d765d3335d85bbc4eeca259",
+    "ates": "15dcd62608fd86b3b693c64a15619e986516bdc339c40a6594bc2498cd20b82d",
     "orman": "a4252fe6061b35fa6f4768e1fb4312c4010d15caf8a58a015a2549a7a395a7a1",
     "kul": "08deef889df6dd1f05fb89da04c9d0f599b50060c46406bace3d928020618630",
     "sel": "6cccea2e8f46ca8bf41f2ba62a7cf2cd33dd958dad94a4e4bdea7fa3568c9bff",
@@ -74,7 +78,11 @@ TEMPLATE_SHA = {
     "heyelan": "47958c4b119e0c5cb8a36af0d9b8ab5e06531e3820650fe2a5c1b4c3bfade74a",
     "dalga": "f49e5ec9dfd0127748e6a502a2eb8a0d97c907332c04febdd818eacd70fbec2c",
     "bomba": "d85b023acd5d6cf4cc58d44fc299874900e210bf01cb6929c5499e270c41858d",
+    "meteor": "ce08fabc9e5dea834d921140ef4679d949557aa613578ad232574623cfc3bd97",   # 17 Ara
 }
+# 17 Ara simge kuralı (Bahadır): ateş hortumu LA/Atina/Lizbon (ABD yarıdan az), heyelan LA + Rio (2), meteor Rio/Sidney/
+# LA/Lizbon (Okyanusya). Bu modlarda "en az 3 coğrafya, yarısı ABD" kuralı yerine talimattaki liste geçer.
+SIMGE_17ARA_ISTISNA = {"ates": 3, "orman": 3, "cadde": 3, "heyelan": 2, "meteor": 4}
 FOLLOW_PHRASES = ("always in frame", "pans to follow", "eye level", "turns slightly to follow", "camera follows")
 ASIA = ("Japan", "Japanese", "Indonesia", "Javanese", "Vietnam", "China", "Chinese", "Korea", "India", "Philippin",
         "Thai", "East Asian")
@@ -237,8 +245,12 @@ class TestGeography(unittest.TestCase):
     def test_regions(self):
         for mod, m in h1.MODES.items():
             rc = h1.region_counts(mod)   # 10 Ara: aktif coğrafyalar
-            self.assertGreaterEqual(len(h1.geos(mod)), 3, mod)
-            self.assertGreaterEqual(rc["ABD"] * 2, len(h1.geos(mod)), mod)
+            if mod in SIMGE_17ARA_ISTISNA:
+                self.assertEqual(len(h1.geos(mod)), SIMGE_17ARA_ISTISNA[mod], mod)
+                self.assertGreaterEqual(rc["ABD"], 1, mod)
+            else:
+                self.assertGreaterEqual(len(h1.geos(mod)), 3, mod)
+                self.assertGreaterEqual(rc["ABD"] * 2, len(h1.geos(mod)), mod)
             self.assertEqual(sum(rc.values()), len(h1.geos(mod)), mod)
             for g in (m["geos"][x] for x in h1.geos(mod)):
                 self.assertIn(g["region"], h1.REGIONS)
@@ -276,7 +288,9 @@ class TestGeography(unittest.TestCase):
         names = " ".join(g["name"] for g in m["geos"].values())
         for want in ("Colorado", "İsviçre", "Brezilya", "Kolombiya", "Kaliforniya"):
             self.assertIn(want, names)
-        texts = [g["text"] for g in m["geos"].values()]
+        # 17 Ara: L9 = pasif L6'nın metni aynen, yalnız Rio istisna satırı (landmark_line) yeni
+        self.assertEqual(m["geos"]["L9"]["text"], m["geos"]["L6"]["text"])
+        texts = [g["text"] for gid, g in m["geos"].items() if gid != "L6"]
         self.assertEqual(len(set(texts)), len(texts))
         for t in texts:
             self.assertRegex(t, r"(cabins|houses|chalets)")   # ev tipi coğrafyadan
@@ -342,28 +356,28 @@ class TestBot(unittest.TestCase):
         asyncio.run(bot.on_callback(upd, ctx))
         kb = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
         cbs = [b.callback_data for r in kb.inline_keyboard for b in r]
-        self.assertEqual(cbs[:5], [f"uret:h1g:h1l:L{i}" for i in (1, 2, 4, 5, 6)])   # 10 Ara: L3/L7 pasif
+        self.assertEqual(cbs[:2], [f"uret:h1g:h1l:L{i}" for i in (8, 9)])   # 17 Ara: L8 LA Griffith + L9 Rio
         self.assertIn("uret:h1g:h1l:r", cbs)
-        upd = _update(data="uret:h1g:h1l:L5")
+        upd = _update(data="uret:h1g:h1l:L9")
         # 16 Ara (Aşama 5): kamera menüsü; "✓ son" Notion'dan okunur (testte ağ yok, taklit)
         with patch.object(bot, "hat1_last_camera", AsyncMock(return_value="K4")):
             asyncio.run(bot.on_callback(upd, ctx))
         text = upd.callback_query.edit_message_text.await_args.args[0]
         self.assertIn("HAT 1", text)
-        self.assertIn("L5 İsviçre Alp köyü", text)
+        self.assertIn("L9 Rio yamaç mahallesi", text)   # 17 Ara (16 Ara: L5 İsviçre, pasif)
         kb = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
         labels = [b.text for r in kb.inline_keyboard for b in r]
         self.assertIn(f"Balkon {bot.HAT1_CAM_LAST}", labels)
         self.assertEqual(sum(bot.HAT1_CAM_LAST in t for t in labels), 1)
-        upd = _update(data="uret:h1ok:h1l:L5")
+        upd = _update(data="uret:h1ok:h1l:L9")
         runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
         with patch.object(bot.pipeline, "run_pipeline", runner), patch.object(bot, "_production_lock", asyncio.Lock()):
             asyncio.run(bot.on_callback(upd, ctx))
         kw = runner.await_args.kwargs
         self.assertEqual((kw["hat1"], kw["hat1_geo"], kw["event"]),
-                         ("heyelan", "L5", "Mud and debris torrent tears through a hillside village"))
+                         ("heyelan", "L9", "Mud and debris torrent tears through a hillside village"))
         for bad in ("uret:h1m", "uret:h1m:zz", "uret:h1g:h1l:Q9", "uret:h1ok:h1l", "uret:h1g:h1l:L3",
-                    "uret:h1m:h1y"):   # 10 Ara: pasif coğrafya ve pasif yy Hat 1
+                    "uret:h1g:h1l:L5", "uret:h1m:h1y"):   # 10 Ara: pasif coğrafya ve pasif yy Hat 1; 17 Ara L5
             upd = _update(data=bad)
             asyncio.run(bot.on_callback(upd, ctx))
             self.assertIn("Geçersiz", upd.callback_query.edit_message_text.await_args.args[0])

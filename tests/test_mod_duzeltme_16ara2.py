@@ -4,6 +4,7 @@ import os
 import random
 import sys
 import unittest
+from unittest.mock import patch   # 17 Ara: kasırga pasif, eski akış testleri
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bot   # noqa: E402  (event_structure döngüsünü doğru sırayla yükler)
@@ -21,6 +22,15 @@ SEEDS = range(1, 41)
 # 16 Ara (4): yeni:yagmur_bombasi pasif (menüde yok); YAKIN_MODLAR listesinde duruyor
 SCOPE = {"yeni:nehir_kopru", "yeni:dolu", "yeni:falez", "kasirga", "yer_yarilmasi", "baraj",
          "ates_tahliye:heli"}
+# 17 Ara: eski 🆕 dolu ve 🌀 kasırga pasif (views()'de yok); yakın simge kapsamı yalnız aktif modlarda sınanır
+SCOPE_16ARA2 = set(SCOPE)
+RIO = "standing on the mountain peak high above the city"
+SCOPE = SCOPE - {"yeni:dolu", "kasirga"}
+
+
+def _dolu_aktif():
+    from unittest.mock import patch as _p
+    return _p.dict(yk.MODES_PASIF, {k: v for k, v in yk.MODES_PASIF.items() if k != "dolu"}, clear=True)
 FAR_LANDMARK_RX = ks.re.compile(r"in the background|in the distance", ks.re.IGNORECASE)
 
 
@@ -37,7 +47,7 @@ class TestLandmarkClose(unittest.TestCase):
     def test_scope_is_every_non_3b_mode(self):
         views = _views()
         self.assertTrue(SCOPE <= set(views))
-        self.assertEqual(set(ks.YAKIN_MODLAR) - {"hat2:dolu_supercell", "yeni:yagmur_bombasi"}, SCOPE)
+        self.assertEqual(set(ks.YAKIN_MODLAR) - {"hat2:dolu_supercell", "yeni:yagmur_bombasi"}, SCOPE_16ARA2)
         self.assertEqual(ks.LANDMARK_ESKI_MODLAR, {})   # 3b kalıbını kullanmayan aktif mod kalmadı
         self.assertEqual(ks.LANDMARK_LINE_YAKIN, "The {landmark} stands close and large right behind the action, "
                                                  "clearly recognizable, standing and untouched.")
@@ -49,12 +59,17 @@ class TestLandmarkClose(unittest.TestCase):
             prompts = v["prompts"]()
             self.assertTrue(prompts, key)
             for _, p in prompts:
+                if RIO in p:   # 17 Ara: Rio istisnası (dağın tepesinde, "close and large" yok)
+                    continue
                 self.assertIn("close and large", p, key)
                 self.assertIsNone(FAR_LANDMARK_RX.search(p), f"{key}: {p}")
                 self.assertLessEqual(len(p.split()), 230, key)
                 self.assertLessEqual(len(p), 1400, key)
-        # 16 Ara (5): Hat 2 v2, 4 coğrafya; simge her birleşimde yakın ve büyük
+        # 16 Ara (5): Hat 2 v2, 4 coğrafya; simge her birleşimde yakın ve büyük (17 Ara: Rio istisna cümlesi)
         for g, k, a, b, p in h2.combos():
+            if g == "G4":
+                self.assertIn("standing on the mountain peak high above the city", p)
+                continue
             self.assertIn(f"{h2.GEOS[g]['landmark']}, {h2.GEOS[g]['desc']}, close and large right behind the street, "
                           "clearly recognizable and untouched.", p)
             self.assertIsNone(FAR_LANDMARK_RX.search(p), (g, k, a, b))
@@ -64,7 +79,9 @@ class TestLandmarkClose(unittest.TestCase):
         for key in sorted(SCOPE):
             for g, x in views[key]["geos"].items():
                 self.assertIsNone(ks.FAR_RX_YAKIN.search(x["setting"]), f"{key} {g}: {x['setting']}")
-                self.assertIn(ks.landmark_core(x["landmark"]), x["setting"], f"{key} {g}")
+                # 17 Ara: köprü G10/G11'de simge adı sığma için yalnız simge satırında
+                self.assertIn(ks.landmark_core(x["landmark"]), x["setting"] + " " + views[key]["mod_ek"](g),
+                              f"{key} {g}")
         self.assertNotIn("Gateway Arch standing close and large right behind the street", h2.DOLU_STORY)
 
     def test_40_seed_productions_close(self):
@@ -76,7 +93,8 @@ class TestLandmarkClose(unittest.TestCase):
             for s in SEEDS:
                 random.seed(1000 + s)
                 p = _produce(flags, ev, dom)
-                self.assertIn("close and large", p, f"{key} tohum {s}")
+                if RIO not in p:   # 17 Ara: Rio istisnası
+                    self.assertIn("close and large", p, f"{key} tohum {s}")
                 self.assertIsNone(FAR_LANDMARK_RX.search(p), f"{key} tohum {s}")
             self.assertIn(key, views)
 
@@ -97,7 +115,9 @@ class TestMergedRepeats(unittest.TestCase):
         for mod in yk.active_modes():
             m = yk.MODES[mod]
             # 16 Ara (3): yağmur bombasında kamera kısıtı kamera cümlesinde (YAGMUR_KAMERA_16ARA3), ortak ek kısaldı
-            self.assertEqual(m["ortak_ek"], yk.YAGMUR_ORTAK_EK_16ARA3 if mod == "yagmur_bombasi" else yk.ORTAK_EK_V8)
+            # 17 Ara: köprüde "people run at full speed" açılışta söylendi, ortak ekten çıktı (tekrar)
+            want = {"yagmur_bombasi": yk.YAGMUR_ORTAK_EK_16ARA3, "nehir_kopru": yk.NEHIR_ORTAK_EK_17ARA}
+            self.assertEqual(m["ortak_ek"], want.get(mod, yk.ORTAK_EK_V8))
             self.assertTrue(m["mod_ek"].endswith(yk.PATLAMA_YASAGI_V8))
             self.assertNotIn("same height and position", m["mod_ek"])
         self.assertIn("the camera stays fixed at the same height and position throughout, never pans, turns or follows",
@@ -115,7 +135,7 @@ class TestMergedRepeats(unittest.TestCase):
         t = y9.tail("K1", next(iter(hp._YY7["lights"])), "C1")
         self.assertIn("and never moves forward or tilts down into it; the terrace railing stays at the bottom", t)
         self.assertEqual(t.count("the whole time"), 0)
-        t = b5.tail("K1", next(iter(hp.BARAJ_V3_LIGHTS)), "B1")
+        t = b5.tail("K1", next(iter(hp.BARAJ_V3_LIGHTS)), "B12")   # 17 Ara: B1 pasif (Matterhorn)
         self.assertIn("the dam always in the upper half", t)
         self.assertIn("no zoom, no cuts", t)
         self.assertNotIn("one continuous shot", t)
@@ -128,7 +148,7 @@ class TestMergedRepeats(unittest.TestCase):
 class TestNehirKopru(unittest.TestCase):
     def test_no_people_on_or_off_bridge(self):
         m = yk.MODES["nehir_kopru"]
-        self.assertEqual(m["opening"], (
+        self.assertEqual(m["opening_eski_17ara"], (   # 17 Ara: yeni açılış test_simge_17ara'da
             "From the first frame the swollen brown river is already slamming into the riverside street, shoving "
             "parked cars against the storefronts, while eight people sprint along the riverside street toward the "
             "camera, away from the water."))
@@ -169,7 +189,8 @@ class TestContactOpening(unittest.TestCase):
         self.assertIsInstance(yk.issues(tb, {}), list)
 
     def test_submit_gate_blocks_no_contact(self):
-        sc = yk.build_scene("dolu", [], rng=random.Random(1))
+        with _dolu_aktif():   # 17 Ara: dolu pasif, kapı yine sınanır
+            sc = yk.build_scene("dolu", [], rng=random.Random(1))
         info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
         self.assertEqual(yk.issues(sc["structure"], info), [])
         old = yk.MODES["dolu"]["opening"]
@@ -181,12 +202,13 @@ class TestContactOpening(unittest.TestCase):
 
 
 class TestCameraMenu(unittest.TestCase):
+    @patch("core.hit_prompts.KASIRGA_MENU_AKTIF", True)   # 17 Ara: kasırga pasif; eski akış kodda duruyor, sınanır
     def test_keyboards(self):
         want = {"yeni:nehir_kopru": ["Nehir kenarı üst kat", "Karşı kıyı", "Köprü yanı çatı"],
                 "kasirga": ["Karşı balkon", "Karşı köşe balkon", "Yan balkon"],
                 "yer_yarilmasi": ["Köşe çatı (sağa)", "Köşe çatı (sola)", "Yarık yanı çatı"]}
-        self.assertEqual(set(km.keys()), {"yeni:nehir_kopru", "yeni:dolu", "yeni:falez",   # 16 Ara (4): yağmur pasif
-                                          "hat2:dolu_supercell", "kasirga", "yer_yarilmasi"})
+        self.assertEqual(set(km.keys()), {"yeni:nehir_kopru", "yeni:falez",   # 16 Ara (4): yağmur pasif
+                                          "hat2:dolu_supercell", "kasirga", "yer_yarilmasi"})   # 17 Ara: dolu pasif
         for key in km.keys():
             cams = km.cameras(key)
             kb = bot.mod_camera_keyboard(key, "nx:a", "bk", last=cams[-1])
@@ -228,12 +250,14 @@ class TestCameraMenu(unittest.TestCase):
 
     def test_last_camera_marker(self):
         _reset()
-        tb = yk.build_scene("dolu", None, rng=random.Random(3))["structure"]["yeni_kategori"]
+        with _dolu_aktif():   # 17 Ara: dolu pasif
+            tb = yk.build_scene("dolu", None, rng=random.Random(3))["structure"]["yeni_kategori"]
         self.assertEqual(km.last_camera("yeni:dolu", None), tb["camera"])
         _reset()
         tb = y9.build_scene(None, hp.YER_YARILMASI_EVENT, None, rng=random.Random(3))["structure"]["yer_yarilmasi"]
         self.assertEqual(km.last_camera("yer_yarilmasi", None), tb["camera"])
 
+    @patch("core.hit_prompts.KASIRGA_MENU_AKTIF", True)   # 17 Ara: kasırga pasif; eski akış kodda duruyor, sınanır
     def test_bot_steps(self):
         import asyncio
         from unittest.mock import AsyncMock, MagicMock, patch

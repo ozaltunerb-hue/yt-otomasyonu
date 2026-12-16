@@ -42,6 +42,12 @@ def _yagmur_aktif():
     from unittest.mock import patch as _p
     return _p.dict(yk.MODES_PASIF, {k: v for k, v in yk.MODES_PASIF.items() if k != "yagmur_bombasi"}, clear=True)
 
+def _dolu_aktif():
+    """17 Ara: eski 🧊 Dev dolu fırtınası pasif (yerini Hat 2 aldı); metin testleri pasifi test süresince kaldırır."""
+    from unittest.mock import patch as _p
+    return _p.dict(yk.MODES_PASIF, {k: v for k, v in yk.MODES_PASIF.items() if k != "dolu"}, clear=True)
+
+
 class TestDolu(unittest.TestCase):
     def test_texts(self):
         m = yk.MODES["dolu"]
@@ -111,7 +117,7 @@ class TestCommon(unittest.TestCase):
     def test_build(self):
         for mod in ("dolu", "yagmur_bombasi"):
             for s in range(15):
-                with _yagmur_aktif():   # 16 Ara (4): yağmur pasif; metin hâlâ sınanır
+                with _yagmur_aktif(), _dolu_aktif():   # 16 Ara (4): yağmur pasif; metin hâlâ sınanır
                     sc = yk.build_scene(mod, rng=random.Random(s))
                 info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
                 self.assertEqual(yk.issues(sc["structure"], info), [])

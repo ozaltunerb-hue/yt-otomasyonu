@@ -25,7 +25,7 @@ import core.marina_axes as ma   # noqa: E402
 import core.yy_v9 as y9   # noqa: E402
 
 GREEK_FUNNEL = ("A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, "
-                "tears out of a burning forest into a residential area of")
+                "tears out of a burning forest into ")   # 17 Ara: coğrafya yuvası "into {geo}," (LA/Atina/Lizbon)
 FUNNEL_TAIL = "A rotating funnel of flame with orbiting debris, never a straight plume or explosion."
 FUNNEL_EK = "The fire tornado is a visibly rotating funnel of bright flame, never a smoke column."
 

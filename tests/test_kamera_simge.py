@@ -26,8 +26,15 @@ import core.kamera_simge as ks   # noqa: E402
 VIEWS = ks.views()
 # 16 Ara 2026: + hat1:bomba (7a), - yeni:lav_patlamasi (7b, pasif)
 EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum", "cadde", "heyelan", "dalga", "bomba")}
-                 | {f"yeni:{m}" for m in ("nehir_kopru", "dolu", "falez")}   # 16 Ara ek (2): kum pasif; (4): yağmur pasif
-                 | {"kasirga", "yer_yarilmasi", "baraj", "ates_tahliye:mahalle", "ates_tahliye:heli", "dalga24"})
+                 | {f"yeni:{m}" for m in ("nehir_kopru", "falez")}   # 16 Ara ek (2): kum pasif; (4): yağmur pasif
+                 | {"yer_yarilmasi", "baraj", "ates_tahliye:mahalle", "ates_tahliye:heli", "dalga24"}
+                 | {"hat1:meteor"})   # 17 Ara: + meteor Hat 1; - yeni:dolu, - kasırga (pasif, simge kuralı)
+# 17 Ara simge kuralı (Bahadır): talimattaki onaylı liste "en az 3 coğrafya, yarısı ABD" kuralının yerine geçer
+# (aktif coğrafya sayısı, ABD sayısı); her modda en az bir ABD
+SIMGE_17ARA_SAYI = {"hat1:ates": (3, 1), "hat1:orman": (3, 1), "hat1:kul": (3, 2), "hat1:sel": (7, 4), "hat1:hortum": (4, 3),
+                    "hat1:cadde": (3, 1), "hat1:heyelan": (2, 1), "hat1:dalga": (5, 3), "hat1:bomba": (3, 2),
+                    "hat1:meteor": (4, 1), "yeni:nehir_kopru": (4, 2), "yeni:falez": (2, 1), "yer_yarilmasi": (5, 4),
+                    "baraj": (1, 1), "ates_tahliye:mahalle": (3, 1), "ates_tahliye:heli": (3, 1), "dalga24": (4, 2)}
 
 
 def _cam_of(result: dict) -> str:
@@ -55,11 +62,12 @@ class TestViews(unittest.TestCase):
     def test_geos_landmark_region(self):
         for v in VIEWS:
             geos = v["geos"]
-            self.assertGreaterEqual(len(geos), 3, v["key"])
             regions = [g["region"] for g in geos.values()]
-            self.assertGreaterEqual(regions.count("ABD") * 2, len(regions), (v["key"], regions))
-            # 10 Ara (2) (Bahadır): kum fırtınasında Dubai (Orta Doğu) açık talimatla
-            allowed = {"ABD", "Avrupa", "LatAm"} | ({"Orta Doğu"} if v["key"] == "yeni:kum_firtinasi" else set())
+            self.assertEqual((len(geos), regions.count("ABD")), SIMGE_17ARA_SAYI[v["key"]], (v["key"], regions))
+            self.assertGreaterEqual(regions.count("ABD"), 1, v["key"])
+            # 10 Ara (2) (Bahadır): kum fırtınasında Dubai (Orta Doğu) açık talimatla; 17 Ara: meteor Sidney
+            allowed = ({"ABD", "Avrupa", "LatAm"} | ({"Orta Doğu"} if v["key"] == "yeni:kum_firtinasi" else set())
+                       | ({"Okyanusya"} if v["key"] == "hat1:meteor" else set()))
             self.assertTrue(set(regions) <= allowed, (v["key"], regions))
             for gid, g in geos.items():
                 self.assertTrue(g["landmark"], (v["key"], gid))
@@ -115,6 +123,9 @@ class TestHat1CloseLine(unittest.TestCase):
         import core.hat1 as h1
         for mod in h1.MODES:
             for key, p in h1.combos(mod, active_only=False):
+                if mod == "meteor":   # 17 Ara: hit'in kendi ifadesi ("no person, face or tall building close ...")
+                    self.assertIn(h1.CLOSE_PHRASE_METEOR, p.lower(), (mod, key))
+                    continue
                 self.assertIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
         self.assertIn("The mudflow is thick, dark brown mud with rocks and logs, heavy and slow-rolling, never "
                       "ocean-like waves or white foam.", h1.mod_ek("heyelan", h1.geos("heyelan")[0]))

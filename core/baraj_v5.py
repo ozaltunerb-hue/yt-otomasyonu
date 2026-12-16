@@ -378,3 +378,18 @@ def issues(tb: dict, info: dict) -> list[str]:
     if len(text) > hp.BARAJ_MAX_CHARS:
         out.append(f"prompt {len(text)} karakter (en fazla {hp.BARAJ_MAX_CHARS})")
     return out
+
+
+# ── 17 Ara 2026 (Bahadır, simge kuralı; core/hat1.py 17 Ara bölümü) ─────────────────────────────────────────────────
+# Matterhorn, Pikes Peak, Mount Rainier (doğal), Neuschwanstein (şehir merkezi değil), Hollywood tabelası (okunur yazı)
+# pasif. Tek coğrafya: B12 Los Angeles · Griffith Observatory (baraj Griffith'in yanındaki Hollywood barajı; gerçekçi).
+GEOS_PASIF_17ARA = {"B1": "17 Ara simge kuralı: doğal simge (Matterhorn)",
+                    "B7": "17 Ara simge kuralı: şato şehir merkezinde değil (Neuschwanstein)",
+                    "B8": "17 Ara simge kuralı: Hollywood tabelası okunur yazı; yerine B12 Griffith",
+                    "B9": "17 Ara simge kuralı: doğal simge (Pikes Peak)",
+                    "B10": "17 Ara simge kuralı: doğal simge (Mount Rainier)"}
+GEOS_PASIF_METIN_17ARA = {g: GEOS.pop(g) for g in GEOS_PASIF_17ARA}
+GEOS_PASIF_10ARA.update(GEOS_PASIF_17ARA)
+GEOS["B12"] = {"name": "Los Angeles", "place": "a Los Angeles hillside neighborhood below the Griffith Observatory",
+               "landmark": "Griffith Observatory", "region": "ABD"}
+GEO_BUTTONS["B12"] = "🇺🇸 Los Angeles · Griffith"

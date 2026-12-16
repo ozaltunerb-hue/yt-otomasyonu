@@ -168,6 +168,11 @@ class TestLandmarks(unittest.TestCase):
             p = sc["prompt"]
             if h1.MODES[mod]["geos"][sc["structure"]["hat1"]["geo"]].get("erupts"):
                 continue   # simge patlayan volkanın kendisi: simge satırı yok
+            own = h1.MODES[mod]["geos"][sc["structure"]["hat1"]["geo"]].get("landmark_line")
+            if own:   # 17 Ara: setting'de "close and large right behind" + kısa satır / Rio istisna satırı
+                self.assertIn(own.format(landmark=h1.MODES[mod]["geos"][sc["structure"]["hat1"]["geo"]]["landmark"]),
+                              p, mod)
+                continue
             self.assertIn("stands close and large right behind the action, filling a large part of the background",
                           p, mod)
             self.assertNotRegex(p, ks.FAR_RX)

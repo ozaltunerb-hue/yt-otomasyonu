@@ -993,6 +993,209 @@ def _apply_16ara3() -> None:
 
 ST_LOUIS_PASIF = "16 Ara (3): Seedance Gateway Arch'ı çizmiyor (köprü testinde yerine dikilitaş çizdi)"
 _apply_16ara3()
+
+# ── 17 Ara 2026 (Bahadır): SİMGE KURALI (tüm aktif modlar, tek kural) ───────────────────────────────────────────────
+# Simge insan yapımı, dünyaca tanınan, şehir merkezine yakın bir yapı; "close and large right behind the action,
+# clearly recognizable and untouched". YASAK: dağ/tepe/volkan gibi doğal simgeler (Mount Rainier, Pikes Peak, Matterhorn,
+# Diamond Head, Sugarloaf, Volcán de Agua) ve üzerinde okunur yazı olan simgeler (Hollywood tabelası: "No readable signs"
+# ile çelişir). Onaylı liste dışındaki insan yapımı simgeler (St. Louis Cathedral, Obelisco, Angel of Independence, Clock
+# Tower gate, El Morro) değişir ya da pasif; Pisa Kulesi kalır (Bahadır kararı). Volkan modlarında patlayan volkan
+# simge değil olayın kendisi ("erupts", Bahadır kararı). İSTİSNA: Rio'da Christ the Redeemer kalır ama satırı "standing
+# on the mountain peak high above the city, large and clearly recognizable, untouched" ("right behind the street"
+# denince Seedance heykeli yere indiriyor); setting metninde simge için "right behind" yok. Eski coğrafyalar "pasif"
+# altında metniyle durur; yerine gelenler yeni anahtarla (paylaşılmış birleşim elemesi eski simgeyle karışmasın).
+SIMGE_RIO_SATIRI = ("The Christ the Redeemer statue stays standing on the mountain peak high above the city, large and "
+                    "clearly recognizable, untouched.")
+SIMGE_RIO_PHRASE = "standing on the mountain peak high above the city, large and clearly recognizable, untouched"
+SIMGE_YASAK_RX = re.compile(r"Mount Rainier|Pikes Peak|Hollywood Sign|Matterhorn|Diamond Head|Sugarloaf|"
+                            r"Volcán de Agua|Neuschwanstein|Bixby Bridge|St\. Louis Cathedral|Obelisco|"
+                            r"Angel of Independence|Clock Tower gate|El Morro", re.IGNORECASE)
+_P17 = {
+    "dogal": "17 Ara simge kuralı: doğal simge (dağ/tepe/krater) yasak; aynı bölgede onaylı simge gerçekçi değil",
+    "yazi": "17 Ara simge kuralı: Hollywood tabelası okunur yazı ('No readable signs' ile çelişir)",
+    "liste": "17 Ara simge kuralı: onaylı liste dışı simge",
+    "sehir": "17 Ara simge kuralı: şehir merkezinde değil (şato / kıyı köprüsü)",
+}
+# Ateş hortumu (madde 2): coğrafya metinleri talimattan BİREBİR. Hit'in huni cümleleri aynen; coğrafya yuvası "residential
+# area of Greece," -> "{geo}," (verilen metinler "a hillside neighborhood of ..." ile başlıyor: "residential area of a
+# hillside neighborhood" olmasın). Simge setting'de zaten "close and large right behind"; MOD_EK satırı tekrar etmesin
+# diye kısa kalıp (aynı kısıtın kalanı: clearly recognizable and untouched).
+SIMGE_KISA_SATIR = "The {landmark} stays clearly recognizable and untouched."
+_ATES_17ARA = {
+    "A11": _geo("Los Angeles · Griffith", "ABD", "🇺🇸 Los Angeles",
+                "a hillside neighborhood of Los Angeles among dry brush, the Griffith Observatory with its white domes on "
+                "the ridge close and large right behind", landmark="Griffith Observatory"),
+    "A12": _geo("Atina · Akropolis", "Avrupa", "🇬🇷 Atina",
+                "a pine-covered hillside neighborhood of Athens, the Acropolis with the Parthenon close and large right "
+                "behind", landmark="Acropolis"),
+    "A13": _geo("Lizbon · Monsanto", "Avrupa", "🇵🇹 Lizbon",
+                "a wooded hillside neighborhood of Lisbon by the Monsanto forest, the red 25 de Abril suspension bridge "
+                "close and large right behind", landmark="25 de Abril suspension bridge"),
+}
+# Orman yangını: coğrafya kamera cümlesinin içinde ("a balcony of a hillside house in {geo} overlooking ..."), bu yüzden
+# kısa hâl; yerler ateş hortumunun üç coğrafyası (Bahadır kararı: yangın modlarına Atina + Lizbon)
+_ORMAN_17ARA = {
+    "O11": _geo("Los Angeles · Griffith", "ABD", "🇺🇸 Los Angeles",
+                "a Los Angeles neighborhood among dry brush, the Griffith Observatory right behind",
+                landmark="Griffith Observatory"),
+    "O12": _geo("Atina · Akropolis", "Avrupa", "🇬🇷 Atina",
+                "a pine-covered Athens neighborhood, the Acropolis right behind", landmark="Acropolis"),
+    "O13": _geo("Lizbon · Monsanto", "Avrupa", "🇵🇹 Lizbon",
+                "Lisbon's Monsanto forest, the 25 de Abril Bridge right behind",
+                landmark="25 de Abril Bridge"),
+}
+_GEOS_17ARA = {
+    "ates": _ATES_17ARA,
+    "orman": _ORMAN_17ARA,
+    "sel": {
+        "S11": _geo("Dallas", "ABD", "🇺🇸 Dallas",
+                    "a Dallas district of low brick buildings, wide asphalt roads, Reunion Tower right behind",
+                    landmark="Reunion Tower"),
+        "S12": _geo("Rio", "LatAm", "🇧🇷 Rio",
+                    "a Rio de Janeiro district of white apartment blocks, wide asphalt roads, below the Christ the "
+                    "Redeemer statue", landmark="Christ the Redeemer statue", landmark_line=SIMGE_RIO_SATIRI),
+    },
+    "hortum": {
+        "T12": _geo("Rio", "LatAm", "🇧🇷 Rio",
+                    "a Rio de Janeiro harbor of colorful painted buildings and fishing boats, wide quay road, below the "
+                    "Christ the Redeemer statue", landmark="Christ the Redeemer statue",
+                    landmark_line=SIMGE_RIO_SATIRI),
+    },
+    "cadde": {
+        "C8": _geo("Rio", "LatAm", "🇧🇷 Rio", "Rio de Janeiro, white apartment blocks, below the Christ the Redeemer "
+                   "statue", landmark="Christ the Redeemer statue", landmark_line=SIMGE_RIO_SATIRI),
+    },
+    "heyelan": {
+        "L8": _geo("Los Angeles · Griffith", "ABD", "🇺🇸 Los Angeles",
+                   "the drenched Los Angeles hills of stucco houses with red tile roofs below the Griffith Observatory",
+                   landmark="Griffith Observatory"),
+        "L9": _geo("Rio yamaç mahallesi", "LatAm", "🇧🇷 Rio",
+                   "a drenched Rio de Janeiro hillside neighborhood of colorful painted concrete houses stacked up the "
+                   "hillside below the Christ the Redeemer statue", landmark="Christ the Redeemer statue",
+                   landmark_line=SIMGE_RIO_SATIRI),
+    },
+    "dalga": {
+        "D11": _geo("Rio", "LatAm", "🇧🇷 Rio", "Rio de Janeiro below the Christ the Redeemer statue",
+                    shops="the row of beachfront apartment blocks", landmark="Christ the Redeemer statue",
+                    landmark_line=SIMGE_RIO_SATIRI),
+    },
+}
+_GEOS_PASIF_17ARA = {
+    "ates": {"A1": _P17["yazi"], "A2": _P17["dogal"] + " (Pikes Peak)", "A8": _P17["dogal"] + " (Mount Rainier)",
+             "A9": _P17["sehir"] + " (Neuschwanstein; ateş hortumu şatonun yanında gerçekçi değil)"},
+    "orman": {"O1": _P17["yazi"] + "; yerine O11 Griffith", "O2": _P17["dogal"] + " (Pikes Peak)",
+              "O8": _P17["dogal"] + " (Mount Rainier)", "O9": _P17["sehir"] + " (Bixby Bridge, Big Sur kıyısı)",
+              "O10": _P17["sehir"] + " (Neuschwanstein)"},
+    "sel": {"S1": _P17["liste"] + " (St. Louis Cathedral); yerine S11 Dallas",
+            "S7": _P17["liste"] + " (Obelisco); yerine S12 Rio", "S10": _P17["liste"] + " (Angel of Independence)"},
+    "hortum": {"T7": _P17["liste"] + " (Clock Tower gate)", "T8": _P17["dogal"] + " (Diamond Head)",
+               "T9": _P17["liste"] + " (El Morro)", "T11": _P17["dogal"] + " (Sugarloaf); yerine T12 Rio istisnası"},
+    "cadde": {"C3": _P17["dogal"] + " (Diamond Head)", "C5": "17 Ara: Rio istisna cümlesi; yerine C8"},
+    "heyelan": {"L1": _P17["dogal"] + " (Pikes Peak)", "L2": _P17["yazi"] + "; yerine L8 Griffith",
+                "L4": _P17["dogal"] + " (Mount Rainier)", "L5": _P17["dogal"] + " (Matterhorn)",
+                "L6": "17 Ara: Rio istisna cümlesi; yerine L9"},
+    "dalga": {"D7": "17 Ara: Rio istisna cümlesi; yerine D11", "D8": _P17["dogal"] + " (Diamond Head)"},
+    "bomba": {"B4": _P17["dogal"] + " (ikinci simge Volcán de Agua; zaten sığmıyordu)"},
+}
+
+
+def _apply_17ara() -> None:
+    a = MODES["ates"]
+    a["replacements_16ara"] = a["replacements"]
+    a["replacements"] = tuple(("into a residential area of Greece,", "into {geo},", r[2] + " (17 Ara: yer metni "
+                               "'a hillside neighborhood of ...' ile başlar)") if r[0] == "residential area of Greece,"
+                              else r for r in a["replacements"])
+    assert a["replacements"] != a["replacements_16ara"]
+    for mod, new in _GEOS_17ARA.items():
+        for gid, g in new.items():
+            assert gid not in MODES[mod]["geos"], (mod, gid)
+            MODES[mod]["geos"][gid] = g
+    for gid in _ATES_17ARA:
+        MODES["ates"]["geos"][gid]["landmark_line"] = SIMGE_KISA_SATIR.format(landmark=_ATES_17ARA[gid]["landmark"])
+    for mod, pas in _GEOS_PASIF_17ARA.items():
+        for gid, why in pas.items():
+            g = MODES[mod]["geos"][gid]
+            if g.get("pasif"):
+                g["pasif_eski_17ara"] = g["pasif"]
+            g["pasif"] = why
+
+
+_apply_17ara()
+
+# ── 17 Ara 2026 (Bahadır, madde 5): ☄️ METEOR Hat 1 (yeni dondurulmuş hit). Kaynak: Notion üretim kaydı
+# 408d048d-625e-8159-a0da-fa7d1a7ecfb2 (29 Eki 10:58 UTC, 0720c52, W1+X1, Kie task e878faa4...; paylaşım 30 Eki "It hit
+# the sea just off the coast", 441.905 izlenme, Notion notu "test 3, 9/10"). Kie'ye giden prompt BİREBİR; yalnız üç
+# değişiklik: (a) açılış çarpma anıyla (gökte iz bırakarak gelme yok), (b) ortada dev dalga kıyıya vurup sahil yolunu ve
+# arabaları süpürür (hit'in şok dalgası ortası pasif), (c) coğrafya menüsü M1-M4 (setting yuvası). Kamera: hit kamerası
+# K1 + diğer Hat 1 modları gibi K2/K4/K5 (K3 pasif) ve Telegram kamera menüsü.
+HIT_METEOR = (
+    "0-4s: A blazing meteor tears across the sky trailing fire and smoke and slams into the sea just off the coast, "
+    "erupting in a blinding flash and a towering column of water and steam. Four people run off right below. 4-9s: The "
+    "shockwave hits the shore, snapping palm trees and ripping roof tiles off the villas. 9-15s: The falling water "
+    "column crashes onto the promenade as a white, foaming flood, smashing the beach kiosks. Handheld footage from the "
+    "high terrace of a seafront villa, looking out over the promenade and the open sea; the impact point is visible "
+    "offshore from the first second; slight hand shake, the camera stays fixed on the bay, never tilting down or "
+    "descending; no zoom, no cuts, no person, face or tall building close to the camera. Setting: modern glass houses "
+    "stepped down a green hillside, overcast grey sky. All people are ordinary civilians in everyday clothes, no hazmat "
+    "suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. No "
+    "readable signs, text or flags. Only one meteor and nothing else falls; the water stays white, foaming and steaming, "
+    "never a brown tsunami wall; every hit leaves lasting damage.")
+METEOR_ACILIS_17ARA = ("In the very first frame a blazing meteor strikes the sea just off the coast, a huge column of "
+                       "water bursting into the sky.")
+METEOR_ORTA_17ARA = ("A giant wave slams onto the shore and sweeps across the coastal road, carrying the parked cars "
+                     "away.")
+MODES["meteor"] = {
+    "code": "h1m", "button": "⭐ Hit kopyası (meteor)", "event": es.METEOR, "domain": "meteor_disasters",
+    "notion_event": "Meteor denize düşer", "spot": "high terrace of a seafront villa", "tag": "H1M",
+    "source": ("Kaynak: 29 Eki 10:58 UTC üretimi (Notion 408d048d-625e-8159-a0da-fa7d1a7ecfb2, 30 Eki paylaşımı, "
+               "441.905), birebir + 17 Ara üç değişiklik"),
+    "hit": HIT_METEOR, "labels": True, "slot": "orta", "tail_start": "Handheld footage from",
+    "landmark_short": True,   # yakın insan satırı kısa hâli (hit'te "no person, face or tall building close" zaten var)
+    "replacements": (
+        ("A blazing meteor tears across the sky trailing fire and smoke and slams into the sea just off the coast, "
+         "erupting in a blinding flash and a towering column of water and steam.", METEOR_ACILIS_17ARA,
+         "17 Ara (a): ilk cümle çarpma anı; gökyüzünde iz bırakarak gelme yok"),
+        ("The shockwave hits the shore, snapping palm trees and ripping roof tiles off the villas.", "{beat}",
+         "17 Ara (b): beat yuvası (orta): dev dalga kıyıya vurur, sahil yolunu ve arabaları süpürür"),
+        ("the high terrace of a seafront villa, looking out over the promenade and the open sea", "{camera}",
+         KAMERA_YUVASI),
+        ("Setting: modern glass houses stepped down a green hillside, overcast grey sky.",
+         "Setting: {geo}, overcast grey sky.", "17 Ara (c): coğrafya yuvası"),
+    ),
+    "cameras": {
+        "K1": "the high terrace of a seafront villa, looking out over the promenade and the open sea",
+        "K2": "the high terrace of the neighboring seafront building, looking diagonally over the promenade and the sea",
+        "K3": "a hillside terrace higher up and further back, the whole coast and the {landmark} in view",
+        "K4": "a third-floor balcony right above the coastal road, looking out over the promenade and the open sea",
+        "K5": "the rooftop of the corner building on the promenade, looking diagonally along the coast",
+    },
+    "cameras_pasif": dict(CAMERAS_PASIF),
+    "beats": {
+        "M_HIT": {"text": "The shockwave hits the shore, snapping palm trees and ripping roof tiles off the villas.",
+                  "active": False, "kanit": "hit (30 Eki, 441.905); PASİF: 17 Ara (b) yerine dev dalga"},
+        "M_DALGA": {"text": METEOR_ORTA_17ARA, "active": True, "kanit": "17 Ara (b) Bahadır talimatı"},
+    },
+    "geos": {
+        "M1": _geo("Rio · Copacabana", "LatAm", "🇧🇷 Rio · Copacabana",
+                   "Copacabana in Rio de Janeiro, white high-rises along the beach, below the Christ the Redeemer "
+                   "statue", landmark="Christ the Redeemer statue", landmark_line=SIMGE_RIO_SATIRI),
+        "M2": _geo("Sydney · Opera House", "Okyanusya", "🇦🇺 Sydney",
+                   "Sydney Harbour, the Sydney Opera House close and large right behind", landmark="Sydney Opera House",
+                   landmark_line=SIMGE_KISA_SATIR.format(landmark="Sydney Opera House")),
+        "M3": _geo("Los Angeles · Santa Monica", "ABD", "🇺🇸 Los Angeles · Santa Monica",
+                   "Santa Monica beach in Los Angeles, the Santa Monica Pier with its Ferris wheel close and large "
+                   "right behind", landmark="Santa Monica Pier",
+                   landmark_line=SIMGE_KISA_SATIR.format(landmark="Santa Monica Pier")),
+        "M4": _geo("Lizbon · 25 de Abril", "Avrupa", "🇵🇹 Lizbon",
+                   "the Lisbon riverfront, the red 25 de Abril Bridge close and large right behind",
+                   landmark="25 de Abril Bridge", landmark_line=SIMGE_KISA_SATIR.format(landmark="25 de Abril Bridge")),
+    },
+    "mod_ek": "",
+    "check": ("⚠️ Hit karşılaştırması: ilk karede meteor denize çarpıp dev su sütunu yükseliyor mu (gökte iz bırakarak "
+              "gelme yok), ortada dev dalga sahil yolunu ve arabaları süpürüyor mu, finalde beyaz köpüklü sel "
+              "promenada çöküp kioskları kırıyor mu, simge büyük ve sağlam mı, kamera yüksek ve sabit mi?"),
+}
+REGIONS = ("ABD", "Avrupa", "LatAm", "Okyanusya")   # 17 Ara: meteor Sydney (talimatta açıkça)
 CODES = {m["code"]: k for k, m in MODES.items()}
 # Hortum Hit kopyası 2 Ara ışık ekseni (L2 "Midday sun", L3 "Late afternoon golden light") Hat 1'de yok: hit'te ışık
 # cümlesi yoktu. Kayıt (rapor/test): pasif ışıklar
@@ -1105,10 +1308,14 @@ def vehicles(mod: str, geo: str | None = None) -> tuple[str, ...]:
     return out
 
 
+# 17 Ara: meteor hit'inin kendi kalıbı aynı kısıtı (ve fazlasını) söylüyor; yakın insan satırı tekrar edilmez
+CLOSE_PHRASE_METEOR = "no person, face or tall building close to the camera"
+
+
 def close_line(mod: str) -> str:
     """10 Ara: hit'in stil ekinde "no person or face close to the camera" yoksa eklenen gerçekçilik satırı."""
     import core.kamera_simge as ks
-    if ks.CLOSE_PHRASE in template(mod).lower():
+    if ks.CLOSE_PHRASE in template(mod).lower() or CLOSE_PHRASE_METEOR in template(mod).lower():
         return ""
     return ks.CLOSE_LINE_SHORT if MODES[mod].get("landmark_short") else ks.CLOSE_LINE
 

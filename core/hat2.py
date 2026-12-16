@@ -193,6 +193,8 @@ def cameras(mod: str) -> list[str]:
 
 def setting(geo: str) -> str:
     g = GEOS[geo]
+    if g.get("setting"):   # 17 Ara: coğrafyaya özel birebir cümle (Rio istisnası)
+        return g["setting"]
     return SETTING.format(street=g["street"], landmark=g["landmark"], desc=g["desc"])
 
 
@@ -324,7 +326,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     out += [f"açılış kapısı: {x}" for x in ak.opening_issues(first)]
     out += [f"açılış kapısı: {x}" for x in ak.contact_issues(first)]
     out += [f"açılış kapısı: build-up fiili {x.group(0)}" for x in BUILDUP_RX.finditer(first)]
-    for need in ("tornado already on the ground", "smashing the windshields"):
+    for need in OPENING_NEEDS:
         if need not in first:
             out.append(f"açılışta «{need}» yok")
     return out
@@ -399,6 +401,58 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
             "style_suffix": tl, "prompt": text, "combo_key": combo, "trace": trace, "structure": structure,
             "axes_json": axes_json, "notion_event": m["notion_event"]}
 
+
+# ── 17 Ara 2026 (Bahadır, madde 3): 17 Ara Rio testi (heykel yerde, huni yerine duman, cam ilk karede zaten kırık).
+# (a) Açılış talimattan BİREBİR: ilk karede kameranın hemen önündeki arabanın ön camı dev dolu altında KIRILIR, yeşil
+#     buluttan sokağın ötesinde yere uzanan koyu, dönen huni çatıları söker.
+# (b) Huninin geçtiği her cümlede "tornado" yerine "the funnel" (orta arka planı, finaller, yasak cümlesi). Stil ekine:
+#     "The tornado is a clearly visible rotating funnel, never a smoke cloud."
+# (c) Rio simge cümlesi istisna kalıbıyla ("standing on the mountain peak high above the city, large and clearly
+#     recognizable, untouched"); "close and large right behind the street" denince Seedance heykeli yere indiriyordu.
+# Eski hâller *_16ARA5 altında. Sürüm anahtarı aynı (eksen geçmişi kesintisiz), metin sürümü METIN_SURUM.
+METIN_SURUM = "v3 (17 Ara)"
+OPENING_16ARA5, MIDS_16ARA5, FINALS_16ARA5, BAN_16ARA5, STYLE_16ARA5 = OPENING, dict(MIDS), dict(FINALS), BAN, STYLE
+OPENING = ("In the very first frame the windshield of the car right in front of the camera shatters under giant "
+           "hailstones beneath a deep green supercell sky, while a dark rotating funnel reaches down from the green "
+           "cloud to the ground beyond the street, tearing roofs apart.")
+OPENING_NEEDS = ("windshield of the car right in front of the camera shatters", "rotating funnel")
+FUNNEL_LINE = "The tornado is a clearly visible rotating funnel, never a smoke cloud."
+TORNADO_BG_16ARA5 = TORNADO_BG
+# Sınır (230/1400, hiçbir birleşim çıkarılmaz): talimattaki açılış (+13 kelime) ve huni satırı (+11) birebir; yer
+# açmak için YALNIZ orta/final kısaldı ve tekrarlar birleşti (kısıt kalkmadı): arka plan cümlesinden "on the ground"
+# (açılış huniyi yere indiriyor), M1 "along the street", M2 "nearby", F1 "ripping off roofs and hurling debris and dust" -> "hurling their roofs skyward" (toz duman görüntüsünü besliyordu),
+# M3 "under the hail", F2 "lifting ... and", insan cümlesinden "at full speed" (stil ekinde "people run at full speed" aynen), Rio cümlesinden heykel tarifi.
+TORNADO_BG = "; behind, the funnel keeps tearing roofs apart."
+MIDS = {k: v.replace(TORNADO_BG_16ARA5, TORNADO_BG) for k, v in MIDS_16ARA5.items()}
+MIDS["M1"] = MIDS["M1"].replace("then windshields along the street burst", "then windshields burst")
+MIDS["M2"] = MIDS["M2"].replace("Hail smashes a nearby bus stop's", "Hail smashes a bus stop's")
+FINALS = {k: v.replace("Then the tornado ", "Then the funnel ") for k, v in FINALS_16ARA5.items()}
+FINALS["F1"] = FINALS["F1"].replace("reaches the buildings at the street's end, ripping off roofs and hurling debris and "
+                                    "dust skyward", "reaches the buildings at the street's end, hurling their roofs skyward")
+# K3 (araç içi, en uzun kamera) ile G1/G2'de hâlâ 231-236: M3 "under the hail" (açılış dolu altında), F2 "lifting ...
+# and" (tek fiil: savurur)
+MIDS["M3"] = MIDS["M3"].replace("caves in under the hail and", "caves in and")
+FINALS["F2"] = FINALS["F2"].replace("lifting a parked car into the air and flinging it away",
+                                    "flinging a parked car into the air")
+assert MIDS["M3"] != MIDS_16ARA5["M3"] and FINALS["F2"] != FINALS_16ARA5["F2"].replace("tornado", "funnel")
+assert MIDS["M1"] != MIDS_16ARA5["M1"] and MIDS["M2"] != MIDS_16ARA5["M2"] and "dust" not in FINALS["F1"] and FINALS["F1"].endswith("roofs skyward.")
+PEOPLE_16ARA5 = PEOPLE
+PEOPLE = PEOPLE_16ARA5.replace(" at full speed", "")
+assert PEOPLE != PEOPLE_16ARA5
+BAN = BAN_16ARA5.replace("the tornado never reaches", "the funnel never reaches")
+STYLE = f"{STYLE_16ARA5} {FUNNEL_LINE}"
+assert all(TORNADO_BG in v for v in MIDS.values()) and all("the funnel" in v for v in FINALS.values())
+assert BAN != BAN_16ARA5
+RIO_SETTING = ("Setting: a Rio de Janeiro street, Christ the Redeemer standing on the mountain peak high above the "
+               "city, large and clearly recognizable, untouched.")
+GEOS["G4"]["setting_eski_16ara5"] = SETTING.format(street=GEOS["G4"]["street"], landmark=GEOS["G4"]["landmark"],
+                                                   desc=GEOS["G4"]["desc"])
+GEOS["G4"]["setting"] = RIO_SETTING
+MODES["dolu_supercell"]["check_eski_16ara5"] = MODES["dolu_supercell"]["check"]
+MODES["dolu_supercell"]["check"] = (
+    "⚠️ Test: ilk karede kameranın önündeki arabanın ön camı dolu altında kırılıyor mu (önceden kırık değil), sokağın "
+    "ötesinde yeşil buluttan yere uzanan DÖNEN huni çatıları söküyor mu (duman bulutu değil), altı kişi koşuyor mu, simge "
+    "büyük ve sağlam mı (Rio'da heykel dağın tepesinde), huni simgeye ve kameraya ulaşmıyor mu?")
 
 # Yükleme anında: 72 birleşimin hepsi sınır içinde (talimat: hiçbir birleşim seçimden çıkarılmaz)
 assert all(fits(p) for *_, p in combos()), "Hat 2 dolu: sığmayan birleşim var"

@@ -28,6 +28,11 @@ NEW_CAMS = {
 }
 
 
+# 17 Ara (simge kuralı): eski 🆕 dolu ve 🌀 kasırga pasif (menüde ve views()'de yok); kamera metinleri hâlâ sınanır
+PASIF_17ARA = {"yeni:dolu", "kasirga"}
+ACTIVE_CAMS = {k: v for k, v in NEW_CAMS.items() if k not in PASIF_17ARA}
+
+
 def _reset():
     from tests.test_birlesik_16ara import _reset as r
     r()
@@ -75,6 +80,10 @@ class TestThirdCamera(unittest.TestCase):
         for key, (k, text) in NEW_CAMS.items():
             with self.subTest(mod=key):
                 self.assertTrue(text, f"{key}: yeni kamera yok")
+                if key in PASIF_17ARA:
+                    self.assertNotIn(key, views)
+                    self.assertFalse(ks.camera_issues(text), text)
+                    continue
                 self.assertGreaterEqual(len(views[key]["cameras"]), 3)
                 self.assertIn(k, views[key]["cameras"])
                 self.assertFalse(ks.camera_issues(text), text)
@@ -93,7 +102,7 @@ class TestThirdCamera(unittest.TestCase):
                 self.assertIn(v["key"], NEW_CAMS)
 
     def test_new_camera_fits_every_geo(self):
-        for key in NEW_CAMS:
+        for key in ACTIVE_CAMS:
             v = next(x for x in ks.views() if x["key"] == key)
             k = NEW_CAMS[key][0]
             text_of = v["cameras"][k]
@@ -103,7 +112,7 @@ class TestThirdCamera(unittest.TestCase):
                     self.assertTrue(any(text_of(g) in p for _, p in prompts), f"{key} {g}: {k} hiç sığmıyor")
 
     def test_40_seeds_360_rerolls_no_consecutive_camera(self):
-        for key in NEW_CAMS:
+        for key in ACTIVE_CAMS:
             with self.subTest(mod=key):
                 _reset()
                 records: list = []

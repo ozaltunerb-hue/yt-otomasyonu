@@ -25,7 +25,12 @@ def keys() -> list[str]:
     import core.hat2 as h2
     import core.yeni_kategoriler as yk
     return ([f"yeni:{m}" for m in yk.active_modes()] + [f"hat2:{m}" for m in h2.active_modes()]
-            + ["kasirga", "yer_yarilmasi"])
+            + (["kasirga"] if _kasirga_aktif() else []) + ["yer_yarilmasi"])
+
+
+def _kasirga_aktif() -> bool:
+    import core.hit_prompts as hp
+    return hp.KASIRGA_MENU_AKTIF   # 17 Ara: kasırga pasif (simge kuralı)
 
 
 def cameras(key: str) -> list[str]:

@@ -196,6 +196,7 @@ class TestPipelineAndBot(tk._Quiet):
                 self.assertIn(" (rastgele)\n", info["hit_lines"])
             self.assertEqual(t.create.await_args.args[1], info["prompt"])
 
+    @patch("core.hit_prompts.KASIRGA_MENU_AKTIF", True)   # 17 Ara: kasırga pasif; eski akış kodda duruyor, sınanır
     def test_bot_menu_choice_flow(self):
         import bot
         from test_tur29_infra import _context, _update

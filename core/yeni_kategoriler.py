@@ -791,7 +791,9 @@ MODES_PASIF = {"lav_patlamasi": "16 Ara (7b): lav patlaması v2 menüden çıkt�
                # 16 Ara ek (2), Bahadır: kategori bırakıldı (kod, metinler ve K5 duruyor; üretilmez, menüde yok)
                "kum_firtinasi": "16 Ara ek (2): kum fırtınası kategorisi bırakıldı, menüden çıktı",
                # 16 Ara (4), Bahadır: 3 başarısız testten sonra bırakıldı (kod, metinler ve v5 duruyor; üretilmez)
-               "yagmur_bombasi": "16 Ara (4): yağmur bombası 3 başarısız testten sonra bırakıldı, menüden çıktı"}
+               "yagmur_bombasi": "16 Ara (4): yağmur bombası 3 başarısız testten sonra bırakıldı, menüden çıktı",
+               # 17 Ara, Bahadır (madde 3): yerini 🆕 Hat 2 yeşil supercell dolu aldı (kod ve metinler duruyor)
+               "dolu": "17 Ara: eski 🧊 Dev dolu fırtınası menüden çıktı; yerini Hat 2 yeşil supercell aldı"}
 
 
 def _close_text(text: str) -> str:
@@ -1038,6 +1040,83 @@ def _apply_16ara3(out: dict) -> dict:
 
 
 MODES = _apply_16ara3(_apply_v8(_apply_v7(_apply_v6(_apply_v5(_apply_v4(_build_v2()))))))
+
+# ── 17 Ara 2026 (Bahadır): simge kuralı (core/hat1.py 17 Ara bölümü) + köprü açılışı + eski dev dolu pasif ─────────
+# (4) 🌉 KÖPRÜ: 16 Ara Washington paylaşımı (geçme %40, ilk saniyeler sakin). İlk cümle talimattan BİREBİR; insanlar uzakta
+#     yürümesin: kameranın hemen altında nehirden uzağa tam hızla koşarlar. Orta (köprü korkuluğu/taşma/ev) ve final (köprü
+#     kopma anı) AYNEN.
+# Simge: Washington (Mount Rainier, doğal) -> Washington DC (Potomac üstünde taş köprü, Washington Monument); Bavyera
+# (şato, şehir merkezi değil) -> Paris (Seine üstünde taş köprü, Eiffel). Köprünün kendisi simge olamaz (köprü kopuyor):
+# Tower Bridge / Golden Gate seçilmedi. Falez: Big Sur (Bixby Bridge, şehir değil) pasif; Rio istisna cümlesiyle.
+NEHIR_ACILIS_17ARA = ("In the very first frame a giant wall of brown floodwater slams into the bridge piers, shaking the "
+                      "whole span, and the water bursts over the riverside street toward the camera. Six people sprint at "
+                      "full speed right below the camera away from the river.")
+SIMGE_RIO_SATIRI = ("The Christ the Redeemer statue stays standing on the mountain peak high above the city, large and "
+                    "clearly recognizable, untouched.")
+_V17 = {
+    "nehir_kopru": {
+        "geos": {
+            # simge adı simge satırında (yakın kalıp) geçiyor; setting'de tekrar edilmez (sınır)
+            "G10": {"name": "Washington DC", "button": "🇺🇸 Washington DC", "landmark": "Washington Monument",
+                    "text": "Setting: a Washington DC riverside street with a stone arch bridge over the Potomac."},
+            "G11": {"name": "Paris", "button": "🇫🇷 Paris", "landmark": "Eiffel Tower",
+                    "text": "Setting: a Paris riverside street with a stone arch bridge over the Seine."},
+        },
+        "geos_pasif": {"G6": "17 Ara simge kuralı: doğal simge (Mount Rainier); yerine G10 Washington DC",
+                       "G8": "17 Ara simge kuralı: şato şehir merkezinde değil (Neuschwanstein); yerine G11 Paris"},
+    },
+    "falez": {
+        "geos": {
+            "G7": {"name": "Rio", "button": "🇧🇷 Rio", "landmark": "Christ the Redeemer statue",
+                   "landmark_line": SIMGE_RIO_SATIRI,
+                   "text": ("Setting: a granite sea cliff in Rio de Janeiro bay with tour boats, below the Christ the "
+                            "Redeemer statue.")},
+        },
+        "geos_pasif": {"G4": "17 Ara simge kuralı: şehir merkezinde değil (Bixby Bridge, Big Sur kıyısı)",
+                       "G6": "17 Ara: Rio istisna cümlesi ('on the hill above' yerine dağın tepesinde); yerine G7"},
+    },
+}
+NEHIR_ORTAK_EK_17ARA = (ORTAK_EK_V8.replace("never in slow motion, people run at full speed.", "never in slow motion.")
+                        # 17 Ara (2): "one continuous shot" ile "no cuts" aynı kısıt (16 Ara heli/baraj emsali); 72/72 sığar
+                        .replace("; one continuous shot, no zoom, no cuts", "; no zoom, no cuts"))
+assert NEHIR_ORTAK_EK_17ARA.count("no zoom, no cuts") == 1 and "one continuous shot" not in NEHIR_ORTAK_EK_17ARA
+assert NEHIR_ORTAK_EK_17ARA != ORTAK_EK_V8
+NEHIR_CONFIRM_OPEN_17ARA = ("İlk karede dev bir kahverengi taşkın suyu duvarı köprü ayaklarına çarpar, bütün açıklığı "
+                            "sarsar, su kıyı caddesinin üstünden kameraya doğru taşar; altı kişi kameranın hemen altında "
+                            "nehirden uzağa tam hızla koşar.")
+
+
+def _apply_17ara(out: dict) -> dict:
+    for mod, patch in _V17.items():
+        m = out[mod]
+        for g, v in patch["geos"].items():
+            assert g not in m["geos"] and g not in m.get("geos_pasif", {}), (mod, g)
+            m["geos"][g] = dict(v)
+        m["geos_pasif"] = {**m.get("geos_pasif", {}),
+                           **{g: {**m["geos"].pop(g), "neden": why} for g, why in patch["geos_pasif"].items()}}
+    m = out["nehir_kopru"]
+    m["opening_eski_17ara"] = m["opening"]
+    m["opening"] = NEHIR_ACILIS_17ARA
+    # Sınır (230/1400): açılış +13 kelime. Yalnız tekrar birleşti: açılıştaki "Six people sprint at full speed" ile
+    # ortak ekteki "people run at full speed" aynı kısıt -> ortak ekten çıktı (yalnız bu modda)
+    # Pisa (G7): simge adı setting'de ve simge satırında iki kez -> setting'den çıktı (G10/G11 gibi); eski metin saklı
+    g7 = m["geos"]["G7"]
+    g7["text_eski_17ara"] = g7["text"]
+    assert g7["text"] == "Setting: riverside Pisa with a stone arch bridge and the Leaning Tower of Pisa."
+    g7["text"] = "Setting: riverside Pisa with a stone arch bridge over the Arno."
+    m["ortak_ek_eski_17ara"] = m["ortak_ek"]
+    m["ortak_ek"] = NEHIR_ORTAK_EK_17ARA
+    first, rest = m["confirm_desc"].split(". Ortada", 1)
+    m["confirm_desc_eski_17ara"] = m["confirm_desc"]
+    m["confirm_desc"] = NEHIR_CONFIRM_OPEN_17ARA.rstrip(".") + ". Ortada" + rest
+    m["check_eski_17ara"] = m["check"]
+    m["check"] = ("⚠️ Kontrol: ilk karede kahverengi su duvarı köprü ayaklarına çarpıp açıklığı sarsıyor mu, su kıyı "
+                  "caddesinden kameraya taşıyor mu, altı kişi kameranın hemen altında nehirden uzağa koşuyor mu (uzakta "
+                  "yürüyen yok), finalde köprü kopuyor mu, simge yakın ve büyük mü, kamera sabit mi?")
+    return out
+
+
+MODES = _apply_17ara(MODES)
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 

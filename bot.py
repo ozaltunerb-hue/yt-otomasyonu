@@ -264,7 +264,9 @@ def domain_keyboard(cfg: dict | None = None) -> InlineKeyboardMarkup:
     if _hp().DONMA_MENU_AKTIF:
         rows.append([InlineKeyboardButton(DONMA_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}df")])
     # 15 Kas (4): 🌀 Kasırga, kod hikâyeli ayrı kategori (normal havuzda yok; sıra numaraları değişmez)
-    rows.append([InlineKeyboardButton(KASIRGA_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}ks")])
+    # 17 Ara: simge kuralıyla dört coğrafya da pasif, kasırga menüden kalktı (hp.KASIRGA_MENU_AKTIF False; kod durur)
+    if _hp().KASIRGA_MENU_AKTIF:
+        rows.append([InlineKeyboardButton(KASIRGA_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}ks")])
     # 17 Kas: 🌍 Yer yarılması, kod hikâyeli ayrı kategori (normal havuzda yok; sıra numaraları değişmez)
     rows.append([InlineKeyboardButton(YER_YARILMASI_CATEGORY_BUTTON, callback_data=f"{CALLBACK_PREFIX}yy")])
     # 27 Kas: 💧 Baraj, kod hikâyeli ayrı kategori (normal havuzda yok; sıra numaraları değişmez)
@@ -2625,6 +2627,10 @@ async def _on_kasirga(query, context, action: str, args: list[str], cfg: dict) -
     """🌀 Kasırga adımları: ks (olay menüsü) → kse (coğrafya ekranı) → ksg:<Gx|r> (onay metni) → ksok:<Gx|r>
     (üretim). Kie yine ✋ Onay'a bağlı."""
     hp = _hp()
+    if not hp.KASIRGA_MENU_AKTIF:   # 17 Ara: eski düğmeler (menüden kalktı, simge kuralı)
+        await query.edit_message_text(f"{KASIRGA_CATEGORY_BUTTON} pasif: {hp.KASIRGA_PASIF_NEDEN}. /uret ile başka "
+                                      "kategori seç.")
+        return
     if action in ("ks", "kse") and args:
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return

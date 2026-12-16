@@ -414,3 +414,15 @@ def issues(structure: dict, info: dict) -> list[str]:
     if len(text) > hp.YER_YARILMASI_MAX_CHARS:
         out.append(f"prompt {len(text)} karakter (en fazla {hp.YER_YARILMASI_MAX_CHARS})")
     return out
+
+
+# ── 17 Ara 2026 (Bahadır, simge kuralı; core/hat1.py 17 Ara bölümü) ─────────────────────────────────────────────────
+# C2 Mexico City (Angel of Independence, onaylı liste dışı; LatAm'da onaylı Rio deprem yarığı için gerçekçi değil) ve
+# C9 Los Angeles (Hollywood tabelası, okunur yazı) pasif; yerine C10 Los Angeles · Griffith Observatory.
+CITIES_PASIF_17ARA = {"C2": "17 Ara simge kuralı: onaylı liste dışı (Angel of Independence)",
+                      "C9": "17 Ara simge kuralı: Hollywood tabelası okunur yazı; yerine C10 Griffith"}
+CITIES_PASIF_METIN_17ARA = {c: CITIES.pop(c) for c in CITIES_PASIF_17ARA}
+CITIES_PASIF.update(CITIES_PASIF_17ARA)
+CITIES["C10"] = {"name": "Los Angeles", "city": "Los Angeles", "character": "palm trees below the Griffith Observatory",
+                 "tram": False, "landmark": "Griffith Observatory", "region": "ABD"}
+GEO_BUTTONS["C10"] = "🇺🇸 Los Angeles · Griffith"

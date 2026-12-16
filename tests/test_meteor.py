@@ -158,7 +158,8 @@ class TestMeteor(unittest.TestCase):
         self.assertEqual(di, len(bot.DOMAIN_KEYS) - 1)
         labels = [b.text for row in bot.event_keyboard(di).inline_keyboard for b in row]
         self.assertEqual(labels[0], "☄️ Denize dev meteor düşer")
-        self.assertEqual(len(labels), 3)
+        self.assertEqual(len(labels), 4)   # 17 Ara: + "⭐ Hit kopyası (meteor)" (Hat 1)
+        self.assertIn("⭐ Hit kopyası (meteor)", labels)
         self.assertEqual(bot.parse_selection(str(di), "0"), (DOMAIN, MET))
 
     def test_limits_only_meteor(self):

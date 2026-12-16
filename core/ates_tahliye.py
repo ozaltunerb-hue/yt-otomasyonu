@@ -655,3 +655,32 @@ def issues(structure: dict, info: dict) -> list[str]:
     if len(text) > MAX_CHARS:
         out.append(f"prompt {len(text)} karakter (en fazla {MAX_CHARS})")
     return out
+
+
+# ── 17 Ara 2026 (Bahadır, simge kuralı; core/hat1.py 17 Ara bölümü) ─────────────────────────────────────────────────
+# Hollywood tabelası (okunur yazı), Pikes Peak / Mount Rainier (doğal), Neuschwanstein (şehir merkezi değil) pasif.
+# Yerine ateş hortumunun üç coğrafyası (Bahadır kararı: yangın modlarına Atina + Lizbon): Los Angeles · Griffith,
+# Atina · Akropolis, Lizbon · Monsanto. Mahalle 3b kalıbında ("behind" serbest), heli yakın kalıpta ("behind" yok).
+GEOS_KS_PASIF_17ARA = {"G6": "17 Ara simge kuralı: Hollywood tabelası okunur yazı; yerine G10 Griffith",
+                       "G7": "17 Ara simge kuralı: doğal simge (Pikes Peak)",
+                       "G8": "17 Ara simge kuralı: doğal simge (Mount Rainier)",
+                       "G9": "17 Ara simge kuralı: şato şehir merkezinde değil (Neuschwanstein); yerine G11 Atina"}
+GEOS_KS_PASIF_METIN_17ARA = {g: GEOS_KS.pop(g) for g in GEOS_KS_PASIF_17ARA}
+GEOS_KS_HELI_PASIF_METIN_17ARA = {g: GEOS_KS_HELI.pop(g) for g in GEOS_KS_PASIF_17ARA}
+GEOS_KS_PASIF.update(GEOS_KS_PASIF_17ARA)
+GEOS_KS.update({
+    "G10": {"name": "Los Angeles · Griffith", "landmark": "Griffith Observatory", "region": "ABD",
+            "text": "Setting: a Los Angeles hillside suburb, the Griffith Observatory behind."},
+    "G11": {"name": "Atina · Akropolis", "landmark": "Acropolis", "region": "Avrupa",
+            "text": "Setting: a pine-covered Athens hillside suburb, the Acropolis behind."},
+    "G12": {"name": "Lizbon · Monsanto", "landmark": "25 de Abril Bridge", "region": "Avrupa",
+            "text": "Setting: a Lisbon hillside suburb by the Monsanto forest, the 25 de Abril Bridge behind."},
+})
+GEOS_KS_HELI.update({
+    "G10": {**GEOS_KS["G10"], "text": "Setting: a Los Angeles hillside suburb below the Griffith Observatory."},
+    "G11": {**GEOS_KS["G11"], "text": "Setting: a pine-covered Athens hillside suburb below the Acropolis."},
+    "G12": {**GEOS_KS["G12"], "text": "Setting: a Lisbon hillside suburb by the Monsanto forest and the 25 de Abril Bridge."},
+})
+# 3 aktif coğrafyada "son 3" imkânsız (her üretim tekrar ederdi); kural "son 2" (her coğrafya 2 üretim arayla döner).
+GEO_BLOCK_10ARA = GEO_BLOCK
+GEO_BLOCK = min(GEO_BLOCK, len(GEOS_KS) - 1)
