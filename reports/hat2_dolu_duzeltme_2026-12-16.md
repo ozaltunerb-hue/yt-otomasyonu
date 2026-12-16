@@ -91,4 +91,8 @@ başarısız 0, engellenen ağ denemesi 0, gerçek dosyalarda değişiklik yok.
 
 ## 5) Commit / deploy
 
-COMMIT_YER_TUTUCU
+- Commit: **c2ff2b4** (`git push origin master:main`, 4dd616f..c2ff2b4). Push öncesi Railway boştaydı (son kayıt
+  13:58 UTC Hat 2 hatası, devam eden deploy yok).
+- GitHub Actions CI 49829368051: **success**.
+- Railway deploy **ae587d81: SUCCESS** (16 Ara 18:11 TR); 82239e57 REMOVED.
+- Test sayısı: **2262, hepsi yeşil**.
