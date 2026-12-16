@@ -1307,7 +1307,19 @@ async def generate_creative_prompts(config: dict) -> dict:
         import core.hat2 as h2
         if h2.mode_of(config.get("hat2")) is None:
             raise ValueError(f"Hat 2 modu geçersiz: {config.get('hat2')!r}")
-        scene = h2.build_scene(config.get("hat2"))
+        records, source, raw_loader = None, "yok", config.get("axes_loader")
+        if raw_loader:   # 16 Ara (5): Notion "Eksenler" geçmişi (M/F/coğrafya/kamera tekrarı); okunamazsa süreç hafızası
+            try:
+                records = await asyncio.to_thread(raw_loader, h2.DOMAIN)
+                if records is not None and not isinstance(records, list):
+                    raise TypeError(f"eksen geçmişi liste değil: {type(records).__name__}")
+                source = "notion" if records is not None else "bellek"
+            except Exception as e:   # noqa: BLE001 - okuma hatası üretimi durdurmaz
+                log.warning(f"⚠️ Hat 2 eksen geçmişi okunamadı, süreç hafızasıyla devam: {e}")
+                records, source = None, "bellek"
+        scene = h2.build_scene(config.get("hat2"), records, history_source=source,
+                               geo=config.get("hat2_geo") or None,   # 16 Ara (5): coğrafya menüsü (None = 🎲)
+                               camera=config.get("mod_cam") or None)   # kamera menüsü (None = 🎲)
     elif config.get("hat1"):   # 9 Ara: HAT 1 (Hit kopyası dondurma, core/hat1.py). Hit prompt'u birebir, GPT yok
         import core.hat1 as h1
         hmod = h1.mode_of(config.get("hat1"))

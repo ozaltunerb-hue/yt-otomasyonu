@@ -1126,9 +1126,38 @@ async def mod_last_camera(key: str) -> str | None:
     return km.last_camera(key, records)
 
 
-# ── 🆕 Hat 2 (16 Ara 2026, Aşama 9): test modları, hikâye koddan birebir. Adımlar: h2 (modlar + 🔙 Geri) →
-# h2m:<kod> (onay metni) → h2ok:<kod> (üretim). Kie yine ✋ Onay'a bağlı.
+# ── 🆕 Hat 2 (16 Ara 2026, Aşama 9): test modları, hikâye koddan birebir. 16 Ara (5) adımlar: h2 (modlar + 🔙 Geri)
+# → h2m:<kod> (coğrafya G + 🎲) → h2g:<kod>:<G|r> (kamera K + 🎲) → h2k:<kod>:<G|r>:<K|r> (onay metni) →
+# h2ok:<kod>:<G|r>:<K|r> (üretim). Eski düğmeler (h2ok:<kod>[:<K>], h2k:<kod>:<K>) 🎲 coğrafyayla çalışır.
+# Kie yine ✋ Onay'a bağlı.
 HAT2_CATEGORY_BUTTON = "🆕 Hat 2"
+
+
+def hat2_geo_keyboard(mod: str) -> InlineKeyboardMarkup:
+    """G (okunur ad) + 🎲 Rastgele (son 2 coğrafya elenir) + 🔙 Geri (Hat 2 menüsüne)."""
+    import core.hat2 as h2
+    code = h2.MODES[mod]["code"]
+    buttons = [InlineKeyboardButton(g["button"], callback_data=f"{CALLBACK_PREFIX}h2g:{code}:{gid}")
+               for gid, g in h2.GEOS.items()]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}h2g:{code}:{RANDOM_ID}")])
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}h2")])
+    return InlineKeyboardMarkup(rows)
+
+
+def hat2_geo_text(geo: str | None) -> str:
+    import core.hat2 as h2
+    if geo:
+        g = h2.GEOS[geo]
+        return f"{geo} {g['name']} · simge: {g['landmark']}"
+    return f"🎲 Rastgele (son {h2.GEO_BLOCK} coğrafya elenir)"
+
+
+def parse_hat2_geo(gid: str) -> tuple[bool, str | None]:
+    import core.hat2 as h2
+    if gid == RANDOM_ID:
+        return True, None
+    return (True, gid) if gid in h2.GEOS else (False, None)
 
 
 def hat2_mode_keyboard() -> InlineKeyboardMarkup:
@@ -1139,11 +1168,13 @@ def hat2_mode_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(rows)
 
 
-def hat2_confirm_text(mod: str, cfg: dict | None = None) -> str:
+def hat2_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None) -> str:
     import core.hat2 as h2
     m = h2.MODES[mod]
     cfg = cfg or default_cfg()
-    return (f"Kategori: {HAT2_CATEGORY_BUTTON}\nMod: {m['button']} (test)\nCoğrafya: {m['geo']} · simge: {m['landmark']}\n"
+    return (f"Kategori: {HAT2_CATEGORY_BUTTON}\nMod: {m['button']} (test, sürüm {h2.SURUM})\n"
+            f"Coğrafya: {hat2_geo_text(geo)}\n"
+            f"Orta M1-M3, final F1-F2 (son {h2.MF_BLOCK} üretimin M'si ve F'si tekrar gelmez)\n"
             f"Mod: {mode_label(cfg['mode'])}\n🔍 Ayrıntı: {_onoff(cfg['detail'])} · ✋ Onay: {_onoff(cfg['approval'])}\n"
             "Tahmini maliyet: ~175 Kie kredisi (hikâye için GPT yok)\n\nÜretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else ""))
@@ -1154,30 +1185,54 @@ async def _on_hat2(query, context, action: str, args: list[str], cfg: dict) -> N
     if action == "h2":
         await query.edit_message_text(f"{HAT2_CATEGORY_BUTTON}: hangi test modu?", reply_markup=hat2_mode_keyboard())
         return
-    mod = h2.by_code(args[0]) if len(args) in (1, 2) else None
+    mod = h2.by_code(args[0]) if args else None
     if mod is None:
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
     m = h2.MODES[mod]
     import core.kamera_menu as km
     key = f"hat2:{mod}"
-    if action == "h2m":   # 16 Ara (2): kamera menüsü
-        await query.edit_message_text(f"{HAT2_CATEGORY_BUTTON} / {m['button']}\nHangi kamera?",
-                                      reply_markup=mod_camera_keyboard(key, f"h2k:{m['code']}", "h2"))
+    if action == "h2m":   # 16 Ara (5): coğrafya menüsü
+        if len(args) != 1:
+            await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+            return
+        await query.edit_message_text(f"{HAT2_CATEGORY_BUTTON} / {m['button']}\nHangi coğrafya?",
+                                      reply_markup=hat2_geo_keyboard(mod))
         return
-    ok_cam, cam = km.parse(key, args[1], RANDOM_ID) if len(args) == 2 else (action == "h2ok" and len(args) == 1, None)
-    if not ok_cam:
+    # Argümanlar: yeni biçim <kod>:<G|r>[:<K|r>]; eski düğmeler <kod>[:<K>] (coğrafya 🎲)
+    gid, kid = RANDOM_ID, RANDOM_ID
+    legacy = (action == "h2ok" and len(args) in (1, 2)) or (action == "h2k" and len(args) == 2)
+    if legacy:
+        kid = args[1] if len(args) == 2 else RANDOM_ID
+        ok = True
+    else:
+        want = 2 if action == "h2g" else 3
+        ok = len(args) == want
+        if ok:
+            gid = args[1]
+            kid = args[2] if want == 3 else RANDOM_ID
+    ok_geo, geo = parse_hat2_geo(gid) if ok else (False, None)
+    ok_cam, cam = km.parse(key, kid, RANDOM_ID) if ok else (False, None)
+    if not (ok and ok_geo and ok_cam):
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
+    if action == "h2g":   # kamera menüsü (K1 ilk seçenek)
+        last = await mod_last_camera(key)
+        await query.edit_message_text(f"{HAT2_CATEGORY_BUTTON} / {m['button']}\nCoğrafya: {hat2_geo_text(geo)}\n"
+                                      "Hangi kamera?",
+                                      reply_markup=mod_camera_keyboard(key, f"h2k:{m['code']}:{gid}",
+                                                                       f"h2m:{m['code']}", last))
+        return
     if action == "h2k":
-        await query.edit_message_text(hat2_confirm_text(mod, cfg) + f"\nKamera: {mod_camera_text(key, cam)}",
+        await query.edit_message_text(hat2_confirm_text(mod, cfg, geo) + f"\nKamera: {mod_camera_text(key, cam)}",
                                       reply_markup=InlineKeyboardMarkup([[
-            InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}h2ok:{m['code']}:{args[1]}"),
+            InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}h2ok:{m['code']}:{gid}:{kid}"),
             InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x")]]))
         return
     run_cfg = dict(cfg)
     async with _production_lock:
-        started = (f"🚀 Üretim başladı: {HAT2_CATEGORY_BUTTON} / {m['button']}\nMod: {mode_label(run_cfg['mode'])}\n"
+        started = (f"🚀 Üretim başladı: {HAT2_CATEGORY_BUTTON} / {m['button']} / {hat2_geo_text(geo)}\n"
+                   f"Mod: {mode_label(run_cfg['mode'])}\n"
                    + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
                       else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
         try:
@@ -1185,7 +1240,7 @@ async def _on_hat2(query, context, action: str, args: list[str], cfg: dict) -> N
         except Exception as e:
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), h2.DOMAIN, m["event"], cfg=run_cfg,
-                      bot_data=context.bot_data, hat2=mod, mod_cam=cam)
+                      bot_data=context.bot_data, hat2=mod, hat2_geo=geo, mod_cam=cam)
 
 
 # ── 🆕 Yeni (8 Ara 2026, Bahadır): 6 kod hikâyeli yeni kategori tek başlık altında (core/yeni_kategoriler.py). Hikâye
@@ -1462,7 +1517,7 @@ def _register_hat2_labels() -> None:
     Eksikti: produce() selection_label'da KeyError ile try bloğundan önce düşüyordu (16 Ara 16:58 TR)."""
     import core.hat2 as h2
     for m in h2.MODES.values():
-        for k in ("event", "event_eski_16ara3"):
+        for k in ("event", "event_eski_16ara3", "event_eski_16ara5"):
             if m.get(k):
                 CODE_EVENT_LABELS.setdefault(m[k], f"{h2.MENU_LABEL} / {m['button']}")
 
@@ -2033,7 +2088,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action in ("h1m", "h1g", "h1k", "h1ok"):   # 9 Ara: HAT 1 (Hit kopyası dondurma); 16 Ara: h1k kamera
         await _on_hat1(query, context, action, args, cfg)
         return
-    if action in ("h2", "h2m", "h2k", "h2ok"):   # 16 Ara (Aşama 9): 🆕 Hat 2 test modları
+    if action in ("h2", "h2m", "h2g", "h2k", "h2ok"):   # 16 Ara (Aşama 9): 🆕 Hat 2; (5) h2g coğrafya
         await _on_hat2(query, context, action, args, cfg)
         return
     if action in ("yk", "ykm", "ykg", "ykk", "ykok"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod)
@@ -2893,7 +2948,8 @@ async def _produce(bot, chat_id: int, domain: str, event: str | None = None, cfg
                   kovalamaca_geo: str | None = None, ates_tahliye: str | None = None,
                   yeni_kategori: str | None = None, yeni_kategori_geo: str | None = None,
                   hat1: str | None = None, hat1_geo: str | None = None, hat1_cam: str | None = None,
-                  hat2: str | None = None, kayitli: str | None = None, mod_cam: str | None = None) -> None:
+                  hat2: str | None = None, kayitli: str | None = None, mod_cam: str | None = None,
+                  hat2_geo: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -2966,6 +3022,8 @@ async def _produce(bot, chat_id: int, domain: str, event: str | None = None, cfg
             kwargs["hat1_cam"] = hat1_cam
     if hat2:   # 16 Ara: HAT 2 test modu (core.hat2.MODES anahtarı)
         kwargs["hat2"] = hat2
+        if hat2_geo:   # 16 Ara (5): coğrafya menüsü (None = 🎲)
+            kwargs["hat2_geo"] = hat2_geo
     if kayitli:   # 16 Ara: /kayitli kaydı (prompt aynen, Onay zorunlu)
         kwargs["kayitli"] = kayitli
     if mod_cam and (yeni_kategori or kasirga or yer_yarilmasi or hat2):   # 16 Ara (2): kamera menüsü (None = 🎲)

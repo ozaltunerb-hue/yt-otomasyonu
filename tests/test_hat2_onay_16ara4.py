@@ -151,14 +151,21 @@ class _Base(unittest.TestCase):
         self.addCleanup(kc.revoke_all_approvals)
 
 
+def _last_h2_prompt() -> str:
+    """16 Ara (5): Hat 2 v2 rastgele eksenli; son kurulan sahnenin prompt'u (süreç hafızası)."""
+    last = h2._MEMORY["dolu_supercell"][-1]
+    k, m, f = last["iskelet"].split("|")
+    return h2.prompt("dolu_supercell", k, m, f, last["cografya"])
+
+
 # ── 1) Hat 2 dolu yeşil supercell ──────────────────────────────────────────────────────────────────────────────────
 class TestHat2DoluFlow(_Base):
     EVENT = h2.MODES["dolu_supercell"]["event"]
 
     def _press(self, answer: bool | None):
-        """Telegram: ✅ Üret (uret:h2ok:h2d:K1) → üretim; Onay mesajı gelince answer (None = cevap yok)."""
+        """Telegram: ✅ Üret (uret:h2ok:h2d:G1:K1, 16 Ara (5) biçimi) → üretim; Onay mesajı gelince answer."""
         http, ctx = FakeHttp(), _context()
-        upd = _update("uret:h2ok:h2d:K1")
+        upd = _update("uret:h2ok:h2d:G1:K1")
 
         async def go():
             task = asyncio.ensure_future(bot.on_callback(upd, ctx))
@@ -198,25 +205,26 @@ class TestHat2DoluFlow(_Base):
         self.assertIn("Reunion Tower", onay[0])
         self.assertNotIn("St. Louis", onay[0])
         self.assertNotIn("Gateway Arch", onay[0])
-        self.assertIn(h2.build_scene("dolu_supercell")["prompt"], onay[0])   # prompt metni aynen (4dd616f)
+        self.assertIn(_last_h2_prompt(), onay[0])   # kurulan prompt Onay'da aynen
         self.assertEqual(http.posts, [])   # ❌ → Kie'ye istek yok
         self.assertTrue(any("İptal edildi" in t and "kredi harcanmadı" in t for t in _sent(ctx)))
 
     def test_approved_sends_exact_prompt_once(self):
         http, ctx, _ = self._press(answer=True)
         self.assertEqual(len(http.posts), 1, _sent(ctx))
-        self.assertEqual(http.posts[0]["prompt"], h2.build_scene("dolu_supercell")["prompt"])
+        self.assertEqual(http.posts[0]["prompt"], _last_h2_prompt())
         self.assertTrue(any("TEST üretimi tamamlandı" in t for t in _sent(ctx)), _sent(ctx))
 
-    def test_prompt_unchanged_from_4dd616f(self):
-        p = h2.build_scene("dolu_supercell")["prompt"]
-        self.assertIn("downtown street in Dallas", p)
-        self.assertIn("Reunion Tower — a tall concrete tower topped by a lattice ball", p)
-        self.assertIn(h2.DOLU_CAMERA, p)
+    def test_k1_camera_place_unchanged_from_4dd616f(self):
+        # 16 Ara (5): K1 arka kapı yeri aynen; ortak cümleden yalnız "no person or face close to the camera" çıktı
+        p = h2.build_scene("dolu_supercell", geo="G1", camera="K1")["prompt"]
+        self.assertIn("downtown Dallas street", p)
+        self.assertIn("Reunion Tower, a tall concrete tower topped by a lattice ball", p)
+        self.assertIn(h2.DOLU_CAMERA.replace(", no person or face close to the camera", ""), p)
         self.assertIn("open rear door", p)
         self.assertIn("at chest height", p)
         import core.kamera_menu as km
-        self.assertEqual(km.cameras("hat2:dolu_supercell"), ["K1"])   # tek kamera
+        self.assertEqual(km.cameras("hat2:dolu_supercell"), ["K1", "K2", "K3"])
 
 
 # ── 2) Onay kapısı (tek nokta: KieClient._create_task) ────────────────────────────────────────────────────────────

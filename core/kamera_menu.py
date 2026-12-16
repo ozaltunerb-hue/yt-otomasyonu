@@ -13,7 +13,7 @@ BUTTONS: dict[str, dict[str, str]] = {
     "yeni:dolu": {"K1": "Yüksek balkon", "K3": "Karşı köşe üst kat", "K5": "Köşe çatı"},
     "yeni:falez": {"K1": "Karşı falez", "K2": "Tekne üst güverte", "K4": "Dilim yanı falez"},
     "yeni:yagmur_bombasi": {"K1": "Otel balkonu", "K3": "Güvenlik kamerası", "K4": "Karşı yaka üst kat"},
-    "hat2:dolu_supercell": {"K1": "Arka kapı (göğüs hizası)"},
+    "hat2:dolu_supercell": {"K1": "Arka kapı (göğüs hizası)", "K2": "Dükkân saçağı", "K3": "Araba içi"},
     "kasirga": {"K1": "Karşı balkon", "K2": "Karşı köşe balkon", "K4": "Yan balkon"},
     "yer_yarilmasi": {"K1": "Köşe çatı (sağa)", "K2": "Köşe çatı (sola)", "K4": "Yarık yanı çatı"},
 }
@@ -33,8 +33,9 @@ def cameras(key: str) -> list[str]:
     if key.startswith("yeni:"):
         import core.yeni_kategoriler as yk
         return list(yk.MODES[key[5:]]["cameras"])
-    if key.startswith("hat2:"):
-        return ["K1"]   # Hat 2: tek kamera (göğüs hizası istisnası, hikâye birebir)
+    if key.startswith("hat2:"):   # 16 Ara (5): K1-K3 (göğüs hizası istisnası); K1 (test edildi) ilk seçenek
+        import core.hat2 as h2
+        return h2.cameras(key[5:])
     if key == "kasirga":
         import core.hit_prompts as hp
         return [k for k in hp.KASIRGA_CAMERAS if k not in hp.KASIRGA_CAMERAS_PASIF]
@@ -66,6 +67,9 @@ def last_camera(key: str, records: list | None = None) -> str | None:
         if hist is None:
             hist = yk._MEMORY[mod]
         cams = [h["iskelet"].split("|")[0] for h in hist if h.get("iskelet")]
+    elif key.startswith("hat2:"):   # 16 Ara (5)
+        import core.hat2 as h2
+        return h2.last_camera(key[5:], records)
     elif key == "kasirga":
         import core.hit_prompts as hp
         live = None if records is None else [r for r in records if ((r or {}).get("status") or "") != "❌ İptal"]

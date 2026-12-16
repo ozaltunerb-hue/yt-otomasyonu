@@ -750,7 +750,8 @@ class TestDonmaPipelineAndBot(_Quiet):
                                                       hp.BARAJ_EVENT,   # 27 Kas: + 💧 Baraj
                                                       hp.KOVALAMACA_EVENT}   # 1 Ara (3): + 🚓 Kovalamaca
                          | {m["event"] for m in yk.MODES.values()}   # 8 Ara: + 🆕 Yeni
-                         | {m[k] for m in h2.MODES.values() for k in ("event", "event_eski_16ara3")})   # 16 Ara (4): Hat 2
+                         | {m[k] for m in h2.MODES.values()
+                            for k in ("event", "event_eski_16ara3", "event_eski_16ara5")})   # 16 Ara (4)/(5): Hat 2
         for bad in ("uret:df:1", "uret:dfe:0", "uret:dfok:x"):
             upd = _update(data=bad)
             asyncio.run(bot.on_callback(upd, ctx))

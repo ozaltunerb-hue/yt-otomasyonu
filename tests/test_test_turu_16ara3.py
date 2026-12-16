@@ -116,19 +116,16 @@ class TestStLouisAndDallas(unittest.TestCase):
         self.assertEqual(len(list(yk.combos("nehir_kopru", fit_only=True))), 72)
 
     def test_hat2_dallas(self):
-        sc = h2.build_scene("dolu_supercell")
+        # 16 Ara (5): v2'de Dallas G1 (menüden), Reunion Tower tarifi aynen; v1 kalıbı MODES_V1'de kayıtlı
+        sc = h2.build_scene("dolu_supercell", geo="G1", camera="K1")
         p = sc["prompt"]
-        self.assertIn("smashing into the parked cars of a downtown street in Dallas under a deep green-tinted "
-                      "supercell sky", p)
-        self.assertIn("Setting: a downtown Dallas street, Reunion Tower — a tall concrete tower topped by a lattice "
-                      "ball — standing close and large right behind the street, clearly recognizable and untouched.", p)
-        self.assertEqual(sc["story"], h2.DOLU_STORY_16ARA2.replace("riverfront street in St. Louis",
-                                                                   "downtown street in Dallas"))
-        self.assertIn(h2.DOLU_CAMERA, p)
-        for keep in ("green-tinted supercell sky", "dark red pickup truck", "golf balls", "windshields",
-                     "a dark funnel drops from the base of the green cloud"):
+        self.assertIn("Setting: a downtown Dallas street, Reunion Tower, a tall concrete tower topped by a lattice "
+                      "ball, close and large right behind the street, clearly recognizable and untouched.", p)
+        self.assertEqual(h2.MODES_V1["dolu_supercell"]["story"],
+                         h2.DOLU_STORY_16ARA2.replace("riverfront street in St. Louis", "downtown street in Dallas"))
+        for keep in ("green supercell sky", "dark red pickup truck", "golf balls", "windshields"):
             self.assertIn(keep, p)
-        self.assertEqual(h2.MODES["dolu_supercell"]["landmark"], "Reunion Tower")
+        self.assertEqual(h2.GEOS["G1"]["landmark"], "Reunion Tower")
         self.assertLessEqual(len(p.split()), 230)
         self.assertLessEqual(len(p), 1400)
 

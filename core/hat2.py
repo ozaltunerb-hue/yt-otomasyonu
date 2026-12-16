@@ -4,8 +4,13 @@
 tek istisnası bu modun kamerasıdır: göğüs hizası, park etmiş arabanın açık arka kapısı (talimatta açıkça izinli).
 Stil ekinin geri kalanı Hat 1 ile aynı: gerçek zaman, gündelik kıyafetli siviller, ham doğal ışık, okunur yazı yok,
 simge yapı dokunulmaz. Kie yine ✋ Onay'a bağlı.
+
+16 Ara (5) v2: açılışta huni zaten yerde; kamera menüsü K1-K3, coğrafya menüsü G1-G4, orta M1-M3, final F1-F2,
+M/F son 2 tekrar etmez, re-roll kamerayı korur. Ayrıntı dosyanın sonundaki "v2" bölümünde; v1 kalıbı MODES_V1.
 """
 from __future__ import annotations
+
+import re
 
 import core.event_structure as es
 
@@ -72,7 +77,9 @@ HAT1_STIL = HAT1_STIL_16ARA.replace("The Gateway Arch stays standing and untouch
                                     f"Setting: {DALLAS_GEO}, clearly recognizable and untouched.")
 assert HAT1_STIL != HAT1_STIL_16ARA
 
-MODES = {
+
+# ── v1 (16 Ara (3)-(4)): tek kamera, tek coğrafya (Dallas), sabit hikâye. Kayıt için durur (menüde yok). ──────────────
+MODES_V1 = {
     "dolu_supercell": {
         "code": "h2d", "button": "🧊 DOLU · YEŞİL SUPERCELL", "event": "Giant hail under a green supercell in Dallas",
         "event_eski_16ara3": "Giant hail under a green supercell in St. Louis",
@@ -80,12 +87,87 @@ MODES = {
         "tag": "H2D", "story": DOLU_STORY, "camera": DOLU_CAMERA, "style": HAT1_STIL,
         "geo": "Dallas", "landmark": "Reunion Tower", "setting": DALLAS_GEO,
         "geo_eski_16ara3": ("St. Louis", "Gateway Arch"),
-        "check": ("⚠️ Test: ilk karede yeşil gökyüzü altında dev dolu var mı, kırmızı pikabın kasasında dolu birikiyor "
-                  "mu, camlar sırayla kırılıyor mu, finalde hortum iniyor mu, Reunion Tower (top kafesli beton kule) "
-                  "büyük ve sağlam mı?"),
+    },
+}
+SURUM_V1 = SURUM
+
+# ── v2 (16 Ara 2026 (5), Bahadır: açılış güçlendirme + çeşitlendirme) ─────────────────────────────────────────────
+# İlk test (Dallas, arka kapı) 7/10: ilk 3 sn sakin, huni ancak 11. sn'de iniyordu. Hedef: ilk karede dolu camları
+# kırarken huni de yerde yıkıma başlamış olsun. Kamera menüsü K1-K3 (K1 arka kapı test edildi, aynen), coğrafya menüsü
+# G1-G4 (simge yakın ve büyük, dokunulmaz), orta M1-M3, final F1-F2. Sınır 230 / 1400 aynen; talimattaki metinler
+# sığmadığı için Bahadır'ın kısa hâlleri (açılış, stil eki, Willis Tower tarifi; kamera ortak cümlesinden "no person
+# or face close to the camera" ve finalden "In the final seconds" çıktı; orta/final kısaldı). 72 birleşimin hepsi sığar.
+SURUM = "hat2-v2 (16 Ara 5)"
+GEO_BLOCK = 2   # 🎲 Rastgele'de son 2 coğrafya elenir (menü seçimi elenmez)
+MF_BLOCK = 2    # son 2 üretimin M'si ve F'si tekrar gelmez (aday kalmazsa kademeli: son 1)
+CANCELLED = "❌ İptal"
+
+OPENING = ("In the very first frame giant hailstones are already smashing the windshields of parked cars right in front "
+           "of the camera under a deep green supercell sky, while a dark tornado already on the ground beyond the "
+           "street tears roofs apart.")
+HAIL = "Hailstones the size of golf balls bounce off a dark red pickup truck at the curb."   # dolu boyutu aynen
+PEOPLE = "Six people sprint at full speed past the camera across the street toward {shelter}."
+TORNADO_BG = "; behind, the tornado keeps tearing roofs apart on the ground."   # her ortada: huni yerde, yıkıyor
+MIDS = {
+    "M1": "The pickup's rear window shatters, then windshields along the street burst one by one" + TORNADO_BG,
+    "M2": "Hail smashes a nearby bus stop's glass roof, scattering shards across the sidewalk" + TORNADO_BG,
+    "M3": "The nearest car's sunroof caves in under the hail and its side windows burst" + TORNADO_BG,
+}
+MID_LABELS = {"M1": "pikap arka camı + sıra sıra ön camlar (test edildi)", "M2": "otobüs durağının cam tavanı",
+              "M3": "en yakın arabanın sunroof'u + yan camlar"}
+FINALS = {
+    "F1": "Then the tornado reaches the buildings at the street's end, ripping off roofs and hurling debris and dust skyward.",
+    "F2": "Then the tornado crosses the street's far end, lifting a parked car into the air and flinging it away.",
+}
+FINAL_LABELS = {"F1": "huni sokağın sonundaki binaların çatılarını söker (test edildi, güçlendirildi)",
+                "F2": "huni sokağın ucunda park etmiş arabayı kaldırıp savurur"}
+BAN = "No explosions, fire or mushroom clouds; the tornado never reaches the camera or {ref}."
+CAMERA_FIX = "the camera never pans, turns or follows; one continuous shot, no zoom, no cuts."
+CAMERAS = {
+    "K1": "Filmed from the open rear door of a car parked right behind the pickup, at chest height, steady; " + CAMERA_FIX,
+    "K2": ("Filmed from under the awning of a shop doorway on the sidewalk, at chest height, steady, looking along the "
+           "street; " + CAMERA_FIX),
+    "K3": ("Filmed from the driver's seat of a parked car through its windshield, at chest height, steady; hailstones "
+           "hit the windshield in front of the lens; " + CAMERA_FIX),
+}
+CAMERA_LABELS = {"K1": "Arka kapı (göğüs hizası)", "K2": "Dükkân saçağı", "K3": "Araba içi"}
+STYLE = ("Ordinary civilians in everyday clothes. Real time, never slow motion, people run at full speed. Raw natural "
+         "light, never glossy or CGI. No readable signs, text or flags.")
+SETTING = ("Setting: {street}, {landmark}, {desc}, close and large right behind the street, clearly recognizable and "
+           "untouched.")
+GEOS = {
+    "G1": {"name": "Dallas", "button": "🇺🇸 Dallas · Reunion Tower", "street": "a downtown Dallas street",
+           "landmark": "Reunion Tower", "desc": "a tall concrete tower topped by a lattice ball",
+           "shelter": "a gas station", "ref": "Reunion Tower"},
+    "G2": {"name": "Chicago", "button": "🇺🇸 Chicago · Willis Tower", "street": "a downtown Chicago street",
+           "landmark": "Willis Tower", "desc": "a very tall black stepped skyscraper with two antennas",
+           "shelter": "a building lobby", "ref": "Willis Tower"},
+    "G3": {"name": "Washington DC", "button": "🇺🇸 Washington DC · Anıt", "street": "a Washington DC street",
+           "landmark": "Washington Monument", "desc": "a tall white stone obelisk", "shelter": "a building lobby",
+           "ref": "the Washington Monument"},
+    "G4": {"name": "Rio de Janeiro", "button": "🇧🇷 Rio · Kurtarıcı İsa", "street": "a Rio de Janeiro street",
+           "landmark": "Christ the Redeemer", "desc": "the giant white statue with open arms on the mountain peak",
+           "shelter": "a shop", "ref": "Christ the Redeemer"},
+}
+# İlk cümlede olmaması gereken yavaş kurulum fiilleri (talimat madde 7; acilis_kapisi.OPENING_BAD_RX + "drops")
+BUILDUP_RX = re.compile(r"(?<![\w-])(?:rises?|builds?|approach(?:es)?|forms?|begins?|starts?|gathers?|slowly|drops?)"
+                        r"(?![\w-])", re.IGNORECASE)
+
+MODES = {
+    "dolu_supercell": {
+        "code": "h2d", "button": "🧊 DOLU · YEŞİL SUPERCELL", "event": "Giant hail and a tornado under a green supercell",
+        "event_eski_16ara3": "Giant hail under a green supercell in St. Louis",
+        "event_eski_16ara5": "Giant hail under a green supercell in Dallas",
+        "notion_event": "Dolu · yeşil supercell (Hat 2)", "spot": "chest-height street camera under a green supercell",
+        "tag": "H2D",
+        "check": ("⚠️ Test: ilk karede dolu ön camları kırıyor mu ve huni sokağın ötesinde YERDE çatıları söküyor mu, "
+                  "altı kişi kameranın önünden koşuyor mu, simge büyük ve sağlam mı, huni simgeye ve kameraya "
+                  "ulaşmıyor mu?"),
     },
 }
 MODES_PASIF: dict[str, str] = {}
+_MEMORY: dict[str, list] = {k: [] for k in MODES}
+_LAST_ONAY: dict[str, dict] = {}
 
 
 def by_code(code: str) -> str | None:
@@ -105,23 +187,104 @@ def active_modes() -> list[str]:
     return [k for k in MODES if k not in MODES_PASIF]
 
 
-def tail(mod: str) -> str:
-    m = MODES[mod]
-    return f"{m['camera']} {m['style']}"
+def cameras(mod: str) -> list[str]:
+    return list(CAMERAS)   # menü sırası; K1 (test edildi) ilk seçenek
 
 
-def prompt(mod: str) -> str:
-    return f"{MODES[mod]['story']} {tail(mod)}"
+def setting(geo: str) -> str:
+    g = GEOS[geo]
+    return SETTING.format(street=g["street"], landmark=g["landmark"], desc=g["desc"])
+
+
+def story(mod: str, mid: str, final: str, geo: str) -> str:
+    g = GEOS[geo]
+    return " ".join([OPENING, HAIL, PEOPLE.format(shelter=g["shelter"]), MIDS[mid], FINALS[final],
+                     BAN.format(ref=g["ref"])])
+
+
+def tail(mod: str, camera: str, geo: str) -> str:
+    return f"{CAMERAS[camera]} {STYLE} {setting(geo)}"
+
+
+def prompt(mod: str, camera: str, mid: str, final: str, geo: str) -> str:
+    return f"{story(mod, mid, final, geo)} {tail(mod, camera, geo)}"
+
+
+def skeleton_key(camera: str, mid: str, final: str) -> str:
+    return f"{camera}|{mid}|{final}"
+
+
+def fits(text: str) -> bool:
+    return len(text.split()) <= MAX_WORDS and len(text) <= MAX_CHARS
+
+
+def combos(mod: str = "dolu_supercell"):
+    for g in GEOS:
+        for k in CAMERAS:
+            for a in MIDS:
+                for b in FINALS:
+                    yield g, k, a, b, prompt(mod, k, a, b, g)
+
+
+def history(records: list | None, mod: str) -> list[dict] | None:
+    """Notion "Eksenler" ham kayıtlarından bu modun v2 eksenleri (❌ İptal sayılmaz); okunamadıysa None."""
+    import core.hit_prompts as hp
+    if records is None:
+        return None
+    live = [r for r in records if ((r or {}).get("status") or "") != CANCELLED]
+    return hp.div_history(live, MODES[mod]["event"], mod, SURUM)
+
+
+def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: str | None = None) -> dict:
+    """Kamera: menü seçimi korunur (re-roll dahil); 🎲'de son 2 üretimin + re-roll'un kamerası elenir. Coğrafya:
+    menü seçimi ya da 🎲'de son 2 elenir. M ve F: son 2 üretimde kullanılanlar gelmez (kademeli). Re-roll: önceki
+    Onay geçmişe girmediyse (iptal) onun coğrafyası, M'si ve F'si de görülmüş sayılır."""
+    import random
+    import core.hit_prompts as hp
+    import core.kamera_simge as ks
+    r = rng or random
+    live = hp.div_live(hist)
+    sks = [h.get("iskelet") for h in live if h.get("iskelet")]
+    geos_seen = [h.get("cografya") for h in live if h.get("cografya")]
+    prev = _LAST_ONAY.get(mod)
+    reroll = bool(prev) and (not sks or sks[-1] != prev["iskelet"])
+    if reroll:
+        sks, geos_seen = sks + [prev["iskelet"]], geos_seen + [prev["geo"]]
+    if camera is None:
+        cam_seen = [{"kamera": s.split("|")[0]} for s in sks]
+        camera = r.choice(ks.camera_pool(cameras(mod), cam_seen, None, set(), mod_key=f"hat2:{mod}"))
+    if geo is None:
+        geo = hp._div_pick(list(GEOS), geos_seen, GEO_BLOCK, r)
+    mid = hp._div_pick(list(MIDS), [s.split("|")[1] for s in sks], MF_BLOCK, r)
+    final = hp._div_pick(list(FINALS), [s.split("|")[2] for s in sks], MF_BLOCK, r)
+    return {"camera": camera, "mid": mid, "final": final, "geo": geo, "iskelet": skeleton_key(camera, mid, final),
+            "reroll": reroll}
+
+
+def last_camera(mod: str, records: list | None = None) -> str | None:
+    hist = history(records, mod)
+    if hist is None:
+        hist = _MEMORY[mod]
+    cams = [h["iskelet"].split("|")[0] for h in hist if h.get("iskelet")]
+    return cams[-1] if cams else None
 
 
 def lines(tb: dict) -> str:
     m = MODES[tb["mod"]]
+    g = GEOS[tb["geo"]]
     text = tb["prompt"]
     out = [
         f"Mod: {m['button']} · kod hikâye ({MENU_LABEL}, test)",
         f"Sürüm: {tb.get('surum') or SURUM}",
-        f"Kamera: «{m['camera']}» (Hat 2 istisnası: göğüs hizası, sabit)",
-        f"Coğrafya: {m['geo']} · simge yapı: {m['landmark']} (yakın ve büyük, dokunulmaz)",
+        f"Kamera: {tb['camera']} {CAMERA_LABELS[tb['camera']]}"
+        + (" (menüden, re-roll'da korunur)" if tb.get("camera_menu") else " (🎲 rastgele)")
+        + f" «{CAMERAS[tb['camera']]}» (Hat 2 istisnası: göğüs hizası, sabit)",
+        f"Orta (4-9s): {tb['mid']} {MID_LABELS[tb['mid']]} «{MIDS[tb['mid']]}»",
+        f"Final (9-15s): {tb['final']} {FINAL_LABELS[tb['final']]} «{FINALS[tb['final']]}»",
+        f"Coğrafya: {tb['geo']} {g['name']}" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
+        + f" · simge yapı: {g['landmark']} (yakın ve büyük, dokunulmaz) · sığınak: {g['shelter']}",
+        f"İskelet: {tb['iskelet']} (son {MF_BLOCK} üretimin M'si ve F'si tekrar gelmez; coğrafya son {GEO_BLOCK} "
+        f"(yalnız rastgele)" + (", re-roll: önceki Onay elendi" if tb.get("reroll") else "") + ")",
         f"Kelime: {len(text.split())} (en fazla {MAX_WORDS}) · karakter: {len(text)} (en fazla {MAX_CHARS})",
         m["check"],
     ]
@@ -134,63 +297,108 @@ def issues(structure: dict, info: dict) -> list[str]:
     mod = tb.get("mod")
     if mod not in MODES or mod in MODES_PASIF:
         return [f"Hat 2 modu geçersiz ({mod})"]
-    m = MODES[mod]
+    if (tb.get("surum") or SURUM) != SURUM:
+        return [f"Hat 2 sürümü yok ({tb.get('surum')})"]
+    try:
+        want = prompt(mod, tb["camera"], tb["mid"], tb["final"], tb["geo"])
+        want_story = story(mod, tb["mid"], tb["final"], tb["geo"])
+        want_tail = tail(mod, tb["camera"], tb["geo"])
+    except (KeyError, TypeError) as e:
+        return [f"Hat 2 eksenleri geçersiz ({e})"]
     out = []
-    want = prompt(mod)
+    if tb.get("iskelet") != skeleton_key(tb["camera"], tb["mid"], tb["final"]):
+        out.append("iskelet anahtarı eksenlerle aynı değil")
     if info.get("prompt") != want:
         out.append("prompt kalıpla birebir aynı değil")
-    if info.get("story") != m["story"]:
+    if info.get("story") != want_story:
         out.append("hikâye kalıpla birebir aynı değil")
-    if info.get("style_suffix") != tail(mod):
+    if info.get("style_suffix") != want_tail:
         out.append("stil eki kalıp değil")
     text = info.get("prompt") or ""
-    if len(text.split()) > MAX_WORDS or len(text) > MAX_CHARS:
+    if not fits(text):
         out.append(f"limit aşıldı ({len(text.split())} kelime / {len(text)} karakter)")
     if "never pans, turns or follows" not in text:
         out.append("kamera sabitlik cümlesi eksik")
     import core.acilis_kapisi as ak
-    out += [f"açılış kapısı: {x}" for x in ak.opening_issues(ak.opening_of(m["story"]))]
-    out += [f"açılış kapısı: {x}" for x in ak.contact_issues(ak.opening_of(m["story"]))]   # 16 Ara (2): temas
+    first = ak.opening_of(want_story)
+    out += [f"açılış kapısı: {x}" for x in ak.opening_issues(first)]
+    out += [f"açılış kapısı: {x}" for x in ak.contact_issues(first)]
+    out += [f"açılış kapısı: build-up fiili {x.group(0)}" for x in BUILDUP_RX.finditer(first)]
+    for need in ("tornado already on the ground", "smashing the windshields"):
+        if need not in first:
+            out.append(f"açılışta «{need}» yok")
     return out
 
 
-def build_scene(mod: str, records: list | None = None, history_source: str = "yok") -> dict:
+def build_scene(mod: str, records: list | None = None, rng=None, history_source: str = "bellek",
+                geo: str | None = None, camera: str | None = None) -> dict:
+    """Sahne (GPT yok). records = Notion "Eksenler" ham kayıtları (None = okunamadı: süreç hafızası).
+    geo / camera: menüden seçilen G / K (None = 🎲 Rastgele)."""
     import core.axes_history as ah
     import core.hit_prompts as hp
+    import core.kamera_simge as ks
     from core.skeleton_pipeline import SKELETON_CAMERA
     mod = mode_of(mod)
     if mod is None:
         raise es.StructureError("Hat 2 modu yok veya pasif")
     m = MODES[mod]
+    if geo is not None and geo not in GEOS:
+        raise es.StructureError(f"{m['button']}: coğrafya yok ({geo})")
+    if camera is not None and camera not in CAMERAS:
+        raise es.StructureError(f"{m['button']}: kamera yok ({camera})")
     event = m["event"]
-    text = prompt(mod)
-    tl = tail(mod)
+    hist = history(records, mod)
+    if hist is None:
+        hist, history_source = list(_MEMORY[mod]), "bellek"
+    geo_menu, camera_menu = geo is not None, camera is not None
+    ax = pick(mod, hist, rng, geo, camera)
+    camera, mid, final, geo, sk = ax["camera"], ax["mid"], ax["final"], ax["geo"], ax["iskelet"]
+    hp.div_remember(_MEMORY[mod], {"iskelet": sk, "cografya": geo})
+    _LAST_ONAY[mod] = {"iskelet": sk, "geo": geo}
+    ks.remember_onay(f"hat2:{mod}", camera)   # re-roll'da 🎲 bu kamerayı eler
+    g = GEOS[geo]
+    st_text = story(mod, mid, final, geo)
+    tl = tail(mod, camera, geo)
+    text = prompt(mod, camera, mid, final, geo)
     label = f"{m['button']} · Hat 2"
     base_trace = {"pipeline": "creative", "structured": True, "domain": DOMAIN, "event": event, "ship": "None",
-                  "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": m["geo"],
+                  "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": g["street"],
                   "outcome": "-", "recent_count": 0}
+    repeat = (f"M/F son {MF_BLOCK} · coğrafya son {GEO_BLOCK}" + (" (menü seçimi, elenmedi)" if geo_menu else "")
+              + f" · kamera {'menüden (korunur)' if camera_menu else 'son 2 + re-roll elenir'} "
+              f"(geçmiş: {history_source}, iptaller sayılmaz)" + (" · re-roll: önceki Onay elendi" if ax["reroll"]
+                                                                   else ""))
     trace, axes_line = hp.mode_display(
-        {"trace": base_trace}, {}, mode=label, camera="arka kapı, göğüs hizası, sabit (Hat 2 istisnası)",
-        opening=m["story"].split(". ")[0] + ".", mid=("-", "-"), final=("-", "-"), plain=m["story"],
-        spot=m["spot"], weather="yeşil supercell",
-        axes={"sürüm": SURUM, "coğrafya": m["geo"], "kamera modu": "sabit"},
-        repeat=f"sabit hikâye (eksen yok, geçmiş: {history_source})")
-    trace = {**trace, "mode": mod, "surum": SURUM, "no_vehicle_axis": True, "no_people_axis": True}
-    tb = {"mod": mod, "event": event, "surum": SURUM, "story": m["story"], "suffix": tl, "prompt": text,
-          "axes_line": axes_line}
+        {"trace": base_trace}, {}, mode=label,
+        camera=f"{camera} {CAMERA_LABELS[camera]}, göğüs hizası, sabit (Hat 2 istisnası)",
+        opening=OPENING, mid=(mid, MIDS[mid]), final=(final, FINALS[final]), plain=st_text,
+        spot=CAMERA_LABELS[camera], weather="yeşil supercell",
+        axes={"sürüm": SURUM, "kamera": camera, "orta": mid, "final": final,
+              "coğrafya": f"{geo} {g['name']}" + (" (menü)" if geo_menu else ""), "kamera modu": "sabit"},
+        repeat=repeat)
+    trace = {**trace, "mode": mod, "surum": SURUM, "cografya": geo, "axes_source": history_source,
+             "no_vehicle_axis": True, "no_people_axis": True}
+    tb = {"mod": mod, "event": event, "surum": SURUM, "camera": camera, "camera_menu": camera_menu, "mid": mid,
+          "final": final, "geo": geo, "geo_menu": geo_menu, "iskelet": sk, "reroll": ax["reroll"], "story": st_text,
+          "suffix": tl, "prompt": text, "axes_line": axes_line}
     tb["lines"] = lines(tb)
-    axes = {"spot": None, "view": None, "light": None, "vehicle": None, "people": None, "beats": m["tag"],
-            "mod": mod, "surum": SURUM, "kategori": m["notion_event"], "cografya": m["geo"], "simge": m["landmark"]}
+    axes = {"spot": None, "view": None, "light": None, "vehicle": None, "people": None, "beats": f"{m['tag']}:{sk}",
+            "mod": mod, "surum": SURUM, "kategori": m["notion_event"], "kamera": camera, "orta": mid, "final": final,
+            "cografya": geo, "cografya_menu": geo_menu, "iskelet": sk, "simge": g["landmark"]}
     axes_json = ah.axes_json(event, axes, {"cografya": []})
     structure = {"hat2": tb, "axes_json": axes_json, "axes_line": None,
-                 "environment": f"Coğrafya: {m['geo']} · kamera = arka kapı ({label})",
+                 "environment": f"Coğrafya: {geo} {g['name']} · kamera = {camera} {CAMERA_LABELS[camera]} ({label})",
                  "story_source": f"Hikâye: kod (birebir) · {label}", "story_source_kind": "code",
-                 "caption_info": {"opening": m["story"], "people": None, "kadraj": None},
+                 "caption_info": {"opening": OPENING, "people": None, "kadraj": None},
                  "caption_candidates": None}
-    problems = issues(structure, {"prompt": text, "story": m["story"], "style_suffix": tl})
+    problems = issues(structure, {"prompt": text, "story": st_text, "style_suffix": tl})
     if problems:
         raise es.StructureError(f"{m['button']} son denetimden geçmedi: " + "; ".join(problems))
-    combo = f"{DOMAIN}|none|{event.lower()}|{m['spot']}##{m['tag']}|{SKELETON_CAMERA}"
-    return {"domain": DOMAIN, "event": event, "ship": None, "spot": m["spot"], "story": m["story"],
-            "plain_story": m["story"], "style_suffix": tl, "prompt": text, "combo_key": combo, "trace": trace,
-            "structure": structure, "axes_json": axes_json, "notion_event": m["notion_event"]}
+    combo = f"{DOMAIN}|none|{event.lower()}|{m['spot']}##{m['tag']}:{geo}:{sk}|{SKELETON_CAMERA}"
+    return {"domain": DOMAIN, "event": event, "ship": None, "spot": m["spot"], "story": st_text, "plain_story": st_text,
+            "style_suffix": tl, "prompt": text, "combo_key": combo, "trace": trace, "structure": structure,
+            "axes_json": axes_json, "notion_event": m["notion_event"]}
+
+
+# Yükleme anında: 72 birleşimin hepsi sınır içinde (talimat: hiçbir birleşim seçimden çıkarılmaz)
+assert all(fits(p) for *_, p in combos()), "Hat 2 dolu: sığmayan birleşim var"

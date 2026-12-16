@@ -53,11 +53,11 @@ class TestLandmarkClose(unittest.TestCase):
                 self.assertIsNone(FAR_LANDMARK_RX.search(p), f"{key}: {p}")
                 self.assertLessEqual(len(p.split()), 230, key)
                 self.assertLessEqual(len(p), 1400, key)
-        p = h2.build_scene("dolu_supercell")["prompt"]
-        # 16 Ara (3): Dallas; yakın simge satırı coğrafya cümlesiyle birleşti (aynı söz)
-        self.assertIn("Reunion Tower — a tall concrete tower topped by a lattice ball — standing close and large right "
-                      "behind the street, clearly recognizable and untouched.", p)
-        self.assertIsNone(FAR_LANDMARK_RX.search(p))
+        # 16 Ara (5): Hat 2 v2, 4 coğrafya; simge her birleşimde yakın ve büyük
+        for g, k, a, b, p in h2.combos():
+            self.assertIn(f"{h2.GEOS[g]['landmark']}, {h2.GEOS[g]['desc']}, close and large right behind the street, "
+                          "clearly recognizable and untouched.", p)
+            self.assertIsNone(FAR_LANDMARK_RX.search(p), (g, k, a, b))
 
     def test_setting_has_no_far_phrase_for_landmark(self):
         views = _views()
@@ -159,7 +159,7 @@ class TestContactOpening(unittest.TestCase):
     def test_new_openings_have_contact_verb(self):
         for mod in yk.active_modes():
             self.assertEqual(ak.contact_issues(yk.MODES[mod]["opening"]), [], mod)
-        self.assertEqual(ak.contact_issues(ak.opening_of(h2.MODES["dolu_supercell"]["story"])), [])
+        self.assertEqual(ak.contact_issues(ak.opening_of(h2.OPENING)), [])   # 16 Ara (5): v2 açılışı
 
     def test_gate_breaks_without_contact(self):
         self.assertTrue(ak.contact_issues(yk.MODES["dolu"]["opening_eski_16ara2"]))
@@ -253,7 +253,7 @@ class TestCameraMenu(unittest.TestCase):
             self.assertIn("Geçersiz", q.edit_message_text.call_args.args[0])   # pasif kamera
             asyncio.run(bot._on_yer_yarilmasi(q, MagicMock(), "yyk", ["C1", "K4"], bot.default_cfg()))
             self.assertIn("Yarık yanı çatı", q.edit_message_text.call_args.args[0])
-            asyncio.run(bot._on_hat2(q, MagicMock(), "h2m", ["h2d"], bot.default_cfg()))
+            asyncio.run(bot._on_hat2(q, MagicMock(), "h2g", ["h2d", "G1"], bot.default_cfg()))   # 16 Ara (5)
             kb = q.edit_message_text.call_args.kwargs["reply_markup"]
             self.assertIn("Arka kapı (göğüs hizası)", [b.text for row in kb.inline_keyboard for b in row])
 

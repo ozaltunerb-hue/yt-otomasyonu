@@ -30,6 +30,7 @@ def _reset():
         v.clear()
     yk._LAST_ONAY.clear()
     ks._LAST_ONAY_CAM.clear()
+    h2._LAST_ONAY.clear()   # 16 Ara (5): Hat 2 re-roll hafızası
     import core.marina_axes as ma
     ma._MEMORY.clear()
     import pkgutil
@@ -256,9 +257,8 @@ class TestHat2(unittest.TestCase):
                                      "street in St. Louis under a deep green-tinted supercell sky"))
         self.assertTrue(h2.DOLU_STORY_16ARA2.startswith("In the very first frame giant hailstones are already smashing "
                                                         "into the parked cars of a riverfront street in St. Louis"))
-        self.assertTrue(p.startswith("In the very first frame giant hailstones are already smashing into the parked "
-                                     "cars of a downtown street in Dallas"))   # 16 Ara (3): Dallas
-        self.assertIn(h2.DOLU_CAMERA, p)
+        self.assertTrue(p.startswith(h2.OPENING))   # 16 Ara (5): v2 açılışı (huni ilk karede yerde)
+        self.assertTrue(h2.DOLU_CAMERA.startswith(h2.CAMERAS["K1"].split("; the camera")[0]))   # K1 aynı yer
         self.assertIn("Real time, never slow motion, people run at full speed.", p)
         self.assertIn("No readable signs, text or flags.", p)
         self.assertLessEqual(len(p.split()), h2.MAX_WORDS)
