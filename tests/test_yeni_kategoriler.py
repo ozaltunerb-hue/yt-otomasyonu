@@ -359,8 +359,8 @@ CAMERAS_EK16ARA = {
 for _mod, _cams in CAMERAS_EK16ARA.items():
     SPEC_10ARA[_mod].update(_cams)
 N_FIT_EK16ARA = {"kum_firtinasi": 72, "nehir_kopru": 94, "dolu": 96, "falez": 64, "yagmur_bombasi": 72}
-LONGEST_EK16ARA = {"kum_firtinasi": (229, 1347), "nehir_kopru": (230, 1351), "dolu": (226, 1343),
-                   "falez": (230, 1332), "yagmur_bombasi": (226, 1336)}
+# 16 Ara ek (2): kum fırtınası pasif (aktif modlar döngüsünde yok); 3. kamera ölçüsü (229, 1347) idi
+LONGEST_EK16ARA = {"nehir_kopru": (230, 1351), "dolu": (226, 1343), "falez": (230, 1332), "yagmur_bombasi": (226, 1336)}
 
 
 def cam_10ara(mod: str, k: str, g: str, want: dict) -> str:
@@ -654,18 +654,19 @@ class TestSelection(_Quiet):
             self.assertIn("Önceki üretim iskeleti: bilinmiyor", b["lines"])
 
     def test_confirm_lines(self):
-        recs = [_rec("kum_firtinasi", "K1|M2|F1", date="2026-12-08T09:30:00.000+00:00"),
-                _rec("kum_firtinasi", "K2|M1|F2", status="❌ İptal")]
-        tb = yk.build_scene("kum_firtinasi", recs, rng=random.Random(4))["structure"]["yeni_kategori"]
+        # 16 Ara ek (2): kum fırtınası pasif; örnek mod nehir köprü
+        recs = [_rec("nehir_kopru", "K1|M2|F1", date="2026-12-08T09:30:00.000+00:00"),
+                _rec("nehir_kopru", "K4|M1|F2", status="❌ İptal")]
+        tb = yk.build_scene("nehir_kopru", recs, rng=random.Random(4))["structure"]["yeni_kategori"]
         text = tb["lines"]
-        for part in ("Mod: 🏜 Kum fırtınası · kod hikâye (🆕 Yeni)", "Sürüm: v2", f"Kamera: {tb['camera']} ",
+        for part in ("Mod: 🌉 Nehir taşkını ve köprü · kod hikâye (🆕 Yeni)", "Sürüm: v2", f"Kamera: {tb['camera']} ",
                      f"Orta (4-9s): {tb['mid']} «", f"Final (9-15s): {tb['final']} «", f"Coğrafya: {tb['geo']} ",
                      f"Işık: {tb['light']} «", f"İskelet: {tb['iskelet']}",
                      "Önceki üretim iskeleti: K1|M2|F1 (2026-12-08 09:30)", f"Bu üretim iskeleti: {tb['iskelet']}",
                      f"Kelime: {len(tb['prompt'].split())} (en fazla 230) · karakter: {len(tb['prompt'])} (en fazla "
                      "1400)"):
             self.assertIn(part, text)
-        self.assertNotIn("(yeni açı)", text)   # 10 Ara: kum K3 (gas station) pasif
+        self.assertNotIn("(yeni açı)", text)   # 10 Ara: nehir K3 (dashcam) pasif
         self.assertIn("simge yapı: ", text)
         self.assertIn("önceki üretimin kamerası tekrar etmez", text)
         tb = yk.build_scene("dolu", [_rec("dolu", "K1|M1|F1")], rng=random.Random(1))["structure"]["yeni_kategori"]
@@ -675,7 +676,7 @@ class TestSelection(_Quiet):
         self.assertIn("Önceki üretim iskeleti: yok", tb["lines"])
 
     def test_issues_and_axes(self):
-        sc = yk.build_scene("kum_firtinasi", [], rng=random.Random(7))   # 16 Ara: lav pasif
+        sc = yk.build_scene("nehir_kopru", [], rng=random.Random(7))   # 16 Ara: lav pasif; 16 Ara ek (2): kum pasif
         st = sc["structure"]
         info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
         self.assertEqual(yk.issues(st, info), [])
@@ -683,12 +684,12 @@ class TestSelection(_Quiet):
         bad = {**st, "yeni_kategori": {**st["yeni_kategori"], "final": "F9"}}
         self.assertTrue(yk.issues(bad, info))
         axes = json.loads(sc["axes_json"])
-        self.assertEqual(axes["event"], yk.MODES["kum_firtinasi"]["event"])
-        self.assertEqual(axes["axes"]["mod"], "kum_firtinasi")
+        self.assertEqual(axes["event"], yk.MODES["nehir_kopru"]["event"])
+        self.assertEqual(axes["axes"]["mod"], "nehir_kopru")
         self.assertEqual(axes["axes"]["surum"], "v2")
         self.assertEqual(axes["axes"]["iskelet"], st["yeni_kategori"]["iskelet"])
         self.assertTrue(sc["combo_key"].startswith("yeni_disasters|"))
-        self.assertEqual(sc["notion_event"], "Kum fırtınası")
+        self.assertEqual(sc["notion_event"], "Nehir taşkını ve köprü")
 
 
 class TestV2(_Quiet):
@@ -801,7 +802,7 @@ class TestV2(_Quiet):
             self.assertNotEqual((tb["mid"], tb["final"]), ("M2", "F3"))
 
     def test_pasif_in_onay_rejected(self):
-        sc = yk.build_scene("kum_firtinasi", [], rng=random.Random(3))
+        sc = yk.build_scene("dolu", [], rng=random.Random(3))   # 16 Ara ek (2): kum pasif; dolu F2 pasif
         st = sc["structure"]
         info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
         self.assertEqual(yk.issues(st, info), [])
@@ -908,8 +909,8 @@ class TestBot(unittest.TestCase):
         upd = self._click("uret:yk")
         call = upd.callback_query.edit_message_text.await_args
         labels = [x.text for r in call.kwargs["reply_markup"].inline_keyboard for x in r]
-        self.assertEqual(labels, ["🏜 Kum fırtınası", "🌉 Nehir taşkını ve köprü", "🧊 Dev dolu fırtınası",
-                                  "🪨 Falez çöküşü", "🌧 Yağmur bombası", "🔙 Geri"])   # 16 Ara (7b): lav pasif
+        self.assertEqual(labels, ["🌉 Nehir taşkını ve köprü", "🧊 Dev dolu fırtınası",
+                                  "🪨 Falez çöküşü", "🌧 Yağmur bombası", "🔙 Geri"])   # 16 Ara (7b): lav pasif; ek (2): kum
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
             upd = self._click(f"uret:ykm:{m['code']}")
             call = upd.callback_query.edit_message_text.await_args
@@ -936,19 +937,19 @@ class TestBot(unittest.TestCase):
 
     def test_produce_kwargs(self):
         b = self.bot
-        for data, geo in (("uret:ykok:kf:r", None), ("uret:ykok:kf:G5", "G5")):   # 16 Ara: lav pasif, kum ile
+        for data, geo in (("uret:ykok:nk:r", None), ("uret:ykok:nk:G5", "G5")):   # 16 Ara ek (2): kum pasif, nehir ile
             runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
             with patch.object(b.pipeline, "run_pipeline", runner), patch.object(b, "_production_lock",
                                                                                 asyncio.Lock()):
                 upd = self._click(data)
             kw = runner.await_args.kwargs
             self.assertEqual((kw["domain"], kw["event"], kw["yeni_kategori"]),
-                             (yk.DOMAIN, yk.MODES["kum_firtinasi"]["event"], "kum_firtinasi"))
+                             (yk.DOMAIN, yk.MODES["nehir_kopru"]["event"], "nehir_kopru"))
             self.assertEqual(kw.get("yeni_kategori_geo"), geo)
             for other in ("ates_tahliye", "baraj", "kovalamaca", "hit_env", "approach_env"):
                 self.assertNotIn(other, kw)
             started = upd.callback_query.edit_message_text.await_args_list[0].args[0]
-            self.assertIn("🚀 Üretim başladı: 🆕 Yeni / 🏜 Kum fırtınası", started)
+            self.assertIn("🚀 Üretim başladı: 🆕 Yeni / 🌉 Nehir taşkını ve köprü", started)
 
     def test_invalid(self):
         for data in ("uret:yk:1", "uret:ykm:zz", "uret:ykm", "uret:ykg:kf:G9", "uret:ykg:fz:G1", "uret:ykok:kf",

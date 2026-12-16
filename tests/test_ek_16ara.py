@@ -20,7 +20,6 @@ SEEDS = range(1, 41)
 REROLLS = 9   # tohum başına 9 iptal edilen Onay (re-roll) + 1 tamamlanan üretim: 40 × 9 = 360 re-roll
 
 NEW_CAMS = {
-    "yeni:kum_firtinasi": ("K5", yk.MODES["kum_firtinasi"]["cameras"].get("K5")),
     "yeni:nehir_kopru": ("K5", yk.MODES["nehir_kopru"]["cameras"].get("K5")),
     "yeni:dolu": ("K5", yk.MODES["dolu"]["cameras"].get("K5")),
     "yeni:falez": ("K4", yk.MODES["falez"]["cameras"].get("K4")),
@@ -48,6 +47,26 @@ def _build(key: str, records: list, rng):
     rec = {"combo_key": sc.get("combo_key") or "", "eksenler": sc["structure"].get("axes_json") or "",
            "prompt": sc["prompt"], "ortam": "", "status": "✅ Tamamlandı", "date": "2026-12-16", "page_id": ""}
     return cam, rec
+
+
+class TestKumPasif(unittest.TestCase):
+    """16 Ara ek (2): kum fırtınası menüden çıktı; kod, metinler ve K5 duruyor."""
+
+    def test_pasif_not_deleted(self):
+        self.assertIn("kum_firtinasi", yk.MODES_PASIF)
+        self.assertNotIn("kum_firtinasi", yk.active_modes())
+        self.assertIsNone(yk.by_code(yk.MODES["kum_firtinasi"]["code"]))
+        self.assertNotIn("yeni:kum_firtinasi", [v["key"] for v in ks.views()])
+        m = yk.MODES["kum_firtinasi"]
+        self.assertTrue(m["cameras"]["K5"].startswith("Handheld footage filmed from a third-floor balcony"))
+        self.assertTrue(m["opening"] and m["mids"] and m["finals"] and m["geos"])
+        with self.assertRaises(Exception):
+            yk.build_scene("kum_firtinasi", [], rng=random.Random(1))
+
+    def test_not_in_menu(self):
+        texts = [b.text for row in bot.yeni_mode_keyboard().inline_keyboard for b in row]
+        self.assertFalse(any("Kum" in t for t in texts), texts)
+        self.assertIn("🔙 Geri", texts)
 
 
 class TestThirdCamera(unittest.TestCase):
