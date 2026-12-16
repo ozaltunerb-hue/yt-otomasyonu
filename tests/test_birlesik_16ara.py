@@ -83,6 +83,13 @@ def _produce(flags, ev, dom):
     return d["scenes"][0]["prompt"]
 
 
+
+def _yagmur_aktif():
+    """16 Ara (4): 🌧 yağmur bombası pasif (menüde yok, üretilmez); kod ve metinler duruyor, metin testleri pasifi
+    test süresince kaldırarak sürer."""
+    from unittest.mock import patch as _p
+    return _p.dict(yk.MODES_PASIF, {k: v for k, v in yk.MODES_PASIF.items() if k != "yagmur_bombasi"}, clear=True)
+
 class TestCameraRotation40(unittest.TestCase):
     """4a: aynı modda art arda aynı kamera gelirse kırılır (40 tohum, süreç hafızası = tamamlanan üretim)."""
 
@@ -213,7 +220,8 @@ class TestYeni(unittest.TestCase):
             self.assertRegex(f"a {w} of rain", yk.YAGMUR_YASAK_RX)
         _reset()
         for s in SEEDS:
-            p = yk.build_scene("yagmur_bombasi", [], rng=random.Random(s))["prompt"]
+            with _yagmur_aktif():   # 16 Ara (4): yağmur pasif; metin hâlâ sınanır
+                p = yk.build_scene("yagmur_bombasi", [], rng=random.Random(s))["prompt"]
             self.assertIsNone(yk.YAGMUR_YASAK_RX.search(p), p)
             self.assertRegex(p, r"(run|sprint)\w* into the (building|hotel)")   # somut kaçış hedefi
 

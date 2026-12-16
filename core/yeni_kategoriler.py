@@ -789,7 +789,9 @@ YAGMUR_YASAK_RX = re.compile(r"\b(?:columns?|funnels?|spinning|rotating|vortex(?
 # Aşama 7b (16 Ara): menüden çıkan yeni kategori modları (kod ve metin duruyor, üretilmez)
 MODES_PASIF = {"lav_patlamasi": "16 Ara (7b): lav patlaması v2 menüden çıktı; volkan bombası Hat 1'e geçti",
                # 16 Ara ek (2), Bahadır: kategori bırakıldı (kod, metinler ve K5 duruyor; üretilmez, menüde yok)
-               "kum_firtinasi": "16 Ara ek (2): kum fırtınası kategorisi bırakıldı, menüden çıktı"}
+               "kum_firtinasi": "16 Ara ek (2): kum fırtınası kategorisi bırakıldı, menüden çıktı",
+               # 16 Ara (4), Bahadır: 3 başarısız testten sonra bırakıldı (kod, metinler ve v5 duruyor; üretilmez)
+               "yagmur_bombasi": "16 Ara (4): yağmur bombası 3 başarısız testten sonra bırakıldı, menüden çıktı"}
 
 
 def _close_text(text: str) -> str:

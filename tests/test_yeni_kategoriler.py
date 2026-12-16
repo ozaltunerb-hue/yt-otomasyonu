@@ -368,6 +368,8 @@ LONGEST_16ARA2 = {"nehir_kopru": (230, 1380), "dolu": (219, 1294), "falez": (226
 # 16 Ara (3): nehirde St. Louis pasif + Chicago (G9); yağmur bombası yeni metinleri (72'nin 64'ü sığar, Bahadır kararı)
 N_FIT_16ARA3 = {**N_FIT_16ARA2, "nehir_kopru": 72, "yagmur_bombasi": 64}
 LONGEST_16ARA3 = {**LONGEST_16ARA2, "nehir_kopru": (230, 1380), "yagmur_bombasi": (230, 1339)}
+# 16 Ara (4): 🌧 yağmur bombası pasif (menüde yok, aktif modlar döngüsünden çıktı); diğer değerler aynen
+LONGEST_16ARA4 = {k: v for k, v in LONGEST_16ARA3.items() if k != "yagmur_bombasi"}
 
 
 def cam_10ara(mod: str, k: str, g: str, want: dict) -> str:
@@ -466,7 +468,7 @@ class TestTexts(unittest.TestCase):
                     self.assertTrue(any(key[0] == k and key[4] == g for key, _ in yk.combos(mod, fit_only=True)),
                                     (mod, k, g))
         # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325; 10 Ara: kamera + simge yapı
-        self.assertEqual(longest, LONGEST_16ARA3)   # 16 Ara (3) (önceki LONGEST_16ARA2, LONGEST_EK16ARA, ...)
+        self.assertEqual(longest, LONGEST_16ARA4)   # 16 Ara (4): yağmur pasif (önceki LONGEST_16ARA3, ...)
         for mod, (w, c) in longest.items():
             self.assertLessEqual(w, 230, mod)
             self.assertLessEqual(c, 1400, mod)
@@ -936,7 +938,7 @@ class TestBot(unittest.TestCase):
         call = upd.callback_query.edit_message_text.await_args
         labels = [x.text for r in call.kwargs["reply_markup"].inline_keyboard for x in r]
         self.assertEqual(labels, ["🌉 Nehir taşkını ve köprü", "🧊 Dev dolu fırtınası",
-                                  "🪨 Falez çöküşü", "🌧 Yağmur bombası", "🔙 Geri"])   # 16 Ara (7b): lav pasif; ek (2): kum
+                                  "🪨 Falez çöküşü", "🔙 Geri"])   # 16 Ara (7b): lav pasif; ek (2): kum; (4): yağmur
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
             upd = self._click(f"uret:ykm:{m['code']}")
             call = upd.callback_query.edit_message_text.await_args

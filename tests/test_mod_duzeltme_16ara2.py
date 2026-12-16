@@ -18,7 +18,8 @@ import core.yeni_kategoriler as yk   # noqa: E402
 import core.yy_v9 as y9   # noqa: E402
 
 SEEDS = range(1, 41)
-SCOPE = {"yeni:nehir_kopru", "yeni:dolu", "yeni:falez", "yeni:yagmur_bombasi", "kasirga", "yer_yarilmasi", "baraj",
+# 16 Ara (4): yeni:yagmur_bombasi pasif (menüde yok); YAKIN_MODLAR listesinde duruyor
+SCOPE = {"yeni:nehir_kopru", "yeni:dolu", "yeni:falez", "kasirga", "yer_yarilmasi", "baraj",
          "ates_tahliye:heli"}
 FAR_LANDMARK_RX = ks.re.compile(r"in the background|in the distance", ks.re.IGNORECASE)
 
@@ -36,7 +37,7 @@ class TestLandmarkClose(unittest.TestCase):
     def test_scope_is_every_non_3b_mode(self):
         views = _views()
         self.assertTrue(SCOPE <= set(views))
-        self.assertEqual(set(ks.YAKIN_MODLAR) - {"hat2:dolu_supercell"}, SCOPE)
+        self.assertEqual(set(ks.YAKIN_MODLAR) - {"hat2:dolu_supercell", "yeni:yagmur_bombasi"}, SCOPE)
         self.assertEqual(ks.LANDMARK_ESKI_MODLAR, {})   # 3b kalıbını kullanmayan aktif mod kalmadı
         self.assertEqual(ks.LANDMARK_LINE_YAKIN, "The {landmark} stands close and large right behind the action, "
                                                  "clearly recognizable, standing and untouched.")
@@ -184,7 +185,7 @@ class TestCameraMenu(unittest.TestCase):
         want = {"yeni:nehir_kopru": ["Nehir kenarı üst kat", "Karşı kıyı", "Köprü yanı çatı"],
                 "kasirga": ["Karşı balkon", "Karşı köşe balkon", "Yan balkon"],
                 "yer_yarilmasi": ["Köşe çatı (sağa)", "Köşe çatı (sola)", "Yarık yanı çatı"]}
-        self.assertEqual(set(km.keys()), {"yeni:nehir_kopru", "yeni:dolu", "yeni:falez", "yeni:yagmur_bombasi",
+        self.assertEqual(set(km.keys()), {"yeni:nehir_kopru", "yeni:dolu", "yeni:falez",   # 16 Ara (4): yağmur pasif
                                           "hat2:dolu_supercell", "kasirga", "yer_yarilmasi"})
         for key in km.keys():
             cams = km.cameras(key)

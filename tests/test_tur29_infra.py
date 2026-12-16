@@ -620,7 +620,8 @@ class TestTelegramModes(unittest.TestCase):
         ctx, upd = _context(), _update(data="uret:y:ok")
         with patch.object(settings, "PUBLISH_LOCKED", False):
             asyncio.run(bot.on_callback(upd, ctx))
-        self.assertEqual(ctx.bot_data["cfg"], {"mode": "YAYIN", "detail": False, "approval": False})
+        # 16 Ara (4): ✋ Onay her modda zorunlu (YAYIN dahil)
+        self.assertEqual(ctx.bot_data["cfg"], {"mode": "YAYIN", "detail": False, "approval": True})
 
     def test_test_command_resets(self):
         ctx, upd = _context(bot.default_cfg("YAYIN")), _update()
@@ -634,7 +635,7 @@ class TestTelegramModes(unittest.TestCase):
         self.assertIn("🔍 Ayrıntı: KAPALI", upd.callback_query.edit_message_text.await_args.args[0])
         upd2 = _update(data="uret:t:o")
         asyncio.run(bot.on_callback(upd2, ctx))
-        self.assertFalse(ctx.bot_data["cfg"]["approval"])
+        self.assertTrue(ctx.bot_data["cfg"]["approval"])   # 16 Ara (4): ✋ Onay zorunlu, kapatılamaz
 
     def test_menu_callbacks_within_64_bytes(self):
         markups = [bot.domain_keyboard(bot.default_cfg()), bot.approval_keyboard("abcd1234"), bot.publish_keyboard(),
@@ -651,7 +652,7 @@ class TestTelegramModes(unittest.TestCase):
             asyncio.run(bot.on_callback(upd, ctx))
         kw = runner.await_args.kwargs
         self.assertEqual((kw["mode"], kw["skip_upload"]), ("YAYIN", False))
-        self.assertFalse(kw["reporter"].needs_approval)
+        self.assertTrue(kw["reporter"].needs_approval)   # 16 Ara (4): YAYIN'da da ✋ Onay zorunlu
         self.assertIn("kredi harcanmadı", ctx.bot.send_message.await_args.args[1])
 
 

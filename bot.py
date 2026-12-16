@@ -183,6 +183,7 @@ DOMAIN_KEYS = list(DOMAIN_LABELS)
 TELEGRAM_VIDEO_LIMIT = 50 * 1024 * 1024   # Bot API dosya gönderim sınırı
 BUSY_TEXT = "⏳ Üretim sürüyor, bitince tekrar dene."
 APPROVAL_TIMEOUT = 30 * 60   # ✋ Onay bu sürede gelmezse Kie'ye gönderilmez
+APPROVAL_LOCKED_TEXT = "✋ Onay zorunlu: Kie'ye hiçbir istek Onay gösterilip ✅ basılmadan gitmez."   # 16 Ara (4)
 MODE_TEST, MODE_PUBLISH = pipeline.MODE_TEST, pipeline.MODE_PUBLISH
 RATINGS = {"g": ("iyi", "👍"), "b": ("kötü", "👎")}
 BOT_COMMANDS = [
@@ -213,7 +214,8 @@ _production_lock = asyncio.Lock()
 
 def default_cfg(mode: str = MODE_TEST) -> dict:
     """Mod ayarları. TEST: 🔍 Ayrıntı ve ✋ Onay açık. YAYIN: ikisi kapalı. Bot her açılışta TEST'le başlar."""
-    return {"mode": mode, "detail": mode == MODE_TEST, "approval": mode == MODE_TEST}
+    # 16 Ara 2026 (4), Bahadır: ✋ Onay her modda zorunlu (YAYIN dahil); Kie istemcisi de ✅ izni olmadan çağrı atmaz
+    return {"mode": mode, "detail": mode == MODE_TEST, "approval": True}
 
 
 def load_telegram_config() -> tuple[str, int]:
@@ -1455,6 +1457,19 @@ CODE_EVENT_LABELS = {"Storm's eye freezes the city": "❄️ Buz fırtınası ş
                      "Volcano erupts and glowing rocks fall onto a town": "🌋 Lav patlaması"}
 
 
+def _register_hat2_labels() -> None:
+    """16 Ara (4): 🆕 Hat 2 modlarının olayları (core.hat2.MODES[*]["event"], eski adlar dahil) → düğme adı.
+    Eksikti: produce() selection_label'da KeyError ile try bloğundan önce düşüyordu (16 Ara 16:58 TR)."""
+    import core.hat2 as h2
+    for m in h2.MODES.values():
+        for k in ("event", "event_eski_16ara3"):
+            if m.get(k):
+                CODE_EVENT_LABELS.setdefault(m[k], f"{h2.MENU_LABEL} / {m['button']}")
+
+
+_register_hat2_labels()
+
+
 def donma_event_keyboard() -> InlineKeyboardMarkup:
     """Tek olay + 🔙 Geri (🎲 Rastgele yok: kategoride tek olay var)."""
     return InlineKeyboardMarkup([
@@ -1802,9 +1817,10 @@ def parse_selection(di_raw: str, eid: str | None = None) -> tuple[str, str | Non
 
 
 def selection_label(event: str | None) -> str:
-    if event and event not in EVENT_LABELS and event in CODE_EVENT_LABELS:   # 15 Kas: ❄️, 🌀; 17 Kas: 🌍
-        return CODE_EVENT_LABELS[event]
-    return EVENT_LABELS[event] if event else RANDOM_LABEL
+    """16 Ara (4): bilinmeyen olayda KeyError yok (Hat 2 dolu supercell bu yüzden sessizce düşüyordu); olay adı döner."""
+    if not event:
+        return RANDOM_LABEL
+    return EVENT_LABELS.get(event) or CODE_EVENT_LABELS.get(event) or event
 
 
 def confirm_text(domain: str, event: str | None, cfg: dict | None = None, view: str | None = None) -> str:
@@ -1835,7 +1851,8 @@ class TelegramReporter(pipeline.PipelineReporter):
                  detail: bool, approval: bool, labels: dict | None = None, timeout: float = APPROVAL_TIMEOUT,
                  saves: dict | None = None):
         self.bot, self.chat_id, self.loop, self.approvals = bot, chat_id, loop, approvals
-        self.detail, self.needs_approval, self.labels, self.timeout = detail, approval, labels or {}, timeout
+        # 16 Ara (4): ✋ Onay zorunlu; approval parametresi geriye uyum için duruyor, Onay her zaman istenir
+        self.detail, self.needs_approval, self.labels, self.timeout = detail, True, labels or {}, timeout
         self.saves = saves if saves is not None else {}   # 16 Ara: 💾 Kaydet (token -> kayıt bilgisi)
 
     async def _on_bot_loop(self, coro):
@@ -1877,7 +1894,11 @@ class TelegramReporter(pipeline.PipelineReporter):
             log.error("❌ Onay mesajı Telegram'a gönderilemedi; Kie'ye gönderilmedi.")
             return False
         try:
-            return bool(await asyncio.wait_for(asyncio.wrap_future(fut), self.timeout))
+            approved = bool(await asyncio.wait_for(asyncio.wrap_future(fut), self.timeout))
+            if approved:   # 16 Ara (4): ✅ basıldı -> Onay'da gösterilen prompt için tek kullanımlık Kie izni
+                from infrastructure.kie_client import grant_approval
+                grant_approval(info.get("prompt") or "")
+            return approved
         except asyncio.TimeoutError:
             self.approvals.pop(token, None)
             await self._on_bot_loop(safe_send(self.bot, self.chat_id,
@@ -1939,7 +1960,8 @@ async def cmd_yayin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     lock = "\n🔒 Yayın kilidi şu an kapalı: onaylasan da TEST'te kalır." if settings.PUBLISH_LOCKED else ""
     await update.effective_message.reply_text(
-        "📢 Yayın moduna geçilsin mi? Bu modda videolar YouTube'a yüklenir; 🔍 Ayrıntı ve ✋ Onay kapanır." + lock,
+        "📢 Yayın moduna geçilsin mi? Bu modda videolar YouTube'a yüklenir; 🔍 Ayrıntı kapanır, ✋ Onay açık kalır."
+        + lock,
         reply_markup=publish_keyboard())
 
 
@@ -1975,9 +1997,12 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await (_on_caption_share if action == "cs" else _on_caption_new)(query, context, args[0])
         return
     if action == "t" and args in (["d"], ["o"]):
-        key = "detail" if args[0] == "d" else "approval"
-        cfg[key] = not cfg[key]
-        await query.edit_message_text(menu_text(cfg), reply_markup=domain_keyboard(cfg))
+        if args[0] == "d":
+            cfg["detail"] = not cfg["detail"]
+        else:   # 16 Ara (4): ✋ Onay zorunlu, kapatılamaz
+            cfg["approval"] = True
+        await query.edit_message_text(menu_text(cfg) + ("" if args[0] == "d" else f"\n\n{APPROVAL_LOCKED_TEXT}"),
+                                      reply_markup=domain_keyboard(cfg))
         return
     if action == "y" and args in (["ok"], ["no"]):
         if args[0] == "no":
@@ -1987,8 +2012,8 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                                           f"{mode_label(cfg['mode'])}. YouTube'a hiçbir şey yüklenmez.")
         else:
             context.bot_data["cfg"] = default_cfg(MODE_PUBLISH)
-            await query.edit_message_text("📢 YAYIN modu açık: videolar YouTube'a yüklenir. 🔍 Ayrıntı ve ✋ Onay "
-                                          "kapalı (/uret menüsünden açılabilir). /test ile geri dön.")
+            await query.edit_message_text("📢 YAYIN modu açık: videolar YouTube'a yüklenir. 🔍 Ayrıntı kapalı "
+                                          "(/uret menüsünden açılabilir), ✋ Onay zorunlu. /test ile geri dön.")
         return
     if _production_lock.locked():
         await query.edit_message_text(BUSY_TEXT)
@@ -2827,7 +2852,33 @@ def _run_pipeline_blocking(kwargs: dict) -> dict:
     return asyncio.run(pipeline.run_pipeline(**kwargs))
 
 
-async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg: dict | None = None,
+# 16 Ara 2026 (4), Bahadır (sessiz hata yok): üretim akışındaki her hata Telegram'a kısa Türkçe mesajla gider.
+STAGE_PREP = "hazırlık"
+_REASON_STAGES = {"no_valid_scenario": "senaryo", "structure_check": "prompt kurma", "event_mismatch": "prompt kurma",
+                  "preflight_api": "prompt kurma", "preflight_content": "prompt kurma", "content_filter": "Kie"}
+
+
+def stop_text(stage: str, error, credit_spent: bool = False, keep_lines: bool = False) -> str:
+    """"❌ Üretim durdu: <aşama> — <kısa hata>"; Kie task açılmadıysa "Kredi harcanmadı." eklenir."""
+    err = str(error or "Bilinmeyen hata").strip()
+    short = err[:1500] if keep_lines else (" ".join(err.split())[:300] or "Bilinmeyen hata")
+    return f"❌ Üretim durdu: {stage or 'bilinmeyen aşama'} — {short}" + ("" if credit_spent else "\nKredi harcanmadı.")
+
+
+async def produce(bot, chat_id: int, *args, **kwargs) -> None:
+    """Üretimi başlatır; _produce içinde (etiket, ayar, rapor kurulumu dahil) yakalanmamış hiçbir hata sessiz kalmaz.
+    16 Ara (4): Hat 2 dolu supercell'de selection_label KeyError'u try bloğundan önce fırlıyor, Telegram'a hiçbir şey
+    gitmiyordu."""
+    try:
+        await _produce(bot, chat_id, *args, **kwargs)
+    except Exception as e:   # noqa: BLE001 - son güvenlik ağı
+        log.error(f"❌ Telegram üretimi başlamadan/teslimde çöktü: {e}", exc_info=True)
+        if status.data.get("state") == "running":
+            status.fail(f"Telegram üretimi çöktü: {e}")
+        await safe_send(bot, chat_id, stop_text(STAGE_PREP, f"{type(e).__name__}: {e}"))
+
+
+async def _produce(bot, chat_id: int, domain: str, event: str | None = None, cfg: dict | None = None,
                   bot_data: dict | None = None, view: str | None = None, hit_env: str | None = None,
                   approach_env: str | None = None, dalga24: bool = False, kul_yaklasma: bool = False,
                   orman_yaklasma: bool = False, heli_yaklasma: bool = False,
@@ -2928,7 +2979,8 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
     except Exception as e:
         log.error(f"❌ Telegram üretimi çöktü: {e}", exc_info=True)
         status.fail(f"Telegram üretimi çöktü: {e}")
-        await safe_send(bot, chat_id, f"❌ Hata: {type(e).__name__}: {str(e)[:500]}")
+        await safe_send(bot, chat_id, stop_text(getattr(e, "stage", "") or "senaryo", f"{type(e).__name__}: {e}",
+                                                bool(getattr(e, "credit_spent", False))))
         return
 
     if not result or not result.get("success"):
@@ -2946,8 +2998,11 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
             asyncio.get_running_loop().create_task(follow_task(bot, chat_id, result.get("notion_page_id", ""), bot_data))
             return
         # Kalite kapısı retlerinde deneme başına tek satır özet (TUR 25): ham JSON 500 karakterde kesiliyordu
-        summary = result.get("error_summary") or str(error)[:500]
-        for part in split_message(f"❌ Üretim başarısız: {summary}"):
+        # 16 Ara (4): "❌ Üretim durdu: <aşama> — <kısa hata>" (+ kredi harcanmadıysa not)
+        stage = result.get("stage") or _REASON_STAGES.get(reason or "") or "bilinmeyen aşama"
+        summary = result.get("error_summary")
+        text = stop_text(stage, summary or error, bool(result.get("credit_spent")), keep_lines=bool(summary))
+        for part in split_message(text):
             await safe_send(bot, chat_id, part)
         return
 

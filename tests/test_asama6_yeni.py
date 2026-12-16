@@ -35,6 +35,13 @@ def _all(mod):
                 yield (k, a, b, g, li), yk.prompt(mod, k, a, b, li, g)
 
 
+
+def _yagmur_aktif():
+    """16 Ara (4): 🌧 yağmur bombası pasif (menüde yok, üretilmez); kod ve metinler duruyor, metin testleri pasifi
+    test süresince kaldırarak sürer."""
+    from unittest.mock import patch as _p
+    return _p.dict(yk.MODES_PASIF, {k: v for k, v in yk.MODES_PASIF.items() if k != "yagmur_bombasi"}, clear=True)
+
 class TestDolu(unittest.TestCase):
     def test_texts(self):
         m = yk.MODES["dolu"]
@@ -104,7 +111,8 @@ class TestCommon(unittest.TestCase):
     def test_build(self):
         for mod in ("dolu", "yagmur_bombasi"):
             for s in range(15):
-                sc = yk.build_scene(mod, rng=random.Random(s))
+                with _yagmur_aktif():   # 16 Ara (4): yağmur pasif; metin hâlâ sınanır
+                    sc = yk.build_scene(mod, rng=random.Random(s))
                 info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
                 self.assertEqual(yk.issues(sc["structure"], info), [])
                 self.assertIn("metin v5" if mod == "yagmur_bombasi" else "metin v3",   # 16 Ara (3): yağmur v5

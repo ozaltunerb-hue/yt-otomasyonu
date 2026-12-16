@@ -483,13 +483,15 @@ class TestHandlers(unittest.TestCase):
 
     def test_pipeline_failure_reports_error(self):
         ctx, _, _, _ = self._select("urban_city_disasters", result={"success": False, "error": "kapı reddi"}, video=False)
-        self.assertTrue(any(t.startswith("❌ Üretim başarısız") and "kapı reddi" in t for t in _sent_texts(ctx)))
+        # 16 Ara (4): "❌ Üretim durdu: <aşama> — <kısa hata>" (+ kredi harcanmadıysa not)
+        self.assertTrue(any(t.startswith("❌ Üretim durdu: ") and "kapı reddi" in t and "Kredi harcanmadı." in t
+                            for t in _sent_texts(ctx)))
         ctx.bot.send_video.assert_not_awaited()
         self.assertFalse(bot._production_lock.locked())
 
     def test_pipeline_exception_reports_error_and_releases_lock(self):
         ctx, _, _, _ = self._select("cruise_ship_operations", result={}, side_effect=RuntimeError("boom"))
-        self.assertTrue(any(t.startswith("❌ Hata") and "boom" in t for t in _sent_texts(ctx)))
+        self.assertTrue(any(t.startswith("❌ Üretim durdu: ") and "boom" in t for t in _sent_texts(ctx)))   # 16 Ara (4)
         self.assertFalse(bot._production_lock.locked())
 
     def test_missing_video_file_reported(self):

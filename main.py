@@ -34,7 +34,8 @@ from logger import get_logger
 from core.prompt_generator import (generate_prompts, NoValidScenarioError, make_story_validator, EventMismatchError,
                                    event_fidelity_issues, scenario_text)
 from core.trace_format import format_generation, format_final_prompt, format_rewrite_attempts, preflight_warning
-from infrastructure.kie_client import KieClient, ContentFilterError, KieTimeoutError, SubmissionCancelled
+from infrastructure.kie_client import (KieClient, ContentFilterError, KieTimeoutError, SubmissionCancelled,
+                                      ApprovalMissingError)
 from core.prompt_sanitizer import PreflightError
 from core.event_structure import StructureError
 from infrastructure.motion_profile import motion_profile, format_motion
@@ -71,6 +72,19 @@ def load_used_combos() -> list[str]:
 # açılmadan hiçbir yoldan YouTube'a yüklenmez.
 MODE_TEST = "TEST"
 MODE_PUBLISH = "YAYIN"
+
+
+# 16 Ara 2026 (4), Bahadır (sessiz hata yok): hata sonucunda hangi aşamada durulduğu ve Kie kredisinin harcanıp
+# harcanmadığı. Bot bunları "❌ Üretim durdu: <aşama> — <kısa hata>" mesajına çevirir.
+STAGE_SCENARIO = "senaryo"
+STAGE_PROMPT = "prompt kurma"
+STAGE_APPROVAL = "Onay"
+STAGE_KIE = "Kie"
+STAGE_DELIVERY = "indirme / teslim"
+
+
+def _fail_meta(meta: dict) -> dict:
+    return {"stage": meta.get("stage") or "", "credit_spent": bool(meta.get("credit_spent"))}
 
 
 class PipelineReporter:
@@ -275,7 +289,9 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                 reason = f"preflight_{err.kind}"
                 if err.kind == "api":
                     log.error(f"❌ Preflight API hatası, yeni senaryo denenmiyor: {err}")
-                    return {"success": False, "reason": reason, "error": str(err)}
+                    return {"success": False, "reason": reason, "error": str(err),
+                            "stage": getattr(err, "stage", "") or STAGE_PROMPT,
+                            "credit_spent": bool(getattr(err, "credit_spent", False))}
             else:
                 reason = "content_filter"
             rejected_combo = getattr(err, "combo_key", "")
@@ -289,7 +305,9 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                 )
 
     log.error(f"❌ {max_retries} farklı senaryo denendi, hepsi reddedildi.")
-    return {"success": False, "reason": reason, "error": str(last_error)}
+    return {"success": False, "reason": reason, "error": str(last_error),
+            "stage": getattr(last_error, "stage", "") or (STAGE_KIE if reason == "content_filter" else STAGE_PROMPT),
+            "credit_spent": bool(getattr(last_error, "credit_spent", False))}
 
 
 async def _execute_pipeline(
@@ -406,6 +424,7 @@ async def _execute_pipeline(
     try:
         # ── ADIM 1: Prompt üret (Creative Engine + GPT) ──
         status.step("senaryo")
+        meta["stage"] = STAGE_SCENARIO   # 16 Ara (4): sessiz hata yok, Telegram'a aşama adı gider
         log.info(f"🧠 Yaratıcı motor çalışıyor (Tek {settings.DEFAULT_DURATION}s kesintisiz çekim standardı)...")
         try:
             prompt_data = await generate_prompts(pipeline_config)
@@ -413,6 +432,7 @@ async def _execute_pipeline(
             await _report(reporter.generation(nvse.trace))
             raise
 
+        meta["stage"] = STAGE_PROMPT
         scenes = prompt_data.get("scenes", [])
         combo_key = prompt_data.get("combo_key", "")
         clip_count = len(scenes)
@@ -566,14 +586,17 @@ async def _execute_pipeline(
                              "event": selection.get("event") or "", "domain": selection.get("domain_id") or "",
                              "page_id": tracker.page_id or ""}
             meta["_kayit"] = info["kayit"]
+            meta["stage"] = STAGE_APPROVAL
             if reporter.needs_approval:
                 await asyncio.to_thread(tracker.update_status, STATUS_AWAITING_APPROVAL)
                 if not await reporter.approve(info):
                     raise SubmissionCancelled("Kie gönderimi onaylanmadı (iptal veya onay süresi doldu)")
+            meta["stage"] = STAGE_KIE
 
         async def on_task_created(task_id: str, info: dict) -> None:
             """Polling başlamadan task ID'yi kalıcı yaz: restart olursa kurtarma buradan devam eder."""
             nonlocal archive_dir
+            meta["credit_spent"] = True   # 16 Ara (4): Kie task açıldı (ücretli)
             meta.update({"task_id": task_id, "task_created_at": datetime.now(timezone.utc).isoformat(),
                          "notion_page_id": tracker.page_id or "", "status": "video_uretiliyor"})
             try:
@@ -603,6 +626,7 @@ async def _execute_pipeline(
             story_rewriter=structured_rewriter if structure else None,
         )
         video_urls = [video_url]
+        meta["stage"] = STAGE_DELIVERY
 
         await asyncio.to_thread(tracker.update_with_video, video_urls[0])
         log.info(f"✅ {settings.DEFAULT_DURATION}s video hazır")
@@ -738,7 +762,8 @@ async def _execute_pipeline(
         log.info(f"✋ Kie gönderimi iptal edildi, kredi harcanmadı: {sc}")
         await asyncio.to_thread(tracker.update_status, STATUS_CANCELLED, {"Hata": _rt(str(sc))})
         status.fail(f"İptal: {sc}")
-        return {"success": False, "reason": "cancelled", "error": str(sc), "notion_page_id": tracker.page_id or ""}
+        return {"success": False, "reason": "cancelled", "error": str(sc), "notion_page_id": tracker.page_id or "",
+                **_fail_meta(meta)}
 
     except StructureError as se:
         # Yapılandırılmış hat: son denetim, şema, havuz ya da ikinci ret. Yeni senaryo denenmez (4 Eki).
@@ -746,13 +771,14 @@ async def _execute_pipeline(
         if tracker.page_id:
             await asyncio.to_thread(tracker.update_with_error, str(se))
         status.fail(str(se))
-        return {"success": False, "reason": "structure_check", "error": f"Kie'ye gönderilmedi: {se}"}
+        return {"success": False, "reason": "structure_check", "error": f"Kie'ye gönderilmedi: {se}",
+                **_fail_meta(meta)}
 
     except EventMismatchError as em:
         log.error(f"🚫 Zorunlu olay denetimi: {em}")
         await asyncio.to_thread(tracker.update_with_error, str(em))
         status.fail(str(em))
-        return {"success": False, "reason": "event_mismatch", "error": str(em)}
+        return {"success": False, "reason": "event_mismatch", "error": str(em), **_fail_meta(meta)}
 
     except KieTimeoutError as te:
         # Kayıt hata olarak kapatılmaz: "Video Üretiliyor" + Kie Task ID ile kalır, kurtarma devam eder
@@ -767,6 +793,7 @@ async def _execute_pipeline(
         # "Video Üretiliyor"da takılı kalıyordu), run_pipeline yeni senaryo dener (TUR 13).
         if combo_key:
             err.combo_key = combo_key
+        err.stage, err.credit_spent = meta.get("stage") or "", bool(meta.get("credit_spent"))   # 16 Ara (4)
         label = f"Preflight ({err.kind})" if isinstance(err, PreflightError) else "Kie içerik filtresi"
         await asyncio.to_thread(tracker.update_with_error, f"{label}: {err}")
         status.fail(f"{label}: {err}")
@@ -781,7 +808,7 @@ async def _execute_pipeline(
             await asyncio.to_thread(tracker.update_with_error, str(nvse))
         status.fail(f"Kalite kapısından geçen senaryo yok: {nvse}")
         return {"success": False, "reason": "no_valid_scenario", "error": str(nvse),
-                "error_summary": nvse.short_summary()}   # Telegram'a kısa özet (TUR 25)
+                "error_summary": nvse.short_summary(), **_fail_meta(meta)}   # Telegram'a kısa özet (TUR 25)
 
     except Exception as e:
         elapsed = time.time() - start_time
@@ -790,7 +817,9 @@ async def _execute_pipeline(
         await asyncio.to_thread(tracker.update_with_error, error_msg)
         status.fail(error_msg)
         note = _autosave(meta, "❌ hata")
-        return {"success": False, "error": error_msg + note}
+        if isinstance(e, ApprovalMissingError):   # 16 Ara (4): ✋ Onay kapısı Kie çağrısını reddetti
+            meta["stage"] = STAGE_APPROVAL
+        return {"success": False, "error": error_msg + note, **_fail_meta(meta)}
 
     finally:
         # Geçici indirme her modda silinir (TUR 29: TEST'te sızıyordu); kalıcı kopya arşivde

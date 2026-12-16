@@ -26,7 +26,7 @@ import core.kamera_simge as ks   # noqa: E402
 VIEWS = ks.views()
 # 16 Ara 2026: + hat1:bomba (7a), - yeni:lav_patlamasi (7b, pasif)
 EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum", "cadde", "heyelan", "dalga", "bomba")}
-                 | {f"yeni:{m}" for m in ("nehir_kopru", "dolu", "falez", "yagmur_bombasi")}   # 16 Ara ek (2): kum pasif
+                 | {f"yeni:{m}" for m in ("nehir_kopru", "dolu", "falez")}   # 16 Ara ek (2): kum pasif; (4): yağmur pasif
                  | {"kasirga", "yer_yarilmasi", "baraj", "ates_tahliye:mahalle", "ates_tahliye:heli", "dalga24"})
 
 

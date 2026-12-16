@@ -3,8 +3,10 @@ Kie Client — Seedance 2.0 + Veo 3.1 + Wan 2.6 Unified API Client.
 Farklı modelleri aynı interface ile yönetir,
 farklı endpoint ve payload yapılarını soyutlar.
 """
+import hashlib
 import json
 import asyncio
+import threading
 import httpx
 from config import settings
 from logger import get_logger
@@ -45,6 +47,51 @@ class KieTimeoutError(RuntimeError):
 class SubmissionCancelled(Exception):
     """before_submit kancası Kie çağrısını durdurdu (kullanıcı iptali, onay süresi, olay uyuşmazlığı).
     Kie'ye istek gitmez, kredi harcanmaz (TUR 29)."""
+
+
+# ── ✋ ONAY KAPISI (16 Ara 2026 (4), Bahadır): Kie'ye hiçbir istek, Onay mesajı gösterilip ✅ basılmadan gitmez. Tek
+# kontrol noktası ücretli createTask isteğini atan _create_task'tır (bütün modlar, Hat 1 / Hat 2 / 🆕 Yeni / şablon /
+# /kayitli, tek veya çok kamera buradan geçer). Bot ✅'ten sonra Onay'da gösterilen prompt için tek kullanımlık bir
+# izin verir (grant_approval); _create_task aynı prompt'un iznini tüketir. İzin yoksa istek atılmaz, loglanır ve
+# ApprovalMissingError fırlar. Pipeline ayrı thread'de koştuğu için izinler süreç genelinde, kilitle tutulur.
+
+_APPROVALS: dict[str, int] = {}
+_APPROVALS_LOCK = threading.Lock()
+
+
+class ApprovalMissingError(RuntimeError):
+    """Onay ✅ olmadan Kie çağrısı denendi; istek atılmadı, kredi harcanmadı."""
+
+
+def _prompt_key(prompt: str) -> str:
+    return hashlib.sha256((prompt or "").encode("utf-8")).hexdigest()
+
+
+def grant_approval(prompt: str) -> None:
+    """Onay mesajında gösterilen ve ✅ ile onaylanan prompt için tek kullanımlık Kie izni."""
+    key = _prompt_key(prompt)
+    with _APPROVALS_LOCK:
+        _APPROVALS[key] = _APPROVALS.get(key, 0) + 1
+
+
+def consume_approval(prompt: str) -> bool:
+    """İzin varsa tüketir (True); yoksa False."""
+    key = _prompt_key(prompt)
+    with _APPROVALS_LOCK:
+        n = _APPROVALS.get(key, 0)
+        if n <= 0:
+            return False
+        if n == 1:
+            _APPROVALS.pop(key, None)
+        else:
+            _APPROVALS[key] = n - 1
+        return True
+
+
+def revoke_all_approvals() -> None:
+    """Testler ve güvenlik için: bekleyen bütün izinleri siler."""
+    with _APPROVALS_LOCK:
+        _APPROVALS.clear()
 
 MODEL_CONFIG = {
     "bytedance/seedance-2-fast": {
@@ -366,7 +413,12 @@ class KieClient:
         audio: bool,
         resolution: str,
     ) -> str:
-        """Model'e göre doğru endpoint ve payload ile task oluşturur."""
+        """Model'e göre doğru endpoint ve payload ile task oluşturur.
+        16 Ara (4): ✋ Onay kapısı; bu prompt için ✅ izni yoksa istek atılmaz (ApprovalMissingError)."""
+        if not consume_approval(prompt):
+            log.error(f"⛔ ONAY KAPISI: Onay ✅ olmadan Kie çağrısı reddedildi, istek atılmadı, kredi harcanmadı "
+                      f"({len((prompt or '').split())} kelime): {(prompt or '')[:120]}")
+            raise ApprovalMissingError("Onay ✅ olmadan Kie çağrısı reddedildi (istek atılmadı)")
         url = f"{self._base_url}{cfg['create_url']}"
         payload_style = cfg.get("payload_style", "seedance" if cfg["uses_input_wrapper"] else "veo")
 

@@ -34,6 +34,13 @@ def _yk_issues(sc):
     return yk.issues(sc["structure"], {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]})
 
 
+
+def _yagmur_aktif():
+    """16 Ara (4): 🌧 yağmur bombası pasif (menüde yok, üretilmez); kod ve metinler duruyor, metin testleri pasifi
+    test süresince kaldırarak sürer."""
+    from unittest.mock import patch as _p
+    return _p.dict(yk.MODES_PASIF, {k: v for k, v in yk.MODES_PASIF.items() if k != "yagmur_bombasi"}, clear=True)
+
 class TestBomba(unittest.TestCase):
     def test_new_texts(self):
         _reset()
@@ -156,6 +163,10 @@ class TestYagmur(unittest.TestCase):
         self.assertIn("lifts the boats", m["finals_eski_16ara3"]["F3"])   # eski hâller duruyor
 
     def test_no_explodes_and_gates(self):
+        with _yagmur_aktif():   # 16 Ara (4): yağmur pasif; metin hâlâ sınanır
+            self._no_explodes_and_gates()
+
+    def _no_explodes_and_gates(self):
         _reset()
         for key, p in yk.combos("yagmur_bombasi", fit_only=True):
             self.assertNotRegex(p.lower(), r"explod")
