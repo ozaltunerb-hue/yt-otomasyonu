@@ -131,7 +131,7 @@ class TestMenuScene(tk._Quiet):
                 target[str(s)] = {"prompt": sc["prompt"], "story": sc["story"], "suffix": sc["style_suffix"],
                                   "combo": d["combo_key"], "axes": axes}
         self.assertEqual(runs, runs_none)
-        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256_16ARA)   # 16 Ara   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture); 3 Ara: O1 pasif; 10 Ara: kamera + simge
+        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256_EK16ARA)   # 16 Ara ek (K4); 16 Ara   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture); 3 Ara: O1 pasif; 10 Ara: kamera + simge
 
     def test_bad_geo(self):
         for bad in ("G1", "G6", "G11", "g7", "", "r"):   # 10 Ara: G1-G6 pasif

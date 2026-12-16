@@ -148,9 +148,11 @@ ACTIVE = {"G7": ("New Orleans", "a New Orleans street of balconied houses, St. L
 TAIL_SLOT = "on a high balcony across the street, eye level, normal lens;"
 CAMS = {"K1": "on a high balcony across the street, high vantage, normal lens;",
         "K2": "on a high balcony on the opposite corner, same height, looking diagonally, normal lens;",
-        "K3": "on a higher balcony further back over the street and the {landmark}, normal lens;"}
+        "K3": "on a higher balcony further back over the street and the {landmark}, normal lens;",
+        "K4": "on a high balcony right beside the action, looking along the street, normal lens;"}   # 16 Ara ek
 CAM_LABELS = {"K1": "karşıdaki yüksek balkon (hit)", "K2": "karşı köşedeki balkon, aynı yükseklik, çapraz",
-              "K3": "daha yüksek ve geride balkon, bütün cadde ve simge yapı"}
+              "K3": "daha yüksek ve geride balkon, bütün cadde ve simge yapı",
+              "K4": "olayın hemen yanındaki yüksek balkon, yakın, cadde boyunca"}
 
 
 def tail_10ara(k: str, g: str) -> str:
@@ -194,6 +196,9 @@ KASIRGA_SHA256_10ARA = "0252e02776d8bf81080cc839da71ad65c9681f7cc4fb8da385039e24
 # 16 Ara 2026 (birleşik talimat): K3 pasif (4b) + kamera son 2 (4a); simge satırı eski (LANDMARK_ESKI_MODLAR)
 FIXTURE_16ARA = os.path.join(ROOT, "tests", "fixtures", "kasirga_ks_runs_40_16ara.json")
 KASIRGA_SHA256_16ARA = "523dba16351eea56ef18de805a6694a84cb9c9ba14da830267a6c462c655e8fc"
+# 16 Ara 2026 ek talimat: 3. yakın kamera K4 (canlı 40 tohum; 16 Ara fixture dosyası duruyor)
+FIXTURE_EK16ARA = os.path.join(ROOT, "tests", "fixtures", "kasirga_ks_runs_40_ek16ara.json")
+KASIRGA_SHA256_EK16ARA = "6edeae04f8d241dc1034a716c74b7a2c77d9e39f2f0ad23fd74d0aad21148869"
 # Diğer 19 olay (normal yol) + 12 mod + ❄️ Donduran fırtına, 40 tohum: değişiklikten ÖNCEKİ kodla (ed5a9ab) üretilen
 # kaydın SHA-256'sı
 # 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki 0f17e5f5bec70086...
@@ -478,7 +483,7 @@ class TestTexts(_Quiet):
             self.assertLessEqual(len(p), 1400)
             self.assertEqual(hp.kasirga_camera_issues(p, g), [], (g, k))
             self.assertNotIn("eye level", p)
-        self.assertEqual(n, 288)   # 16 Ara (4b): K3 pasif (önceki 418)
+        self.assertEqual(n, 432)   # 16 Ara ek: K4 eklendi, 144'ün hepsi sığar (16 Ara (4b) K3 pasif: 288; önceki 418)
 
     def test_event_gate_without_synonym(self):
         """Olay kapısı bu olayda da açık ve geçiyor: iç anahtarın kökleri (hurr, wind, batt, coas, town) içinden
@@ -1023,9 +1028,11 @@ class TestKasirgaV3Lock(_Quiet):
         with open(FIXTURE_10ARA, encoding="utf-8") as fh:   # 10 Ara kaydı (dosya duruyor)
             self.assertEqual(snapshot_hash(json.load(fh)), KASIRGA_SHA256_10ARA)
         live = TestKasirgaV2Lock.live_runs()
-        with open(FIXTURE_16ARA, encoding="utf-8") as fh:   # 16 Ara canlı kayıt
+        with open(FIXTURE_16ARA, encoding="utf-8") as fh:   # 16 Ara kaydı (dosya duruyor)
+            self.assertEqual(snapshot_hash(json.load(fh)), KASIRGA_SHA256_16ARA)
+        with open(FIXTURE_EK16ARA, encoding="utf-8") as fh:   # 16 Ara ek talimat (K4) canlı kayıt
             self.assertEqual(live, json.load(fh))
-        self.assertEqual(snapshot_hash(live), KASIRGA_SHA256_16ARA)
+        self.assertEqual(snapshot_hash(live), KASIRGA_SHA256_EK16ARA)
 
     def test_live_3ara_differs_only_where_o1_was(self):
         """3 Ara 2026: v3 fixture'da O1 seçilmeyen tohumlar da rastgele akış değiştiği için değişebilir; canlı hâlde O1

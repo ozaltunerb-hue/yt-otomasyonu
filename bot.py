@@ -2668,8 +2668,17 @@ async def _on_save(query, context, token: str) -> None:
         return
     rid = await asyncio.to_thread(kayit.save, k["info"], k.get("structure"), kayit.NEDEN_ELLE, k.get("event", ""),
                                   k.get("domain", ""), k.get("page_id", ""))
-    await safe_send(context.bot, _allowed_chat(context),
-                    f"💾 Kaydedildi ({rid}). /kayitli ile geri getirilir." if rid else "⚠️ Prompt kaydedilemedi.")
+    await safe_send(context.bot, _allowed_chat(context), save_result_text(rid))
+
+
+def save_result_text(rid: str | None) -> str:
+    """💾 Kaydet sonucu (16 Ara ek talimat): Notion'a yazıldıysa normal, yerel yedeğe düştüyse uyarı."""
+    import core.kayitli as kayit
+    if not rid:
+        return "⚠️ Prompt kaydedilemedi."
+    if kayit.is_local(rid):
+        return f"💾 {kayit.YEREL_UYARI} ({rid}). /kayitli ile geri getirilir."
+    return "💾 Notion \"Kayıtlı Promptlar\"a kaydedildi. /kayitli ile geri getirilir."
 
 
 async def cmd_kayitli(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -3087,6 +3096,11 @@ async def post_init(app: Application) -> None:
         log.warning(f"⚠️ Bot komut listesi ayarlanamadı: {e}")
     await asyncio.to_thread(NotionTracker.ensure_schema)
     chat_id = app.bot_data["allowed_chat_id"]
+    try:   # 16 Ara ek talimat: yerel yedekte kalmış kayıtlı prompt'lar Notion "Kayıtlı Promptlar"a taşınır
+        import core.kayitli as kayit
+        await asyncio.to_thread(kayit.migrate_local)
+    except Exception as e:   # noqa: BLE001
+        log.warning(f"⚠️ Kayıtlı prompt taşıması yapılamadı: {e}")
 
     started_at = datetime.now(timezone.utc)
 

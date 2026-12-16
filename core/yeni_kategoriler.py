@@ -822,7 +822,42 @@ def _apply_v6(out: dict) -> dict:
     return out
 
 
-MODES = _apply_v6(_apply_v5(_apply_v4(_build_v2())))
+# ── 16 Ara 2026 ek talimat (Bahadır): iki kameralı modlara 3. YAKIN, YÜKSEK, SABİT kamera. Mevcut ikisinden farklı
+# konum; simge yakın ve büyük (3b). Böylece "re-roll o anki kamerayı eler" ile "son üretimin kamerası elenir" birlikte
+# tutar (core.kamera_simge.camera_pool). Yalnız ekleme: mevcut kamera metinleri değişmez.
+_V7_CAMERAS = {
+    # Bu modlarda sabit kamera cümlesi MOD_EK'te ("the camera keeps the same height and position from the first to the
+    # last frame"); "never pans, turns or follows" eki 230 kelime sınırına sığmadığı için kamera cümlesine eklenmedi.
+    "kum_firtinasi": {"K5": (
+        "Handheld footage filmed from a third-floor balcony directly across the street from the action, looking "
+        "slightly down, the balcony railing at the bottom; slight hand shake,",
+        "karşıdaki binanın üçüncü kat balkonu, yakın, hafif aşağı bakış, korkuluk altta")},
+    "nehir_kopru": {"K5": (
+        "Handheld footage filmed from the flat rooftop of the riverside building right beside the bridge, looking "
+        "diagonally along the bridge; slight hand shake,",
+        "köprünün hemen yanındaki nehir kenarı binanın düz çatısı, yakın, köprü boyunca çapraz")},
+    "dolu": {"K5": (
+        "Handheld footage filmed from the flat rooftop of the corner building right beside the action, looking "
+        "diagonally along the street, the {landmark} large behind it; slight hand shake,",
+        "olayın hemen yanındaki köşe binanın düz çatısı, yakın, cadde boyunca çapraz, simge arkada büyük")},
+    "falez": {"K4": (
+        "Handheld footage filmed from a lookout on the cliff top right beside the slab, looking down at the boats; "
+        "slight hand shake,",
+        "kopan dilimin hemen yanındaki falez tepesi seyir noktası, yakın, teknelere aşağı bakış")},
+}
+
+
+def _apply_v7(out: dict) -> dict:
+    for mod, cams in _V7_CAMERAS.items():
+        m = out[mod]
+        for k, (text, lab) in cams.items():
+            assert k not in m["cameras"] and k not in m.get("cameras_pasif", {})
+            m["cameras"][k] = text
+            m["camera_labels"] = {**m["camera_labels"], k: lab}
+    return out
+
+
+MODES = _apply_v7(_apply_v6(_apply_v5(_apply_v4(_build_v2()))))
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 
@@ -1077,6 +1112,10 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
     cam_banned = ks.shared_cam_geo(cam_hist)
     cams = sorted({s.split("|")[0] for s in fit_sks})
     cams = [c for c in cams if (c, geo) not in cam_banned] or cams
+    cams_all = cams
+
+    def _pref(cs):
+        return cs
     if avoid:   # re-roll: önceki Onay'ın M'si de F'si de farklı sığan iskeleti olan kameralar önce
         def _both(c):
             return [s for s in fit_sks if s.split("|")[0] == c and s.split("|")[1] != avoid.get("mid")
@@ -1084,10 +1123,21 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
         def _pair(c):   # 16 Ara: ikisi birden olmuyorsa en azından (M, F) çifti farklı bir iskeleti olan kamera
             return [s for s in fit_sks if s.split("|")[0] == c
                     and (s.split("|")[1], s.split("|")[2]) != (avoid.get("mid"), avoid.get("final"))]
-        cams = [c for c in cams if _both(c)] or [c for c in cams if _pair(c)] or cams
+
+        def _pref(cs):
+            return [c for c in cs if _both(c)] or [c for c in cs if _pair(c)] or cs
+        cams = _pref(cams)
     seen_k = [s.split("|")[0] for s in seen["iskelet"]]
     # 16 Ara (4a): son 2 üretimin kamerası + re-roll'un kamerası (son ✋ Onay) elenir; reddedilen çift seçilmez (4d)
-    pool_k = ks.camera_pool(cams, [{"kamera": k} for k in seen_k], geo, set(), mod_key=f"yeni:{mod}")
+    cam_seen = [{"kamera": k} for k in seen_k]
+    pool_k = ks.camera_pool(cams, cam_seen, geo, set(), mod_key=f"yeni:{mod}")
+    # 16 Ara ek talimat: re-roll M/F tercihi kamerayı tekrar ettiriyorsa (havuz yalnız re-roll'un ya da son üretimin
+    # kamerası) kamera kuralı önce gelir; M/F tercihi kalan kameralar içinde uygulanır. Çatışma yoksa seçim aynen.
+    blocked = {ks.reroll_camera(f"yeni:{mod}"), seen_k[-1] if seen_k else None} - {None}
+    if set(pool_k) & blocked and cams != cams_all:
+        pool_all = ks.camera_pool(cams_all, cam_seen, geo, set(), mod_key=f"yeni:{mod}")
+        if not set(pool_all) & blocked:
+            pool_k = _pref(pool_all)
     camera = (rng or __import__("random")).choice(pool_k)
     pool = reroll_pool([s for s in fit_sks if s.split("|")[0] == camera], avoid)
     sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, rng)

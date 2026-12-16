@@ -345,6 +345,22 @@ CAMERAS_PASIF_16ARA = {"falez": ["K3"], "kum_firtinasi": ["K4"], "nehir_kopru": 
 N_FIT_16ARA = {"kum_firtinasi": 48, "nehir_kopru": 62, "dolu": 64, "falez": 40, "yagmur_bombasi": 72}
 LONGEST_16ARA = {"kum_firtinasi": (229, 1347), "nehir_kopru": (230, 1337), "dolu": (223, 1317), "falez": (230, 1332),
                  "yagmur_bombasi": (226, 1336)}
+# 16 Ara 2026 ek talimat: iki kameralı modlara 3. yakın yüksek sabit kamera (birebir metin; mevcut kameralar aynen)
+CAMERAS_EK16ARA = {
+    "kum_firtinasi": {"K5": "Handheld footage filmed from a third-floor balcony directly across the street from the "
+                            "action, looking slightly down, the balcony railing at the bottom; slight hand shake,"},
+    "nehir_kopru": {"K5": "Handheld footage filmed from the flat rooftop of the riverside building right beside the "
+                          "bridge, looking diagonally along the bridge; slight hand shake,"},
+    "dolu": {"K5": "Handheld footage filmed from the flat rooftop of the corner building right beside the action, "
+                   "looking diagonally along the street, the {landmark} large behind it; slight hand shake,"},
+    "falez": {"K4": "Handheld footage filmed from a lookout on the cliff top right beside the slab, looking down at "
+                    "the boats; slight hand shake,"},
+}
+for _mod, _cams in CAMERAS_EK16ARA.items():
+    SPEC_10ARA[_mod].update(_cams)
+N_FIT_EK16ARA = {"kum_firtinasi": 72, "nehir_kopru": 94, "dolu": 96, "falez": 64, "yagmur_bombasi": 72}
+LONGEST_EK16ARA = {"kum_firtinasi": (229, 1347), "nehir_kopru": (230, 1351), "dolu": (226, 1343),
+                   "falez": (230, 1332), "yagmur_bombasi": (226, 1336)}
 
 
 def cam_10ara(mod: str, k: str, g: str, want: dict) -> str:
@@ -436,14 +452,14 @@ class TestTexts(unittest.TestCase):
                 self.assertLessEqual(len(p), yk.MAX_CHARS, (mod, key))
                 longest[mod] = max(longest.get(mod, (0, 0)), (len(p.split()), len(p)))
             m = yk.MODES[mod]
-            self.assertEqual(n, N_FIT_16ARA[mod], mod)   # 16 Ara (önceki N_FIT_10ARA)
+            self.assertEqual(n, N_FIT_EK16ARA[mod], mod)   # 16 Ara ek: 3. kamera (önceki N_FIT_16ARA, N_FIT_10ARA)
             self.assertLessEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
             for k in m["cameras"]:   # her kamera × coğrafya en az bir sığan birleşim
                 for g in m["geos"]:
                     self.assertTrue(any(key[0] == k and key[4] == g for key, _ in yk.combos(mod, fit_only=True)),
                                     (mod, k, g))
         # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325; 10 Ara: kamera + simge yapı
-        self.assertEqual(longest, LONGEST_16ARA)   # 16 Ara (önceki LONGEST_10ARA)
+        self.assertEqual(longest, LONGEST_EK16ARA)   # 16 Ara ek (önceki LONGEST_16ARA, LONGEST_10ARA)
         for mod, (w, c) in longest.items():
             self.assertLessEqual(w, 230, mod)
             self.assertLessEqual(c, 1400, mod)
@@ -511,7 +527,10 @@ class TestTexts(unittest.TestCase):
             for k, text in m["cameras"].items():
                 self.assertNotIn((mod, k), LOW_ANGLES)
                 self.assertTrue(any(w in text for w in ("high vantage", "mounted high", "same height",
-                                                        "top floor", "higher")), (mod, k))
+                                                        "top floor", "higher",
+                                                        # 16 Ara ek: 3. yakın kamera (talimat kalıbı)
+                                                        "third-floor balcony", "flat rooftop", "on the cliff top")),
+                                (mod, k))
                 for g in m["geos"]:
                     self.assertEqual(ks.camera_issues(yk.camera_text(mod, k, g)), [], (mod, k, g))
                     self.assertIn("the camera stays fixed, never pans, turns or follows", yk.tail(mod, k, "L1", g))
@@ -751,7 +770,7 @@ class TestV2(_Quiet):
                 self.assertLessEqual(len(p), 1400, (mod, key))
                 self.assertEqual(yk.term_hits(p, mod), [], (mod, key))
                 longest = max(longest, (len(p.split()), len(p), (mod, key)))
-        self.assertEqual(longest[:2], max(LONGEST_16ARA.values()))   # 16 Ara (önceki LONGEST_10ARA)
+        self.assertEqual(longest[:2], max(LONGEST_EK16ARA.values()))   # 16 Ara ek (önceki LONGEST_16ARA)
 
     def test_openings_numbered_people(self):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
@@ -774,7 +793,7 @@ class TestV2(_Quiet):
 
     def test_dolu_m2_f3_banned(self):
         self.assertNotIn("K1|M2|F3", yk.skeletons("dolu"))
-        self.assertEqual(len(yk.skeletons("dolu")), 2 * 2 * 2)   # Aşama 6: M2/M3 × F1/F4; 16 Ara K1/K3 (K4 pasif)
+        self.assertEqual(len(yk.skeletons("dolu")), 3 * 2 * 2)   # Aşama 6: M2/M3 × F1/F4; 16 Ara K1/K3 (K4 pasif); 16 Ara ek K5
         with self.assertRaises(Exception):
             yk.story("dolu", "M2", "F3")
         for seed in range(30):

@@ -50,13 +50,19 @@ GEO_BUTTONS = {"C1": "🇵🇹 Lizbon (tramvay)", "C2": "🇲🇽 Mexico City", 
 # Kamera: K1/K2 v8'in köşe çatı terası (sağa/sola bakan), K3 yeni
 CAMERAS = {**hp._YY7["cameras"],
            "K3": {"desc": "daha yüksek ve geride çatı terası, bütün yarık ve simge yapı", "side": "further back",
-                  "taraf": "right"}}
+                  "taraf": "right"},
+           # 16 Ara ek talimat: 3. yakın kamera (çatı terası: "terrace railing" cümlesi geçerli kalır)
+           "K4": {"desc": "yarığın hemen yanındaki çatı terası, yakın, cadde boyunca",
+                  "side": "right beside the fissure", "taraf": "left"}}
 # 16 Ara (4b): uzak geniş kamera K3 pasif (metni duruyor)
 CAMERAS_PASIF = {"K3": "16 Ara (4b): uzak geniş kamera (bütün yarık, insanlar ve simge küçük)"}
 MOD_KEY = "yer_yarilmasi"
 _K3_SLOT = "on the rooftop terrace of a corner building diagonally across the street, normal lens;"
 _K3_TEXT = "on a higher rooftop terrace further back, the whole fissure and the {landmark} in view, normal lens;"
-# K3'te köşe çatı terasının iki zorunlu ifadesi yok
+# simge ekli uzun hali 264 iskelet×şehrin 19'unda sığıyordu; bu hal 76 (K1/K2: 59), 6 şehrin hepsinde
+_K4_TEXT = "on the rooftop terrace right beside the fissure, looking along the street, normal lens;"
+_SLOT_TEXTS = {"K3": _K3_TEXT, "K4": _K4_TEXT}
+# K3/K4'te köşe çatı terasının iki zorunlu ifadesi yok
 _K1K2_ONLY_REQUIRED = ("rooftop terrace of a corner building", "diagonally across the street")
 
 
@@ -86,18 +92,18 @@ def final_text(camera: str, final: str) -> str:
 
 def camera_text(camera: str, city: str) -> str:
     """Kamera cümlesi (stil ekindeki konum yuvası)."""
-    if camera == "K3":
-        return _K3_TEXT.format(landmark=CITIES[city]["landmark"])
+    if camera in _SLOT_TEXTS:
+        return _SLOT_TEXTS[camera].format(landmark=CITIES[city]["landmark"])
     return f"on the rooftop terrace of a corner building diagonally across the street, {CAMERAS[camera]['side']}"
 
 
 def tail(camera: str, light: str, city: str) -> str:
     import core.kamera_simge as ks
-    if camera == "K3":
+    if camera in _SLOT_TEXTS:
         base = hp.yer_yarilmasi_v7_tail("K1", light)
         old = _K3_SLOT.replace("street, normal", f"street, {CAMERAS['K1']['side']}, normal")
         assert base.count(old) == 1
-        t = base.replace(old, camera_text("K3", city))
+        t = base.replace(old, camera_text(camera, city))
     else:
         t = hp.yer_yarilmasi_v7_tail(camera, light)
     return f"{t} {ks.landmark_line(CITIES[city]['landmark'], short=True, mod_key=MOD_KEY)}"
@@ -345,7 +351,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     low = text.lower()
     req = hp.YER_YARILMASI_V8_MID_REQUIRED[tb["mid"]]
     base_req = tuple(x for x in hp.YER_YARILMASI_V7_REQUIRED
-                     if not (tb["camera"] == "K3" and x in _K1K2_ONLY_REQUIRED))
+                     if not (tb["camera"] in _SLOT_TEXTS and x in _K1K2_ONLY_REQUIRED))
     import core.kamera_simge as ks
     out += ks.camera_issues(camera_text(tb["camera"], tb["geo"]))
     for need in base_req + (req, hp.YER_YARILMASI_V7_FINAL_REQUIRED[tb["final"]], PEOPLE_NEW):

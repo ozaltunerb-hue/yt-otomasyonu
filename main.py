@@ -104,18 +104,22 @@ async def _credit(kie) -> float | None:
         return None
 
 
-def _autosave(meta: dict, reason: str) -> None:
+def _autosave(meta: dict, reason: str) -> str:
     """16 Ara (Aşama 6c): Kie reddi / hata / zaman aşımında Kie'ye gidecek prompt kaydedilir (/kayitli). Prompt
-    henüz kurulmadıysa (Kie aşamasına gelinmediyse) kayıt yok. Kayıt hatası üretim sonucunu değiştirmez."""
+    henüz kurulmadıysa (Kie aşamasına gelinmediyse) kayıt yok. Kayıt hatası üretim sonucunu değiştirmez.
+    16 Ara ek talimat: kayıt Notion'a yazılamayıp yerel yedeğe düştüyse Telegram mesajına eklenecek uyarıyı döner."""
     k = meta.get("_kayit") if isinstance(meta, dict) else None
     if not k:
-        return
+        return ""
     try:
         import core.kayitli as kayit
-        kayit.save(k["info"], k.get("structure"), reason, event=k.get("event", ""), domain=k.get("domain", ""),
-                   page_id=k.get("page_id", ""))
+        rid = kayit.save(k["info"], k.get("structure"), reason, event=k.get("event", ""), domain=k.get("domain", ""),
+                         page_id=k.get("page_id", ""))
+        if kayit.is_local(rid):
+            return f"\n{kayit.YEREL_UYARI} ({rid})"
     except Exception as e:   # noqa: BLE001
         log.warning(f"⚠️ Otomatik prompt kaydı yapılamadı: {e}")
+    return ""
 
 
 async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_path: str = "",
@@ -573,6 +577,9 @@ async def _execute_pipeline(
             except OSError as e:
                 log.warning(f"⚠️ meta.json yazılamadı: {e}")
             await asyncio.to_thread(tracker.record_task, task_id)
+            if structure and structure.get("kayitli"):   # 16 Ara ek talimat: /kayitli prompt'u Kie'ye gitti
+                import core.kayitli as kayit
+                await asyncio.to_thread(kayit.mark_used, structure["kayitli"].get("id") or "")
 
         # Hikaye + stil eki ayrı gider: preflight/retry sadece hikayeyi yeniden yazar (TUR 12)
         has_split = "story" in scenes[0] and "style_suffix" in scenes[0]
@@ -746,8 +753,8 @@ async def _execute_pipeline(
         # Kayıt hata olarak kapatılmaz: "Video Üretiliyor" + Kie Task ID ile kalır, kurtarma devam eder
         log.warning(f"⏳ Kie zaman aşımı, task ID ile devam edilecek: {te.task_id}")
         status.fail(f"Kie zaman aşımı, task {te.task_id} takip ediliyor")
-        _autosave(meta, "⏳ zaman aşımı")
-        return {"success": False, "reason": "kie_timeout", "error": str(te), "task_id": te.task_id,
+        note = _autosave(meta, "⏳ zaman aşımı")
+        return {"success": False, "reason": "kie_timeout", "error": str(te) + note, "task_id": te.task_id,
                 "notion_page_id": tracker.page_id or "", "mode": mode, "archive_dir": archive_dir}
 
     except (ContentFilterError, PreflightError) as err:
@@ -777,8 +784,8 @@ async def _execute_pipeline(
         log.error(f"❌ Pipeline HATASI ({elapsed:.1f}s): {error_msg}", exc_info=True)
         await asyncio.to_thread(tracker.update_with_error, error_msg)
         status.fail(error_msg)
-        _autosave(meta, "❌ hata")
-        return {"success": False, "error": error_msg}
+        note = _autosave(meta, "❌ hata")
+        return {"success": False, "error": error_msg + note}
 
     finally:
         # Geçici indirme her modda silinir (TUR 29: TEST'te sızıyordu); kalıcı kopya arşivde

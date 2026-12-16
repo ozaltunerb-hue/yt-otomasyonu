@@ -3298,9 +3298,13 @@ KASIRGA_CAMERAS = {
     "K1": "on a high balcony across the street, high vantage, normal lens;",
     "K2": "on a high balcony on the opposite corner, same height, looking diagonally, normal lens;",
     "K3": "on a higher balcony further back over the street and the {landmark}, normal lens;",
+    # 16 Ara ek talimat: 3. yakın kamera (balkon: "a balcony railing stays fixed" cümlesi geçerli kalır). Simge ekli
+    # hali 144 birleşimin 88'inde sığıyordu; kasırga eski simge satırında (kamera_simge.LANDMARK_ESKI_MODLAR)
+    "K4": "on a high balcony right beside the action, looking along the street, normal lens;",
 }
 KASIRGA_CAMERA_LABELS = {"K1": "karşıdaki yüksek balkon (hit)", "K2": "karşı köşedeki balkon, aynı yükseklik, çapraz",
-                         "K3": "daha yüksek ve geride balkon, bütün cadde ve simge yapı"}
+                         "K3": "daha yüksek ve geride balkon, bütün cadde ve simge yapı",
+                         "K4": "olayın hemen yanındaki yüksek balkon, yakın, cadde boyunca"}
 KASIRGA_CAMERA_BLOCK = 1
 # 16 Ara (4b): uzak geniş kamera K3 pasif (metni duruyor)
 KASIRGA_CAMERAS_PASIF = {"K3": "16 Ara (4b): daha yüksek ve geride balkon, bütün cadde (insanlar ve simge küçük)"}
