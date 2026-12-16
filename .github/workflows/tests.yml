@@ -17,13 +17,13 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      # 12 Kas 2026: apt yerine hazır action (GitHub makinesi Ubuntu paket sunucularına ulaşamıyordu, apt-get takıldı,
-      # 6e65e0f ve b145189 deploy'ları SKIPPED). ffmpeg gerektiren testler ffmpeg yoksa atlanır (skipUnless)
+      # 16 Ara 2026: setup-ffmpeg@v3 "Failed to read version from readme" ile düştü (9a4fe84 deploy'u SKIPPED); yerine
+      # apt. continue-on-error: kurulum düşse/takılsa da testler koşar; ffmpeg gerektiren testler ffmpeg yoksa atlanır
+      # (skipUnless). 12 Kas'ta apt takılmıştı: timeout-minutes 8 bu yüzden duruyor.
       - name: ffmpeg (hareket profili testi)
         timeout-minutes: 8
-        uses: FedericoCarboni/setup-ffmpeg@v3
-        with:
-          ffmpeg-version: release
+        continue-on-error: true
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install -r requirements.txt
       - name: unittest
         env:
