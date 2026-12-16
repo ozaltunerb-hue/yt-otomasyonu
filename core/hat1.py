@@ -933,6 +933,66 @@ def _apply_16ara() -> None:
 
 
 _apply_16ara()
+
+# ── 16 Ara 2026 (3) (Bahadır, test turu düzeltmeleri) ──────────────────────────────────────────────────────────────
+# (1) 🌋 volkan bombası: hit metninde YALNIZ onaylı değişiklikler (bombalar ışık izi bırakmayan çatlakları parlayan koyu
+#     taşlar, düşüşler terasın hemen altına, Seven people, final kamyonetin kaputunu ezer, alev/patlama yok). Orta (4-9
+#     sn) aynen, yalnız "A projectile" -> "A glowing rock" (yasak kelime; Bahadır kararı). Sınır (230/1400) için
+#     Bahadır kararı: açılıştaki "from the erupting volcano" çıktı (volkan kamera cümlesinde iki kez geçiyor) ve yakın
+#     insan satırı kısa hâli (CLOSE_LINE_SHORT). K4 (balkon) / K5 (düz çatı) kameralarında "right below the terrace"
+#     -> "right below the camera" (camera_fix). Eski final F_HIT pasif (metniyle durur); eski şablon parçaları
+#     "replacements_16ara" altında.
+BOMBA_FINAL_16ARA3 = ("Another glowing boulder bounds along the street and crushes the hood of a parked pickup truck "
+                      "right below the terrace, its windshield shattering.")
+BOMBA_STIL_16ARA3 = "No explosions, no fireballs, no mushroom clouds; impacts throw up dust, sparks and debris."
+_BOMBA_REPLACEMENTS_16ARA3 = (
+    ("Glowing volcanic bombs streak down from the erupting volcano and slam",
+     "Dark volcanic rocks glowing at their cracks rain down, with no light trails behind them, and slam",
+     "16 Ara (3): bombalar ışık izi bırakmaz (Seedance kuyruklu yıldız çiziyordu); 'from the erupting volcano' sınır"),
+    ("punching through roofs and igniting cars.",
+     "punching through roofs and igniting cars; the nearest rocks slam into the street right below the terrace.",
+     "16 Ara (3): düşüşler kameraya yakın"),
+    ("Four people sprint away", "Seven people sprint away", "16 Ara (3): insan sayısı"),
+    ("A projectile collides", "A glowing rock collides", "16 Ara (3): 'projectile' yasak (Bahadır kararı)"),
+)
+# Volkan bombası metninde (hikâye + stil eki) geçemez. İstisna yalnız Bahadır'ın yazdırdığı iki olumsuz kalıp.
+BOMBA_YASAK_RX = re.compile(r"\b(?:streak\w*|trails?|comets?|meteor\w*|fireballs?|projectiles?|erupts in flames|"
+                            r"bursts? into flames|explod\w*|explosions?)\b", re.IGNORECASE)
+BOMBA_YASAK_ISTISNA = ("with no light trails behind them", "No explosions, no fireballs, no mushroom clouds")
+
+
+def bomba_yasak(text: str) -> list[str]:
+    for s in BOMBA_YASAK_ISTISNA:
+        text = (text or "").replace(s, " ")
+    return [f"volkan bombası yasak kelime: {x.group(0)}" for x in BOMBA_YASAK_RX.finditer(text or "")]
+
+
+def _apply_16ara3() -> None:
+    m = MODES["bomba"]
+    m["replacements_16ara"] = m["replacements"]
+    m["replacements"] = m["replacements"] + _BOMBA_REPLACEMENTS_16ARA3
+    m["beats"]["F_HIT"]["active"] = False
+    m["beats"]["F_HIT"]["kanit"] += "; PASİF: 16 Ara (3) 'erupts in flames' yasak, yerine F_KAPUT"
+    m["beats"]["F_KAPUT"] = {"text": BOMBA_FINAL_16ARA3, "active": True,
+                             "kanit": "16 Ara (3) Bahadır onayı (hit finalinin alevsiz, kameraya yakın hâli)"}
+    m["landmark_short"] = True   # sınır: CLOSE_LINE_SHORT (Bahadır kararı)
+    m["camera_fix"] = (("right below the terrace", "right below the camera"),)
+    m["camera_fix_word"] = "terrace"
+    m["mod_ek_eski_16ara3"] = m["mod_ek"]
+    m["mod_ek"] = BOMBA_STIL_16ARA3
+    m["check_eski_16ara3"] = m["check"]
+    m["check"] = ("⚠️ Hit karşılaştırması: ilk karede çatlakları parlayan koyu taşlar ışık izi bırakmadan köy sokağına "
+                  "düşüyor mu, en yakınları terasın hemen altına çarpıyor mu, yedi kişi kaçıyor mu, finalde kaya "
+                  "kamyonetin kaputunu ezip ön camı kırıyor mu (alev ve patlama yok), kamera yüksek ve sabit mi?")
+    # (3) 🌊 dev dalga: F1 "Right below the balcony," balkon olmayan kamerada "Right below the camera," olur
+    MODES["dalga"]["camera_fix"] = (("Right below the balcony,", "Right below the camera,"),)
+    MODES["dalga"]["camera_fix_word"] = "balcony"
+    # (2) St. Louis (Gateway Arch) bütün modlarda pasif: Seedance Arch'ı çizmiyor (16 Ara köprü testinde dikilitaş)
+    MODES["sel"]["geos"]["S8"]["pasif"] = ST_LOUIS_PASIF
+
+
+ST_LOUIS_PASIF = "16 Ara (3): Seedance Gateway Arch'ı çizmiyor (köprü testinde yerine dikilitaş çizdi)"
+_apply_16ara3()
 CODES = {m["code"]: k for k, m in MODES.items()}
 # Hortum Hit kopyası 2 Ara ışık ekseni (L2 "Midday sun", L3 "Late afternoon golden light") Hat 1'de yok: hit'te ışık
 # cümlesi yoktu. Kayıt (rapor/test): pasif ışıklar
@@ -1079,6 +1139,18 @@ def landmark_note(g: dict) -> str:
     return f" · simge yapı: {g['landmark']} (arka planda, dokunulmaz)" if g.get("landmark") else ""
 
 
+def beat_for_camera(mod: str, text: str, camera: str) -> str:
+    """16 Ara (3): metindeki kamera konumu kamera türüne uyar ("camera_fix"): dev dalgada balkon olmayan kamerada
+    "Right below the balcony," -> "Right below the camera,"; volkan bombasında teras olmayan kamerada (K4 balkon, K5
+    düz çatı) "right below the terrace" -> "right below the camera". Uyan kamerada metin aynen."""
+    m = MODES[mod]
+    if not m.get("camera_fix") or camera not in m["cameras"] or m["camera_fix_word"] in m["cameras"][camera]:
+        return text
+    for old, new in m["camera_fix"]:
+        text = text.replace(old, new)
+    return text
+
+
 def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1") -> str:
     m = MODES[mod]
     if geo not in m["geos"]:
@@ -1090,8 +1162,8 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
         raise es.StructureError(f"{m['button']}: araç yok ({vehicle})")
     g = m["geos"][geo]
     beat_text = m["beats"][beat]["text"].format(vehicle=vehicle) if veh else m["beats"][beat]["text"]
-    return template(mod).format(geo=g["text"], beat=beat_text, shops=g.get("shops", ""),
-                                camera=camera_text(mod, camera, geo))
+    return beat_for_camera(mod, template(mod).format(geo=g["text"], beat=beat_text, shops=g.get("shops", ""),
+                                                     camera=camera_text(mod, camera, geo)), camera)
 
 
 def _split(mod: str, text: str) -> tuple[str, str]:
@@ -1309,7 +1381,9 @@ def lines(tb: dict) -> str:
         m["source"],
         f"Coğrafya: {tb['geo']} {g['name']} ({g['region']})" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
         + f" «{g['text']}»" + landmark_note(g),
-        f"Beat yuvası ({m['slot']}): {tb['beat']} «{b['text'].format(vehicle=tb.get('vehicle'))}» · kanıt: {b['kanit']}",
+        f"Beat yuvası ({m['slot']}): {tb['beat']} "
+        f"«{beat_for_camera(tb['mod'], b['text'].format(vehicle=tb.get('vehicle')), tb.get('camera', 'K1'))}» · "
+        f"kanıt: {b['kanit']}",
         f"Araç: {tb['vehicle']}" if tb.get("vehicle") else None,
         f"Kamera: {tb.get('camera', 'K1')} {CAMERA_ROLES.get(tb.get('camera', 'K1'), '')}, yüksek ve sabit "
         f"({NEVER_FOLLOWS}) «{camera_text(tb['mod'], tb.get('camera', 'K1'), tb['geo'])}» · "
@@ -1365,7 +1439,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     st_text = story(mod, geo, beat, vehicle, camera)
     tl = tail(mod, geo, beat, vehicle, camera)
     text = f"{st_text} {tl}"
-    beat_text = m["beats"][beat]["text"].format(vehicle=vehicle)
+    beat_text = beat_for_camera(mod, m["beats"][beat]["text"].format(vehicle=vehicle), camera)
     a, b, c = es.SLICE_LABELS
     if m["labels"]:
         opening = st_text.split(f" {b}: ")[0][len(f"{a}: "):]
@@ -1456,12 +1530,15 @@ def issues(structure: dict, info: dict) -> list[str]:
     if text != f"{want_story} {want_tail}":
         out.append("prompt şablonla yeniden kurulanla birebir aynı değil")
     for s in frozen_sentences(mod):
+        s = beat_for_camera(mod, s, cam)   # 16 Ara (3): kameraya uyan konum ifadesi
         if s not in text:
             out.append(f"dondurulmuş cümle eksik: {s[:50]}")
     out += lint(mod, text)
     out += [f"beat: {x}" for x in beat_lint(mod, tb["beat"])]
     out += crowd_issues(want_story)
     out += story_bad(mod, want_story)
+    if mod == "bomba":   # 16 Ara (3): ışık izi / alev / patlama kelimeleri (hikâye + stil eki)
+        out += bomba_yasak(text)
     import core.acilis_kapisi as ak   # 16 Ara (2a): açılış fiili kapısı ("hata" seviyesindeki Hat 1 modları)
     if ak.level(f"hat1:{mod}") == ak.HATA:
         out += ak.opening_issues(ak.opening_of(want_story))

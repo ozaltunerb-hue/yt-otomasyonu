@@ -55,14 +55,34 @@ def _stil(landmark: str) -> str:
 
 HAT1_STIL = _stil("Gateway Arch")
 
+# 16 Ara 2026 (3) (Bahadır, test turu düzeltmeleri, madde 2): Seedance Gateway Arch'ı çizmiyor (köprü testinde yerine
+# dikilitaş çizdi) -> St. Louis bütün modlarda pasif; dolu supercell coğrafyası Dallas. Hikâyede yalnız "riverfront
+# street in St. Louis" -> "downtown street in Dallas"; yeşil gökyüzü, pikap, dolu, camlar, final huni ve kamera aynen.
+# Coğrafya cümlesi talimattan birebir; Reunion Tower'ı tarif eder. Sınır (230) için yalnız tekrar birleşti: yakın simge
+# satırı ("The {landmark} stands close and large right behind the action, clearly recognizable, standing and
+# untouched.") coğrafya cümlesiyle aynı şeyi söylüyor; "clearly recognizable ... untouched" kısıtı coğrafya cümlesinin
+# sonuna geldi (ikinci "standing" çıktı). Eski hâller *_16ARA2 altında.
+DALLAS_GEO = ("a downtown Dallas street, Reunion Tower — a tall concrete tower topped by a lattice ball — standing close "
+              "and large right behind the street")
+DOLU_STORY_16ARA2 = DOLU_STORY
+HAT1_STIL_16ARA2 = HAT1_STIL
+DOLU_STORY = DOLU_STORY_16ARA2.replace("riverfront street in St. Louis", "downtown street in Dallas")
+assert DOLU_STORY != DOLU_STORY_16ARA2
+HAT1_STIL = HAT1_STIL_16ARA.replace("The Gateway Arch stays standing and untouched.",
+                                    f"Setting: {DALLAS_GEO}, clearly recognizable and untouched.")
+assert HAT1_STIL != HAT1_STIL_16ARA
+
 MODES = {
     "dolu_supercell": {
-        "code": "h2d", "button": "🧊 DOLU · YEŞİL SUPERCELL", "event": "Giant hail under a green supercell in St. Louis",
+        "code": "h2d", "button": "🧊 DOLU · YEŞİL SUPERCELL", "event": "Giant hail under a green supercell in Dallas",
+        "event_eski_16ara3": "Giant hail under a green supercell in St. Louis",
         "notion_event": "Dolu · yeşil supercell (Hat 2)", "spot": "open rear door of a car behind the pickup",
         "tag": "H2D", "story": DOLU_STORY, "camera": DOLU_CAMERA, "style": HAT1_STIL,
-        "geo": "St. Louis", "landmark": "Gateway Arch",
+        "geo": "Dallas", "landmark": "Reunion Tower", "setting": DALLAS_GEO,
+        "geo_eski_16ara3": ("St. Louis", "Gateway Arch"),
         "check": ("⚠️ Test: ilk karede yeşil gökyüzü altında dev dolu var mı, kırmızı pikabın kasasında dolu birikiyor "
-                  "mu, camlar sırayla kırılıyor mu, finalde hortum iniyor mu, Gateway Arch büyük ve sağlam mı?"),
+                  "mu, camlar sırayla kırılıyor mu, finalde hortum iniyor mu, Reunion Tower (top kafesli beton kule) "
+                  "büyük ve sağlam mı?"),
     },
 }
 MODES_PASIF: dict[str, str] = {}

@@ -968,7 +968,74 @@ def _apply_v8(out: dict) -> dict:
     return out
 
 
-MODES = _apply_v8(_apply_v7(_apply_v6(_apply_v5(_apply_v4(_build_v2())))))
+# ── 16 Ara 2026 (3) (Bahadır, test turu düzeltmeleri) ─────────────────────────────────────────────────────────────
+# (2) St. Louis (Gateway Arch) bütün modlarda pasif: Seedance Arch'ı çizmiyor (16 Ara köprü testinde dikilitaş çizdi).
+# (4) 🌧 yağmur bombası: yağmur duvarı görünmedi, gölden yola dalga gibi su yayıldı, final zayıf, kamera 9. sn'den sonra
+#     yukarı kayıp yakınlaştı. Açılış Bahadır'ın metni ("explodes" yok); verdiği açılış eskisinin TAMAMININ yerine geçer,
+#     ilk karede insan kalır ("so dense the far shore disappears" çıktı, sonu "as people sprint for cover across the
+#     street", insanlar rakamla: "eight people", Bahadır kararı). Göl cümlesi hikâyede (açılışın sonunda). F3 güçlendi. Kamera cümlesine "never tilts,
+#     pans or zooms" eklendi. Sınır (230/1400) için YALNIZ stil ekindeki tekrarlar birleşti, kısıt kalkmadı:
+#       (a) göl cümlesinin stil ekindeki kopyası (hikâyede aynen var),
+#       (b) ORTAK_EK_V8'in kamera kısmı ("the camera stays fixed at the same height and position throughout, never
+#           pans, turns or follows; one continuous shot, no zoom, no cuts") yeni kamera cümlesiyle aynı kısıt: "pans"
+#           ve "no zoom" kamera cümlesinde; "the frame stays the same from first to last second" sabit konumu ve
+#           dönmeme/takip etmemeyi (turns, follows) söylüyor; "one continuous shot" = "no cuts" (baraj emsali). Kalan:
+#           "no cuts, no person or face close to the camera.",
+#       (c) "natural light": ışık ayrı cümlede ("Dark storm light." / "Late afternoon storm light."), Bahadır kararı.
+#     Setting'deki simge adı kalır (10 Ara kuralı: simge setting cümlesinde de geçer).
+#     Eski hâller "*_eski_16ara3" altında.
+YAGMUR_ACILIS_16ARA3 = ("In the very first frame a solid grey wall of torrential rain pours straight down from the black "
+                        "cloud base onto the town, and where it hits the ground a white sheet of wind-driven spray "
+                        "blasts outward across the street, bending trees flat as eight people sprint for cover across "
+                        "the street.")
+YAGMUR_GOL_16ARA3 = "The rain falls from the sky; the lake stays below its banks, no wave comes out of the lake."
+# Talimattaki F3 ("The blast of wind rips the moored boats off their lines and slams them one after another onto the
+# pier.") sınırda çok az birleşime sığıyordu; Bahadır'ın kısalttığı hâli (anlam aynı):
+YAGMUR_F3_16ARA3 = "The wind blast rips the moored boats loose and slams them onto the pier."
+YAGMUR_KAMERA_16ARA3 = "the camera never tilts, pans or zooms, the frame stays the same from first to last second"
+YAGMUR_ORTAK_EK_16ARA3 = ("no cuts, no person or face close to the camera. All people are ordinary civilians in everyday "
+                          "clothes, never CGI. Everything moves in real time, never in slow motion, people run at full speed. No readable "
+                          "signs, text or flags.")
+# Bahadır'ın birebir yazdırdığı rüzgâr ifadeleri: "blast" patlama değil (hikâye patlama kapısı bu iki ifadeyi saymaz)
+YAGMUR_BLAST_ISTISNA = ("spray blasts outward across the street", "The wind blast rips the moored boats")
+ST_LOUIS_PASIF = "16 Ara (3): Seedance Gateway Arch'ı çizmiyor (köprü testinde yerine dikilitaş çizdi)"
+
+
+def _apply_16ara3(out: dict) -> dict:
+    m = out["nehir_kopru"]
+    m["geos_pasif"] = {**m.get("geos_pasif", {}), "G5": {**m["geos"].pop("G5"), "neden": ST_LOUIS_PASIF}}
+    # "en az 3 coğrafya, en az yarısı ABD" kuralı (10 Ara) için yerine Chicago (Bahadır kararı): Willis Tower Chicago
+    # Nehri kıyısında, açılır köprüler orada
+    m["geos"]["G9"] = {"name": "Chicago", "button": "🇺🇸 Chicago", "landmark": "Willis Tower",
+                       "text": "Setting: a Chicago riverside street with a steel bascule bridge and the Willis Tower."}
+    m = out["yagmur_bombasi"]
+    m["opening_eski_16ara3"] = m["opening"]
+    m["opening"] = f"{YAGMUR_ACILIS_16ARA3} {YAGMUR_GOL_16ARA3}"
+    m["finals_eski_16ara3"] = {"F3": m["finals"]["F3"]}
+    m["finals"]["F3"] = YAGMUR_F3_16ARA3
+    m["cameras_eski_16ara3"] = dict(m["cameras"])
+    for k, v in m["cameras"].items():   # "...; slight hand shake," / "...below;" -> kamera kısıtı aynı cümlede
+        m["cameras"][k] = f"{v.rstrip(',;')}{v[-1]} {YAGMUR_KAMERA_16ARA3};"
+    m["ortak_ek_eski_16ara3"] = m["ortak_ek"]
+    m["ortak_ek"] = YAGMUR_ORTAK_EK_16ARA3
+    m["metin_surum_eski_16ara3"] = m.get("metin_surum")
+    m["metin_surum"] = "v5"
+    m["check_eski_16ara3"] = m["check"]
+    m["check"] = ("⚠️ Kontrol: ilk karede gri yağmur duvarı kara bulut tabanından kasabaya dimdik iniyor mu, yere çarptığı "
+                  "yerde beyaz su zerresi caddeye yayılıp ağaçları yatırıyor mu, insanlar sığınağa koşuyor mu, göl "
+                  "kıyısını aşmıyor mu (gölden dalga yok), finalde tekneler iskeleye çarpıyor mu, kamera hiç oynamıyor mu?")
+    m["confirm_desc_eski_16ara3"] = m["confirm_desc"]
+    m["confirm_desc"] = ("İlk karede kara bulut tabanından gri, katı bir sağanak duvarı kasabaya dimdik iner; yere çarptığı "
+                         "yerde rüzgârın sürdüğü beyaz su zerresi caddeye yayılır, ağaçları yatırır, insanlar sığınağa "
+                         "koşar. Yağmur gökten düşer, göl kıyısını aşmaz, gölden dalga çıkmaz. Ortada rüzgâr patlaması "
+                         "göl kenarı parkını geçip ağaçları yatırır, sekiz kişi otel lobisine koşar (M1) ya da büyük bir "
+                         "ağaç kırılıp sahil caddesine devrilir, dört kişi otele koşar (M3). Finalde yağmur duvarı sahil "
+                         "caddesine çarpar, göl kenarı kafenin çatısını koparır (F1) ya da rüzgâr bağlı tekneleri "
+                         "halatlarından koparıp art arda iskeleye çarpar (F3). Kamera hiç eğilmez, dönmez, yakınlaşmaz.")
+    return out
+
+
+MODES = _apply_16ara3(_apply_v8(_apply_v7(_apply_v6(_apply_v5(_apply_v4(_build_v2()))))))
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 
@@ -1414,6 +1481,10 @@ def issues(structure: dict, info: dict) -> list[str]:
     story_text = info.get("story", "") or ""
     if mod == "yagmur_bombasi":   # 16 Ara (8): birebir açılıştaki "explodes outward" suyun yayılması, patlama değil
         story_text = story_text.replace(YAGMUR_ACILIS_16ARA, " ")
+        for phrase in YAGMUR_BLAST_ISTISNA:   # 16 Ara (3): rüzgâr "blast"ı (birebir ifadeler), patlama değil
+            story_text = story_text.replace(phrase, " ")
+        if re.search(r"\bexplod\w*", text, re.I):   # 16 Ara (3): "explodes" yağmur bombası metninde hiç yok
+            out.append("yağmur bombası yasak kelime: explodes")
         out += [f"yağmur bombası yasak kelime: {x.group(0)}" for x in YAGMUR_YASAK_RX.finditer(text)]
     if f"yeni:{mod}" in ks.YAKIN_MODLAR:   # 16 Ara (2) (6): ilk karede temas fiili
         import core.acilis_kapisi as ak

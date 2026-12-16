@@ -53,7 +53,9 @@ class TestLandmarkClose(unittest.TestCase):
                 self.assertLessEqual(len(p.split()), 230, key)
                 self.assertLessEqual(len(p), 1400, key)
         p = h2.build_scene("dolu_supercell")["prompt"]
-        self.assertIn("The Gateway Arch stands close and large right behind the action", p)
+        # 16 Ara (3): Dallas; yakın simge satırı coğrafya cümlesiyle birleşti (aynı söz)
+        self.assertIn("Reunion Tower — a tall concrete tower topped by a lattice ball — standing close and large right "
+                      "behind the street, clearly recognizable and untouched.", p)
         self.assertIsNone(FAR_LANDMARK_RX.search(p))
 
     def test_setting_has_no_far_phrase_for_landmark(self):
@@ -93,7 +95,8 @@ class TestMergedRepeats(unittest.TestCase):
     def test_yeni(self):
         for mod in yk.active_modes():
             m = yk.MODES[mod]
-            self.assertEqual(m["ortak_ek"], yk.ORTAK_EK_V8)
+            # 16 Ara (3): yağmur bombasında kamera kısıtı kamera cümlesinde (YAGMUR_KAMERA_16ARA3), ortak ek kısaldı
+            self.assertEqual(m["ortak_ek"], yk.YAGMUR_ORTAK_EK_16ARA3 if mod == "yagmur_bombasi" else yk.ORTAK_EK_V8)
             self.assertTrue(m["mod_ek"].endswith(yk.PATLAMA_YASAGI_V8))
             self.assertNotIn("same height and position", m["mod_ek"])
         self.assertIn("the camera stays fixed at the same height and position throughout, never pans, turns or follows",
@@ -236,13 +239,14 @@ class TestCameraMenu(unittest.TestCase):
         q = MagicMock()
         q.edit_message_text = AsyncMock()
         with patch.object(bot, "mod_last_camera", AsyncMock(return_value="K4")):
-            asyncio.run(bot._on_yeni(q, MagicMock(), "ykg", ["nk", "G5"], bot.default_cfg()))
+            # 16 Ara (3): St. Louis (G5) pasif; Chicago (G9)
+            asyncio.run(bot._on_yeni(q, MagicMock(), "ykg", ["nk", "G9"], bot.default_cfg()))
             kb = q.edit_message_text.call_args.kwargs["reply_markup"]
             self.assertIn("Karşı kıyı ✓ son", [b.text for row in kb.inline_keyboard for b in row])
-            asyncio.run(bot._on_yeni(q, MagicMock(), "ykk", ["nk", "G5", "K5"], bot.default_cfg()))
+            asyncio.run(bot._on_yeni(q, MagicMock(), "ykk", ["nk", "G9", "K5"], bot.default_cfg()))
             self.assertIn("Köprü yanı çatı (menüden", q.edit_message_text.call_args.args[0])
             kb = q.edit_message_text.call_args.kwargs["reply_markup"]
-            self.assertTrue(kb.inline_keyboard[0][0].callback_data.endswith("ykok:nk:G5:K5"))
+            self.assertTrue(kb.inline_keyboard[0][0].callback_data.endswith("ykok:nk:G9:K5"))
             asyncio.run(bot._on_kasirga(q, MagicMock(), "ksg", ["G7"], bot.default_cfg()))
             asyncio.run(bot._on_kasirga(q, MagicMock(), "ksk", ["G7", "K3"], bot.default_cfg()))
             self.assertIn("Geçersiz", q.edit_message_text.call_args.args[0])   # pasif kamera

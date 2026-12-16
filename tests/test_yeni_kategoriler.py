@@ -365,6 +365,9 @@ LONGEST_EK16ARA = {"nehir_kopru": (230, 1351), "dolu": (226, 1343), "falez": (23
 # 16 Ara (2) 🆕 modları düzeltmesi: yakın simge + birleşik ek; nehir F2 ortaya (M3) geçti, final yalnız F1
 N_FIT_16ARA2 = {"nehir_kopru": 72, "dolu": 96, "falez": 72, "yagmur_bombasi": 72}
 LONGEST_16ARA2 = {"nehir_kopru": (230, 1380), "dolu": (219, 1294), "falez": (226, 1319), "yagmur_bombasi": (212, 1259)}
+# 16 Ara (3): nehirde St. Louis pasif + Chicago (G9); yağmur bombası yeni metinleri (72'nin 64'ü sığar, Bahadır kararı)
+N_FIT_16ARA3 = {**N_FIT_16ARA2, "nehir_kopru": 72, "yagmur_bombasi": 64}
+LONGEST_16ARA3 = {**LONGEST_16ARA2, "nehir_kopru": (230, 1380), "yagmur_bombasi": (230, 1339)}
 
 
 def cam_10ara(mod: str, k: str, g: str, want: dict) -> str:
@@ -456,14 +459,14 @@ class TestTexts(unittest.TestCase):
                 self.assertLessEqual(len(p), yk.MAX_CHARS, (mod, key))
                 longest[mod] = max(longest.get(mod, (0, 0)), (len(p.split()), len(p)))
             m = yk.MODES[mod]
-            self.assertEqual(n, N_FIT_16ARA2[mod], mod)   # 16 Ara (2) (önceki N_FIT_EK16ARA, N_FIT_16ARA, N_FIT_10ARA)
+            self.assertEqual(n, N_FIT_16ARA3[mod], mod)   # 16 Ara (3) (önceki N_FIT_16ARA2, N_FIT_EK16ARA, ...)
             self.assertLessEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
             for k in m["cameras"]:   # her kamera × coğrafya en az bir sığan birleşim
                 for g in m["geos"]:
                     self.assertTrue(any(key[0] == k and key[4] == g for key, _ in yk.combos(mod, fit_only=True)),
                                     (mod, k, g))
         # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325; 10 Ara: kamera + simge yapı
-        self.assertEqual(longest, LONGEST_16ARA2)   # 16 Ara (2) (önceki LONGEST_EK16ARA, LONGEST_16ARA, LONGEST_10ARA)
+        self.assertEqual(longest, LONGEST_16ARA3)   # 16 Ara (3) (önceki LONGEST_16ARA2, LONGEST_EK16ARA, ...)
         for mod, (w, c) in longest.items():
             self.assertLessEqual(w, 230, mod)
             self.assertLessEqual(c, 1400, mod)
@@ -513,6 +516,11 @@ class TestTexts(unittest.TestCase):
     def test_camera_endings_and_hand_shake(self):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
             for k, text in {**m["cameras"], **{k: v["text"] for k, v in m["cameras_pasif"].items()}}.items():
+                if mod == "yagmur_bombasi" and k in m["cameras"]:   # 16 Ara (3): kamera kısıtı cümlenin sonunda
+                    self.assertTrue(text.endswith(" the camera never tilts, pans or zooms, the frame stays the same "
+                                                  "from first to last second;"), (mod, k))
+                    text = text[:-len(" the camera never tilts, pans or zooms, the frame stays the same from first to "
+                                      "last second;")]
                 if text.startswith(("Dashcam", "Security camera")):
                     self.assertNotIn("hand shake", text, (mod, k))
                     self.assertTrue(text.endswith(";"), (mod, k))
@@ -537,6 +545,10 @@ class TestTexts(unittest.TestCase):
                                 (mod, k))
                 for g in m["geos"]:
                     self.assertEqual(ks.camera_issues(yk.camera_text(mod, k, g)), [], (mod, k, g))
+                    if mod == "yagmur_bombasi":   # 16 Ara (3): kamera cümlesi (Bahadır), ortak ekle birleşti
+                        self.assertIn("the camera never tilts, pans or zooms, the frame stays the same from first to "
+                                      "last second", yk.tail(mod, k, "L1", g))
+                        continue
                     self.assertIn("never pans, turns or follows", yk.tail(mod, k, "L1", g))   # 16 Ara (2): birleşik
                     self.assertIn("the camera stays fixed", yk.tail(mod, k, "L1", g))
         for mod, k in LOW_ANGLES:
@@ -762,6 +774,9 @@ class TestV2(_Quiet):
             for k, t in texts:
                 if mod == "yagmur_bombasi" and k == "acilis":   # 16 Ara (8): birebir açılışta "explodes outward" su
                     t = t.replace(yk.YAGMUR_ACILIS_16ARA, " ")
+                if mod == "yagmur_bombasi":   # 16 Ara (3): rüzgâr "blast"ı, Bahadır'ın birebir iki ifadesi
+                    for phrase in yk.YAGMUR_BLAST_ISTISNA:
+                        t = t.replace(phrase, " ")
                 self.assertIsNone(BOOM.search(t), (mod, k, t))
                 for v in FORBIDDEN_VERBS:
                     self.assertIsNone(re.search(rf"\b{v}\b", t, re.IGNORECASE), (mod, k, v))
@@ -955,7 +970,7 @@ class TestBot(unittest.TestCase):
 
     def test_produce_kwargs(self):
         b = self.bot
-        for data, geo in (("uret:ykok:nk:r", None), ("uret:ykok:nk:G5", "G5")):   # 16 Ara ek (2): kum pasif, nehir ile
+        for data, geo in (("uret:ykok:nk:r", None), ("uret:ykok:nk:G9", "G9")):   # 16 Ara (3): St. Louis pasif
             runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
             with patch.object(b.pipeline, "run_pipeline", runner), patch.object(b, "_production_lock",
                                                                                 asyncio.Lock()):

@@ -196,8 +196,9 @@ class TestYeni(unittest.TestCase):
                          "In the very first frame a wall of torrential rain slams straight down onto the town and the "
                          "water explodes outward along the ground in every direction, flattening trees and sweeping "
                          "across the street.")
-        self.assertEqual(y["opening"], yk.YAGMUR_ACILIS_16ARA + " Eight people sprint into the building across the "
-                                                                "street.")
+        # 16 Ara (3): açılış yeniden değişti (tests/test_test_turu_16ara3.py); 16 Ara hâli kayıtta
+        self.assertEqual(y["opening_eski_16ara3"], yk.YAGMUR_ACILIS_16ARA + " Eight people sprint into the building "
+                                                                            "across the street.")
         self.assertEqual(y["mids"]["M3"], "A large tree snaps and falls across the waterfront street as four people "
                                           "run into the hotel.")
         self.assertEqual(y["mod_ek_eski_16ara2"], yk.PATLAMA_YASAGI)
@@ -207,7 +208,7 @@ class TestYeni(unittest.TestCase):
 
     def test_yagmur_opening_and_ban(self):
         m = yk.MODES["yagmur_bombasi"]
-        self.assertTrue(m["opening"].startswith(yk.YAGMUR_ACILIS_16ARA))
+        self.assertTrue(m["opening"].startswith(yk.YAGMUR_ACILIS_16ARA3))   # 16 Ara (3)
         for w in ("column", "funnel", "spinning", "rotating", "vortex", "twister"):
             self.assertRegex(f"a {w} of rain", yk.YAGMUR_YASAK_RX)
         _reset()
@@ -228,13 +229,10 @@ class TestBomba(unittest.TestCase):
         _reset()
         for s in SEEDS:
             p = h1.build_scene("bomba", [], rng=random.Random(s))["prompt"]
-            for keep in ("Glowing volcanic bombs streak down from the erupting volcano and slam into a village street",
-                         "punching through roofs and igniting cars. Four people sprint away, dodging around the "
-                         "burning vehicles as the village transforms into a fiery maze.",
-                         "4-9s: A projectile collides with a shop sign, sending it crashing down, narrowly missing a "
-                         "fleeing pedestrian.",
-                         "9-15s: Another fiery boulder bounds along the street, smashing into a parked pickup truck, "
-                         "which erupts in flames."):
+            # 16 Ara (3): taşlar/yakınlık/final onaylı değişti (tests/test_test_turu_16ara3.py); hit'ten kalanlar:
+            for keep in ("and slam into a village street",
+                         "dodging around the burning vehicles as the village transforms into a fiery maze.",
+                         "collides with a shop sign, sending it crashing down, narrowly missing a fleeing pedestrian."):
                 self.assertIn(keep, p)
             self.assertIn("never pans, turns or follows", p)
             self.assertNotIn("pans to follow", p)
@@ -248,8 +246,10 @@ class TestHat2(unittest.TestCase):
         p = sc["prompt"]
         self.assertTrue(h2.DOLU_STORY_16ARA.startswith("In the very first frame giant hailstones are already hammering a riverfront "
                                      "street in St. Louis under a deep green-tinted supercell sky"))
+        self.assertTrue(h2.DOLU_STORY_16ARA2.startswith("In the very first frame giant hailstones are already smashing "
+                                                        "into the parked cars of a riverfront street in St. Louis"))
         self.assertTrue(p.startswith("In the very first frame giant hailstones are already smashing into the parked "
-                                     "cars of a riverfront street in St. Louis"))   # 16 Ara (2): ilk karede temas
+                                     "cars of a downtown street in Dallas"))   # 16 Ara (3): Dallas
         self.assertIn(h2.DOLU_CAMERA, p)
         self.assertIn("Real time, never slow motion, people run at full speed.", p)
         self.assertIn("No readable signs, text or flags.", p)

@@ -42,7 +42,9 @@ def opening_issues(text: str) -> list[str]:
 # rips, punches through). Hedefin kameraya yakın ve büyük olduğu metinle sağlanır (testte değil, rapor/Onay'da).
 CONTACT_RX = re.compile(
     r"\b(?:slam(?:s|med|ming)?|smash(?:es|ed|ing)?|tear(?:s|ing)?|tore|shov(?:e|es|ed|ing)|burst(?:s|ing)?|"
-    r"crash(?:es|ed|ing)? (?:into|through|onto)|rip(?:s|ped|ping)?|punch(?:es|ed|ing)? through)\b", re.IGNORECASE)
+    r"crash(?:es|ed|ing)? (?:into|through|onto)|rip(?:s|ped|ping)?|punch(?:es|ed|ing)? through|"
+    # 16 Ara (3): yağmur bombası açılışı (Bahadır'ın birebir metni) "where it hits the ground": yağmur duvarı yere çarpar
+    r"hit(?:s|ting)? the ground)\b", re.IGNORECASE)
 # Kapının uygulandığı views() / Hat 2 anahtarları
 CONTACT_KEYS_PREFIX = ("yeni:", "hat2:")
 

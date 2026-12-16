@@ -61,6 +61,8 @@ TEMPLATE_SHA_PRE_16ARA = {
     "heyelan": "7829751395db3a37dbd49ad4012536d69d4a9cf65d33096dac95765d5c6f8ded",
     "dalga": "75daef94d56a84a7f31b381825efb35746d27d61cf3f2f3d66057c485339fba5",
 }
+# 16 Ara 2026 (3): yalnız volkan bombası şablonu değişti (taşlar, terasın altı, Seven people, glowing rock). Önceki:
+TEMPLATE_SHA_PRE_16ARA3 = {"bomba": "0e2f7a5d0cb42ec72043d95668e45c43bbfa199d912d1e11527280fe1706483e"}
 TEMPLATE_SHA = {
     "ates": "283231d9154e5acf8263e9dd2a2c82d2731013751d765d3335d85bbc4eeca259",
     "orman": "a4252fe6061b35fa6f4768e1fb4312c4010d15caf8a58a015a2549a7a395a7a1",
@@ -71,7 +73,7 @@ TEMPLATE_SHA = {
     "yy": "c00a8b6ce50691cfa8edf45a91935d0f72592f4dfd46b99973203a54f2593447",
     "heyelan": "47958c4b119e0c5cb8a36af0d9b8ab5e06531e3820650fe2a5c1b4c3bfade74a",
     "dalga": "f49e5ec9dfd0127748e6a502a2eb8a0d97c907332c04febdd818eacd70fbec2c",
-    "bomba": "0e2f7a5d0cb42ec72043d95668e45c43bbfa199d912d1e11527280fe1706483e",
+    "bomba": "d85b023acd5d6cf4cc58d44fc299874900e210bf01cb6929c5499e270c41858d",
 }
 FOLLOW_PHRASES = ("always in frame", "pans to follow", "eye level", "turns slightly to follow", "camera follows")
 ASIA = ("Japan", "Japanese", "Indonesia", "Javanese", "Vietnam", "China", "Chinese", "Korea", "India", "Philippin",
@@ -113,9 +115,9 @@ class TestFreeze(unittest.TestCase):
         for mod in h1.MODES:
             fs = h1.frozen_sentences(mod)
             self.assertGreaterEqual(len(fs), 5, mod)
-            for _, p in h1.combos(mod):
-                for s in fs:
-                    self.assertIn(s, p, mod)
+            for key, p in h1.combos(mod):
+                for s in fs:   # 16 Ara (3): kameraya uyan konum ifadesi (dalga/bomba "right below the camera")
+                    self.assertIn(h1.beat_for_camera(mod, s, key[3]), p, mod)
 
     def test_hit_beat_is_in_pool(self):
         for mod, m in h1.MODES.items():
