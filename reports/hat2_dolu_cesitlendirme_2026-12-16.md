@@ -72,4 +72,7 @@ sonra tekrar koştu: 107 test yeşil.
 
 ## Commit / deploy
 
-DEPLOY_YER_TUTUCU
+- Commit: **620beef** (`git push origin master:main`, 6f7355b..620beef). Push öncesi Railway boştaydı (son üretim 16:11 UTC
+  bitti, devam eden deploy yok).
+- GitHub Actions CI 49853799861: **success**.
+- Railway deploy **e309926d: SUCCESS** (16 Ara, 620beef); ca108b87 REMOVED.
