@@ -126,9 +126,31 @@ def story(geo: str, mid: str, final: str) -> str:
     return OPENING.format(place=GEOS[geo]["place"]) + MIDS[mid] + FINALS[final]
 
 
+# 16 Ara 2026 (2) (Bahadır, 🆕 modları düzeltmesi): simge yakın ve büyük (kamera_simge.LANDMARK_LINE_YAKIN; baraj
+# LANDMARK_ESKI_MODLAR'dan çıktı; yer metninde simge "below the X", uzak ifade yok). Sığma için stil ekindeki TEKRARLAR
+# birleşti (kısıt kalkmadı): (a) "the dam always visible in the upper half of the frame" açılıştaki "fills the upper
+# half of the frame" ile tekrar -> "the dam always in the upper half"; (b) "one continuous shot" ile "no cuts" aynı ->
+# "no zoom, no cuts" kaldı; (c) "churning muddy brown floodwater" hikâyede 3 kez geçen "muddy brown floodwater"
+# tekrarı -> "churning floodwater". v3/v4 stil eki (hp.BARAJ_STYLE) aynen.
+STYLE_MERGES_16ARA2 = (
+    (", the dam always visible in the upper half of the frame, ", ", the dam always in the upper half, "),
+    ("; one continuous shot, no zoom, no cuts.", "; no zoom, no cuts."),
+    ("Real dam-break footage: churning muddy brown floodwater, flowing", "Real dam-break footage: churning floodwater, "
+                                                                        "flowing"),
+)
+
+
+def style_yakin(camera: str, geo: str) -> str:
+    s = style(camera, geo)
+    for old, new in STYLE_MERGES_16ARA2:
+        assert s.count(old) == 1, old
+        s = s.replace(old, new)
+    return s
+
+
 def tail(camera: str, light: str, geo: str) -> str:
     import core.kamera_simge as ks
-    return (hp.BARAJ_V3_LIGHTS[light] + style(camera, geo) + " "
+    return (hp.BARAJ_V3_LIGHTS[light] + style_yakin(camera, geo) + " "
             + ks.landmark_line(GEOS[geo]["landmark"], short=True, mod_key=MOD_KEY))
 
 
@@ -338,7 +360,7 @@ def issues(tb: dict, info: dict) -> list[str]:
     for bad in FORBIDDEN:
         if re.search(rf"\b{re.escape(bad)}", low):
             out.append(f"beyaz su/köpük: {bad}")
-    body = low.replace(style(cam, tb["geo"]).lower(), " ")
+    body = low.replace(style_yakin(cam, tb["geo"]).lower(), " ")   # 16 Ara (2): birleşik stil eki
     for bad in hp.BARAJ_FORBIDDEN:
         if bad in body:
             out.append(f"bu kategoride olmayan ifade var: {bad}")

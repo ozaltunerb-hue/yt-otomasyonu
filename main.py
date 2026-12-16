@@ -137,7 +137,8 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                        kovalamaca: bool = False, kovalamaca_geo: str | None = None,
                        ates_tahliye: str | None = None, yeni_kategori: str | None = None,
                        yeni_kategori_geo: str | None = None, hat1: str | None = None, hat1_geo: str | None = None,
-                       hat1_cam: str | None = None, hat2: str | None = None, kayitli: str | None = None):
+                       hat1_cam: str | None = None, hat2: str | None = None, kayitli: str | None = None,
+                       mod_cam: str | None = None):
     """
     Tam otonom video üretim pipeline'ı.
 
@@ -180,6 +181,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
     hat1_geo: 9 Ara, Hat 1 coğrafya menüsünden seçilen coğrafya (None = 🎲 Rastgele, son 2 elenir).
     hat1_cam: 16 Ara, Hat 1 kamera menüsünden seçilen kamera (None = 🎲 Rastgele, son 2 + re-roll elenir).
     hat2: 16 Ara, HAT 2 test modu (core.hat2.MODES anahtarı), hikâye koddan birebir, GPT yok.
+    mod_cam: 16 Ara (2), 🆕 Yeni / 🆕 Hat 2 / Kasırga / Yer yarılması kamera menüsünden seçilen kamera (None = 🎲).
     kayitli: 16 Ara, /kayitli ile seçilen kayıt kimliği: prompt AYNEN, ✋ Onay zorunlu (bot açar).
     hit_kopya_orman: 20 Kas, ⭐ Hit kopyası (orman yangını) v2: 9 Eki hit iskeleti, coğrafya + araç + engel (GPT yok).
     hit_kopya_sel: 21 Kas, ⭐ Hit kopyası (ani sel) v1: 5 Kas hit iskeleti, görünüm + araç + M + F + kişi + ışık (GPT yok).
@@ -264,6 +266,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                 **({"hat1_cam": hat1_cam} if hat1 and hat1_cam else {}),
                 **({"hat2": hat2} if hat2 else {}),
                 **({"kayitli": kayitli} if kayitli else {}),
+                **({"mod_cam": mod_cam} if mod_cam else {}),
             )
             return result
         except (ContentFilterError, PreflightError) as err:
@@ -334,6 +337,7 @@ async def _execute_pipeline(
     hat1_cam: str | None = None,
     hat2: str | None = None,
     kayitli: str | None = None,
+    mod_cam: str | None = None,
 ) -> dict:
     """
     Pipeline'ın asıl implementasyonu.
@@ -392,6 +396,7 @@ async def _execute_pipeline(
         **({"hat1_cam": hat1_cam} if hat1 and hat1_cam else {}),   # 16 Ara: menüden seçilen kamera
         **({"hat2": hat2} if hat2 else {}),   # 16 Ara: HAT 2 test modu (core/hat2.py)
         **({"kayitli": kayitli} if kayitli else {}),   # 16 Ara: /kayitli ile seçilen prompt (core/kayitli.py)
+        **({"mod_cam": mod_cam} if mod_cam else {}),   # 16 Ara (2): 🆕/Hat 2/kasırga/yer yarılması kamera menüsü
         # 21 Eki (Gece 1 / Aşama 3): seçimden önce kategorinin eksen geçmişi Notion'dan (iptaller dahil)
         "axes_loader": tracker.get_axes_records,
         # 21 Eki (Aşama 7): caption geçmişi (Paylaşımlar + son 20 üretilmiş caption)

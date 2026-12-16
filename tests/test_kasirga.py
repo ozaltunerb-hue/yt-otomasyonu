@@ -73,8 +73,16 @@ TAIL = ("Handheld footage shot by a person standing on a high balcony across the
         "balcony railing stays fixed at the bottom of the frame the whole time; no zoom, no cuts. No tornado funnel, no "
         "flood waves. Bystanders wear everyday clothes. Raw natural light under a dark grey sky in pouring rain, never "
         "glossy or CGI. No readable signs or text. Everything moves in real time, never in slow motion.")
-REQUIRED = ("Category 5", "torrential sideways rain", "normal lens", "stays fixed on the street", "pouring rain",
-            "No tornado funnel")
+REQUIRED_16ARA = ("Category 5", "torrential sideways rain", "normal lens", "stays fixed on the street", "pouring rain",
+                  "No tornado funnel")
+# 16 Ara (2): "in pouring rain" stil ekinden tekrar olarak çıktı (açılışta "torrential sideways rain")
+REQUIRED = tuple(x for x in REQUIRED_16ARA if x != "pouring rain")
+# 16 Ara (2): kameralı üretimin stil eki (tekrarlar birleşik; kamerasız v3 kilidi TAIL aynen)
+TAIL_YAKIN = ("Handheld footage shot by a person standing on a high balcony across the street, eye level, normal lens; "
+              "the camera stays fixed on the street and never pans, shaking in the wind, rain streaking across the lens, "
+              "a balcony railing fixed at the bottom of the frame; no zoom, no cuts. No tornado funnel, no flood waves. "
+              "Bystanders wear everyday clothes. Raw natural light under a dark grey sky, never glossy or CGI. No "
+              "readable signs or text. Everything moves in real time, never in slow motion.")
 FORBIDDEN = ("tornado", "funnel", "twister", "waterspout", "surge", "tsunami", "tidal", "flood wave", "pans to follow",
              "Full action", "Until the last frame", "heavy hand shake")
 NEGATION = "No tornado funnel, no flood waves."
@@ -140,11 +148,17 @@ VERSION_LINE = "Sürüm: kasırga v3 (sabit korkuluk, O2 tente)"
 # PLACES / TAIL / VERSION_LINE v3 kilidi (kamerasız kasirga_prompt / kasirga_tail = v3, pasif) olarak duruyor.
 VERSION_LINE_10ARA = ("Sürüm: kasırga v3 (sabit korkuluk, O2 tente) · 10 Ara: kamera K1-K3 (yüksek, sabit; eye level "
                       "kalktı) + simge yapı")
-ACTIVE = {"G7": ("New Orleans", "a New Orleans street of balconied houses, St. Louis Cathedral behind",
+ACTIVE_16ARA = {"G7": ("New Orleans", "a New Orleans street of balconied houses, St. Louis Cathedral behind",
                  "St. Louis Cathedral"),
           "G8": ("Honolulu", "a Honolulu street of pastel buildings, Diamond Head crater behind", "Diamond Head crater"),
           "G9": ("San Juan", "an Old San Juan street of colonial houses, El Morro fortress behind", "El Morro fortress"),
           "G10": ("Cartagena", "a Cartagena street of colonial houses, the Clock Tower gate behind", "Clock Tower gate")}
+# 16 Ara (2): simge için "behind" kalktı; San Juan sığma için kısaldı
+ACTIVE = {"G7": ("New Orleans", "a New Orleans street of balconied houses beside St. Louis Cathedral",
+                 "St. Louis Cathedral"),
+          "G8": ("Honolulu", "a Honolulu street of pastel buildings beside Diamond Head crater", "Diamond Head crater"),
+          "G9": ("San Juan", "an Old San Juan colonial street beside El Morro fortress", "El Morro fortress"),
+          "G10": ("Cartagena", "a Cartagena street of colonial houses beside the Clock Tower gate", "Clock Tower gate")}
 TAIL_SLOT = "on a high balcony across the street, eye level, normal lens;"
 CAMS = {"K1": "on a high balcony across the street, high vantage, normal lens;",
         "K2": "on a high balcony on the opposite corner, same height, looking diagonally, normal lens;",
@@ -157,7 +171,8 @@ CAM_LABELS = {"K1": "karşıdaki yüksek balkon (hit)", "K2": "karşı köşedek
 
 def tail_10ara(k: str, g: str) -> str:
     lm = ACTIVE[g][2]
-    return TAIL.replace(TAIL_SLOT, CAMS[k].format(landmark=lm)) + f" The {lm} stays untouched in the background."
+    return (TAIL_YAKIN.replace(TAIL_SLOT, CAMS[k].format(landmark=lm))   # 16 Ara (2): yakın simge satırı
+            + f" The {lm} stands close and large right behind the action, clearly recognizable, standing and untouched.")
 
 
 def expected_10ara(g, ppl, v, m, f, k) -> str:
@@ -199,6 +214,9 @@ KASIRGA_SHA256_16ARA = "523dba16351eea56ef18de805a6694a84cb9c9ba14da830267a6c462
 # 16 Ara 2026 ek talimat: 3. yakın kamera K4 (canlı 40 tohum; 16 Ara fixture dosyası duruyor)
 FIXTURE_EK16ARA = os.path.join(ROOT, "tests", "fixtures", "kasirga_ks_runs_40_ek16ara.json")
 KASIRGA_SHA256_EK16ARA = "6edeae04f8d241dc1034a716c74b7a2c77d9e39f2f0ad23fd74d0aad21148869"
+# 16 Ara 2026 (2) 🆕 modları düzeltmesi: yakın simge satırı + birleşik stil eki (canlı 40 tohum; ek16ara dosyası duruyor)
+FIXTURE_16ARA2 = os.path.join(ROOT, "tests", "fixtures", "kasirga_ks_runs_40_16ara2.json")
+KASIRGA_SHA256_16ARA2 = "8e1d0c39e540e6da65145d4ab2b6c9840645142b4486120c8c7e874d28d9d196"
 # Diğer 19 olay (normal yol) + 12 mod + ❄️ Donduran fırtına, 40 tohum: değişiklikten ÖNCEKİ kodla (ed5a9ab) üretilen
 # kaydın SHA-256'sı
 # 16 Ara 2026 (birleşik talimat, snapshot farkı doğrulandı): önceki 0f17e5f5bec70086...
@@ -408,7 +426,8 @@ class TestTexts(_Quiet):
         issues = hp.kasirga_camera_issues(p, "G1")
         self.assertIn("bu kategoride olmayan ifade var: heavy hand shake", issues)
         self.assertIn('"stays fixed on the street" eksik', issues)
-        self.assertIn('"pouring rain" eksik', issues)
+        self.assertNotIn('"pouring rain" eksik', issues)   # 16 Ara (2): zorunlu listeden çıktı (tekrar)
+        self.assertIn("pouring rain", hp.KASIRGA_REQUIRED_16ARA)
 
     def test_vehicle_fill_and_bad_ids(self):
         for v in VEHICLES:
@@ -789,7 +808,7 @@ class TestKasirgaPipelineAndBot(_Quiet):
         self.assertTrue(any(camera_line_10ara(k) in info["hit_lines"] for k in CAMS))
         self.assertEqual(t.create.await_count, 1)
         self.assertEqual(t.create.await_args.args[1], info["prompt"])
-        self.assertTrue(info["prompt"].endswith(" stays untouched in the background."))   # 10 Ara: simge satırı
+        self.assertTrue(info["prompt"].endswith(" clearly recognizable, standing and untouched."))   # 16 Ara (2)
         axes = [c.args[0] for c in t.tracker.record_axes.call_args_list]
         self.assertEqual(json.loads(axes[0])["axes"]["kategori"], "Kasırga")
 
@@ -860,6 +879,12 @@ class TestKasirgaPipelineAndBot(_Quiet):
         self.assertEqual([b.callback_data for r in rows for b in r],
                          [f"uret:ksg:G{i}" for i in range(7, 11)] + ["uret:ksg:r", "uret:ks"])
         upd = _update(data="uret:ksg:r")
+        with patch.object(bot, "mod_last_camera", AsyncMock(return_value=None)):   # 16 Ara (2): kamera menüsü
+            asyncio.run(bot.on_callback(upd, ctx))
+        call = upd.callback_query.edit_message_text.await_args
+        self.assertEqual([b.callback_data for r in call.kwargs["reply_markup"].inline_keyboard for b in r],
+                         ["uret:ksk:r:K1", "uret:ksk:r:K2", "uret:ksk:r:K4", "uret:ksk:r:r", "uret:kse"])
+        upd = _update(data="uret:ksk:r:r")
         asyncio.run(bot.on_callback(upd, ctx))
         call = upd.callback_query.edit_message_text.await_args
         text = call.args[0]
@@ -871,7 +896,7 @@ class TestKasirgaPipelineAndBot(_Quiet):
         self.assertNotIn("O1-O3", text)
         self.assertNotIn("—", text)   # Türkçe içerik kuralı: em-dash yok
         self.assertEqual([b.text for r in call.kwargs["reply_markup"].inline_keyboard for b in r], ["✅ Üret", "❌ İptal"])
-        self.assertEqual(call.kwargs["reply_markup"].inline_keyboard[0][0].callback_data, "uret:ksok:r")
+        self.assertEqual(call.kwargs["reply_markup"].inline_keyboard[0][0].callback_data, "uret:ksok:r:r")
         upd = _update(data="uret:ksok:r")
         runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
         with patch.object(bot.pipeline, "run_pipeline", runner), patch.object(bot, "_production_lock", asyncio.Lock()):
@@ -1030,9 +1055,11 @@ class TestKasirgaV3Lock(_Quiet):
         live = TestKasirgaV2Lock.live_runs()
         with open(FIXTURE_16ARA, encoding="utf-8") as fh:   # 16 Ara kaydı (dosya duruyor)
             self.assertEqual(snapshot_hash(json.load(fh)), KASIRGA_SHA256_16ARA)
-        with open(FIXTURE_EK16ARA, encoding="utf-8") as fh:   # 16 Ara ek talimat (K4) canlı kayıt
+        with open(FIXTURE_EK16ARA, encoding="utf-8") as fh:   # 16 Ara ek talimat (K4) kaydı (dosya duruyor)
+            self.assertEqual(snapshot_hash(json.load(fh)), KASIRGA_SHA256_EK16ARA)
+        with open(FIXTURE_16ARA2, encoding="utf-8") as fh:   # 16 Ara (2) canlı kayıt
             self.assertEqual(live, json.load(fh))
-        self.assertEqual(snapshot_hash(live), KASIRGA_SHA256_EK16ARA)
+        self.assertEqual(snapshot_hash(live), KASIRGA_SHA256_16ARA2)
 
     def test_live_3ara_differs_only_where_o1_was(self):
         """3 Ara 2026: v3 fixture'da O1 seçilmeyen tohumlar da rastgele akış değiştiği için değişebilir; canlı hâlde O1

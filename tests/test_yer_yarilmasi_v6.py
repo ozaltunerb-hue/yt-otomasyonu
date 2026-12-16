@@ -415,7 +415,8 @@ class TestPipelineAndBot(ty._Quiet):
         from test_tur29_infra import _context, _update
         upd = _update(data=data)
         with patch.object(bot.pipeline, "run_pipeline", runner or AsyncMock(side_effect=AssertionError("üretim"))), \
-             patch.object(bot, "_production_lock", asyncio.Lock()):
+             patch.object(bot, "_production_lock", asyncio.Lock()), \
+             patch.object(bot, "mod_last_camera", AsyncMock(return_value=None)):   # 16 Ara (2): Notion yok
             asyncio.run(bot.on_callback(upd, _context()))
         return upd.callback_query.edit_message_text.await_args
 
@@ -439,8 +440,10 @@ class TestPipelineAndBot(ty._Quiet):
                          [(buttons[g], f"uret:yyg:{g}") for g in GEOS]
                          + [(bot.RANDOM_LABEL, f"uret:yyg:{bot.RANDOM_ID}"), ("🔙 Geri", "uret:yy")])
         for gid in GEOS + (bot.RANDOM_ID,):
-            call = self._cb(f"uret:yyg:{gid}")
-            self.assertEqual(self._buttons(call), [("✅ Üret", f"uret:yyok:{gid}"), ("❌ İptal", "uret:x")])
+            call = self._cb(f"uret:yyg:{gid}")   # 16 Ara (2): coğrafyadan sonra kamera menüsü
+            self.assertEqual([c for _, c in self._buttons(call)][-2:], [f"uret:yyk:{gid}:r", "uret:yye"])
+            call = self._cb(f"uret:yyk:{gid}:r")
+            self.assertEqual(self._buttons(call), [("✅ Üret", f"uret:yyok:{gid}:r"), ("❌ İptal", "uret:x")])
             text = call.args[0]
             for part in (f"Kategori: {ty.CATEGORY}", f"Olay: {ty.EVENT_LABEL}", f"Mod: {MODE_LABEL}", VERSION_LINE,
                          CAMERA_LINE, hp.YER_YARILMASI_V6_CONFIRM_DESC, "Coğrafya: " +
@@ -448,7 +451,7 @@ class TestPipelineAndBot(ty._Quiet):
                 self.assertIn(part, text)
             self.assertNotIn("—", text)
             runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
-            self._cb(f"uret:yyok:{gid}", runner)
+            self._cb(f"uret:yyok:{gid}:r", runner)
             kw = runner.await_args.kwargs
             self.assertEqual((kw["domain"], kw["event"], kw["yer_yarilmasi"]), (DOMAIN, EVENT, True))
             self.assertEqual(kw.get("yer_yarilmasi_geo"), gid if gid in buttons else None)

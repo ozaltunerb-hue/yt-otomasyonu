@@ -131,7 +131,7 @@ class TestMenuScene(tk._Quiet):
                 target[str(s)] = {"prompt": sc["prompt"], "story": sc["story"], "suffix": sc["style_suffix"],
                                   "combo": d["combo_key"], "axes": axes}
         self.assertEqual(runs, runs_none)
-        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256_EK16ARA)   # 16 Ara ek (K4); 16 Ara   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture); 3 Ara: O1 pasif; 10 Ara: kamera + simge
+        self.assertEqual(_hash(runs), tk.KASIRGA_SHA256_16ARA2)   # 16 Ara (2); 16 Ara ek   # 16 Ara ek (K4); 16 Ara   # 21 Kas (2): v2 (v1 = KASIRGA_RANDOM_SHA256, fixture); 3 Ara: O1 pasif; 10 Ara: kamera + simge
 
     def test_bad_geo(self):
         for bad in ("G1", "G6", "G11", "g7", "", "r"):   # 10 Ara: G1-G6 pasif
@@ -202,13 +202,18 @@ class TestPipelineAndBot(tk._Quiet):
         ctx = _context()
         for i, g in enumerate(GEOS, 1):
             upd = _update(data=f"uret:ksg:{g}")
+            with patch.object(bot, "mod_last_camera", AsyncMock(return_value=None)):   # 16 Ara (2): kamera menüsü
+                asyncio.run(bot.on_callback(upd, ctx))
+            call = upd.callback_query.edit_message_text.await_args
+            self.assertIn(f"Coğrafya: {g} {BUTTONS[g]}\nHangi kamera?", call.args[0])
+            upd = _update(data=f"uret:ksk:{g}:r")
             asyncio.run(bot.on_callback(upd, ctx))
             call = upd.callback_query.edit_message_text.await_args
             self.assertIn(f"Coğrafya: {g} {BUTTONS[g]}\n", call.args[0])
             self.assertIn(hp.KASIRGA_CONFIRM_DESC, call.args[0])
             self.assertEqual([b.callback_data for r in call.kwargs["reply_markup"].inline_keyboard for b in r],
-                             [f"uret:ksok:{g}", "uret:x"])
-            upd = _update(data=f"uret:ksok:{g}")
+                             [f"uret:ksok:{g}:r", "uret:x"])
+            upd = _update(data=f"uret:ksok:{g}:r")
             runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
             with patch.object(bot.pipeline, "run_pipeline", runner), \
                     patch.object(bot, "_production_lock", asyncio.Lock()):
@@ -235,7 +240,7 @@ class TestPipelineAndBot(tk._Quiet):
         import bot
         with open(os.path.join(ROOT, "bot.py"), encoding="utf-8") as fh:
             src = fh.read()
-        self.assertEqual(src.count('"ksg"'), 2)   # dispatch + _on_kasirga
+        self.assertEqual(src.count('"ksg"'), 3)   # dispatch + _on_kasirga (16 Ara (2): argüman denetimi + kamera menüsü)
         self.assertEqual(src.count("}ksg:"), 2)   # coğrafya düğmeleri + Rastgele
         for b in (b for r in bot.kasirga_geo_keyboard().inline_keyboard for b in r):
             self.assertLessEqual(len(b.callback_data.encode()), 64)

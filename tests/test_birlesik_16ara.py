@@ -187,7 +187,7 @@ class TestYeni(unittest.TestCase):
 
     def test_texts_16ara_verbatim(self):
         """Metni bilerek değişen yeni kategoriler (eski 10 Ara kilidinden çıkarıldı)."""
-        self.assertEqual(yk.MODES["falez"]["opening"],
+        self.assertEqual(yk.MODES["falez"]["opening_eski_16ara2"],   # 16 Ara (2): ilk karede temas açılışı geldi
                          "From the first frame a huge slab of the canyon wall above a lake cracks loose and is already "
                          "leaning out over the water; twelve tourist boats, each carrying eight people, float right "
                          "below it.")
@@ -200,7 +200,8 @@ class TestYeni(unittest.TestCase):
                                                                 "street.")
         self.assertEqual(y["mids"]["M3"], "A large tree snaps and falls across the waterfront street as four people "
                                           "run into the hotel.")
-        self.assertEqual(y["mod_ek"], yk.PATLAMA_YASAGI)
+        self.assertEqual(y["mod_ek_eski_16ara2"], yk.PATLAMA_YASAGI)
+        self.assertEqual(y["mod_ek"], yk.PATLAMA_YASAGI_V8)   # 16 Ara (2): kamera tekrarı ORTAK_EK_V8'e birleşti
         for mod in ("falez", "yagmur_bombasi"):
             self.assertEqual(yk.MODES[mod]["opening"], yk.MODES[mod]["opening"].strip())
 
@@ -245,8 +246,10 @@ class TestHat2(unittest.TestCase):
     def test_dolu_verbatim(self):
         sc = h2.build_scene("dolu_supercell")
         p = sc["prompt"]
-        self.assertTrue(p.startswith("In the very first frame giant hailstones are already hammering a riverfront "
+        self.assertTrue(h2.DOLU_STORY_16ARA.startswith("In the very first frame giant hailstones are already hammering a riverfront "
                                      "street in St. Louis under a deep green-tinted supercell sky"))
+        self.assertTrue(p.startswith("In the very first frame giant hailstones are already smashing into the parked "
+                                     "cars of a riverfront street in St. Louis"))   # 16 Ara (2): ilk karede temas
         self.assertIn(h2.DOLU_CAMERA, p)
         self.assertIn("Real time, never slow motion, people run at full speed.", p)
         self.assertIn("No readable signs, text or flags.", p)

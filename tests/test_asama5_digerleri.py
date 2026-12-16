@@ -58,7 +58,10 @@ class TestTahliye(unittest.TestCase):
         self.assertIn("four firefighters spray them with hoses", t["opening"])
         self.assertIn("a red fire engine", t["opening"])
         self.assertIn("water bucket on a steel cable", t["opening"])
-        self.assertIn("where the water hits, the flames go out", t["opening"])
+        # 16 Ara (2): "where the water hits, the flames go out" stil ekindeki kuralla tekrar -> açılıştan çıktı
+        self.assertNotIn("where the water hits, the flames go out", t["opening"])
+        self.assertIn(at.STYLE_V2_ADD, t["style"])
+        self.assertIn("where the water hits, the flames go out", at.texts("heli")["opening"] + at.HELI_OPENING_MERGE[0])
         for kind in at.MODES:
             for key, p in at.combos(kind, fit_only=True):   # 10 Ara: sığmayan birleşim seçilmez (at.fits)
                 low = p.lower()
@@ -103,7 +106,8 @@ class TestBarajV5(unittest.TestCase):
                 self.assertNotIn(bad, low, key)
             self.assertIn("cars parked along the roadside", low)
             self.assertIn("six people run down the street below", low)
-            self.assertGreaterEqual(low.count("muddy brown floodwater"), 4)
+            # 16 Ara (2): stil ekindeki "churning muddy brown floodwater" tekrarı birleşti (hikâyede 3 kez kalır)
+            self.assertGreaterEqual(low.count("muddy brown floodwater"), 3)
             self.assertLessEqual(len(p.split()), 230)
             self.assertLessEqual(len(p), 1400)
 

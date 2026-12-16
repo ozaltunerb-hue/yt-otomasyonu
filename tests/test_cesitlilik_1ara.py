@@ -476,7 +476,13 @@ class TestYerYarilmasiV7(_DiversityChecks, _Quiet):
         menu = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
         self.assertEqual([b.callback_data for r in menu.inline_keyboard for b in r][:6],   # 10 Ara: v9 simgeli şehirler
                          [f"uret:yyg:{c}" for c in ("C1", "C2", "C5", "C7", "C8", "C9")])
-        upd = _update(data="uret:yyg:C5")
+        from unittest.mock import AsyncMock, patch as _patch
+        with _patch.object(bot, "mod_last_camera", AsyncMock(return_value=None)):   # 16 Ara (2): kamera menüsü
+            upd = _update(data="uret:yyg:C5")
+            asyncio.run(bot.on_callback(upd, _context()))
+        menu = upd.callback_query.edit_message_text.await_args.kwargs["reply_markup"]
+        self.assertIn("uret:yyk:C5:r", [b.callback_data for r in menu.inline_keyboard for b in r])
+        upd = _update(data="uret:yyk:C5:r")
         asyncio.run(bot.on_callback(upd, _context()))
         text = upd.callback_query.edit_message_text.await_args.args[0]
         import core.yy_v9 as y9

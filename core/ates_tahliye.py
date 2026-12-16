@@ -299,7 +299,7 @@ def texts(kind: str, surum: str | None = None) -> dict:
     if v.get("style_extra"):
         style = f"{style} {v['style_extra']}"
     v3cam = bool(v.get("camera_v3"))   # 10 Ara: aktif sürümler = kamera K1-K5 + simgeli coğrafya
-    return {"surum": sv, "opening": v.get("opening", m["opening"]), "mids": {**m["mids"], **v.get("mids", {})},
+    out = {"surum": sv, "opening": v.get("opening", m["opening"]), "mids": {**m["mids"], **v.get("mids", {})},
             "finals": {**m["finals"], **v.get("finals", {})}, "names": {**m["names"], **v.get("names", {})},
             "style": style, "confirm_desc": v.get("confirm_desc", m["confirm_desc"]),
             "check": v.get("check", m["check"]), "required": REQUIRED + tuple(v.get("required", ())),
@@ -307,6 +307,30 @@ def texts(kind: str, surum: str | None = None) -> dict:
             "camera_labels": CAMERA_LABELS_KS if v3cam else CAMERA_LABELS, "geos": GEOS_KS if v3cam else GEOS,
             "ks": v3cam,
             "forbidden": tuple(m.get("forbidden", ())) + (tuple(m.get("forbidden_v3", ())) if sv == "v3" else ())}
+    return _heli_yakin(out) if kind == "heli" and v3cam else out   # 16 Ara (2)
+
+
+# 16 Ara 2026 (2) (Bahadır, 🆕 modları düzeltmesi), yalnız 🚁 heli v3 (mahalle 3b kalıbında, aynen): simge yakın ve
+# büyük (kamera_simge.LANDMARK_LINE_YAKIN; heli LANDMARK_ESKI_MODLAR'dan çıktı). Setting'de simge için "behind" kalktı.
+# Sığma için TEKRARLAR birleşti (kısıt kalkmadı): (a) açılıştaki "where the water hits, the flames go out" stil ekindeki
+# "Where water lands, flames die into white smoke and never flare up." ile aynı kural -> açılıştan çıktı, stil ekinde
+# kaldı; (b) kamera cümlesinde "one continuous shot" ile "no cuts" aynı -> "no zoom, no cuts" kaldı.
+HELI_OPENING_MERGE = ("empties it onto a burning roof; where the water hits, the flames go out.",
+                      "empties it onto a burning roof.")
+CAMERA_V3_HELI = CAMERA_V3.replace("; one continuous shot, no zoom, no cuts.", "; no zoom, no cuts.")
+assert CAMERA_V3_HELI != CAMERA_V3
+GEOS_KS_HELI = {g: dict(v) for g, v in GEOS_KS.items()}
+for _g, _old, _new in (("G6", ", the Hollywood Sign behind.", " below the Hollywood Sign."),
+                       ("G7", ", Pikes Peak behind.", " below Pikes Peak."),
+                       ("G8", ", Mount Rainier behind.", " below Mount Rainier.")):
+    assert GEOS_KS_HELI[_g]["text"].endswith(_old)
+    GEOS_KS_HELI[_g]["text"] = GEOS_KS_HELI[_g]["text"][:-len(_old)] + _new
+
+
+def _heli_yakin(out: dict) -> dict:
+    assert out["opening"].count(HELI_OPENING_MERGE[0]) == 1
+    return {**out, "opening": out["opening"].replace(*HELI_OPENING_MERGE), "camera_tpl": CAMERA_V3_HELI,
+            "geos": GEOS_KS_HELI}
 
 
 def kind_of(value) -> str | None:
@@ -382,7 +406,7 @@ def ks_view(kind: str) -> dict:
     t = texts(kind)
     return {
         "key": f"ates_tahliye:{kind}", "region_of": lambda g: GEOS_KS[g]["region"],
-        "cameras": {k: (lambda g, k=k: CAMERA_V3.format(k=camera_text(kind, k, g))) for k in t["cameras"]
+        "cameras": {k: (lambda g, k=k: t["camera_tpl"].format(k=camera_text(kind, k, g))) for k in t["cameras"]
                     if k not in CAMERAS_KS_PASIF},
         "geos": {g: {"landmark": v["landmark"], "setting": v["text"], "region": v["region"]}
                  for g, v in t["geos"].items()},
@@ -600,7 +624,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     out = []
     if texts(kind, sv)["ks"]:   # 10 Ara: kamera lint + simge yapı
         import core.kamera_simge as ks
-        out += ks.camera_issues(CAMERA_V3.format(k=camera_text(kind, tb["camera"], tb["geo"], sv)))
+        out += ks.camera_issues(texts(kind, sv)["camera_tpl"].format(k=camera_text(kind, tb["camera"], tb["geo"], sv)))
         if not GEOS_KS[tb["geo"]].get("landmark"):
             out.append(f"simge yapı yok ({tb['geo']})")
     if tb.get("iskelet") != skeleton_key(tb["camera"], tb["mid"], tb["final"]):

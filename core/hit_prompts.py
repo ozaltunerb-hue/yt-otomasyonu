@@ -3313,6 +3313,27 @@ KASIRGA_GEO_BUTTONS = {"G1": "🇺🇸 ABD Florida", "G2": "🇵🇭 Filipinler"
                        "G4": "🇮🇳 Hindistan", "G5": "🇨🇺 Küba", "G6": "🇯🇵 Japonya",
                        "G7": "🇺🇸 New Orleans", "G8": "🇺🇸 Honolulu", "G9": "🇵🇷 San Juan", "G10": "🇨🇴 Cartagena"}
 _KS = KASIRGA
+# 16 Ara 2026 (2) (Bahadır, 🆕 modları düzeltmesi): simge yakın ve büyük (kamera_simge.LANDMARK_LINE_YAKIN; kasırga
+# LANDMARK_ESKI_MODLAR'dan çıktı). Yer metninde simge için "behind" kalktı (", X behind" -> " beside X"). Sığma için
+# stil ekindeki TEKRARLAR birleşti (kısıt kalkmadı): (a) "the camera stays fixed on the street and never pans" ile "a
+# balcony railing stays fixed at the bottom of the frame the whole time" aynı sabitlik -> tek cümle ("..., a balcony
+# railing fixed at the bottom of the frame"); (b) ışık cümlesindeki "in pouring rain" açılıştaki "torrential sideways
+# rain" ve "rain streaking across the lens" ile tekrar -> çıktı. Eski metinler *_16ARA altında (kamerasız v3 kilidi aynen).
+KASIRGA_PLACES_16ARA = {g: _KS["geos"][g]["place"] for g in ("G7", "G8", "G9", "G10")}
+for _g, _lm in (("G7", "St. Louis Cathedral"), ("G8", "Diamond Head crater"), ("G9", "El Morro fortress"),
+                ("G10", "the Clock Tower gate")):
+    assert _KS["geos"][_g]["place"].endswith(f", {_lm} behind")
+    _KS["geos"][_g]["place"] = _KS["geos"][_g]["place"][:-len(f", {_lm} behind")] + f" beside {_lm}"
+# San Juan: O3+F2 birleşimi K2/K4 ile 231 kelimeydi (kamera dönüşümü bozuluyordu) -> "street of colonial houses" kısaldı
+_KS["geos"]["G9"]["place"] = "an Old San Juan colonial street beside El Morro fortress"
+KASIRGA_TAIL_YAKIN = (_KS["tail"]
+                      .replace("rain streaking across the lens; a balcony railing stays fixed at the bottom of the frame "
+                               "the whole time; no zoom", "rain streaking across the lens, a balcony railing fixed at "
+                               "the bottom of the frame; no zoom")
+                      .replace("under a dark grey sky in pouring rain, never", "under a dark grey sky, never"))
+assert KASIRGA_TAIL_YAKIN.count("railing fixed") == 1 and "pouring rain" not in KASIRGA_TAIL_YAKIN
+KASIRGA_REQUIRED_16ARA = KASIRGA_REQUIRED
+KASIRGA_REQUIRED = tuple(x for x in KASIRGA_REQUIRED_16ARA if x != "pouring rain")
 _KASIRGA_GEO_MEMORY: list[str] = []
 _KASIRGA_VEHICLE_MEMORY: list[str] = []
 _KASIRGA_CAMERA_MEMORY: list[str] = []
@@ -3345,7 +3366,7 @@ def kasirga_tail(camera: str | None = None, geo: str | None = None) -> str:
     if geo is None:
         raise es.StructureError(f"{KASIRGA_MODE_LABEL}: kamera için coğrafya gerekir")
     import core.kamera_simge as ks
-    base = _KS["tail"]
+    base = KASIRGA_TAIL_YAKIN   # 16 Ara (2): tekrarlar birleşik stil eki
     assert base.count(_KASIRGA_TAIL_SLOT) == 1
     t = base.replace(_KASIRGA_TAIL_SLOT, kasirga_camera(camera, geo))
     lm = ks.landmark_line(_KS["geos"][geo].get("landmark"), short=True, mod_key="kasirga")   # sınır için kısa hal
@@ -3526,7 +3547,7 @@ def kasirga_axes_json(tag: str, geo: str, vehicle: str, people: int, excluded: d
 
 def kasirga_build_scene(domain: str | None, event: str | None, history: list[str] | None = None,
                         records: list | None = None, rng=None, history_source: str = "bellek",
-                        geo: str | None = None) -> dict:
+                        geo: str | None = None, camera: str | None = None) -> dict:
     """🌀 Kasırga sahnesi: GPT yok, normal hat yok. records = Notion "Eksenler" ham kayıtları (None = okunamadı /
     yükleyici yok: süreç hafızası). Coğrafya son 3, araç son 2, orta/final son 1, kişi 4/5. structure["kasirga"] Kie
     öncesi son denetimin (submit_issues) kaynağıdır.
@@ -3538,6 +3559,8 @@ def kasirga_build_scene(domain: str | None, event: str | None, history: list[str
         raise es.StructureError(f"{KASIRGA_MODE_LABEL} kurulamadı: {domain} / {event}")
     if geo is not None and geo not in kasirga_geos():
         raise es.StructureError(f"{KASIRGA_MODE_LABEL}: {geo} bu kategoride yok ya da pasif")
+    if camera is not None and (camera not in KASIRGA_CAMERAS or camera in KASIRGA_CAMERAS_PASIF):
+        raise es.StructureError(f"{KASIRGA_MODE_LABEL}: kamera yok ya da pasif ({camera})")
     geo_menu = geo is not None
     r = rng or random
     geo_used = kasirga_axes_history(records, "cografya")
@@ -3556,7 +3579,21 @@ def kasirga_build_scene(domain: str | None, event: str | None, history: list[str
         cam_hist = [{"kamera": k} for k in _KASIRGA_CAMERA_MEMORY]
     act = [k for k in KASIRGA_CAMERAS if k not in KASIRGA_CAMERAS_PASIF]   # 16 Ara (4b)
     fit = [k for k in act if _kasirga_fits(geo, people, mid, vehicle, final, k)] or act
-    camera = r.choice(ks.camera_pool(fit, cam_hist, geo, ks.shared_cam_geo(cam_hist), mod_key="kasirga"))
+    if camera:   # 16 Ara (2): Telegram kamera menüsü; korunur, sığmazsa kişi sayısı / araç değişir
+        if not _kasirga_fits(geo, people, mid, vehicle, final, camera):
+            alt = [(n, vehicle) for n in (4, 5) if _kasirga_fits(geo, n, mid, vehicle, final, camera)]
+            alt += [(n, v) for n in (4, 5) for v in (_KS["vehicles"] if mid in _KS["vehicle_mids"] else ())
+                    if _kasirga_fits(geo, n, mid, v, final, camera)]
+            if alt:
+                people, vehicle = alt[0]
+    else:
+        if len(fit) < len(act):   # 16 Ara (2): bazı kameralar sığmıyorsa kişi sayısıyla hepsini sığdır (dönüşüm;
+            # araç LRU'su bozulmasın diye araç değişmez)
+            alt = [(n, vehicle) for n in (9 - people,) if all(_kasirga_fits(geo, n, mid, vehicle, final, k) for k in act)]
+            if alt:
+                people, vehicle = alt[0]
+                fit = act
+        camera = r.choice(ks.camera_pool(fit, cam_hist, geo, ks.shared_cam_geo(cam_hist), mod_key="kasirga"))
     ks.remember_onay("kasirga", camera)   # 16 Ara (4a): re-roll bu kamerayı eler
     tag = es.beat_tag(mid, final)
     es.remember_beats(KASIRGA_EVENT, tag)   # seçim anı hafızası (TEST/iptal da sayılır)

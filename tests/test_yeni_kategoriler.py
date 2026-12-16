@@ -339,7 +339,8 @@ LONGEST_10ARA = {"kum_firtinasi": (224, 1301), "nehir_kopru": (230, 1359), "dolu
 # 16 Ara 2026 (birleşik talimat): falez açılışı (2a), yağmur açılışı/M3/ek (Aşama 8) bilerek değişti, lav pasif (7b):
 # bu üçünün metin kilidi tests/test_birlesik_16ara.py'de. Diğerlerinde değişen yalnız simge satırı (3b), K3 tipi uzak
 # kameralar pasif (4b) ve sayılar. nehir_kopru eski simge satırında (kamera_simge.LANDMARK_ESKI_MODLAR, sığmıyor).
-YK_16ARA_METIN_DEGISTI = {"falez", "yagmur_bombasi", "lav_patlamasi"}
+# 16 Ara (2): 4 aktif modun metni değişti (yakın simge, temas açılışı, birleşik ek); kilit test_mod_duzeltme_16ara2'da
+YK_16ARA_METIN_DEGISTI = {"falez", "yagmur_bombasi", "lav_patlamasi", "nehir_kopru", "dolu"}
 CAMERAS_PASIF_16ARA = {"falez": ["K3"], "kum_firtinasi": ["K4"], "nehir_kopru": ["K2"], "dolu": ["K4"],
                        "yagmur_bombasi": ["K2"]}
 N_FIT_16ARA = {"kum_firtinasi": 48, "nehir_kopru": 62, "dolu": 64, "falez": 40, "yagmur_bombasi": 72}
@@ -361,6 +362,9 @@ for _mod, _cams in CAMERAS_EK16ARA.items():
 N_FIT_EK16ARA = {"kum_firtinasi": 72, "nehir_kopru": 94, "dolu": 96, "falez": 64, "yagmur_bombasi": 72}
 # 16 Ara ek (2): kum fırtınası pasif (aktif modlar döngüsünde yok); 3. kamera ölçüsü (229, 1347) idi
 LONGEST_EK16ARA = {"nehir_kopru": (230, 1351), "dolu": (226, 1343), "falez": (230, 1332), "yagmur_bombasi": (226, 1336)}
+# 16 Ara (2) 🆕 modları düzeltmesi: yakın simge + birleşik ek; nehir F2 ortaya (M3) geçti, final yalnız F1
+N_FIT_16ARA2 = {"nehir_kopru": 72, "dolu": 96, "falez": 72, "yagmur_bombasi": 72}
+LONGEST_16ARA2 = {"nehir_kopru": (230, 1380), "dolu": (219, 1294), "falez": (226, 1319), "yagmur_bombasi": (212, 1259)}
 
 
 def cam_10ara(mod: str, k: str, g: str, want: dict) -> str:
@@ -452,14 +456,14 @@ class TestTexts(unittest.TestCase):
                 self.assertLessEqual(len(p), yk.MAX_CHARS, (mod, key))
                 longest[mod] = max(longest.get(mod, (0, 0)), (len(p.split()), len(p)))
             m = yk.MODES[mod]
-            self.assertEqual(n, N_FIT_EK16ARA[mod], mod)   # 16 Ara ek: 3. kamera (önceki N_FIT_16ARA, N_FIT_10ARA)
+            self.assertEqual(n, N_FIT_16ARA2[mod], mod)   # 16 Ara (2) (önceki N_FIT_EK16ARA, N_FIT_16ARA, N_FIT_10ARA)
             self.assertLessEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
             for k in m["cameras"]:   # her kamera × coğrafya en az bir sığan birleşim
                 for g in m["geos"]:
                     self.assertTrue(any(key[0] == k and key[4] == g for key, _ in yk.combos(mod, fit_only=True)),
                                     (mod, k, g))
         # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325; 10 Ara: kamera + simge yapı
-        self.assertEqual(longest, LONGEST_EK16ARA)   # 16 Ara ek (önceki LONGEST_16ARA, LONGEST_10ARA)
+        self.assertEqual(longest, LONGEST_16ARA2)   # 16 Ara (2) (önceki LONGEST_EK16ARA, LONGEST_16ARA, LONGEST_10ARA)
         for mod, (w, c) in longest.items():
             self.assertLessEqual(w, 230, mod)
             self.assertLessEqual(c, 1400, mod)
@@ -533,7 +537,8 @@ class TestTexts(unittest.TestCase):
                                 (mod, k))
                 for g in m["geos"]:
                     self.assertEqual(ks.camera_issues(yk.camera_text(mod, k, g)), [], (mod, k, g))
-                    self.assertIn("the camera stays fixed, never pans, turns or follows", yk.tail(mod, k, "L1", g))
+                    self.assertIn("never pans, turns or follows", yk.tail(mod, k, "L1", g))   # 16 Ara (2): birleşik
+                    self.assertIn("the camera stays fixed", yk.tail(mod, k, "L1", g))
         for mod, k in LOW_ANGLES:
             self.assertIn(k, yk.MODES[mod]["cameras_pasif"], (mod, k))
 
@@ -732,6 +737,10 @@ class TestV2(_Quiet):
         for mod, (mp, fp) in PASIF_V2.items():
             m = yk.MODES[mod]
             self.assertEqual(tuple(m["mids_pasif"]), mp, mod)
+            if mod == "nehir_kopru":   # 16 Ara (2): F2 (ev) ortaya M3 olarak geçti, final yalnız köprü (F1)
+                self.assertEqual(m["finals_pasif"]["F2"], m["mids"]["M3"])
+                self.assertEqual(tuple(m["finals_pasif"]), ("F2",))
+                continue
             self.assertEqual(tuple(m["finals_pasif"]), fp, mod)
             old = {**SPEC[mod], **_PRE6[mod]}   # Aşama 6: dolu F3 v2 metniyle pasif
             for k in mp:
@@ -764,14 +773,16 @@ class TestV2(_Quiet):
         longest = (0, 0, None)
         for mod in yk.active_modes():   # 16 Ara: lav pasif
             line = PATLAMA_LAV if mod == "lav_patlamasi" else PATLAMA
+            line = yk.MODES[mod].get("patlama_satiri", line)   # 16 Ara (2): kamera tekrarı ortak eke birleşti
+            ortak = yk.MODES[mod].get("ortak_ek", ORTAK_EK)
             for key, p in yk.combos(mod, fit_only=True):   # 10 Ara: sığmayan birleşim seçilmez
                 self.assertIn(line, p, (mod, key))
-                self.assertIn(ORTAK_EK, p, (mod, key))
+                self.assertIn(ortak, p, (mod, key))
                 self.assertLessEqual(len(p.split()), 230, (mod, key))
                 self.assertLessEqual(len(p), 1400, (mod, key))
                 self.assertEqual(yk.term_hits(p, mod), [], (mod, key))
                 longest = max(longest, (len(p.split()), len(p), (mod, key)))
-        self.assertEqual(longest[:2], max(LONGEST_EK16ARA.values()))   # 16 Ara ek (önceki LONGEST_16ARA)
+        self.assertEqual(longest[:2], max(LONGEST_16ARA2.values()))   # 16 Ara (2) (önceki LONGEST_EK16ARA)
 
     def test_openings_numbered_people(self):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
@@ -867,7 +878,7 @@ class TestPipeline(_Quiet):
                 sc = d["scenes"][0]
                 st = d["structure"]
                 self.assertTrue(sc["prompt"].startswith(f"0-4s: {m['opening']} 4-9s: "))
-                self.assertIn(yk.ORTAK_EK, sc["style_suffix"])
+                self.assertIn(m.get("ortak_ek", yk.ORTAK_EK), sc["style_suffix"])   # 16 Ara (2): ORTAK_EK_V8
                 self.assertEqual(st["yeni_kategori"]["mod"], mod)
                 if geo:
                     self.assertEqual(st["yeni_kategori"]["geo"], geo)
@@ -920,14 +931,21 @@ class TestBot(unittest.TestCase):
                              + [f"uret:ykg:{m['code']}:r", "uret:yk"])
             self.assertIn("🎲 Rastgele", [x.text for r in rows for x in r])
             g2 = list(m["geos"])[1]   # 10 Ara: aktif (simgeli) coğrafya
-            upd = self._click(f"uret:ykg:{m['code']}:{g2}")
+            with patch.object(self.bot, "mod_last_camera", AsyncMock(return_value=None)):   # 16 Ara (2): kamera menüsü
+                upd = self._click(f"uret:ykg:{m['code']}:{g2}")
+            call = upd.callback_query.edit_message_text.await_args
+            self.assertIn("Hangi kamera?", call.args[0])
+            self.assertEqual([x.callback_data for r in call.kwargs["reply_markup"].inline_keyboard for x in r],
+                             [f"uret:ykk:{m['code']}:{g2}:{k}" for k in m["cameras"]]
+                             + [f"uret:ykk:{m['code']}:{g2}:r", f"uret:ykm:{m['code']}"])
+            upd = self._click(f"uret:ykk:{m['code']}:{g2}:r")
             call = upd.callback_query.edit_message_text.await_args
             text = call.args[0]
             for part in ("Kategori: 🆕 Yeni", f"Olay: {m['button']}", f"Coğrafya: {g2} {m['geos'][g2]['button']}",
                          m["confirm_desc"], "✋ Onay"):
                 self.assertIn(part, text)
             cbs = [x.callback_data for r in call.kwargs["reply_markup"].inline_keyboard for x in r]
-            self.assertEqual(cbs, [f"uret:ykok:{m['code']}:{g2}", "uret:x"])
+            self.assertEqual(cbs, [f"uret:ykok:{m['code']}:{g2}:r", "uret:x"])
             pasif = next(iter(m["geos_pasif"]))
             upd = self._click(f"uret:ykg:{m['code']}:{pasif}")
             self.assertIn("Geçersiz seçim", upd.callback_query.edit_message_text.await_args.args[0])

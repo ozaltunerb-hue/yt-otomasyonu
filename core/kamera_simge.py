@@ -58,9 +58,26 @@ LANDMARK_ESKI_MODLAR: dict[str, str] = {
 }
 
 
+# 16 Ara 2026 (2) (Bahadır, 🆕 modları düzeltmesi): simge YAKIN ve BÜYÜK, birebir kalıp. 3b kalıbını kullanmayan modlar
+# (🆕 Yeni, 🆕 Hat 2, kasırga, yer yarılması, baraj, heli tahliye) bu satıra geçti; Hat 1 ve diğer 3b modları aynen.
+# Sığma için her modda stil ekindeki TEKRARLAR birleştirildi (kısıt kaldırılmadı; ayrıntı modüllerde).
+LANDMARK_LINE_YAKIN = "The {landmark} stands close and large right behind the action, clearly recognizable, standing and untouched."
+YAKIN_PHRASE = "close and large"
+# Simge için uzak ifade (yakın kalıp modlarında setting ve simge satırında olamaz; "right behind the action" kalıbın kendisi)
+FAR_RX_YAKIN = re.compile(r"\bbehind\b|in the background|in the distance|far in the|on the far hill|far away",
+                          re.IGNORECASE)
+YAKIN_MODLAR = ("yeni:nehir_kopru", "yeni:dolu", "yeni:falez", "yeni:yagmur_bombasi",
+                "hat2:dolu_supercell", "kasirga", "yer_yarilmasi", "baraj", "ates_tahliye:heli")
+# Eski satırda kalma gerekçeleri (16 Ara 3b) kayıt için durur; bu modlar artık YAKIN_MODLAR'da
+LANDMARK_ESKI_MODLAR_16ARA = dict(LANDMARK_ESKI_MODLAR)
+LANDMARK_ESKI_MODLAR = {k: v for k, v in LANDMARK_ESKI_MODLAR.items() if k not in YAKIN_MODLAR}
+
+
 def landmark_line(landmark: str | None, short: bool = False, mod_key: str | None = None) -> str:
     if not landmark:
         return ""
+    if mod_key in YAKIN_MODLAR:
+        return LANDMARK_LINE_YAKIN.format(landmark=landmark)
     if mod_key in LANDMARK_ESKI_MODLAR:
         return (LANDMARK_LINE_SHORT_ESKI if short else LANDMARK_LINE_ESKI).format(landmark=landmark)
     return (LANDMARK_LINE_SHORT if short else LANDMARK_LINE).format(landmark=landmark)

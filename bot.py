@@ -1092,6 +1092,38 @@ async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> N
                       bot_data=context.bot_data, hat1=mod, hat1_geo=geo, hat1_cam=cam)
 
 
+# ── 16 Ara 2026 (2) (Bahadır): Hat 1 kamera menüsünün aynısı 🆕 Yeni modları, 🆕 Hat 2, kasırga ve yer yarılması
+# için (core/kamera_menu.py). Coğrafyadan sonra aktif kameralar kısa Türkçe adla + 🎲 Rastgele + 🔙 Geri; son kamerada
+# "✓ son". ✅ Üret düğmesi kamerayı taşır: re-roll'da korunur, diğer eksenler değişir; 🎲 Rastgele'de 4a kuralı.
+def mod_camera_keyboard(key: str, next_cb: str, back_cb: str, last: str | None = None) -> InlineKeyboardMarkup:
+    import core.kamera_menu as km
+    buttons = [InlineKeyboardButton(km.button(key, k) + (f" {km.LAST}" if k == last else ""),
+                                    callback_data=f"{CALLBACK_PREFIX}{next_cb}:{k}") for k in km.cameras(key)]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}{next_cb}:{RANDOM_ID}")])
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}{back_cb}")])
+    return InlineKeyboardMarkup(rows)
+
+
+def mod_camera_text(key: str, cam: str | None) -> str:
+    import core.kamera_menu as km
+    if cam:
+        return f"{cam} {km.button(key, cam)} (menüden, re-roll'da korunur)"
+    return "🎲 Rastgele (son 2 üretimin ve re-roll'un kamerası elenir)"
+
+
+async def mod_last_camera(key: str) -> str | None:
+    """Son kullanılan kamera: Notion eksen geçmişi (iptaller sayılmaz), okunamazsa süreç hafızası."""
+    import core.kamera_menu as km
+    try:
+        records = await asyncio.wait_for(asyncio.to_thread(NotionTracker().get_axes_records, km.domain_of(key)),
+                                         timeout=8)
+    except Exception as e:   # noqa: BLE001 - menü okuma hatası akışı durdurmaz
+        log.warning(f"⚠️ Son kamera okunamadı ({key}): {e}")
+        records = None
+    return km.last_camera(key, records)
+
+
 # ── 🆕 Hat 2 (16 Ara 2026, Aşama 9): test modları, hikâye koddan birebir. Adımlar: h2 (modlar + 🔙 Geri) →
 # h2m:<kod> (onay metni) → h2ok:<kod> (üretim). Kie yine ✋ Onay'a bağlı.
 HAT2_CATEGORY_BUTTON = "🆕 Hat 2"
@@ -1120,14 +1152,25 @@ async def _on_hat2(query, context, action: str, args: list[str], cfg: dict) -> N
     if action == "h2":
         await query.edit_message_text(f"{HAT2_CATEGORY_BUTTON}: hangi test modu?", reply_markup=hat2_mode_keyboard())
         return
-    mod = h2.by_code(args[0]) if len(args) == 1 else None
+    mod = h2.by_code(args[0]) if len(args) in (1, 2) else None
     if mod is None:
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
     m = h2.MODES[mod]
-    if action == "h2m":
-        await query.edit_message_text(hat2_confirm_text(mod, cfg), reply_markup=InlineKeyboardMarkup([[
-            InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}h2ok:{m['code']}"),
+    import core.kamera_menu as km
+    key = f"hat2:{mod}"
+    if action == "h2m":   # 16 Ara (2): kamera menüsü
+        await query.edit_message_text(f"{HAT2_CATEGORY_BUTTON} / {m['button']}\nHangi kamera?",
+                                      reply_markup=mod_camera_keyboard(key, f"h2k:{m['code']}", "h2"))
+        return
+    ok_cam, cam = km.parse(key, args[1], RANDOM_ID) if len(args) == 2 else (action == "h2ok" and len(args) == 1, None)
+    if not ok_cam:
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    if action == "h2k":
+        await query.edit_message_text(hat2_confirm_text(mod, cfg) + f"\nKamera: {mod_camera_text(key, cam)}",
+                                      reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}h2ok:{m['code']}:{args[1]}"),
             InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x")]]))
         return
     run_cfg = dict(cfg)
@@ -1140,7 +1183,7 @@ async def _on_hat2(query, context, action: str, args: list[str], cfg: dict) -> N
         except Exception as e:
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), h2.DOMAIN, m["event"], cfg=run_cfg,
-                      bot_data=context.bot_data, hat2=mod)
+                      bot_data=context.bot_data, hat2=mod, mod_cam=cam)
 
 
 # ── 🆕 Yeni (8 Ara 2026, Bahadır): 6 kod hikâyeli yeni kategori tek başlık altında (core/yeni_kategoriler.py). Hikâye
@@ -1190,9 +1233,9 @@ def yeni_geo_text(mod: str, geo: str | None) -> str:
             else f"🎲 Rastgele (son {yk.GEO_BLOCK} coğrafya elenir)")
 
 
-def yeni_produce_keyboard(mod: str, gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
+def yeni_produce_keyboard(mod: str, gid: str = RANDOM_ID, kid: str = RANDOM_ID) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([[
-        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}ykok:{_yk().MODES[mod]['code']}:{gid}"),
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}ykok:{_yk().MODES[mod]['code']}:{gid}:{kid}"),
         InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
     ]])
 
@@ -1236,12 +1279,22 @@ async def _on_yeni(query, context, action: str, args: list[str], cfg: dict) -> N
             return
         await query.edit_message_text(f"{m['button']}\nHangi coğrafya?", reply_markup=yeni_geo_keyboard(mod))
         return
-    ok, geo = parse_yeni_geo(mod, args[1]) if len(args) == 2 else (False, None)
-    if not ok:
+    import core.kamera_menu as km
+    key = f"yeni:{mod}"
+    ok, geo = parse_yeni_geo(mod, args[1]) if len(args) in (2, 3) else (False, None)
+    ok_cam, cam = km.parse(key, args[2], RANDOM_ID) if len(args) == 3 else (True, None)
+    if (not ok or not ok_cam or (action == "ykg" and len(args) != 2) or (action == "ykk" and len(args) != 3)):
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
-    if action == "ykg":
-        await query.edit_message_text(yeni_confirm_text(mod, cfg, geo), reply_markup=yeni_produce_keyboard(mod, args[1]))
+    if action == "ykg":   # 16 Ara (2): kamera menüsü
+        last = await mod_last_camera(key)
+        await query.edit_message_text(f"{m['button']}\nCoğrafya: {yeni_geo_text(mod, geo)}\nHangi kamera?",
+                                      reply_markup=mod_camera_keyboard(key, f"ykk:{m['code']}:{args[1]}",
+                                                                       f"ykm:{m['code']}", last))
+        return
+    if action == "ykk":
+        await query.edit_message_text(yeni_confirm_text(mod, cfg, geo) + f"\nKamera: {mod_camera_text(key, cam)}",
+                                      reply_markup=yeni_produce_keyboard(mod, args[1], args[2]))
         return
     run_cfg = dict(cfg)
     async with _production_lock:
@@ -1254,7 +1307,7 @@ async def _on_yeni(query, context, action: str, args: list[str], cfg: dict) -> N
         except Exception as e:
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), yk.DOMAIN, m["event"], cfg=run_cfg,
-                      bot_data=context.bot_data, yeni_kategori=mod, yeni_kategori_geo=geo)
+                      bot_data=context.bot_data, yeni_kategori=mod, yeni_kategori_geo=geo, mod_cam=cam)
 
 
 # ── 🚓 Kovalamaca + Hortum (deneme) (1 Ara 2026 (3), Bahadır): 🌪️ Kıyı Hortumu olay menüsünde ayrı satır. Hikâye
@@ -1473,9 +1526,9 @@ def kasirga_geo_text(geo: str | None) -> str:
             else f"🎲 Rastgele (son {hp.KASIRGA_GEO_BLOCK} coğrafya elenir)")
 
 
-def kasirga_produce_keyboard(gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
+def kasirga_produce_keyboard(gid: str = RANDOM_ID, kid: str = RANDOM_ID) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([[
-        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}ksok:{gid}"),
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}ksok:{gid}:{kid}"),
         InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
     ]])
 
@@ -1540,9 +1593,9 @@ def yer_yarilmasi_geo_text(geo: str | None) -> str:
             else f"🎲 Rastgele (son {hp.YER_YARILMASI_GEO_BLOCK} coğrafya elenir)")
 
 
-def yer_yarilmasi_produce_keyboard(gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
+def yer_yarilmasi_produce_keyboard(gid: str = RANDOM_ID, kid: str = RANDOM_ID) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([[
-        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}yyok:{gid}"),
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}yyok:{gid}:{kid}"),
         InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
     ]])
 
@@ -1955,10 +2008,10 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action in ("h1m", "h1g", "h1k", "h1ok"):   # 9 Ara: HAT 1 (Hit kopyası dondurma); 16 Ara: h1k kamera
         await _on_hat1(query, context, action, args, cfg)
         return
-    if action in ("h2", "h2m", "h2ok"):   # 16 Ara (Aşama 9): 🆕 Hat 2 test modları
+    if action in ("h2", "h2m", "h2k", "h2ok"):   # 16 Ara (Aşama 9): 🆕 Hat 2 test modları
         await _on_hat2(query, context, action, args, cfg)
         return
-    if action in ("yk", "ykm", "ykg", "ykok"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod)
+    if action in ("yk", "ykm", "ykg", "ykk", "ykok"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod)
         await _on_yeni(query, context, action, args, cfg)
         return
     if action in ("mt", "mtok", "ht", "htok"):   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi
@@ -2000,10 +2053,10 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action in ("df", "dfe", "dfok"):   # 15 Kas: ❄️ Donduran fırtına
         await _on_donma(query, context, action, args, cfg)
         return
-    if action in ("ks", "kse", "ksg", "ksok"):   # 15 Kas (4): 🌀 Kasırga
+    if action in ("ks", "kse", "ksg", "ksk", "ksok"):   # 15 Kas (4): 🌀 Kasırga
         await _on_kasirga(query, context, action, args, cfg)
         return
-    if action in ("yy", "yye", "yyg", "yyok"):   # 17 Kas: 🌍 Yer yarılması
+    if action in ("yy", "yye", "yyg", "yyk", "yyok"):   # 17 Kas: 🌍 Yer yarılması
         await _on_yer_yarilmasi(query, context, action, args, cfg)
         return
     if action in ("bj", "bje", "bjg", "bjok"):   # 27 Kas: 💧 Baraj
@@ -2503,12 +2556,20 @@ async def _on_kasirga(query, context, action: str, args: list[str], cfg: dict) -
         return
     if action == "ksok" and not args:   # eski mesajdaki argümansız düğme: 🎲 Rastgele (eski davranış)
         args = [RANDOM_ID]
-    ok, geo = parse_kasirga_geo(args[0]) if len(args) == 1 else (False, None)
-    if not ok:
+    import core.kamera_menu as km
+    ok, geo = parse_kasirga_geo(args[0]) if len(args) in (1, 2) else (False, None)
+    ok_cam, cam = km.parse("kasirga", args[1], RANDOM_ID) if len(args) == 2 else (True, None)
+    if not ok or not ok_cam or (action == "ksg" and len(args) != 1) or (action == "ksk" and len(args) != 2):
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
-    if action == "ksg":
-        await query.edit_message_text(kasirga_confirm_text(cfg, geo), reply_markup=kasirga_produce_keyboard(args[0]))
+    if action == "ksg":   # 16 Ara (2): kamera menüsü
+        last = await mod_last_camera("kasirga")
+        await query.edit_message_text(f"{hp.KASIRGA_EVENT_LABEL}\nCoğrafya: {kasirga_geo_text(geo)}\nHangi kamera?",
+                                      reply_markup=mod_camera_keyboard("kasirga", f"ksk:{args[0]}", "kse", last))
+        return
+    if action == "ksk":
+        await query.edit_message_text(kasirga_confirm_text(cfg, geo) + f"\nKamera: {mod_camera_text('kasirga', cam)}",
+                                      reply_markup=kasirga_produce_keyboard(args[0], args[1]))
         return
     run_cfg = dict(cfg)
     async with _production_lock:
@@ -2522,7 +2583,7 @@ async def _on_kasirga(query, context, action: str, args: list[str], cfg: dict) -
         except Exception as e:
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), hp.KASIRGA_DOMAIN, hp.KASIRGA_EVENT, cfg=run_cfg,
-                      bot_data=context.bot_data, kasirga=True, kasirga_geo=geo)
+                      bot_data=context.bot_data, kasirga=True, kasirga_geo=geo, mod_cam=cam)
 
 
 async def _on_yer_yarilmasi(query, context, action: str, args: list[str], cfg: dict) -> None:
@@ -2542,13 +2603,22 @@ async def _on_yer_yarilmasi(query, context, action: str, args: list[str], cfg: d
         return
     if action == "yyok" and not args:   # eski mesajdaki argümansız düğme: 🎲 Rastgele
         args = [RANDOM_ID]
-    ok, geo = parse_yer_yarilmasi_geo(args[0]) if len(args) == 1 else (False, None)
-    if not ok:
+    import core.kamera_menu as km
+    ok, geo = parse_yer_yarilmasi_geo(args[0]) if len(args) in (1, 2) else (False, None)
+    ok_cam, cam = km.parse("yer_yarilmasi", args[1], RANDOM_ID) if len(args) == 2 else (True, None)
+    if not ok or not ok_cam or (action == "yyg" and len(args) != 1) or (action == "yyk" and len(args) != 2):
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
-    if action == "yyg":
-        await query.edit_message_text(yer_yarilmasi_confirm_text(cfg, geo),
-                                      reply_markup=yer_yarilmasi_produce_keyboard(args[0]))
+    if action == "yyg":   # 16 Ara (2): kamera menüsü
+        last = await mod_last_camera("yer_yarilmasi")
+        await query.edit_message_text(f"{hp.YER_YARILMASI_EVENT_LABEL}\nCoğrafya: {yer_yarilmasi_geo_text(geo)}\n"
+                                      "Hangi kamera?",
+                                      reply_markup=mod_camera_keyboard("yer_yarilmasi", f"yyk:{args[0]}", "yye", last))
+        return
+    if action == "yyk":
+        await query.edit_message_text(yer_yarilmasi_confirm_text(cfg, geo)
+                                      + f"\nKamera: {mod_camera_text('yer_yarilmasi', cam)}",
+                                      reply_markup=yer_yarilmasi_produce_keyboard(args[0], args[1]))
         return
     run_cfg = dict(cfg)
     async with _production_lock:
@@ -2562,7 +2632,7 @@ async def _on_yer_yarilmasi(query, context, action: str, args: list[str], cfg: d
         except Exception as e:
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), hp.YER_YARILMASI_DOMAIN, hp.YER_YARILMASI_EVENT,
-                      cfg=run_cfg, bot_data=context.bot_data, yer_yarilmasi=True, yer_yarilmasi_geo=geo)
+                      cfg=run_cfg, bot_data=context.bot_data, yer_yarilmasi=True, yer_yarilmasi_geo=geo, mod_cam=cam)
 
 
 async def _on_baraj(query, context, action: str, args: list[str], cfg: dict) -> None:
@@ -2772,7 +2842,7 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
                   kovalamaca_geo: str | None = None, ates_tahliye: str | None = None,
                   yeni_kategori: str | None = None, yeni_kategori_geo: str | None = None,
                   hat1: str | None = None, hat1_geo: str | None = None, hat1_cam: str | None = None,
-                  hat2: str | None = None, kayitli: str | None = None) -> None:
+                  hat2: str | None = None, kayitli: str | None = None, mod_cam: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -2847,6 +2917,8 @@ async def produce(bot, chat_id: int, domain: str, event: str | None = None, cfg:
         kwargs["hat2"] = hat2
     if kayitli:   # 16 Ara: /kayitli kaydı (prompt aynen, Onay zorunlu)
         kwargs["kayitli"] = kayitli
+    if mod_cam and (yeni_kategori or kasirga or yer_yarilmasi or hat2):   # 16 Ara (2): kamera menüsü (None = 🎲)
+        kwargs["mod_cam"] = mod_cam
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True
         if baraj_geo:   # coğrafya menüsü (None = Rastgele)

@@ -66,6 +66,40 @@ _SLOT_TEXTS = {"K3": _K3_TEXT, "K4": _K4_TEXT}
 _K1K2_ONLY_REQUIRED = ("rooftop terrace of a corner building", "diagonally across the street")
 
 
+# 16 Ara 2026 (2) (Bahadır, 🆕 modları düzeltmesi): simge yakın ve büyük (kamera_simge.LANDMARK_LINE_YAKIN; yer
+# yarılması LANDMARK_ESKI_MODLAR'dan çıktı). Şehir karakterinde simge için "behind" kalktı (", the X behind" ->
+# " beside the X"; LA "below the Hollywood Sign"). Sığma için stil ekindeki TEKRARLAR birleşti (kısıt kalkmadı):
+# (a) "the camera stays fixed on the fissure" ile "the camera never moves forward or tilts down into the fissure" aynı
+#     sabitlik -> tek cümle; "The terrace railing stays at the bottom of the frame the whole time" sabitlikle birleşti
+#     ("the whole time" tekrarı çıktı);
+# (b) "The ground keeps shaking and the fissure keeps widening the whole time" -> "the whole time" ikinci kez çıktı
+#     ("never a calm moment" aynı şeyi söylüyor). v7/v8 stil eki (hit_prompts) kilitli, dokunulmadı.
+CITIES_16ARA = {k: dict(v) for k, v in CITIES.items()}
+for _c, _old, _new in (("C1", ", the 25 de Abril Bridge behind", " beside the 25 de Abril Bridge"),
+                       ("C2", ", the Angel of Independence column behind", " beside the Angel of Independence column"),
+                       ("C5", ", the Empire State Building behind", " beside the Empire State Building"),
+                       ("C7", ", the Golden Gate Bridge behind", " beside the Golden Gate Bridge"),
+                       ("C8", ", the Space Needle behind", " beside the Space Needle"),
+                       ("C9", ", the Hollywood Sign on the hills behind", " below the Hollywood Sign")):
+    assert CITIES[_c]["character"].endswith(_old)
+    CITIES[_c]["character"] = CITIES[_c]["character"][:-len(_old)] + _new
+TAIL_MERGES_16ARA2 = (
+    ("the camera stays fixed on the fissure, shaking with the quake; no zoom, no cuts. The terrace railing stays at the "
+     "bottom of the frame the whole time; the camera never moves forward or tilts down into the fissure.",
+     "the camera stays fixed on the fissure, shaking with the quake, and never moves forward or tilts down into it; the "
+     "terrace railing stays at the bottom of the frame; no zoom, no cuts."),
+    ("The ground keeps shaking and the fissure keeps widening the whole time, never a calm moment.",
+     "The ground keeps shaking and the fissure keeps widening, never a calm moment."),
+)
+
+
+def _merge_tail(t: str) -> str:
+    for old, new in TAIL_MERGES_16ARA2:
+        assert t.count(old) == 1, old
+        t = t.replace(old, new)
+    return t
+
+
 def opening(city: str, layout: str) -> str:
     """v8 açılışı (insan cümlesi v9) + v9 şehri: "{düzen} in {şehir}, lined with {karakter + simge}"."""
     if city not in CITIES:
@@ -106,7 +140,7 @@ def tail(camera: str, light: str, city: str) -> str:
         t = base.replace(old, camera_text(camera, city))
     else:
         t = hp.yer_yarilmasi_v7_tail(camera, light)
-    return f"{t} {ks.landmark_line(CITIES[city]['landmark'], short=True, mod_key=MOD_KEY)}"
+    return f"{_merge_tail(t)} {ks.landmark_line(CITIES[city]['landmark'], short=True, mod_key=MOD_KEY)}"
 
 
 def skeletons() -> list[str]:
@@ -182,8 +216,9 @@ def history(records: list | None) -> list[dict] | None:
             for h in hp.div_history([rec], hp.YER_YARILMASI_EVENT, hp.YER_YARILMASI_MOD, sv)]
 
 
-def choose(full: list[dict], geo: str | None, rng) -> tuple[str, str, str]:
-    """v8 seçimi (final son 2, orta son 3, iskelet son 5, şehir son 2, ışık son 1) + Aşama 4 kalıcı eleme."""
+def choose(full: list[dict], geo: str | None, rng, camera: str | None = None) -> tuple[str, str, str]:
+    """v8 seçimi (final son 2, orta son 3, iskelet son 5, şehir son 2, ışık son 1) + Aşama 4 kalıcı eleme.
+    camera: 16 Ara (2) Telegram kamera menüsü; verilirse korunur (re-roll diğer eksenleri değiştirir)."""
     hist = hp.div_live(full)
     seen = {k: [h.get(k) for h in hist if h.get(k)] for k in ("iskelet", "cografya", "isik", "orta")}
     banned = hp.shared_pairs(full)
@@ -194,7 +229,10 @@ def choose(full: list[dict], geo: str | None, rng) -> tuple[str, str, str]:
     cam_hist = [{"kamera": h["iskelet"].split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
                 for h in full if h.get("iskelet")]
     live_cams = [{"kamera": h["iskelet"].split("|")[0]} for h in hist if h.get("iskelet")]
-    fitting = ks.skeleton_camera_filter(fitting, live_cams, geo, ks.shared_cam_geo(cam_hist), mod_key=MOD_KEY)
+    if camera:   # menü kamerası: yalnız o kameranın iskeletleri (kamera elemesi uygulanmaz)
+        fitting = [s for s in fitting if s.split("|")[0] == camera]
+    else:
+        fitting = ks.skeleton_camera_filter(fitting, live_cams, geo, ks.shared_cam_geo(cam_hist), mod_key=MOD_KEY)
     if geo is not None:
         fitting = [s for s in fitting if (s, geo) not in banned] or fitting
     if not fitting:
@@ -215,7 +253,7 @@ def choose(full: list[dict], geo: str | None, rng) -> tuple[str, str, str]:
     cities = sorted({o[0] for o in opts})
     if geo is None and banned:
         cities = [c for c in cities if (sk, c) not in banned] or cities
-    if geo is None:   # 10 Ara: (kamera, şehir) paylaşılmış birleşimi
+    if geo is None and not camera:   # 10 Ara: (kamera, şehir) paylaşılmış birleşimi
         cam_banned = ks.shared_cam_geo(cam_hist)
         cities = [c for c in cities if (sk.split("|")[0], c) not in cam_banned] or cities
     city = geo if geo is not None else hp._block_pick(cities, seen["cografya"], hp.DIV_GEO_BLOCK, rng)
@@ -231,7 +269,7 @@ def lines(tb: dict) -> str:
         f"Mod: {MODE_LABEL}",
         VERSION_LINE,
         f"Şehir: {tb['geo']} {c['name']} «{c['city']}, lined with {c['character']}» ({tb['geo_source']}) · simge "
-        f"yapı: {c['landmark']} (arka planda, dokunulmaz)",
+        f"yapı: {c['landmark']} (yakın ve büyük, dokunulmaz)",
         f"Kamera: {tb['camera']} {CAMERAS[tb['camera']]['desc']} «{camera_text(tb['camera'], tb['geo'])}», sabit · "
         "önceki üretimin kamerası tekrar etmez",
         f"Düzen: {tb['layout']} ({hp._YY7['layouts'][tb['layout']]['desc']})",
@@ -252,7 +290,7 @@ def lines(tb: dict) -> str:
 
 
 def build_scene(domain: str | None, event: str | None, records: list | None = None, rng=None,
-                history_source: str = "bellek", geo: str | None = None) -> dict:
+                history_source: str = "bellek", geo: str | None = None, camera: str | None = None) -> dict:
     import random
     import core.axes_history as ah
     from core.skeleton_pipeline import SKELETON_CAMERA
@@ -265,7 +303,9 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
     if full is None:
         full = list(_MEMORY)
     full = [dict(x) for x in hp.YER_YARILMASI_V8_SEED] + full
-    sk, city, light = choose(full, geo, r)
+    if camera is not None and (camera not in CAMERAS or camera in CAMERAS_PASIF):
+        raise es.StructureError(f"{MODE_LABEL}: kamera yok ya da pasif ({camera})")
+    sk, city, light = choose(full, geo, r, camera)
     camera, layout, mid, final = sk.split("|")
     import core.kamera_simge as ks
     ks.remember_onay(MOD_KEY, camera)   # 16 Ara (4a): re-roll bu kamerayı eler

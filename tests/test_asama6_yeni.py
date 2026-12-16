@@ -38,7 +38,7 @@ def _all(mod):
 class TestDolu(unittest.TestCase):
     def test_texts(self):
         m = yk.MODES["dolu"]
-        self.assertEqual(m["opening"], DOLU_OPEN)
+        self.assertEqual(m["opening_eski_16ara2"], DOLU_OPEN)   # 16 Ara (2): ilk karede temas açılışı yerine geçti
         self.assertEqual(m["mids"]["M3"], DOLU_M)
         self.assertEqual(m["finals"]["F4"], DOLU_F)
         self.assertEqual(m["finals"]["F1"], DOLU_F2)

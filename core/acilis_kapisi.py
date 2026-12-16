@@ -37,6 +37,21 @@ def opening_issues(text: str) -> list[str]:
     return [f"açılış fiili: {x.group(0)}" for x in OPENING_BAD_RX.finditer(text or "")]
 
 
+# 16 Ara 2026 (2) (Bahadır, madde 6): 🆕 Yeni ve 🆕 Hat 2 açılışı İLK KAREDE bir şeye çarpıp zarar verir. Açılışta
+# en az bir somut temas fiili olmalı (slams into, smashes, tears, shoves, bursts ve çekimleri; crashes into/through,
+# rips, punches through). Hedefin kameraya yakın ve büyük olduğu metinle sağlanır (testte değil, rapor/Onay'da).
+CONTACT_RX = re.compile(
+    r"\b(?:slam(?:s|med|ming)?|smash(?:es|ed|ing)?|tear(?:s|ing)?|tore|shov(?:e|es|ed|ing)|burst(?:s|ing)?|"
+    r"crash(?:es|ed|ing)? (?:into|through|onto)|rip(?:s|ped|ping)?|punch(?:es|ed|ing)? through)\b", re.IGNORECASE)
+# Kapının uygulandığı views() / Hat 2 anahtarları
+CONTACT_KEYS_PREFIX = ("yeni:", "hat2:")
+
+
+def contact_issues(opening: str) -> list[str]:
+    return [] if CONTACT_RX.search(opening or "") else ["açılışta temas fiili yok (slams into / smashes / tears / "
+                                                        "shoves / bursts)"]
+
+
 def level(view_key: str) -> str:
     """views() anahtarına göre kapı seviyesi."""
     if view_key in HAT1_HATA:

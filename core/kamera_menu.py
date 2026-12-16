@@ -1,0 +1,95 @@
+"""Telegram kamera menüsü (16 Ara 2026 (2), Bahadır): Hat 1'deki menünün aynısı, 🆕 Yeni modları, 🆕 Hat 2, kasırga ve
+yer yarılması için. Coğrafya seçiminden sonra modun AKTİF kameraları kısa Türkçe adla + 🎲 Rastgele + 🔙 Geri; son
+kullanılan kamerada "✓ son". Seçilen kamera re-roll'da korunur (✅ Üret düğmesi kamerayı taşır, diğer eksenler
+değişir); 🎲 Rastgele'de 4a kuralı (son 2 üretim + re-roll kamerası elenir, core.kamera_simge.camera_pool).
+
+Anahtarlar views() ile aynı: "yeni:<mod>", "hat2:<mod>", "kasirga", "yer_yarilmasi".
+"""
+from __future__ import annotations
+
+# Kısa Türkçe düğme adları (yalnız aktif kameralar menüde görünür; pasifler burada yok)
+BUTTONS: dict[str, dict[str, str]] = {
+    "yeni:nehir_kopru": {"K1": "Nehir kenarı üst kat", "K4": "Karşı kıyı", "K5": "Köprü yanı çatı"},
+    "yeni:dolu": {"K1": "Yüksek balkon", "K3": "Karşı köşe üst kat", "K5": "Köşe çatı"},
+    "yeni:falez": {"K1": "Karşı falez", "K2": "Tekne üst güverte", "K4": "Dilim yanı falez"},
+    "yeni:yagmur_bombasi": {"K1": "Otel balkonu", "K3": "Güvenlik kamerası", "K4": "Karşı yaka üst kat"},
+    "hat2:dolu_supercell": {"K1": "Arka kapı (göğüs hizası)"},
+    "kasirga": {"K1": "Karşı balkon", "K2": "Karşı köşe balkon", "K4": "Yan balkon"},
+    "yer_yarilmasi": {"K1": "Köşe çatı (sağa)", "K2": "Köşe çatı (sola)", "K4": "Yarık yanı çatı"},
+}
+LAST = "✓ son"
+
+
+def keys() -> list[str]:
+    """Menüsü olan aktif mod anahtarları."""
+    import core.hat2 as h2
+    import core.yeni_kategoriler as yk
+    return ([f"yeni:{m}" for m in yk.active_modes()] + [f"hat2:{m}" for m in h2.active_modes()]
+            + ["kasirga", "yer_yarilmasi"])
+
+
+def cameras(key: str) -> list[str]:
+    """Modun aktif kameraları (menü sırası)."""
+    if key.startswith("yeni:"):
+        import core.yeni_kategoriler as yk
+        return list(yk.MODES[key[5:]]["cameras"])
+    if key.startswith("hat2:"):
+        return ["K1"]   # Hat 2: tek kamera (göğüs hizası istisnası, hikâye birebir)
+    if key == "kasirga":
+        import core.hit_prompts as hp
+        return [k for k in hp.KASIRGA_CAMERAS if k not in hp.KASIRGA_CAMERAS_PASIF]
+    if key == "yer_yarilmasi":
+        import core.yy_v9 as y9
+        return [k for k in y9.CAMERAS if k not in y9.CAMERAS_PASIF]
+    raise KeyError(key)
+
+
+def button(key: str, cam: str) -> str:
+    return BUTTONS.get(key, {}).get(cam, cam)
+
+
+def parse(key: str, kid: str, random_id: str = "r") -> tuple[bool, str | None]:
+    """Kısa kod → (geçerli mi, kamera). random_id = 🎲 Rastgele (None)."""
+    if kid == random_id:
+        return True, None
+    if kid in cameras(key):
+        return True, kid
+    return False, None
+
+
+def last_camera(key: str, records: list | None = None) -> str | None:
+    """"✓ son": Notion eksen geçmişindeki son kamera (iptaller sayılmaz); okunamazsa süreç hafızası."""
+    if key.startswith("yeni:"):
+        import core.yeni_kategoriler as yk
+        mod = key[5:]
+        hist = yk.history(records, mod)
+        if hist is None:
+            hist = yk._MEMORY[mod]
+        cams = [h["iskelet"].split("|")[0] for h in hist if h.get("iskelet")]
+    elif key == "kasirga":
+        import core.hit_prompts as hp
+        live = None if records is None else [r for r in records if ((r or {}).get("status") or "") != "❌ İptal"]
+        hist = hp.kasirga_camera_history(live)
+        cams = [h["kamera"] for h in hist] if hist is not None else list(hp._KASIRGA_CAMERA_MEMORY)
+    elif key == "yer_yarilmasi":
+        import core.yy_v9 as y9
+        live = None if records is None else [r for r in records if ((r or {}).get("status") or "") != "❌ İptal"]
+        hist = y9.history(live)
+        if hist is None:
+            hist = y9._MEMORY
+        cams = [h["iskelet"].split("|")[0] for h in hist if h.get("iskelet")]
+    else:
+        return None
+    return cams[-1] if cams else None
+
+
+def domain_of(key: str) -> str:
+    """Notion eksen geçmişinin okunacağı alan."""
+    if key.startswith("yeni:"):
+        import core.yeni_kategoriler as yk
+        return yk.DOMAIN
+    if key.startswith("hat2:"):
+        import core.hat2 as h2
+        return h2.DOMAIN
+    import core.hit_prompts as hp
+    return hp.KASIRGA_DOMAIN if key == "kasirga" else hp.YER_YARILMASI_DOMAIN

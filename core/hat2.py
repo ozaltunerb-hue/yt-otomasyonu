@@ -33,6 +33,28 @@ HAT1_STIL = (
     "Real time, never slow motion, people run at full speed. "
     "No readable signs, text or flags. The Gateway Arch stays standing and untouched.")
 
+# 16 Ara 2026 (2) (Bahadır, 🆕 modları düzeltmesi): (6) açılış İLK KAREDE büyük ve yakın bir şeye çarpar ("hammering a
+# riverfront street" temas fiili değildi -> "smashing into the parked cars"); açılıştaki "the Gateway Arch standing close
+# and large right behind the street" simge satırına taşındı (tekrar). (1) Simge satırı yakın kalıp
+# (kamera_simge.LANDMARK_LINE_YAKIN). Hikâyenin geri kalanı ve kamera cümlesi birebir aynı. Eski hâller *_16ARA altında.
+DOLU_STORY_16ARA = DOLU_STORY
+HAT1_STIL_16ARA = HAT1_STIL
+DOLU_STORY = DOLU_STORY_16ARA.replace(
+    "In the very first frame giant hailstones are already hammering a riverfront street in St. Louis under a deep "
+    "green-tinted supercell sky, the Gateway Arch standing close and large right behind the street.",
+    "In the very first frame giant hailstones are already smashing into the parked cars of a riverfront street in St. "
+    "Louis under a deep green-tinted supercell sky.")
+assert DOLU_STORY != DOLU_STORY_16ARA
+
+
+def _stil(landmark: str) -> str:
+    import core.kamera_simge as ks
+    return HAT1_STIL_16ARA.replace(f"The {landmark} stays standing and untouched.",
+                                   ks.landmark_line(landmark, mod_key="hat2:dolu_supercell"))
+
+
+HAT1_STIL = _stil("Gateway Arch")
+
 MODES = {
     "dolu_supercell": {
         "code": "h2d", "button": "🧊 DOLU · YEŞİL SUPERCELL", "event": "Giant hail under a green supercell in St. Louis",
@@ -108,6 +130,7 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append("kamera sabitlik cümlesi eksik")
     import core.acilis_kapisi as ak
     out += [f"açılış kapısı: {x}" for x in ak.opening_issues(ak.opening_of(m["story"]))]
+    out += [f"açılış kapısı: {x}" for x in ak.contact_issues(ak.opening_of(m["story"]))]   # 16 Ara (2): temas
     return out
 
 

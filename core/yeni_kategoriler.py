@@ -859,7 +859,116 @@ def _apply_v7(out: dict) -> dict:
     return out
 
 
-MODES = _apply_v7(_apply_v6(_apply_v5(_apply_v4(_build_v2()))))
+# ── 16 Ara 2026 (2) (Bahadır, 🆕 modları düzeltmesi), yalnız aktif 4 mod (kum ve lav pasif, aynen):
+# (1) Simge yakın ve büyük: kamera_simge.LANDMARK_LINE_YAKIN; setting'de simge için "behind"/"right behind"/"on the
+#     skyline" kalktı. Sığma için stil ekindeki TEKRAR birleştirildi: ORTAK_EK'teki "the camera stays fixed, never pans,
+#     turns or follows" ile PATLAMA_YASAGI'ndaki "the camera keeps the same height and position from the first to the
+#     last frame" aynı kısıt -> ORTAK_EK_V8'de tek cümle ("... fixed at the same height and position throughout, never
+#     pans, turns or follows"); patlama satırında yalnız yasak kalır (PATLAMA_YASAGI_V8). Kısıt kaldırılmadı.
+# (2) Nehir: insanlar köprüden inmez (kıyı caddesinde kameraya koşar), final yalnız köprü çöküşü (F1); F2 (ev) ortaya M3.
+# (6) İlk karede temas: açılışta somut temas fiili + kameraya yakın büyük hedef (core.acilis_kapisi.contact_issues).
+#     Yağmur bombası açılışı ("slams straight down") kapıdan geçti, birebir kaldı.
+ORTAK_EK_V8 = ("the camera stays fixed at the same height and position throughout, never pans, turns or follows; one "
+               "continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary "
+               "civilians in everyday clothes, natural light, never CGI. Everything moves in real time, never in slow "
+               "motion, people run at full speed. No readable signs, text or flags.")
+PATLAMA_YASAGI_V8 = "No explosions, no fireballs, no giant splashes."
+NEHIR_ACILIS_V8 = ("From the first frame the swollen brown river is already slamming into the riverside street, shoving "
+                   "parked cars against the storefronts, while eight people sprint along the riverside street toward "
+                   "the camera, away from the water.")
+_V8 = {
+    "nehir_kopru": {
+        "opening": NEHIR_ACILIS_V8,
+        "mids": {"M3": "The foundation of a riverside house gives way and the current carries the house downstream."},
+        "finals_pasif": {"F2": "16 Ara (2): final her zaman köprü çöküşü; ev temeli ortaya M3 olarak geçti"},
+        "mod_ek": "The water spills sideways, never shooting up in a tall column. " + PATLAMA_YASAGI_V8,
+        "geos": {"G5": "Setting: a St. Louis riverside street with a steel road bridge and the Gateway Arch.",
+                 "G7": "Setting: riverside Pisa with a stone arch bridge and the Leaning Tower of Pisa."},
+        "confirm_desc": ("İlk karede kabarmış kahverengi nehir kıyı caddesine çarpar, park halindeki arabaları vitrinlere "
+                         "iter; sekiz kişi kıyı caddesi boyunca sudan uzaklaşarak kameraya koşar (köprüde kimse yok). "
+                         "Ortada dev ağaç gövdesi köprü korkuluğunu koparır (M1), nehir kıyı caddesine taşar, arabalar "
+                         "akıntıyla yüzmeye başlar (M2) ya da kıyıdaki evin temeli çöker, akıntı evi aşağı taşır (M3). "
+                         "Finalde her zaman köprünün orta açıklığı sarkar, bükülür ve kopup nehre gider, kahverengi "
+                         "akıntı kırık köprünün üstünden akar (F1). Su yana akar, yükseğe fışkırmaz. F2 (ev) ortaya "
+                         "taşındı."),
+        "check": ("⚠️ Kontrol: ilk karede nehir kıyı caddesine çarpıp arabaları itiyor mu, sekiz kişi caddede kameraya "
+                  "koşuyor mu (köprüde insan yok), finalde köprü çöküyor mu, simge yakın ve büyük mü, kamera sabit mi?"),
+    },
+    "dolu": {
+        "opening": ("From the first frame a dense curtain of golf-ball-sized hail is already slamming into the roofs and "
+                    "hoods of the parked cars right below the camera, bouncing high off the asphalt; six people sprint "
+                    "for cover holding bags over their heads."),
+        "mod_ek": PATLAMA_YASAGI_V8,
+        "camera_text": {"K5": ("Handheld footage filmed from the flat rooftop of the corner building right beside the "
+                               "action, looking diagonally along the street; slight hand shake,")},
+        "geos": {"G5": "Setting: a Dallas street of low brick shops, wide street, pickup trucks and Reunion Tower.",
+                 "G6": "Setting: a Colorado Springs street of brick buildings and pickup trucks below snowy Pikes Peak.",
+                 "G7": ("Setting: a Chicago street of brick buildings under elevated train tracks and yellow cabs, at the "
+                        "foot of the Willis Tower."),
+                 "G8": ("Setting: a Barcelona street of stone buildings with iron balconies and small cars, beside the "
+                        "Sagrada Família.")},
+        "confirm_open": ("İlk karede golf topu büyüklüğünde yoğun bir dolu perdesi kameranın hemen altındaki park "
+                         "halindeki arabaların tavan ve kaputlarına çarpar, asfalttan yükseğe sıçrar; altı kişi "
+                         "başlarının üstünde çantalarla sığınacak yere koşar."),
+    },
+    "falez": {
+        "opening": ("From the first frame a huge slab of the canyon wall above a lake cracks loose and is already "
+                    "leaning out over the water, falling rocks smashing onto the canopy of the nearest of twelve "
+                    "tourist boats, each carrying eight people, floating right below it."),
+        "mod_ek": "Falling rock raises only brown dust, never fire. " + PATLAMA_YASAGI_V8,
+        "geos": {"G4": "Setting: a Big Sur sea cliff above a cove with kayaks and small tour boats, beside Bixby Bridge.",
+                 "G5": ("Setting: a sea cliff at the edge of San Francisco Bay with tour boats and sailboats, beside the "
+                        "Golden Gate Bridge."),
+                 "G6": ("Setting: a granite sea cliff in Rio de Janeiro bay with tour boats, the Christ the Redeemer "
+                        "statue on the hill above.")},
+        "confirm_open": ("İlk karede gölün üstündeki kanyon duvarından dev bir kaya dilimi kopar, suya doğru eğilmiş "
+                         "durur; düşen kayalar hemen altında yüzen, her birinde sekiz kişi olan on iki tur teknesinden "
+                         "en yakınının tentesine çarpar."),
+    },
+    "yagmur_bombasi": {
+        "mod_ek": PATLAMA_YASAGI_V8,
+        "geos": {"G4": "Setting: the Chicago lakefront with a harbor and boats, at the foot of the Willis Tower.",
+                 "G5": "Setting: the Lake Union waterfront in Seattle with houseboats, beside the Space Needle."},
+    },
+}
+
+
+def _apply_v8(out: dict) -> dict:
+    for mod, patch in _V8.items():
+        m = out[mod]
+        m["ortak_ek"] = ORTAK_EK_V8
+        m["patlama_satiri"] = PATLAMA_YASAGI_V8
+        m["mod_ek_eski_16ara2"] = m.get("mod_ek")
+        m["mod_ek"] = patch["mod_ek"]
+        if "opening" in patch:
+            m["opening_eski_16ara2"] = m["opening"]
+            m["opening"] = patch["opening"]
+        for k, v in patch.get("mids", {}).items():
+            assert k not in m["mids"]
+            m["mids"][k] = v
+        for k, why in patch.get("finals_pasif", {}).items():
+            m.setdefault("finals_pasif", {})[k] = m["finals"].pop(k)
+            m.setdefault("finals_pasif_neden", {})[k] = why
+        for k, v in patch.get("camera_text", {}).items():
+            m.setdefault("cameras_eski_16ara2", {})[k] = m["cameras"][k]
+            m["cameras"][k] = v
+        for g, text in patch.get("geos", {}).items():
+            m["geos"][g]["eski_16ara2"] = m["geos"][g]["text"]
+            m["geos"][g]["text"] = text
+        if "confirm_desc" in patch:
+            m["confirm_desc_eski_16ara2"] = m["confirm_desc"]
+            m["confirm_desc"] = patch["confirm_desc"]
+        if "confirm_open" in patch:   # yalnız açılış cümlesi değişti
+            first, rest = m["confirm_desc"].split(". Ortada", 1)
+            m["confirm_desc_eski_16ara2"] = m["confirm_desc"]
+            m["confirm_desc"] = patch["confirm_open"].rstrip(".") + ". Ortada" + rest
+        if "check" in patch:
+            m["check_eski_16ara2"] = m["check"]
+            m["check"] = patch["check"]
+    return out
+
+
+MODES = _apply_v8(_apply_v7(_apply_v6(_apply_v5(_apply_v4(_build_v2())))))
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 
@@ -971,7 +1080,7 @@ def tail(mod: str, camera: str, light: str, geo: str) -> str:
     m = MODES[mod]
     if camera not in m["cameras"] or light not in m["lights"] or geo not in m["geos"]:
         raise es.StructureError(f"{m['button']}: kamera/ışık/coğrafya yok ({camera}, {light}, {geo})")
-    parts = [m["lights"][light], camera_text(mod, camera, geo), ORTAK_EK]
+    parts = [m["lights"][light], camera_text(mod, camera, geo), m.get("ortak_ek", ORTAK_EK)]
     if m.get("mod_ek"):
         parts.append(m["mod_ek"])
     if landmark_line(mod, geo):   # 9 Ara (2): simge yapı arka planda, dokunulmaz (10 Ara: sınır için kısa hal)
@@ -1026,7 +1135,7 @@ def sentences(mod: str) -> list[tuple[str, str]]:
     out = [("acilis", m["opening"])]
     out += [(k, v) for k, v in {**m["mids"], **m["finals"], **m["cameras"], **m["lights"]}.items()]
     out += [(k, v["text"]) for k, v in m["geos"].items()]
-    out.append(("ortak_ek", ORTAK_EK))
+    out.append(("ortak_ek", m.get("ortak_ek", ORTAK_EK)))
     if m.get("mod_ek"):
         out.append(("mod_ek", m["mod_ek"]))
     return out
@@ -1090,7 +1199,8 @@ def reroll_avoid(mod: str, hist: list[dict]) -> dict | None:
     return prev
 
 
-def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: dict | None = None) -> dict:
+def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: dict | None = None,
+         camera: str | None = None) -> dict:
     """Eksen seçimi: K dönüşümlü (son len(K)-1 elenir), iskelet K|M|F son 5, coğrafya son 2 (menü seçimi hariç),
     ışık son 1. avoid: re-roll'da önceki Onay'ın {"mid", "final"}'ı (önce bu kural, iskelet son 5 onun içinde)."""
     import core.hit_prompts as hp
@@ -1109,6 +1219,13 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
         ok_l = [li for li in m["lights"] if any(fits(mod, *s.split("|"), li, geo) for s in skeletons(mod))]
         light = next((li for li in ok_l if li not in recent_l), ok_l[0] if ok_l else light)
         fit_sks = [s for s in skeletons(mod) if fits(mod, *s.split("|"), light, geo)] or skeletons(mod)
+    if camera:   # 16 Ara (2): Telegram kamera menüsü; kamera korunur, ışık/iskelet ona sığacak şekilde
+        def _cam_sks(li):
+            return [s for s in skeletons(mod) if s.split("|")[0] == camera and fits(mod, *s.split("|"), li, geo)]
+        if not _cam_sks(light):
+            ok_l = [li for li in m["lights"] if _cam_sks(li)]
+            light = next((li for li in ok_l if li not in seen["isik"][-LIGHT_BLOCK:]), ok_l[0] if ok_l else light)
+        fit_sks = _cam_sks(light) or [s for s in skeletons(mod) if s.split("|")[0] == camera]
     cam_hist = [{"kamera": s.split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
                 for h in full_hist for s in [h.get("iskelet") or ""] if s]
     cam_banned = ks.shared_cam_geo(cam_hist)
@@ -1140,7 +1257,7 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
         pool_all = ks.camera_pool(cams_all, cam_seen, geo, set(), mod_key=f"yeni:{mod}")
         if not set(pool_all) & blocked:
             pool_k = _pref(pool_all)
-    camera = (rng or __import__("random")).choice(pool_k)
+    camera = camera or (rng or __import__("random")).choice(pool_k)
     pool = reroll_pool([s for s in fit_sks if s.split("|")[0] == camera], avoid)
     sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, rng)
     banned = hp.shared_pairs(full_hist)
@@ -1167,7 +1284,7 @@ def lines(tb: dict) -> str:
         + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)") + f" «{m['geos'][tb['geo']]['text']}»"
         + (f" · simge: {m['geos'][tb['geo']].get('landmark')} (patlayan volkanın kendisi)"
            if m['geos'][tb['geo']].get("erupts")
-           else f" · simge yapı: {m['geos'][tb['geo']].get('landmark')} (arka planda, dokunulmaz)"),
+           else f" · simge yapı: {m['geos'][tb['geo']].get('landmark')} (yakın ve büyük, dokunulmaz)"),
         f"Işık: {tb['light']} «{m['lights'][tb['light']]}»",
         f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; K art arda aynı gelmez; coğrafya son "
         f"{GEO_BLOCK} (yalnız rastgele), ışık son {LIGHT_BLOCK})",
@@ -1180,7 +1297,7 @@ def lines(tb: dict) -> str:
 
 
 def build_scene(mod: str, records: list | None = None, rng=None, history_source: str = "bellek",
-                geo: str | None = None) -> dict:
+                geo: str | None = None, camera: str | None = None) -> dict:
     """Sahne (GPT yok, normal hat yok). records = Notion "Eksenler" ham kayıtları (None = okunamadı: süreç hafızası).
     geo: menüden seçilen G (None = 🎲 Rastgele)."""
     import random
@@ -1194,6 +1311,8 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     m = MODES[mod]
     if geo is not None and geo not in m["geos"]:
         raise es.StructureError(f"{m['button']}: coğrafya yok ({geo})")
+    if camera is not None and camera not in m["cameras"]:
+        raise es.StructureError(f"{m['button']}: kamera yok ya da pasif ({camera})")
     event = m["event"]
     r = rng or random
     hist = history(records, mod)
@@ -1201,7 +1320,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
         hist = list(_MEMORY[mod])
     geo_menu = geo is not None
     avoid = reroll_avoid(mod, hist)
-    ax = pick(mod, hist, r, geo, avoid)
+    ax = pick(mod, hist, r, geo, avoid, camera)
     camera, mid, final, geo, light, sk = (ax["camera"], ax["mid"], ax["final"], ax["geo"], ax["light"],
                                           ax["iskelet"])
     hp.div_remember(_MEMORY[mod], {"iskelet": sk, "cografya": geo, "isik": light})
@@ -1286,7 +1405,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     if info.get("prompt") != want:
         out.append("prompt kalıpla yeniden kurulanla birebir aynı değil")
     text = info.get("prompt", "") or ""
-    if ORTAK_EK not in text:
+    if m.get("ortak_ek", ORTAK_EK) not in text:
         out.append("ortak ek eksik")
     if m.get("mod_ek") and m["mod_ek"] not in text:
         out.append("mod eki eksik")
@@ -1296,6 +1415,9 @@ def issues(structure: dict, info: dict) -> list[str]:
     if mod == "yagmur_bombasi":   # 16 Ara (8): birebir açılıştaki "explodes outward" suyun yayılması, patlama değil
         story_text = story_text.replace(YAGMUR_ACILIS_16ARA, " ")
         out += [f"yağmur bombası yasak kelime: {x.group(0)}" for x in YAGMUR_YASAK_RX.finditer(text)]
+    if f"yeni:{mod}" in ks.YAKIN_MODLAR:   # 16 Ara (2) (6): ilk karede temas fiili
+        import core.acilis_kapisi as ak
+        out += [f"açılış kapısı: {x}" for x in ak.contact_issues(m["opening"])]
     for hit in BOOM_WORDS.findall(story_text):
         out.append(f"hikâyede patlama/ateş kelimesi: {hit}")
     out += story_lint(mod, info.get("story", "") or "")

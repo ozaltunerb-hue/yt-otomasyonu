@@ -1353,7 +1353,8 @@ async def generate_creative_prompts(config: dict) -> dict:
                 records, source = None, "bellek"
         scene = hp.kasirga_build_scene(config.get("domain") or None, config.get("event") or hp.KASIRGA_EVENT,
                                        history, records, history_source=source,
-                                       geo=config.get("kasirga_geo"))   # 21 Kas: coğrafya menüsü (None = 🎲)
+                                       geo=config.get("kasirga_geo"),   # 21 Kas: coğrafya menüsü (None = 🎲)
+                                       camera=config.get("mod_cam") or None)   # 16 Ara (2): kamera menüsü
     elif config.get("yer_yarilmasi"):   # 17 Kas: 🌍 Yer yarılması (yeni kategori, tek olay). GPT yok, normal hat yok
         import core.hit_prompts as hp
         records, source, raw_loader = None, "yok", config.get("axes_loader")
@@ -1378,7 +1379,8 @@ async def generate_creative_prompts(config: dict) -> dict:
         elif hp.yer_yarilmasi_surum(config.get(hp.YER_YARILMASI_SURUM_KEY)) == "v9":   # 9 Ara (5e): v9 (aktif)
             import core.yy_v9 as y9
             scene = y9.build_scene(config.get("domain") or None, config.get("event") or hp.YER_YARILMASI_EVENT,
-                                   records, history_source=source, geo=config.get(hp.YER_YARILMASI_GEO_KEY) or None)
+                                   records, history_source=source, geo=config.get(hp.YER_YARILMASI_GEO_KEY) or None,
+                                   camera=config.get("mod_cam") or None)   # 16 Ara (2): kamera menüsü
         elif hp.yer_yarilmasi_surum(config.get(hp.YER_YARILMASI_SURUM_KEY)) == "v8":   # 3 Ara: v8 (9 Ara'dan beri config)
             scene = hp.yer_yarilmasi_v8_build_scene(config.get("domain") or None,
                                                     config.get("event") or hp.YER_YARILMASI_EVENT, history, records,
@@ -1538,7 +1540,8 @@ async def generate_creative_prompts(config: dict) -> dict:
                 log.warning(f"⚠️ Yeni kategori eksen geçmişi okunamadı, süreç hafızasıyla devam: {e}")
                 records, source = None, "bellek"
         scene = yk.build_scene(ymod, records, history_source=source,
-                               geo=config.get(yk.GEO_KEY) or None)   # menü G (None = 🎲)
+                               geo=config.get(yk.GEO_KEY) or None,   # menü G (None = 🎲)
+                               camera=config.get("mod_cam") or None)   # 16 Ara (2): kamera menüsü
     else:
         scene = await build_creative_scene(config.get("domain") or None, config.get("event") or None, history,
                                            topics, _call_gpt, view=config.get("view") or None,
