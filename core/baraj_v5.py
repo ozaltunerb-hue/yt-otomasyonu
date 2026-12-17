@@ -300,11 +300,14 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
                   "outcome": "-", "recent_count": 0}
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=MODE_LABEL,
-        camera=f"{camera} sabit (the camera stays fixed {c['fixed']}, never descending); {camera_spot(camera, g_id)}",
+        camera=(f"{camera} göz hizası, sabit (never pans, turns or follows); {camera_spot(camera, g_id)}"
+                if c.get("eye") else
+                f"{camera} sabit (the camera stays fixed {c['fixed']}, never descending); {camera_spot(camera, g_id)}"),
         opening=opening, mid=(mid, mid_text), final=(final, final_text), plain=plain, vehicle=None,
         spot=f"{c['axes_spot']} ({c['desc']}, baraj kadrajın üst yarısında)", weather=hp.BARAJ_V3_LIGHTS[light],
         axes={"sürüm": SURUM, "coğrafya": f"{g_id} {g['name']} ({geo_source})", "kamera noktası": camera,
-              "ışık": light, "orta": mid, "final": final, "kamera modu": "elde, sabit"},
+              "ışık": light, "orta": mid, "final": final,
+              "kamera modu": "göz hizası, sabit" if c.get("eye") else "elde, sabit"},
         repeat=repeat)
     trace = {**trace, "mode": hp.BARAJ_MOD, "surum": SURUM, "cografya": g_id, "axes_source": history_source,
              "no_vehicle_axis": True, "no_people_axis": True}
@@ -354,6 +357,8 @@ def issues(tb: dict, info: dict) -> list[str]:
     low = text.lower()
     import core.kamera_simge as ks
     out += ks.camera_issues(camera_spot(cam, tb["geo"]))
+    if ks.is_eye(cam):   # 17 Ara sabah: göz hizası tam cümle, yüksek kamera izi yok
+        out += ks.eye_issues(text, cam, MOD_KEY)
     for need in required(cam, tb["geo"]):
         if need.lower() not in low:
             out.append(f'"{need}" eksik')
@@ -393,3 +398,57 @@ GEOS_PASIF_10ARA.update(GEOS_PASIF_17ARA)
 GEOS["B12"] = {"name": "Los Angeles", "place": "a Los Angeles hillside neighborhood below the Griffith Observatory",
                "landmark": "Griffith Observatory", "region": "ABD"}
 GEO_BUTTONS["B12"] = "🇺🇸 Los Angeles · Griffith"
+
+
+# ── 17 Ara 2026 sabah (Bahadır, madde 3): GÖZ HİZASI KAMERALAR (core.kamera_simge.EYE_MODES["baraj"]: G6 yamaç yolundaki
+# araba, G7 tepe kafesi; suyun ulaşmadığı yüksek zeminde, metin vadi kasabası ifadesiyle EYE_TEXT_MODE). K1 ile kurulur,
+# stil ekinin kamera cümlesi göz hizası cümlesiyle değişir (barajın kadrajın üst yarısında kalması "keep" cümlesinde).
+# Kamera menüsü bu modda yok: göz hizası kameralar 🎲 ile gelir (iskelet K|M|F, G6|M1|F2 gibi).
+def _eye_setup() -> None:
+    import core.kamera_simge as ks
+    for k in ks.eye_cams(MOD_KEY):
+        CAMERAS[k] = {"desc": ks.EYE_ROLES[k].strip("()"), "kadraj": "ön cam" if k == "G6" else "pencere",
+                      "axes_spot": ks.EYE_BUTTONS[k].lower(), "spot": ks.eye_text(MOD_KEY, k), "eye": True,
+                      "fixed": "", "frame": "",
+                      "line": f"Kamera: {ks.EYE_BUTTONS[k].lower()}, göz hizası, sabit (çevirmez, takip etmez), "
+                              "suyun ulaşmadığı yükseklikte, baraj kadrajın üst yarısında"}
+
+
+_eye_setup()
+_style_k = style
+_style_yakin_k = style_yakin
+_required_k = required
+_camera_spot_k = camera_spot
+EYE_NOT_REQUIRED = ("never descending",)
+
+
+def _is_eye(camera: str) -> bool:
+    return bool(CAMERAS.get(camera, {}).get("eye"))
+
+
+def camera_spot(camera: str, geo: str) -> str:   # noqa: F811 (17 Ara sabah: göz hizası tam cümle)
+    import core.kamera_simge as ks
+    return ks.eye_sentence(MOD_KEY, camera) if _is_eye(camera) else _camera_spot_k(camera, geo)
+
+
+def style(camera: str, geo: str | None = None) -> str:   # noqa: F811
+    import core.kamera_simge as ks
+    return ks.eye_apply(MOD_KEY, _style_k("K1", geo), camera) if _is_eye(camera) else _style_k(camera, geo)
+
+
+def style_yakin(camera: str, geo: str) -> str:   # noqa: F811
+    import core.kamera_simge as ks
+    if _is_eye(camera):   # birleşik stil eki K1 ile kurulur (birleşimlerin ikisi kamera cümlesinde değil)
+        return ks.eye_apply(MOD_KEY, _style_yakin_k("K1", geo), camera)
+    return _style_yakin_k(camera, geo)
+
+
+def required(camera: str, geo: str | None = None) -> tuple:   # noqa: F811
+    import core.kamera_simge as ks
+    if not _is_eye(camera):
+        return _required_k(camera, geo)
+    k1 = _required_k("K1", geo)
+    cam_only = set(hp._BARAJ_V4_CAMERA_REQUIRED) | {_camera_spot_k("K1", geo) if geo else CAMERAS["K1"]["spot"],
+                                                    "the camera stays fixed " + CAMERAS["K1"]["fixed"],
+                                                    "corner of the " + CAMERAS["K1"]["frame"], *EYE_NOT_REQUIRED}
+    return tuple(x for x in k1 if x not in cam_only) + (ks.eye_text(MOD_KEY, camera), ks.EYE_COMMON)

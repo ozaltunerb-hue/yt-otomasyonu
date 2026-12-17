@@ -51,7 +51,7 @@ class TestGozHizasiHavuz(unittest.TestCase):
                          "at chest height.")
         self.assertEqual(ks.EYE_COMMON.lower(), "steady; the camera never pans, turns or follows; one continuous shot, "
                          "no zoom, no cuts.")
-        self.assertEqual(set(ks.EYE_CAMERAS), {"G1", "G2", "G3", "G4", "G5"})
+        self.assertEqual(set(ks.EYE_CAMERAS), {"G1", "G2", "G3", "G4", "G5", "G6", "G7"})   # 17 Ara sabah: G6/G7 su modları
 
     def test_every_active_mode_has_two_or_reason(self):
         for key in list(VIEWS) + ["hat2:dolu_supercell"]:
@@ -68,7 +68,7 @@ class TestGozHizasiHavuz(unittest.TestCase):
         self.assertEqual(h1.cameras("kul", include_pasif=False)[:4], ["K1", "K2", "K4", "K5"])
         self.assertEqual([k for k in yk.MODES["falez"]["cameras"] if not ks.is_eye(k)], ["K1", "K2", "K4"])
         self.assertEqual([k for k in VIEWS["yer_yarilmasi"]["cameras"] if not ks.is_eye(k)], ["K1", "K2", "K4"])
-        self.assertEqual([k for k in VIEWS["baraj"]["cameras"]], ["K1", "K3", "K4"])
+        self.assertEqual([k for k in VIEWS["baraj"]["cameras"] if not ks.is_eye(k)], ["K1", "K3", "K4"])
 
     def test_eye_prompts_have_no_high_camera_sentence(self):
         n = 0
@@ -79,13 +79,15 @@ class TestGozHizasiHavuz(unittest.TestCase):
                 n += 1
                 self.assertNotIn("high vantage", p, key)
                 self.assertNotIn("Handheld", p, key)
-                self.assertTrue(any(s in p for s in ks.EYE_CAMERAS.values()), key)
+                self.assertTrue(any(s in p for s in ks.eye_texts()), key)   # 17 Ara sabah: baraj vadi metni
                 self.assertEqual(ks.camera_issues(p), [], key)
         self.assertGreater(n, 1000)
 
     def test_eye_skip_modes_have_no_eye_camera(self):
+        # 17 Ara sabah: su modları yalnız yüksek zemindeki G6/G7'yi aldı; sokak seviyesi G1-G5 hâlâ yok
         for key in ("hat1:dalga", "hat1:meteor", "baraj", "dalga24"):
-            self.assertFalse(any(ks.EYE_COMMON in p for _, p in ALL[key]), key)
+            for g in ("G1", "G2", "G3", "G4", "G5"):
+                self.assertFalse(any(ks.EYE_CAMERAS[g] in p for _, p in ALL[key]), (key, g))
 
     def test_story_fixes(self):
         p = h1.prompt("bomba", "B1", h1.active_beats("bomba")[0], None, "G2")
@@ -201,7 +203,8 @@ class TestAtesHortumuSehirKenari(unittest.TestCase):
     def test_people_and_no_explosion(self):
         for _, p in ALL["hat1:ates"]:
             self.assertIn("Eight people and several cars flee at full speed toward and past the camera.", p)
-            self.assertIn("No mushroom clouds.", p)
+            # 17 Ara sabah: "No mushroom clouds." huni tepesi cümlesiyle birleşti (aynı yasak)
+            self.assertIn("never a mushroom-shaped cap.", p)
             story = h1._split("ates", p)[0]
             self.assertEqual(h1.story_bad("ates", story), [])
             self.assertEqual(h1.lint("ates", p), [])

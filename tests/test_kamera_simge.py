@@ -33,7 +33,7 @@ EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum",
 # (aktif coğrafya sayısı, ABD sayısı); her modda en az bir ABD
 SIMGE_17ARA_SAYI = {"hat1:ates": (3, 1), "hat1:orman": (3, 1), "hat1:kul": (3, 2), "hat1:sel": (7, 4), "hat1:hortum": (4, 3),
                     "hat1:cadde": (3, 1), "hat1:heyelan": (2, 1), "hat1:dalga": (5, 3), "hat1:bomba": (3, 2),
-                    "hat1:meteor": (4, 1), "yeni:nehir_kopru": (4, 2), "yeni:falez": (2, 1), "yer_yarilmasi": (5, 4),
+                    "hat1:meteor": (4, 2), "yeni:nehir_kopru": (4, 2), "yeni:falez": (2, 1), "yer_yarilmasi": (5, 4),
                     "baraj": (1, 1), "ates_tahliye:mahalle": (3, 1), "ates_tahliye:heli": (3, 1), "dalga24": (4, 2)}
 
 
@@ -124,9 +124,12 @@ class TestHat1CloseLine(unittest.TestCase):
         for mod in h1.MODES:
             for key, p in h1.combos(mod, active_only=False):
                 if mod == "meteor":   # 17 Ara: hit'in kendi ifadesi ("no person, face or tall building close ...")
+                    if ks.is_eye(key[3]):   # 17 Ara sabah: göz hizası G6/G7, kısıt ayrı cümle (EYE_MODES keep)
+                        self.assertIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
+                        continue
                     self.assertIn(h1.CLOSE_PHRASE_METEOR, p.lower(), (mod, key))
                     continue
-                if mod == "ates" and ks.is_eye(key[3]):   # 17 Ara gece: insanlar kameranın yanından geçer (Hat 2 kararı)
+                if mod == "ates":   # 17 Ara gece göz hizası, 17 Ara sabah tüm kameralar: insanlar kameranın yanından geçer
                     self.assertNotIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
                     continue
                 self.assertIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))

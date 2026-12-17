@@ -140,6 +140,9 @@ class TestDalgaFinalCamera(unittest.TestCase):
     def test_balcony_vs_other(self):
         for key, p in h1.combos("dalga"):
             cam = key[3]
+            if cam.startswith("G"):   # 17 Ara sabah: göz hizası "Down on the seafront," (test_meteor_ates_su_17ara_sabah)
+                self.assertIn("Down on the seafront, the flood slams the cars against a building", p, key)
+                continue
             if "balcony" in h1.MODES["dalga"]["cameras"][cam]:
                 self.assertIn("Right below the balcony, the flood slams", p, key)
             else:

@@ -97,7 +97,7 @@ def camera_issues(text: str) -> list[str]:
     """17 Ara gece: onaylı göz hizası cümleleri (EYE_CAMERAS, "inside a shop" dahil) kuralın istisnası; takip/çevirme
     yasağı onlarda da geçerli (ortak cümle "never pans, turns or follows")."""
     text = text or ""
-    for s in EYE_CAMERAS.values():
+    for s in eye_texts():
         text = text.replace(s, " ")
     return [f"kamera kuralı: {x.group(0)}" for x in CAMERA_BAD_RX.finditer(text)]
 
@@ -198,13 +198,33 @@ EYE_CAMERAS = {
     "G3": "Filmed from inside a glass bus shelter on the sidewalk, at chest height, looking along the street.",
     "G4": "Filmed from the driver's seat of a parked car, through its windshield, at chest height.",
     "G5": "Filmed from a building's front doorway under its awning, at chest height, looking out at the street.",
+    # 17 Ara sabah (Bahadır, madde 3): su modları (meteor, dev dalga, 24 Eylül, baraj). Su gelince sokak seviyesindeki
+    # her konum suyun içinde kalıyordu; bu iki kamera suyun ulaşmadığı yüksek zeminde, göz hizasında. Metinler BİREBİR
+    # (talimattaki ortak cümle EYE_COMMON ile aynı). Baraj: deniz yerine vadi/kasaba ifadesi (EYE_TEXT_MODE).
+    "G6": ("Filmed from the driver's seat of a car parked on a hillside road above the shore, through its windshield, "
+           "at chest height, looking down at the seafront."),
+    "G7": ("Filmed from inside a café on the hill above the shore, through its front window, at chest height, looking "
+           "down at the seafront."),
+}
+# 17 Ara sabah: yalnız su modlarında (G6/G7 yüksek zeminde; diğer modlara eklenmez)
+EYE_WATER_CAMS = ("G6", "G7")
+# Moda özel metin (kamera aynı konum, sahne ifadesi moda uyar). Baraj: kıyı/deniz yerine vadi kasabası.
+EYE_TEXT_MODE: dict[str, dict[str, str]] = {
+    "baraj": {
+        "G6": ("Filmed from the driver's seat of a car parked on a hillside road above the valley town, through its "
+               "windshield, at chest height, looking down at the town."),
+        "G7": ("Filmed from inside a café on the hill above the valley town, through its front window, at chest "
+               "height, looking down at the town."),
+    },
 }
 EYE_COMMON = "Steady; the camera never pans, turns or follows; one continuous shot, no zoom, no cuts."
 EYE_BUTTONS = {"G1": "Benzinlik marketi", "G2": "Dükkân vitrini", "G3": "Otobüs durağı", "G4": "Araba içi",
-               "G5": "Bina girişi"}
+               "G5": "Bina girişi", "G6": "Yamaç yolundaki araba", "G7": "Tepe kafesi"}
 EYE_ROLES = {"G1": "(göz hizası: benzinlik marketi camı)", "G2": "(göz hizası: dükkân vitrini)",
              "G3": "(göz hizası: cam otobüs durağı)", "G4": "(göz hizası: park etmiş araba, ön cam)",
-             "G5": "(göz hizası: bina girişi, saçak altı)"}
+             "G5": "(göz hizası: bina girişi, saçak altı)",
+             "G6": "(göz hizası: yamaç yolunda park etmiş araba, ön cam, suyun ulaşmadığı yükseklik)",
+             "G7": "(göz hizası: tepedeki kafe, ön pencere, suyun ulaşmadığı yükseklik)"}
 EYE_START = "Filmed from"
 GROUP_HIGH, GROUP_EYE = "⬆️ Yüksek", "👁 Göz hizası"
 # Yüksek kamera cümlesi: "Handheld (phone) footage ..." ilk noktaya kadar ("St." kısaltması nokta sayılmaz)
@@ -231,6 +251,19 @@ EYE_MODES: dict[str, dict] = {
     "yer_yarilmasi": {"cams": ["G1", "G2", "G4"]},
     "ates_tahliye:mahalle": {"cams": ["G4", "G5"]},
     "ates_tahliye:heli": {"cams": ["G4", "G5"], "fixes": [("Six residents run below.", "Six residents run along the street.")]},
+    # 17 Ara sabah (madde 3): su modları, yalnız yüksek zemindeki G6/G7. Hikâyede kameranın binasına bağlı konum
+    # ("Right below the balcony/camera", "the building") kıyıya uyar.
+    "hat1:meteor": {"cams": ["G6", "G7"],
+                    "keep": "The impact point is visible offshore from the first second. " + _NO_CLOSE},
+    "hat1:dalga": {"cams": ["G6", "G7"], "keep": _NO_CLOSE,
+                   "fixes": [("Right below the balcony, the flood slams the cars against the building",
+                              "Down on the seafront, the flood slams the cars against a building"),
+                             ("Right below the camera, the flood slams the cars against the building",
+                              "Down on the seafront, the flood slams the cars against a building"),
+                             ("Right below the balcony,", "Down on the seafront,"),
+                             ("Right below the camera,", "Down on the seafront,")]},
+    "dalga24": {"cams": ["G6", "G7"], "keep": "No face close to the camera."},
+    "baraj": {"cams": ["G6", "G7"], "keep": "The dam stays in the upper half of the frame."},
 }
 # Eklenmeyen kameralar ve gerekçesi (rapor + test: her aktif modda en az 2 göz hizası ya da burada gerekçe)
 EYE_SKIP: dict[str, str] = {
@@ -242,6 +275,8 @@ EYE_SKIP: dict[str, str] = {
     "yeni:falez": ("yalnız G4: falez çöküşü suyun üstünde; benzinlik, dükkân, durak ve bina girişi 'sokağa' bakıyor, "
                    "falez ve tekneler kadraja girmez. Kıyı yolunda park etmiş araba körfezi görür"),
 }
+# 17 Ara sabah: su modları G6/G7 aldı; eski gerekçe (sokak seviyesi suyun içinde) kayıt için durur, G1-G5 yine yok
+EYE_SKIP_17ARA_GECE = {k: EYE_SKIP.pop(k) for k in ("hat1:dalga", "dalga24", "hat1:meteor", "baraj")}
 EYE_PASIF_NEDEN = {   # modda eklenmeyen tek tek kameralar (rapor tablosu)
     "hat1:ates": {"G3": "talimatta yok", "G5": "talimatta yok"},
     "hat1:orman": {"G1": "yangının yanına benzinlik: patlama riski (Seedance patlama çizer)",
@@ -268,7 +303,10 @@ EYE_PASIF_NEDEN = {   # modda eklenmeyen tek tek kameralar (rapor tablosu)
                              "G2": "banliyö sokağında dükkân yok", "G3": "banliyö sokağında durak zorlama"},
     "ates_tahliye:heli": {"G1": "banliyöde benzinlik yok; ayrıca 230 kelimeye 110 birleşimin 95'i sığıyor",
                           "G2": "banliyö sokağında dükkân yok", "G3": "banliyö sokağında durak zorlama"},
+    **{k: {g: "sokak seviyesi suyun içinde (17 Ara gece gerekçesi)" for g in ("G1", "G2", "G3", "G4", "G5")}
+       for k in ("hat1:meteor", "hat1:dalga", "dalga24", "baraj")},
 }
+# G6/G7 yüksek zemin kameraları yalnız su modlarında (diğer modlarda tehlike sokakta, tepe kadrajı konuyu kaçırır)
 
 
 def is_eye(camera: str | None) -> bool:
@@ -279,10 +317,20 @@ def eye_cams(view_key: str) -> list[str]:
     return list((EYE_MODES.get(view_key) or {}).get("cams", ()))
 
 
+def eye_text(view_key: str | None, camera: str) -> str:
+    """Havuz cümlesi; 17 Ara sabah: moda özel metin (baraj vadi kasabası) varsa o."""
+    return (EYE_TEXT_MODE.get(view_key or "") or {}).get(camera) or EYE_CAMERAS[camera]
+
+
+def eye_texts() -> list[str]:
+    """Bütün göz hizası cümleleri (havuz + moda özel)."""
+    return list(EYE_CAMERAS.values()) + [t for d in EYE_TEXT_MODE.values() for t in d.values()]
+
+
 def eye_sentence(view_key: str, camera: str) -> str:
     """Göz hizası kamera metni: havuz cümlesi + ortak cümle (+ modun korunan kısıtı)."""
     keep = (EYE_MODES.get(view_key) or {}).get("keep") or ""
-    return " ".join(x for x in (EYE_CAMERAS[camera], EYE_COMMON, keep) if x)
+    return " ".join(x for x in (eye_text(view_key, camera), EYE_COMMON, keep) if x)
 
 
 def eye_fix_story(view_key: str, text: str) -> str:
@@ -307,10 +355,10 @@ def camera_group(view_key: str, camera: str) -> str:
     return GROUP_HIGH
 
 
-def eye_issues(text: str, camera: str) -> list[str]:
+def eye_issues(text: str, camera: str, view_key: str | None = None) -> list[str]:
     """Göz hizası prompt'unda yüksek kamera izi kalmasın; ortak cümle tam olsun."""
     out = []
-    if EYE_CAMERAS[camera] not in text or EYE_COMMON not in text:
+    if eye_text(view_key, camera) not in text or EYE_COMMON not in text:
         out.append(f"göz hizası cümlesi eksik ({camera})")
     for w in ("high vantage", "Handheld"):
         if w in text:

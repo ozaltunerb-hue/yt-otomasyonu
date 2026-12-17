@@ -71,7 +71,7 @@ TEMPLATE_SHA_PRE_17ARA = {"ates": "283231d9154e5acf8263e9dd2a2c82d2731013751d765
 # huni cümleleri aynen). Önceki:
 TEMPLATE_SHA_PRE_17ARA_GECE = {"ates": "15dcd62608fd86b3b693c64a15619e986516bdc339c40a6594bc2498cd20b82d"}
 TEMPLATE_SHA = {
-    "ates": "f603e5750a17b5409038163c389a9d904f1f7fda5864c8e24d0b69c8abadbf7d",
+    "ates": "48a78bcacc0b5c5173d92a307093193380aeb444ec2bc476cbf53b4c09379a7a",   # 17 Ara sabah: only one block away + yakın insan tekrarı (17 Ara gece f603e575)
     "orman": "a4252fe6061b35fa6f4768e1fb4312c4010d15caf8a58a015a2549a7a395a7a1",
     "kul": "08deef889df6dd1f05fb89da04c9d0f599b50060c46406bace3d928020618630",
     "sel": "6cccea2e8f46ca8bf41f2ba62a7cf2cd33dd958dad94a4e4bdea7fa3568c9bff",

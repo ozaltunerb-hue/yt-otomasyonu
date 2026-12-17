@@ -1299,6 +1299,86 @@ def _apply_17ara_gece() -> None:
 
 _apply_17ara_gece()
 
+# ── 17 Ara 2026 sabah (Bahadır): meteor + ateş hortumu düzeltmeleri ─────────────────────────────────────────────────
+# ☄️ METEOR (Sidney testi: olay başlamadan denizde araba yüzüyordu, dalgadaki arabalar oyuncak gibiydi): orta cümleden
+# "carrying the parked cars away" çıktı; stil ekine boş deniz cümlesi; New York (simge suyun içinde, kamera denize
+# bakıyor) eklendi; Rio pasif (Christ the Redeemer karada, denize bakan kameranın arkasında kalıyor).
+METEOR_ORTA_17ARA_SABAH = "A giant wave slams onto the shore and floods the coastal road."
+METEOR_DENIZ_BOS = "The sea is empty open water, no cars, boats or objects floating in it."
+METEOR_GEO_NY = _geo("New York · Özgürlük Anıtı", "ABD", "🇺🇸 New York",
+                     "New York Harbor, the Statue of Liberty close and large right behind", landmark="Statue of Liberty",
+                     landmark_line=SIMGE_KISA_SATIR.format(landmark="Statue of Liberty"))
+METEOR_RIO_PASIF = ("17 Ara sabah: kamera denize bakıyor, Christ the Redeemer karada, kameranın arkasında kalıyor "
+                    "(yön sorunu)")
+# 🔥 ATEŞ HORTUMU şehir kenarı (LA testi: ilk 4 sn huni uzaktaydı, tepesi mantar bulutu gibiydi): ilk cümlede mesafe,
+# stil ekinde huni tepesi duman bulutuna karışır. Kamera-sahne eşleşmesi: G1 benzinlik marketi yalnız S3 kavşak
+# (benzinlikli) ve S1 bulvar ile, S2 meydan ile asla (re-roll'da G1 seçiliyse S2 elenir).
+ATES_SEHIR_OPENING_17ARA_GECE = ATES_SEHIR_OPENING
+ATES_SEHIR_OPENING = ("In the very first frame the fire tornado is already moving down the {place} toward the camera, "
+                      "only one block away, its base tearing through parked cars and shop awnings.")
+ATES_HUNI_TEPE = "The funnel's top merges into the dark smoke cloud, never a mushroom-shaped cap."
+# Sığma (Bahadır onayı, 17 Ara sabah): iki eklemeyle 360 birleşimin 321'i 230'u aşıyordu (en uzun 247; orta+final
+# hariç metin 223). İki TEKRAR birleşti (kısıt kalkmadı): (1) "No mushroom clouds." çıktı, yeni huni tepesi cümlesi
+# "never a mushroom-shaped cap" aynı yasağı söylüyor; (2) yüksek kameralarda "no person or face close to the camera"
+# çıktı: insan cümlesi "flee ... toward and past the camera" ile çelişiyordu (göz hizasında zaten yoktu). Orta ve
+# final kısaldı (huni, ilk kare, insan ve simge cümlelerine dokunulmadı).
+ATES_SEHIR_MIDS_17ARA_GECE = dict(ATES_SEHIR_MIDS)
+ATES_SEHIR_FINALS_17ARA_GECE = dict(ATES_SEHIR_FINALS)
+ATES_SEHIR_MIDS = {
+    "M1": "The funnel hurls a car skyward.",
+    "M2": "The funnel rips a roof off.",
+    "M3": "A burning power pole falls.",
+}
+ATES_SEHIR_FINALS = {
+    "F1": "Debris flies past the camera.",
+    "F2": "The funnel flips a bus.",
+}
+ATES_YAKIN_INSAN = ("no zoom, no cuts, no person or face close to the camera.", "no zoom, no cuts.",
+                    "17 Ara sabah: insan cümlesi 'toward and past the camera' ile çelişiyordu (sığma, Bahadır onayı)")
+# (kamera, sahne) dışlamaları: mod -> {kamera: {sahne, ...}}
+CAMERA_SCENE_EXCLUDE = {"ates": {"G1": {"S2"}}}
+
+
+def camera_scene_ok(mod: str, vehicle: str | None, camera: str | None) -> bool:
+    """17 Ara sabah: kamera ile sahne (araç yuvası) uyumlu mu (ateş hortumu G1 benzinlik meydanda yok)."""
+    return vehicle not in (CAMERA_SCENE_EXCLUDE.get(mod) or {}).get(camera or "", ())
+
+
+def _apply_17ara_sabah() -> None:
+    m = MODES["meteor"]
+    b = m["beats"]["M_DALGA"]
+    b["text_eski_17ara"] = b["text"]
+    b["text"] = METEOR_ORTA_17ARA_SABAH
+    b["kanit"] = "17 Ara (b) Bahadır talimatı · 17 Ara sabah: 'carrying the parked cars away' çıktı (Sidney testi)"
+    m["mod_ek_eski_17ara"] = m["mod_ek"]
+    m["mod_ek"] = " ".join(x for x in (m["mod_ek"], METEOR_DENIZ_BOS) if x)
+    assert "M5" not in m["geos"]
+    m["geos"]["M5"] = METEOR_GEO_NY
+    m["geos"]["M1"]["pasif"] = METEOR_RIO_PASIF
+    m["check"] = ("⚠️ Hit karşılaştırması: ilk karede meteor denize çarpıp dev su sütunu yükseliyor mu (gökte iz "
+                  "bırakarak gelme yok), deniz boş mu (yüzen araba, tekne yok), ortada dev dalga kıyıya vurup sahil "
+                  "yolunu su basıyor mu, finalde beyaz köpüklü sel promenada çöküp kioskları kırıyor mu, simge büyük "
+                  "ve sağlam mı, kamera sabit mi?")
+    a = MODES["ates"]
+    a["replacements_17ara_gece"] = a["replacements"]
+    first = a["replacements"][0]
+    assert ATES_SEHIR_OPENING_17ARA_GECE in first[1]
+    a["replacements"] = ((first[0], first[1].replace(ATES_SEHIR_OPENING_17ARA_GECE, ATES_SEHIR_OPENING),
+                          first[2] + " · 17 Ara sabah: 'only one block away' (LA testi: huni uzaktaydı)"),
+                         *a["replacements"][1:], ATES_YAKIN_INSAN)
+    a["no_close_line"] = True   # yakın insan satırı geri eklenmez (insanlar kameranın yanından geçiyor)
+    a["mod_ek_eski_17ara_sabah"] = a["mod_ek"]
+    a["mod_ek"] = f"{a['mod_ek_eski_17ara_gece']} {ATES_HUNI_TEPE}"   # "No mushroom clouds." yeni cümlede
+    for mk, mt in ATES_SEHIR_MIDS.items():
+        for fk, ft in ATES_SEHIR_FINALS.items():
+            b = a["beats"][mk + fk]
+            b["text_eski_17ara_gece"] = b["text"]
+            b["text"] = f"{mt} 9-15s: {ft}"
+            b["kanit"] = "17 Ara gece talimatı · 17 Ara sabah: sığma için kısa (Bahadır onayı)"
+
+
+_apply_17ara_sabah()
+
 REGIONS = ("ABD", "Avrupa", "LatAm", "Okyanusya")   # 17 Ara: meteor Sydney (talimatta açıkça)
 CODES = {m["code"]: k for k, m in MODES.items()}
 # Hortum Hit kopyası 2 Ara ışık ekseni (L2 "Midday sun", L3 "Late afternoon golden light") Hat 1'de yok: hit'te ışık
@@ -1424,6 +1504,8 @@ CLOSE_PHRASE_METEOR = "no person, face or tall building close to the camera"
 def close_line(mod: str) -> str:
     """10 Ara: hit'in stil ekinde "no person or face close to the camera" yoksa eklenen gerçekçilik satırı."""
     import core.kamera_simge as ks
+    if MODES[mod].get("no_close_line"):   # 17 Ara sabah: ateş hortumu (insanlar kameranın yanından geçiyor)
+        return ""
     if ks.CLOSE_PHRASE in template(mod).lower() or CLOSE_PHRASE_METEOR in template(mod).lower():
         return ""
     return ks.CLOSE_LINE_SHORT if MODES[mod].get("landmark_short") else ks.CLOSE_LINE
@@ -1539,6 +1621,8 @@ def prompt(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: st
 
 def fits(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: str = "K1") -> bool:
     """Sığma koruması (10 Ara): simge yapı + kamera konumu eklenince ≤230 kelime ve ≤1400 karakter."""
+    if not camera_scene_ok(mod, vehicle, camera):   # 17 Ara sabah: ateş hortumu G1 + S2 meydan yok
+        return False
     p = prompt(mod, geo, beat, vehicle, camera)
     return len(p.split()) <= MAX_WORDS and len(p) <= MAX_CHARS
 
@@ -1681,8 +1765,9 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
     def vehs(g):
         return list(vehicles(mod, g)) or [None]
 
-    def open_combos(g):
-        return [(b, v) for b in active_beats(mod, g) for v in vehs(g) if (g, b, v) not in banned]
+    def open_combos(g):   # 17 Ara sabah: menü kamerasıyla uyumsuz sahne (G1 + S2) aday değil
+        return [(b, v) for b in active_beats(mod, g) for v in vehs(g) if (g, b, v) not in banned
+                and (not camera or camera_scene_ok(mod, v, camera))]
 
     def cam_ok(g):
         return [g2 for g2 in [g] if any(fits(mod, g, b, v, k) for b in active_beats(mod, g) for v in vehs(g)
@@ -1694,7 +1779,8 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
     beat = hp._div_pick(sorted({b for b, _ in fit_bv}) or active_beats(mod, geo), seen["beat"], BEAT_BLOCK, rng)
     fit_v = [v for b, v in fit_bv if b == beat and v is not None]
     vblock = MODES[mod].get("vehicle_block", VEHICLE_BLOCK)   # 17 Ara gece: ateş hortumu sahnesi son 2
-    vehicle = (hp._div_pick(fit_v or list(vehicles(mod, geo)), seen["arac"], vblock, rng)
+    veh_ok = [v for v in vehicles(mod, geo) if not camera or camera_scene_ok(mod, v, camera)]
+    vehicle = (hp._div_pick(fit_v or veh_ok or list(vehicles(mod, geo)), seen["arac"], vblock, rng)
                if vehicles(mod) else None)
     if (geo, beat, vehicle) in banned:   # Aşama 4: paylaşılmış birleşim bir daha seçilmez
         if not open_combos(geo) and not geo_fixed:
@@ -1714,10 +1800,18 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
         return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera, "camera_menu": True}
     # 16 Ara: sığan kameralar; reddedilen çift, paylaşılmış (kamera, coğrafya), son 2 + re-roll kamerası elenir
     fit_cams = ([k for k in cams if fits(mod, geo, beat, vehicle, k)]
-                or [k for k in cameras(mod) if fits(mod, geo, beat, vehicle, k)] or cameras(mod))
+                or [k for k in cameras(mod) if fits(mod, geo, beat, vehicle, k)]
+                or [k for k in cameras(mod) if camera_scene_ok(mod, vehicle, k)] or cameras(mod))
     cam_pool = ks.camera_pool(fit_cams, hist, geo, ks.shared_cam_geo(full_hist), mod_key=f"hat1:{mod}")
     camera = (rng or __import__("random")).choice(cam_pool)
     return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera, "camera_menu": False}
+
+
+def _beat_shown(mod: str, text: str, camera: str) -> str:
+    """Onay satırındaki beat metni: kameraya uyan konum + göz hizası hikâye uyumu (17 Ara sabah)."""
+    import core.kamera_simge as ks
+    text = beat_for_camera(mod, text, camera)
+    return ks.eye_fix_story(f"hat1:{mod}", text) if ks.is_eye(camera) else text
 
 
 def lines(tb: dict) -> str:
@@ -1732,7 +1826,7 @@ def lines(tb: dict) -> str:
         f"Coğrafya: {tb['geo']} {g['name']} ({g['region']})" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
         + f" «{g['text']}»" + landmark_note(g),
         f"Beat yuvası ({m['slot']}): {tb['beat']} "
-        f"«{beat_for_camera(tb['mod'], b['text'].format(vehicle=tb.get('vehicle')), tb.get('camera', 'K1'))}» · "
+        f"«{_beat_shown(tb['mod'], b['text'].format(vehicle=tb.get('vehicle')), tb.get('camera', 'K1'))}» · "
         f"kanıt: {b['kanit']}",
         (f"Sahne: {tb['vehicle']} «{m['scenes'][tb['vehicle']]['ad']}» (son {m.get('vehicle_block', VEHICLE_BLOCK)} "
          "tekrar etmez)" if m.get("scenes") else f"Araç: {tb['vehicle']}") if tb.get("vehicle") else None,
@@ -1793,6 +1887,8 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     tl = tail(mod, geo, beat, vehicle, camera)
     text = f"{st_text} {tl}"
     beat_text = beat_for_camera(mod, m["beats"][beat]["text"].format(vehicle=vehicle), camera)
+    if ks.is_eye(camera):   # 17 Ara sabah: göz hizasında hikâye uyumu (dev dalga "Down on the seafront,")
+        beat_text = ks.eye_fix_story(f"hat1:{mod}", beat_text)
     a, b, c = es.SLICE_LABELS
     if m["labels"]:
         opening = st_text.split(f" {b}: ")[0][len(f"{a}: "):]
@@ -1880,6 +1976,8 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append(f"kamera pasif ({cam})")
     if cam in ks.rejected(f"hat1:{mod}", tb.get("geo")):   # 4d
         out.append(f"reddedilen kamera+coğrafya ({cam}, {tb.get('geo')})")
+    if not camera_scene_ok(mod, tb.get("vehicle"), cam):   # 17 Ara sabah: ateş hortumu G1 benzinlik + S2 meydan yok
+        out.append(f"kamera sahneyle uyumsuz ({cam}, {tb.get('vehicle')})")
     if tb.get("beat") not in active_beats(mod, tb.get("geo")):
         out.append(f"beat aktif değil ({tb.get('beat')})")
     if info.get("style_suffix") != want_tail:

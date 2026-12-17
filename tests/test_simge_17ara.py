@@ -42,7 +42,8 @@ BUILDUP = re.compile(r"(?<![\w-])(?:rises|builds|approaches|forms|begins|starts|
 BOOM = re.compile(r"\bexplod\w*|\bmushroom\b|\bfireballs?\b", re.IGNORECASE)
 NEGATIONS = ("No explosions, fire or mushroom clouds", "never a straight plume or explosion",
              "No explosions, no fireballs, no giant splashes", "No explosions, no fireballs, no mushroom clouds",
-             "No mushroom clouds.")   # 17 Ara gece: ateş hortumu şehir kenarı stil eki
+             "No mushroom clouds.",   # 17 Ara gece: ateş hortumu şehir kenarı stil eki
+             "never a mushroom-shaped cap")   # 17 Ara sabah: huni tepesi cümlesi (olumsuzlama)
 
 
 def all_prompts() -> list[tuple[str, str]]:
@@ -83,7 +84,7 @@ class TestSimgeKurali(unittest.TestCase):
 
     def test_rio_geos_covered(self):
         keys = {k for k, p in ALL if "Rio" in p}
-        for need in ("hat1:sel", "hat1:hortum", "hat1:cadde", "hat1:heyelan", "hat1:dalga", "hat1:meteor",
+        for need in ("hat1:sel", "hat1:hortum", "hat1:cadde", "hat1:heyelan", "hat1:dalga",   # 17 Ara sabah: meteor Rio pasif
                      "yeni:falez", "dalga24", "hat2:dolu_supercell"):
             self.assertIn(need, keys)
 
@@ -283,26 +284,26 @@ class TestMeteorHat1(unittest.TestCase):
 
     def test_first_sentence(self):
         rows = list(h1.combos("meteor"))
-        self.assertEqual(len(rows), 16)   # 4 coğrafya × 4 kamera, hepsi sığar
+        self.assertEqual(len(rows), 24)   # 17 Ara sabah: 4 coğrafya × 6 kamera (G6/G7), hepsi sığar (17 Ara 16)
         for key, p in rows:
             first = first_sentence(p.split("0-4s: ", 1)[1])
             self.assertEqual(first, "In the very first frame a blazing meteor strikes the sea just off the coast, a huge "
                                     "column of water bursting into the sky.")
             self.assertIn("strikes the sea", first)
             self.assertIsNone(BUILDUP.search(first))
-            self.assertIn("A giant wave slams onto the shore and sweeps across the coastal road", p)
+            self.assertIn("A giant wave slams onto the shore and floods the coastal road.", p)   # 17 Ara sabah
             self.assertLessEqual(len(p.split()), 230)
             self.assertLessEqual(len(p), 1400)
         self.assertEqual(ak.level("hat1:meteor"), ak.HATA)
 
     def test_geos_and_cameras(self):
-        self.assertEqual(h1.geos("meteor"), ["M1", "M2", "M3", "M4"])
+        self.assertEqual(h1.geos("meteor"), ["M2", "M3", "M4", "M5"])   # 17 Ara sabah: Rio pasif, New York
         g = h1.MODES["meteor"]["geos"]
         self.assertIn("Copacabana", g["M1"]["text"])
         self.assertIn("Sydney Opera House", g["M2"]["text"])
         self.assertIn("Santa Monica Pier with its Ferris wheel", g["M3"]["text"])
         self.assertIn("25 de Abril Bridge", g["M4"]["text"])
-        self.assertEqual(h1.cameras("meteor"), ["K1", "K2", "K4", "K5"])
+        self.assertEqual(h1.cameras("meteor"), ["K1", "K2", "K4", "K5", "G6", "G7"])   # 17 Ara sabah: G6/G7
         self.assertEqual(h1.MODES["meteor"]["cameras"]["K1"],
                          "the high terrace of a seafront villa, looking out over the promenade and the open sea")
 

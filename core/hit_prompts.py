@@ -7237,6 +7237,52 @@ def dalga24_v2_ks_view() -> dict:
     }
 
 
+# ── 17 Ara 2026 sabah (Bahadır, madde 3): GÖZ HİZASI KAMERALAR (core.kamera_simge.EYE_MODES["dalga24"]: G6 yamaç
+# yolundaki araba, G7 tepe kafesi; suyun ulaşmadığı yüksek zeminde). K1 ile kurulur, stil ekinin kamera cümlesi göz
+# hizası cümlesiyle değişir; finaldeki "Right below the {noun}," kameranın binasına bağlı olduğu için "Down on the
+# seafront," olur. Düzen: üç düzen de (tepe sahil yoluna, liman meydanına ve denize inen caddeye bakar). Kamera menüsü
+# bu modda yok: göz hizası kameralar 🎲 ile gelir (iskelet G6|S1|F1 gibi).
+DALGA24_EYE_FINAL = "Down on the seafront,"
+
+
+def _dalga24_eye_setup() -> None:
+    import core.kamera_simge as ks
+    for k in ks.eye_cams("dalga24"):
+        _DZ2["cameras"][k] = {"desc": ks.EYE_ROLES[k].strip("()"), "noun": None, "eye": True,
+                              "spot": ks.eye_text("dalga24", k)}
+        _DZ2["camera_layouts"][k] = ("S1", "S2", "S3")
+
+
+_dalga24_eye_setup()
+_dalga24_v2_camera_k = dalga24_v2_camera
+_dalga24_v2_tail_k = dalga24_v2_tail
+_dalga24_v2_final_k = dalga24_v2_final
+
+
+def _dz2_eye(camera: str) -> bool:
+    return bool(_DZ2["cameras"].get(camera, {}).get("eye"))
+
+
+def dalga24_v2_camera(camera: str, geo: str | None = None) -> str:   # noqa: F811 (göz hizası tam cümle)
+    import core.kamera_simge as ks
+    return ks.eye_sentence("dalga24", camera) if _dz2_eye(camera) else _dalga24_v2_camera_k(camera, geo)
+
+
+def dalga24_v2_tail(camera: str, light: str, geo: str | None = None) -> str:   # noqa: F811
+    import core.kamera_simge as ks
+    if _dz2_eye(camera):
+        return ks.eye_apply("dalga24", _dalga24_v2_tail_k("K1", light, geo), camera)
+    return _dalga24_v2_tail_k(camera, light, geo)
+
+
+def dalga24_v2_final(camera: str, final: str) -> str:   # noqa: F811
+    if _dz2_eye(camera):
+        text = _DZ2["finals"][final]
+        assert text.startswith("Right below the {noun},"), final
+        return DALGA24_EYE_FINAL + text[len("Right below the {noun},"):]
+    return _dalga24_v2_final_k(camera, final)
+
+
 def dalga24_v2_lines(dz: dict) -> str:
     text = dz["prompt"]
     cam, lay = _DZ2["cameras"][dz["camera"]], _DZ2["layouts"][dz["layout"]]
@@ -7329,12 +7375,13 @@ def dalga24_v2_apply(scene: dict, history: list[str] | None = None, rng=None, re
         structure["axes_json"] = _div_axes(st["axes_json"], new_tag, fields)
     trace, axes_line = mode_display(
         scene, structure, mode=DALGA24_MODE_LABEL + " (v2)",
-        camera=f"sabit (the camera stays fixed); {_DZ2['cameras'][camera]['desc']}",
+        camera=(f"göz hizası, sabit (never pans, turns or follows); {_DZ2['cameras'][camera]['desc']}"
+                if _dz2_eye(camera) else f"sabit (the camera stays fixed); {_DZ2['cameras'][camera]['desc']}"),
         opening=opening, mid=("çekirdek", _DZ["core"]), final=(final, final_text), plain=story,
         labels=("Açılış", "Çekirdek aksiyon", "Final"), spot=dalga24_v2_camera(camera, geo),
         weather=_DZ2["lights"][light]["text"],
         axes={"coğrafya": f"{geo} {name}", "kamera noktası": camera, "düzen": layout, "ışık": light, "final": final,
-              "kamera modu": "sabit"},
+              "kamera modu": "göz hizası, sabit" if _dz2_eye(camera) else "sabit"},
         repeat=f"iskelet son {DIV_SKELETON_BLOCK} · coğrafya son {DIV_GEO_BLOCK} · ışık son {DIV_LIGHT_BLOCK} "
                f"(geçmiş: {source})")
     trace = {**trace, "mode": "dalga24", "beats_tag": new_tag, "cografya": geo, "view": None, "view_source": None,
@@ -7366,7 +7413,9 @@ def dalga24_v2_issues(dz: dict, info: dict) -> list[str]:
     if info.get("prompt") != dalga24_v2_prompt(*key, dz["light"]):
         out.append("prompt v2 kalıbıyla yeniden kurulanla birebir aynı değil")
     text = info.get("prompt", "")
-    if "the camera stays fixed" not in text:
+    if _dz2_eye(dz["camera"]):   # 17 Ara sabah: göz hizası (sabitlik ortak cümlede)
+        out += ks.eye_issues(text, dz["camera"], "dalga24")
+    elif "the camera stays fixed" not in text:
         out.append("kamera sabit değil")
     out += div_geo_issues(_DZ2["geos"][dz["geo"]]["place"])
     return out
