@@ -118,6 +118,9 @@ class TestMergedRepeats(unittest.TestCase):
             # 17 Ara: köprüde "people run at full speed" açılışta söylendi, ortak ekten çıktı (tekrar)
             want = {"yagmur_bombasi": yk.YAGMUR_ORTAK_EK_16ARA3, "nehir_kopru": yk.NEHIR_ORTAK_EK_17ARA}
             self.assertEqual(m["ortak_ek"], want.get(mod, yk.ORTAK_EK_V8))
+            if mod == "falez":   # 17 Ara toplu: "no giant splashes" -> gerçek su, sivri değil (Bahadır)
+                self.assertTrue(m["mod_ek"].endswith("No explosions, no fireballs; " + yk.FALEZ_STIL_YENI + "."))
+                continue
             self.assertTrue(m["mod_ek"].endswith(yk.PATLAMA_YASAGI_V8))
             self.assertNotIn("same height and position", m["mod_ek"])
         self.assertIn("the camera stays fixed at the same height and position throughout, never pans, turns or follows",

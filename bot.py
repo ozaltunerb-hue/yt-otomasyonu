@@ -2935,12 +2935,15 @@ def _run_pipeline_blocking(kwargs: dict) -> dict:
 # 16 Ara 2026 (4), Bahadır (sessiz hata yok): üretim akışındaki her hata Telegram'a kısa Türkçe mesajla gider.
 STAGE_PREP = "hazırlık"
 _REASON_STAGES = {"no_valid_scenario": "senaryo", "structure_check": "prompt kurma", "event_mismatch": "prompt kurma",
+                  "dolu_sahne": "prompt kurma",   # 17 Ara toplu (madde 1)
                   "preflight_api": "prompt kurma", "preflight_content": "prompt kurma", "content_filter": "Kie"}
 
 
 def stop_text(stage: str, error, credit_spent: bool = False, keep_lines: bool = False) -> str:
     """"❌ Üretim durdu: <aşama> — <kısa hata>"; Kie task açılmadıysa "Kredi harcanmadı." eklenir."""
     err = str(error or "Bilinmeyen hata").strip()
+    if err.startswith("❌ Dolu sahne şartı sağlanamadı"):   # 17 Ara toplu (madde 1): talimattaki mesaj aynen
+        return err.splitlines()[0] + ("" if credit_spent else "\nKredi harcanmadı.")
     short = err[:1500] if keep_lines else (" ".join(err.split())[:300] or "Bilinmeyen hata")
     return f"❌ Üretim durdu: {stage or 'bilinmeyen aşama'} — {short}" + ("" if credit_spent else "\nKredi harcanmadı.")
 

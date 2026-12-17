@@ -1164,6 +1164,29 @@ async def generate_prompts(config: dict) -> dict:
 
 
 async def generate_creative_prompts(config: dict) -> dict:
+    """17 Ara 2026 toplu düzeltme (madde 1): kod hikâyeli modlarda ✋ Onay'dan önce DOLU SAHNE kapısı
+    (core/dolu_sahne.py). Kapıdan geçmeyen kombinasyon gönderilmez: aynı mod en fazla 20 kez yeniden kurulur (her
+    kurulum yeni kombinasyon seçer; seçim zaten kapıdan geçmeyeni elemeye çalışır), bulunamazsa DoluSahneError ->
+    Telegram "❌ Dolu sahne şartı sağlanamadı: <mod>". GPT'li normal hat (anahtarsız) kapı dışı: yeniden kurulum GPT
+    çağırırdı."""
+    import core.dolu_sahne as ds
+    key = ds.view_key_of(config)
+    if key is None:
+        return await _generate_creative_prompts_once(config)
+    problems: list[str] = []
+    for attempt in range(1, ds.MAX_TRIES + 1):
+        out = await _generate_creative_prompts_once(config)
+        text = ((out.get("scenes") or [{}])[0]).get("prompt") or ""
+        problems = ds.issues(text, key)
+        if not problems:
+            if attempt > 1:
+                log.info(f"✅ Dolu sahne: {key} {attempt}. denemede geçti")
+            return out
+        log.warning(f"⚠️ Dolu sahne ({key}) {attempt}/{ds.MAX_TRIES}: " + "; ".join(problems))
+    raise ds.DoluSahneError(key, problems)
+
+
+async def _generate_creative_prompts_once(config: dict) -> dict:
     """Creative hattı (TUR 31): Python olay/gemi/yer/hava seçer, GPT-4o 40-60 kelimelik hikâyeyi yazar,
     iskeletle aynı kamera satırı ve stil eki eklenir. 5 aday, skor, simplifier, A-N kapıları yok."""
     from core.creative_pipeline import build_creative_scene

@@ -162,7 +162,8 @@ class TestLandmarks(unittest.TestCase):
         for v in ks.views():
             for g, d in v["geos"].items():
                 self.assertNotRegex(d.get("setting") or "", ks.FAR_RX, f"{v['key']} {g}")
-                self.assertTrue(d.get("landmark"), f"{v['key']} {g}: simgesiz aktif coğrafya")
+                # 17 Ara toplu: "Australian bush town" simgesiz istisna (Bahadır: simge gerekmez)
+                self.assertTrue(d.get("landmark") or d.get("simge_istisna"), f"{v['key']} {g}: simgesiz aktif coğrafya")
 
     def test_hat1_landmark_line(self):
         for mod in h1.active_modes():

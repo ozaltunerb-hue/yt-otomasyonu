@@ -1152,6 +1152,93 @@ def _apply_17ara_gece(out: dict) -> dict:
 
 
 MODES = _apply_17ara_gece(MODES)
+
+
+# ── 17 Ara 2026 TOPLU DÜZELTME (Bahadır) ────────────────────────────────────────────────────────────────────────
+# (4) 🪨 FALEZ (17 Ara SF tekne güvertesi testi 6,5: ilk 2 sn sakin, dilim toz kayması gibi indi, 12 tekne klon gibi):
+#     açılış ilk cümlesi talimattan BİREBİR; "twelve tourist boats, each carrying eight people" yerine talimattaki beş
+#     farklı tekne cümlesi BİREBİR (ayrı cümle; eski açılışın "falling rocks smashing onto the canopy" kısmı çıktı, M2
+#     aynı anı söylüyor). Stil ekinde "no giant splashes" -> "the splash and wave look like real water, never spiky".
+#     Coğrafya: Avustralya Twelve Apostles (deniz) + ABD Lake Powell (göl; 9 Ara hitinin coğrafyası, doğal manzara simge
+#     sayılır, istisna: simge satırı yok, falez kendisi). Golden Gate, tekne güvertesi kamerası (K2) ve F1 aynen.
+#     Sığma (madde 6): yalnız orta/final kısaldı (FALEZ_KISA_17ARA).
+# (1b) 🌉 KÖPRÜ: kara sahnesinde araç (açılışta su kıyı caddesinin park halindeki arabalarının üstünden taşar).
+# (5) 🌉 KÖPRÜ: Köln (Ren taşkını, Cologne Cathedral).
+FALEZ_ACILIS_17ARA_TOPLU = ("In the very first frame a huge slab of the cliff is already breaking off and falling toward "
+                            "the water, a solid mass of rock, dust pouring from the crack. Five different boats spread "
+                            "across the water — a tour boat, a ferry, sailboats and a motorboat — with people on their "
+                            "decks.")
+FALEZ_STIL_ESKI = "no giant splashes"
+FALEZ_STIL_YENI = "the splash and wave look like real water, never spiky"
+FALEZ_KISA_17ARA = {   # sığma: orta/final (gerekirse); anahtar -> (eski, yeni)
+    # San Francisco / Rio yüksek kameralarda 233-237 kelimeydi; F1 (dalga tekneleri savurur) talimat gereği aynen
+    "M1": ("The slab plunges into the lake and a wall of water surges out toward the boats.",
+           "The slab plunges in and water surges toward the boats."),
+    "M2": ("Falling rocks smash the bow of the nearest tour boat and it starts to take on water.",
+           "Falling rocks smash the nearest boat's bow."),
+    "F2": ("The wave sweeps over the small beach below and drags umbrellas and kayaks into the water.",
+           "The wave drags kayaks off the small beach below."),
+}
+FALEZ_GEOS_17ARA_TOPLU = {
+    "G8": {"name": "Twelve Apostles", "button": "🇦🇺 Twelve Apostles", "landmark": "Twelve Apostles",
+           "landmark_line": "",
+           "text": ("Setting: the limestone sea stacks of the Twelve Apostles on the Great Ocean Road, close and "
+                    "large."), "su": "deniz", "simge_dogal": True,
+           "simge_neden": "talimat: Twelve Apostles onaylı listede (madde 5); setting 'close and large' diyor"},
+    "G9": {"name": "Lake Powell (9 Ara hit)", "button": "🇺🇸 Lake Powell", "landmark": "Lake Powell",
+           "landmark_line": "",
+           "text": "Setting: the red sandstone canyon walls of Lake Powell, Arizona, close and large.",   # simge kuralı (16 Ara 3b)
+           "su": "göl", "simge_dogal": True,
+           "simge_neden": "talimat: 9 Ara hitinin coğrafyası; doğal manzara burada simge sayılır (istisna)"},
+}
+NEHIR_M1_ESKI_17ARA_TOPLU = ("A huge floating tree trunk smashes into the bridge railing and tears a whole section of it "
+                             "into the river.")
+NEHIR_M1_17ARA_TOPLU = "A huge floating tree trunk smashes the bridge railing and tears a section into the river."
+NEHIR_ACILIS_ARAC_17ARA = ("the water bursts over the riverside street toward the camera",
+                           "the water bursts over the riverside street and its parked cars toward the camera")
+NEHIR_GEOS_17ARA_TOPLU = {
+    "G12": {"name": "Köln", "button": "🇩🇪 Köln", "landmark": "Cologne Cathedral",
+            "text": "Setting: a Cologne riverside street with a steel arch bridge over the Rhine."},
+}
+
+
+def _apply_17ara_toplu(out: dict) -> dict:
+    f = out["falez"]
+    f["opening_eski_17ara_toplu"] = f["opening"]
+    f["opening"] = FALEZ_ACILIS_17ARA_TOPLU
+    for key in ("mod_ek", "patlama_satiri"):
+        assert f[key].count(FALEZ_STIL_ESKI) == 1, key
+        f[f"{key}_eski_17ara_toplu"] = f[key]
+        f[key] = f[key].replace("no fireballs, " + FALEZ_STIL_ESKI, "no fireballs; " + FALEZ_STIL_YENI)
+    for k, (old, new) in FALEZ_KISA_17ARA.items():
+        pool = f["mids"] if k in f["mids"] else f["finals"]
+        assert pool[k] == old, k
+        pool[k] = new
+    f["kisa_eski_17ara_toplu"] = {k: v[0] for k, v in FALEZ_KISA_17ARA.items()}
+    for g, v in FALEZ_GEOS_17ARA_TOPLU.items():
+        assert g not in f["geos"] and g not in f.get("geos_pasif", {}), g
+        f["geos"][g] = dict(v)
+    f["confirm_desc_eski_17ara_toplu"] = f["confirm_desc"]
+    f["confirm_desc"] = (f["confirm_desc"].replace("insan dolu on iki tur teknesi", "güvertelerinde insanlar olan beş "
+                                                   "farklı tekne (tur teknesi, feribot, yelkenliler, sürat teknesi)"))
+    f["check_eski_17ara_toplu"] = f["check"]
+    f["check"] = ("⚠️ Kontrol: ilk karede dev kaya dilimi kopmuş, katı kaya kütlesi olarak suya düşüyor mu (toz kayması "
+                  "değil), suda beş farklı tekne var mı (klon değil), dalga gerçek su gibi mi (sivri değil), dalga "
+                  "tekneleri savuruyor mu, kamera sabit mi?")
+    n = out["nehir_kopru"]
+    assert n["opening"].count(NEHIR_ACILIS_ARAC_17ARA[0]) == 1
+    n["opening_eski_17ara_toplu"] = n["opening"]
+    n["opening"] = n["opening"].replace(*NEHIR_ACILIS_ARAC_17ARA)
+    # (6) sığma: araç ifadesi +3 kelime; açılış/insan/simge korunur, yalnız orta M1 kısaldı (eski metin M1_eski_17ara_toplu)
+    assert n["mids"]["M1"] == NEHIR_M1_ESKI_17ARA_TOPLU
+    n["mids"] = {**n["mids"], "M1": NEHIR_M1_17ARA_TOPLU}
+    for g, v in NEHIR_GEOS_17ARA_TOPLU.items():
+        assert g not in n["geos"] and g not in n.get("geos_pasif", {}), g
+        n["geos"][g] = dict(v)
+    return out
+
+
+MODES = _apply_17ara_toplu(MODES)
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 
@@ -1164,7 +1251,7 @@ _LAST_ONAY: dict[str, dict] = {}
 
 # ── Coğrafya kuralı (9 Ara (2) Aşama 2): en az yarısı ABD, kalanı Avrupa ve Latin Amerika, Asya yok (pasif). Simge
 # yapı (geo "landmark") yalnız MOD_EK'te arka planda durur, asla beat hedefi olmaz (lint: tests/test_hat1_asama2).
-REGIONS = ("ABD", "Avrupa", "LatAm", "Orta Doğu")
+REGIONS = ("ABD", "Kanada", "Avrupa", "LatAm", "Orta Doğu", "Okyanusya")   # 17 Ara toplu: Kanada, Okyanusya
 _LATAM_FLAGS = ("🇲🇽", "🇨🇱", "🇧🇷", "🇦🇷", "🇨🇴", "🇪🇨", "🇬🇹", "🇵🇪")
 # 10 Ara (2) (Bahadır): kum fırtınasında Dubai (Asya kuralının dışında, açık talimat)
 _MIDEAST_FLAGS = ("🇦🇪",)
@@ -1179,6 +1266,10 @@ def region(mod: str, geo: str) -> str:
         return "LatAm"
     if button.startswith(_MIDEAST_FLAGS):
         return "Orta Doğu"
+    if button.startswith("🇨🇦"):   # 17 Ara toplu
+        return "Kanada"
+    if button.startswith(("🇦🇺", "🇳🇿")):
+        return "Okyanusya"
     return "Avrupa"
 
 
@@ -1199,6 +1290,12 @@ def active_modes() -> list[str]:
     return [m for m in MODES if m not in MODES_PASIF]
 
 
+# 17 Ara toplu (madde 1): dolu sahne kapısının uygulandığı yeni modlar = 17 Ara'da menüde aktif olanlar (yükleme anı).
+# Pasif modlar (yağmur bombası, kum, eski dolu ...) üretilmez; testler onları geçici açtığında eski metin sınanır.
+# Pasif bir mod yeniden açılırken bu kümeye eklenmeli (yağmur bombası: kara sahnesinde araç cümlesi yok).
+_DOLU_SAHNE_MODLARI: set = set()
+
+
 def mod_of(value) -> str | None:
     return value if value in MODES else None
 
@@ -1217,7 +1314,7 @@ def landmark_line(mod: str, geo: str) -> str:
     g = MODES[mod]["geos"][geo]
     if g.get("landmark_line"):
         return g["landmark_line"]
-    if g.get("erupts"):
+    if g.get("erupts") or g.get("simge_dogal"):   # 17 Ara toplu: doğal manzara simgesi (falez) satır yok
         return ""
     return ks.landmark_line(g.get("landmark"), short=bool(MODES[mod].get("landmark_short")), mod_key=f"yeni:{mod}")
 
@@ -1321,7 +1418,8 @@ def ks_view(mod: str) -> dict:
         "key": f"yeni:{mod}", "region_of": lambda g: region(mod, g),
         "cameras": {k: (lambda g, k=k: camera_text(mod, k, g)) for k in m["cameras"]},
         "geos": {g: {"landmark": v.get("landmark"), "setting": v["text"], "region": region(mod, g),
-                     "line": landmark_line(mod, g), "erupts": bool(v.get("erupts"))} for g, v in m["geos"].items()},
+                     "line": landmark_line(mod, g), "erupts": bool(v.get("erupts")),
+                     "simge_dogal": bool(v.get("simge_dogal"))} for g, v in m["geos"].items()},   # 17 Ara toplu
         "pasif_geos": {g: v["neden"] for g, v in m.get("geos_pasif", {}).items()},
         "beats": [m["opening"], *m["mids"].values(), *m["finals"].values()],
         "mod_ek": lambda g: " ".join(x for x in (m.get("mod_ek") or "", landmark_line(mod, g)) if x),
@@ -1639,4 +1737,10 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append(f"prompt {len(text.split())} kelime (en fazla {MAX_WORDS})")
     if len(text) > MAX_CHARS:
         out.append(f"prompt {len(text)} karakter (en fazla {MAX_CHARS})")
+    if mod in _DOLU_SAHNE_MODLARI:   # 17 Ara toplu (madde 1): dolu sahne kapısı; 17 Ara'da menüde aktif olan modlar
+        import core.dolu_sahne as ds
+        out += ds.issues(text, f"yeni:{mod}")
     return out
+
+
+_DOLU_SAHNE_MODLARI.update(active_modes())   # 17 Ara toplu: yükleme anındaki aktif modlar (bkz. tanım)

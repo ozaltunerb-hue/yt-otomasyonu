@@ -44,7 +44,10 @@ CONTACT_RX = re.compile(
     r"\b(?:slam(?:s|med|ming)?|smash(?:es|ed|ing)?|tear(?:s|ing)?|tore|shov(?:e|es|ed|ing)|burst(?:s|ing)?|"
     r"crash(?:es|ed|ing)? (?:into|through|onto)|rip(?:s|ped|ping)?|punch(?:es|ed|ing)? through|"
     # 16 Ara (3): yağmur bombası açılışı (Bahadır'ın birebir metni) "where it hits the ground": yağmur duvarı yere çarpar
-    r"hit(?:s|ting)? the ground)\b", re.IGNORECASE)
+    r"hit(?:s|ting)? the ground|"
+    # 17 Ara toplu (madde 4): falez açılışı (Bahadır'ın birebir metni) "already breaking off": kaya dilimi kopuyor (temas
+    # ve hasar ilk karede, build-up değil)
+    r"break(?:s|ing)? off)\b", re.IGNORECASE)
 # Kapının uygulandığı views() / Hat 2 anahtarları
 CONTACT_KEYS_PREFIX = ("yeni:", "hat2:")
 

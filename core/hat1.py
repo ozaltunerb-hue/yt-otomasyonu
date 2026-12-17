@@ -1508,7 +1508,8 @@ def close_line(mod: str) -> str:
         return ""
     if ks.CLOSE_PHRASE in template(mod).lower() or CLOSE_PHRASE_METEOR in template(mod).lower():
         return ""
-    return ks.CLOSE_LINE_SHORT if MODES[mod].get("landmark_short") else ks.CLOSE_LINE
+    # 17 Ara toplu (madde 1a + 3): "all people stay at middle or far distance" küçültücü ifade, bütün modlarda kısa hâl
+    return ks.CLOSE_LINE_SHORT
 
 
 def mod_ek(mod: str, geo: str) -> str:
@@ -1589,6 +1590,7 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
     beat_text = m["beats"][beat]["text"].format(vehicle=vehicle) if veh and not sc else m["beats"][beat]["text"]
     geo_text = sc["text"].format(city=g["city"], landmark=g["text"]) if sc else g["text"]
     text = beat_for_camera(mod, template(mod).format(geo=geo_text, beat=beat_text, shops=g.get("shops", ""),
+                                                     vehicles=g.get("vehicles", ""),   # 17 Ara toplu: kül v8
                                                      place=sc["place"] if sc else "street",
                                                      camera=camera_text(mod, base_cam, geo)), base_cam)
     return ks.eye_apply(f"hat1:{mod}", text, camera) if eye else text
@@ -1624,7 +1626,12 @@ def fits(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: str 
     if not camera_scene_ok(mod, vehicle, camera):   # 17 Ara sabah: ateş hortumu G1 + S2 meydan yok
         return False
     p = prompt(mod, geo, beat, vehicle, camera)
-    return len(p.split()) <= MAX_WORDS and len(p) <= MAX_CHARS
+    if len(p.split()) > MAX_WORDS or len(p) > MAX_CHARS:
+        return False
+    if mod in MODES_PASIF:
+        return True
+    import core.dolu_sahne as ds   # 17 Ara toplu (madde 1): dolu sahne şartını sağlamayan birleşim seçilmez
+    return ds.ok(p, f"hat1:{mod}")
 
 
 def combos(mod: str, active_only: bool = True):
@@ -1657,7 +1664,8 @@ def ks_view(mod: str) -> dict:
         "cameras": {k: (lambda g, k=k: camera_text(mod, k, g)) for k in cameras(mod)},
         "geos": {g: {"landmark": m["geos"][g].get("landmark"), "setting": m["geos"][g]["text"],
                      "region": m["geos"][g]["region"], "line": landmark_line(mod, g),
-                     "erupts": bool(m["geos"][g].get("erupts"))} for g in geos(mod)},
+                     "erupts": bool(m["geos"][g].get("erupts")),
+                     "simge_istisna": m["geos"][g].get("simge_istisna")} for g in geos(mod)},   # 17 Ara toplu: bush
         "pasif_geos": pasif_geos(mod),
         "beats": [v["text"] for v in m["beats"].values()],
         "mod_ek": lambda g: mod_ek(mod, g),
@@ -1969,7 +1977,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     import core.kamera_simge as ks
     if tb.get("geo") not in geos(mod):
         out.append(f"coğrafya pasif ({tb.get('geo')})")
-    if not m["geos"][tb["geo"]].get("landmark"):
+    if not m["geos"][tb["geo"]].get("landmark") and not m["geos"][tb["geo"]].get("simge_istisna"):
         out.append(f"simge yapı yok ({tb.get('geo')})")
     out += ks.camera_issues(camera_text(mod, cam, tb["geo"]))
     if cam not in cameras(mod):   # 16 Ara (4b): pasif kamera gönderilmez
@@ -2009,4 +2017,154 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append(f"prompt {len(text.split())} kelime (en fazla {MAX_WORDS})")
     if len(text) > MAX_CHARS:
         out.append(f"prompt {len(text)} karakter (en fazla {MAX_CHARS})")
+    if mod not in MODES_PASIF:   # 17 Ara toplu (madde 1): Onay'dan önce dolu sahne kapısı
+        import core.dolu_sahne as ds
+        out += ds.issues(text, f"hat1:{mod}")
     return out
+
+
+# ── 17 Ara 2026 TOPLU DÜZELTME (Bahadır): dolu sahne kapısı + kül bulutu v8 temeli + yüksek gelirli coğrafyalar ─────
+# (1) Dolu sahne (core/dolu_sahne.py): en az 6 kişi rakamla. Hit cümlelerinde YALNIZ rakam değişti (orman/sel/hortum
+#     "Five" -> "Six", meteor "Four" -> "Six"); hortumda kara sahnesi araç ifadesi setting'e ("with cars parked along the
+#     quay"); yakın insan satırı kısa hâl (close_line, "middle or far distance" küçültücü).
+# (3) 🌋 Kül bulutu: temel 25 Kas Guatemala v8 üretiminin Kie prompt'u BİREBİR (Notion 423d048d-625e-8142-b7b3-
+#     cde352e7d030, f1b4def, paylaşım 25 Kas). Değişen yalnız coğrafya cümlesi ({geo} + coğrafyanın park halindeki
+#     araçları) ve madde 1 gereği insan sayısı ("People watch ... four villagers" -> "Five people watch ... eight
+#     villagers"). Orta yuvası v8'in kendi ortası (M_DIREK); 13 Eki hit ortası pasif. Kamera cümlesi v8'de 13 Eki hit'iyle
+#     bayt bayt aynı: kamera menüsü (K1/K2/K4/K5 + G1/G2) aynen.
+# (4) ateş hortumu: benzinlik kamerası G1 yalnız S3 (benzinlikli kavşak); S1 bulvarında benzinlik yok.
+# (5) yeni coğrafyalar (gerçekçilik gerekçesi raporda).
+HIT_KUL_V8 = (   # 25 Kas 09:54 UTC, 423d048d-625e-8142-b7b3-cde352e7d030 (25 Kas paylaşımı, Guatemala, "ilk başarılı v8")
+    "0-4s: A pyroclastic cloud races down the volcano’s flank and slams into the far end of the wide main road of a small "
+    "town of low pastel houses with tin roofs, spread out with yards and trees between them, old pickups and a painted "
+    "school bus parked along the roadside, with an open stretch of road between the camera and the first houses. Glowing "
+    "lava streaks down the volcano's visible cone. People watch from the rooftops while four villagers sprint up the road "
+    "toward the camera. 4-9s: One falls; right in front of him a power pole crashes across the road in sparks, and he "
+    "scrambles up and runs on. 9-15s: The cloud sweeps the parked vehicles along and slams into a house. Handheld footage "
+    "shot by a person standing on a hillside terrace above the village, high vantage looking down over the village street "
+    "toward the erupting volcano; slight hand shake, the camera stays fixed on the terrace, tilting down no more than "
+    "slightly and never descending, the erupting volcano always visible in the upper third of the frame, a corner of the "
+    "terrace railing in the foreground; one continuous shot, no zoom, no cuts. Bystanders wear civilian clothes, no hi-vis "
+    "PPE; responders wear service uniforms. Raw natural light matching the weather, never glossy or CGI; no hazmat suits. "
+    "No readable signs, text or flags.")
+KUL_V8_NOTION = "423d048d-625e-8142-b7b3-cde352e7d030"
+KUL_V8_VEHICLES = {   # coğrafya cümlesinin araç kısmı (v8'de "old pickups and a painted school bus" Guatemala'nın)
+    "V1": "pickup trucks and a tour bus",
+    "V7": "small cars, scooters and a city bus",
+    "V8": "pickup trucks and a yellow school bus",
+}
+KUL_V8_REPLACEMENTS = (
+    ("a small town of low pastel houses with tin roofs, spread out with yards and trees between them, old pickups and a "
+     "painted school bus parked along the roadside,", "{geo}, {vehicles} parked along the roadside,",
+     "17 Ara toplu (3): coğrafya cümlesi (yer + o coğrafyanın park halindeki araçları)"),
+    ("People watch from the rooftops while four villagers sprint up the road toward the camera.",
+     "Five people watch from the rooftops while eight villagers sprint up the road toward the camera.",
+     "17 Ara toplu (1a): dolu sahne en az 6 kişi, rakamla (Aşama 3 kuralı)"),
+    ("One falls; right in front of him a power pole crashes across the road in sparks, and he scrambles up and runs on.",
+     "{beat}", "beat yuvası (orta): v8'in kendi ortası"),
+    ("on a hillside terrace above the village, high vantage looking down over the village street toward the erupting "
+     "volcano", "{camera}", KAMERA_YUVASI),
+    ("No readable signs, text or flags.", STYLE_LINE + " No readable signs, text or flags.", STYLE_LINE_WHY),
+    # (6) sığma: yüksek kameralarda (K1/K2/K4/K5) 235-245 kelime; talimat gereği yalnız orta ve final kısaldı (açılış,
+    # coğrafya, insan ve simge cümlelerine dokunulmadı). Orta: KUL_V8_ORTA_KISA (M_DIREK metni).
+    ("The cloud sweeps the parked vehicles along and slams into a house.",
+     "The cloud sweeps the parked vehicles into a house.", "17 Ara toplu (6): sığma, final kısaldı (v8 finalinin özü)"),
+)
+KUL_V8_ORTA = "One falls; right in front of him a power pole crashes across the road in sparks, and he scrambles up and runs on."
+KUL_V8_ORTA_KISA = "One falls as a power pole crashes down beside him."
+_RAKAM_17ARA = {   # mod: (hit'teki birebir parça, yeni, gerekçe) — dolu sahne (a)
+    "orman": ("Five people run desperately,", "Six people run desperately,"),
+    "sel": ("Five people immediately flee", "Six people immediately flee"),
+    "hortum": ("Five people run away from the tornado.", "Six people run away from the tornado."),
+    "meteor": ("Four people run off right below.", "Six people run off right below."),
+}
+HORTUM_ARAC_17ARA = ("Setting: {geo}.", "Setting: {geo}, with cars parked along the quay.",
+                     "17 Ara toplu (1b): kara sahnesinde araç ifadesi (açılışta araç devrilmez kuralı aynen)")
+SIMGE_ISTISNA_BUSH = ("17 Ara toplu (5): talimat: yakın simge yoksa kasaba tarifi + 'Australian bush town' yeterli")
+_GEOS_17ARA_TOPLU = {
+    "sel": {
+        "S13": _geo("Toronto · CN Tower", "Kanada", "🇨🇦 Toronto",
+                    "a Toronto district of brick buildings and streetcar tracks, wide asphalt roads, the CN Tower right "
+                    "behind", landmark="CN Tower"),
+        "S14": _geo("Köln · Katedral", "Avrupa", "🇩🇪 Köln",
+                    "a Cologne district of old stone buildings by the Rhine, wide asphalt roads, Cologne Cathedral right "
+                    "behind", landmark="Cologne Cathedral"),
+        "S15": _geo("Hamburg · Elbphilharmonie", "Avrupa", "🇩🇪 Hamburg",
+                    "a Hamburg harbor district of brick warehouses, wide asphalt roads, the Elbphilharmonie right behind",
+                    landmark="Elbphilharmonie"),
+        "S16": _geo("Londra · Tower Bridge", "Avrupa", "🇬🇧 Londra",
+                    "a London district of brick terraces by the Thames, wide asphalt roads, Tower Bridge right behind",
+                    landmark="Tower Bridge"),
+    },
+    "orman": {
+        "O14": _geo("Vancouver · BC", "Kanada", "🇨🇦 Vancouver",
+                    "a North Vancouver neighborhood among tall firs, the downtown Vancouver skyline right behind",
+                    landmark="downtown Vancouver skyline"),
+        "O15": _geo("Avustralya çalılık kasabası", "Okyanusya", "🇦🇺 Avustralya",
+                    "an Australian bush town of tin-roofed houses among gum trees", simge_istisna=SIMGE_ISTISNA_BUSH),
+    },
+    "ates": {
+        "A24": _geo("Vancouver · BC", "Kanada", "🇨🇦 Vancouver",
+                    "the downtown Vancouver skyline close and large right behind",
+                    landmark="downtown Vancouver skyline", city="Vancouver"),
+        "A25": _geo("Avustralya çalılık kasabası", "Okyanusya", "🇦🇺 Avustralya",
+                    "gum trees and tin-roofed houses all around", city="an Australian bush town",
+                    simge_istisna=SIMGE_ISTISNA_BUSH),
+    },
+    "dalga": {
+        "D12": _geo("Sidney · Opera House", "Okyanusya", "🇦🇺 Sidney",
+                    "Sydney Harbour with the Sydney Opera House right behind",
+                    shops="the row of harbourside cafés and shops", landmark="Sydney Opera House"),
+    },
+}
+# Eklenmeyenler (gerçekçilik): raporda gerekçe
+EKLENMEYEN_17ARA_TOPLU = {
+    "Toronto · dev dalga": "Toronto Ontario Gölü kıyısında; gölde dev deniz dalgası (tsunami) gerçekçi değil",
+    "Londra · hortum (karaya vurur / cadde)": ("Hat 1 hortum modu deniz kıyısında karaya vuran hortum, cadde modu "
+                                               "palmiyeli sahil caddesi; Londra Thames kıyısında, ikisine de uymuyor"),
+    "Hamburg · fırtına kabarması": "ayrı fırtına kabarması modu yok; 1962 Hamburg taşkını gibi caddeyi su basması olarak sel modunda",
+}
+
+
+def _apply_17ara_toplu() -> None:
+    global REGIONS
+    REGIONS = ("ABD", "Kanada", "Avrupa", "LatAm", "Okyanusya")
+    k = MODES["kul"]
+    k["hit_eski_17ara_toplu"] = k["hit"]
+    k["replacements_eski_17ara_toplu"] = k["replacements"]
+    k["hit"] = HIT_KUL_V8
+    k["replacements"] = KUL_V8_REPLACEMENTS
+    k["source_eski_17ara_toplu"] = k["source"]
+    k["source"] = (f"Kaynak: 25 Kas 09:54 UTC üretimi (Notion {KUL_V8_NOTION}, f1b4def, 25 Kas paylaşımı, Guatemala v8), "
+                   "birebir; coğrafya cümlesi + 17 Ara toplu insan sayısı")
+    k["beats"]["M_HIT"]["active"] = False
+    k["beats"]["M_HIT"]["kanit"] += "; PASİF: 17 Ara toplu, temel 25 Kas v8 (orta yuvası v8'in kendi ortası)"
+    k["beats"]["M_DIREK"]["active"] = True
+    assert k["beats"]["M_DIREK"]["text"] == KUL_V8_ORTA
+    k["beats"]["M_DIREK"]["text_eski_17ara_toplu"] = KUL_V8_ORTA
+    k["beats"]["M_DIREK"]["text"] = KUL_V8_ORTA_KISA   # (6) sığma: v8 ortasının kısa hâli
+    k["beats"]["M_DIREK"]["kanit"] = "25 Kas v8 Guatemala (paylaşım 25 Kas, ilk başarılı v8): temelin kendi ortası"
+    for gid, veh in KUL_V8_VEHICLES.items():
+        k["geos"][gid]["vehicles"] = veh
+    k["check_eski_17ara_toplu"] = k["check"]
+    k["check"] = ("⚠️ v8 karşılaştırması: bulut ilk karede volkandan inip geniş ana yolun ucuna çarpıyor mu, yol "
+                  "kenarında park halindeki araçlar var mı, sekiz kişi yoldan kameraya doğru koşuyor mu, biri düşüp "
+                  "direk önüne devrilince kalkıp koşuyor mu, kamera terasta sabit mi?")
+    for mod, (old, new) in _RAKAM_17ARA.items():
+        m = MODES[mod]
+        m.setdefault("replacements_eski_17ara_toplu", m["replacements"])
+        m["replacements"] = (*m["replacements"], (old, new, "17 Ara toplu (1a): dolu sahne en az 6 kişi"))
+    h = MODES["hortum"]
+    h["replacements"] = tuple(r if r[1] != HORTUM_ARAC_17ARA[0] else (r[0], HORTUM_ARAC_17ARA[1], r[2] + " · "
+                              + HORTUM_ARAC_17ARA[2]) for r in h["replacements"])
+    assert any(HORTUM_ARAC_17ARA[1] == r[1] for r in h["replacements"])
+    for mod, new in _GEOS_17ARA_TOPLU.items():
+        for gid, g in new.items():
+            assert gid not in MODES[mod]["geos"], (mod, gid)
+            MODES[mod]["geos"][gid] = g
+    for gid in ("A24",):
+        MODES["ates"]["geos"][gid]["landmark_line"] = SIMGE_KISA_SATIR.format(landmark=MODES["ates"]["geos"][gid]["landmark"])
+    CAMERA_SCENE_EXCLUDE["ates"]["G1"] = {"S1", "S2"}
+
+
+_apply_17ara_toplu()

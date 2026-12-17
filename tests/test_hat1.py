@@ -25,7 +25,9 @@ import core.hit_prompts as hp   # noqa: E402
 HIT_SHA = {
     "ates": "813017e2a81db9969e4fe16e4eeb8875c26282ce81da92b1ad9eb29731eb10f2",
     "orman": "d6d580d516546710e4026001436750be3f605dcf4c193d9dd4be4eac0aae1ee5",
-    "kul": "6d9d3f1c332bfc47560c064245126253e038356537bfa475d4d2a0a2f5affdea",
+    # 17 Ara toplu (madde 3): kül Hat 1 tabanı 25 Kas v8 Guatemala (Notion 423d048d-625e-8142-b7b3-cde352e7d030,
+    # f1b4def) birebir; önceki (13 Eki hit) 6d9d3f1c332bfc47560c064245126253e038356537bfa475d4d2a0a2f5affdea
+    "kul": "145413957393bc48f4f1ebc18eaa0239775e71d5a5bc89b96fb2ae75549baaf2",
     "sel": "68b9c4c0b37b8f12ce7aa15f96b4404ae47a9d2f2bb85010c8ab2e656842a8eb",
     "hortum": "9ed961ca0c764e30e7d18b38d9d5cf3cbd4f79070670806f19c4848644ec78d9",
     "cadde": "566a7df73c9d273c3915ac181b6c813cf5a3f66fd113dfee4dc3f6d161244cf5",
@@ -70,22 +72,31 @@ TEMPLATE_SHA_PRE_17ARA = {"ates": "283231d9154e5acf8263e9dd2a2c82d2731013751d765
 # 17 Ara 2026 gece: ateş hortumu şehir kenarı (ilk kare cümlesi, insan cümlesi, orta+final yuvası, iki tekrar çıktı;
 # huni cümleleri aynen). Önceki:
 TEMPLATE_SHA_PRE_17ARA_GECE = {"ates": "15dcd62608fd86b3b693c64a15619e986516bdc339c40a6594bc2498cd20b82d"}
-TEMPLATE_SHA = {
-    "ates": "48a78bcacc0b5c5173d92a307093193380aeb444ec2bc476cbf53b4c09379a7a",   # 17 Ara sabah: only one block away + yakın insan tekrarı (17 Ara gece f603e575)
+# 17 Ara 2026 TOPLU (dolu sahne): orman/sel/hortum "Five"->"Six" (+ hortum rıhtım arabaları), meteor "Four"->"Six",
+# kül v8 tabanı. Önceki:
+TEMPLATE_SHA_PRE_17ARA_TOPLU = {
     "orman": "a4252fe6061b35fa6f4768e1fb4312c4010d15caf8a58a015a2549a7a395a7a1",
     "kul": "08deef889df6dd1f05fb89da04c9d0f599b50060c46406bace3d928020618630",
     "sel": "6cccea2e8f46ca8bf41f2ba62a7cf2cd33dd958dad94a4e4bdea7fa3568c9bff",
     "hortum": "152abc52003cad92daad5f34889b1a486b616401a39cd256e0b4e760404a9645",
+    "meteor": "ce08fabc9e5dea834d921140ef4679d949557aa613578ad232574623cfc3bd97",
+}
+TEMPLATE_SHA = {
+    "ates": "48a78bcacc0b5c5173d92a307093193380aeb444ec2bc476cbf53b4c09379a7a",   # 17 Ara sabah: only one block away + yakın insan tekrarı (17 Ara gece f603e575)
+    "orman": "ba7268325741dabd29e25af2c60d83f70de94555683a13f2f6fbac63aaa9950e",
+    "kul": "1653ad56331a50bb8e9d2392c9fd92a4ef66d5148d0ab332e69bc76b2f2e320c",
+    "sel": "1647375dce210e71f65509161a1209f7be5578aa1c986bd256d74f4fcdd1719c",
+    "hortum": "af74168a83d58bc223cd315944921561c49611c8619a46f66b0268fcd9a43c1a",
     "cadde": "305b4340344cdb371d7cfb2344bdaed837e3b7a4d84a738eb06fa45d67a14a46",
     "yy": "c00a8b6ce50691cfa8edf45a91935d0f72592f4dfd46b99973203a54f2593447",
     "heyelan": "47958c4b119e0c5cb8a36af0d9b8ab5e06531e3820650fe2a5c1b4c3bfade74a",
     "dalga": "f49e5ec9dfd0127748e6a502a2eb8a0d97c907332c04febdd818eacd70fbec2c",
     "bomba": "d85b023acd5d6cf4cc58d44fc299874900e210bf01cb6929c5499e270c41858d",
-    "meteor": "ce08fabc9e5dea834d921140ef4679d949557aa613578ad232574623cfc3bd97",   # 17 Ara
+    "meteor": "d1750ba820019df812d00441250b8ee5fe554debd463273ca0ae211bd824db22",   # 17 Ara
 }
 # 17 Ara simge kuralı (Bahadır): ateş hortumu LA/Atina/Lizbon (ABD yarıdan az), heyelan LA + Rio (2), meteor Rio/Sidney/
 # LA/Lizbon (Okyanusya). Bu modlarda "en az 3 coğrafya, yarısı ABD" kuralı yerine talimattaki liste geçer.
-SIMGE_17ARA_ISTISNA = {"ates": 3, "orman": 3, "cadde": 3, "heyelan": 2, "meteor": 4}
+SIMGE_17ARA_ISTISNA = {"ates": 5, "orman": 5, "cadde": 3, "heyelan": 2, "meteor": 4}   # 17 Ara toplu: ates/orman + Vancouver + bush
 FOLLOW_PHRASES = ("always in frame", "pans to follow", "eye level", "turns slightly to follow", "camera follows")
 ASIA = ("Japan", "Japanese", "Indonesia", "Javanese", "Vietnam", "China", "Chinese", "Korea", "India", "Philippin",
         "Thai", "East Asian")
@@ -100,6 +111,7 @@ class TestFreeze(unittest.TestCase):
         self.assertEqual({k: _sha(m["hit"]) for k, m in h1.MODES.items()}, HIT_SHA)
         self.assertEqual(h1.HIT_ORMAN, hp.HIT_PROMPTS[es.WILDFIRE]["prompt"])
         self.assertEqual(h1.HIT_KUL, hp.HIT_PROMPTS[es.PYROCLASTIC]["prompt"])
+        self.assertEqual(h1.MODES["kul"]["hit"], h1.HIT_KUL_V8)   # 17 Ara toplu: kül tabanı v8
         self.assertEqual(h1.HIT_HORTUM, hp.HIT_KOPYA_HORTUM_HIT_PROMPT)
         self.assertEqual(h1.HIT_DALGA, hp.dalga24_story("D1", "A1", "F1") + " " + hp.dalga24_tail(True))
 
@@ -140,7 +152,9 @@ class TestFreeze(unittest.TestCase):
             reps = m["replacements_17ara"] if mod == "ates" else m["replacements"]
             beat_old = [old for old, new, _ in reps if new == "{beat}"][0]
             texts = [b["text"] for b in m["beats"].values()]
-            if mod == "heyelan":   # 5c: "parked vehicles" -> "a parked {vehicle}"; Aşama 3: "Seven villagers"
+            if mod == "kul":   # 17 Ara toplu: v8 ortası M_DIREK'in eski hâli (havuzda kısa hâli, madde 6 sığma)
+                self.assertEqual(m["beats"]["M_DIREK"]["text_eski_17ara_toplu"], beat_old)
+            elif mod == "heyelan":   # 5c: "parked vehicles" -> "a parked {vehicle}"; Aşama 3: "Seven villagers"
                 self.assertIn(beat_old.replace("parked vehicles", "a parked {vehicle}").replace(
                     "Villagers", "Seven villagers"), texts)
             else:
@@ -257,6 +271,8 @@ class TestGeography(unittest.TestCase):
             if mod in SIMGE_17ARA_ISTISNA:
                 self.assertEqual(len(h1.geos(mod)), SIMGE_17ARA_ISTISNA[mod], mod)
                 self.assertGreaterEqual(rc["ABD"], 1, mod)
+            elif mod == "sel":   # 17 Ara toplu: Bahadır'ın istediği Toronto/Köln/Hamburg/Londra; ABD 4, Avrupa 5 (raporda karar)
+                self.assertEqual((rc["ABD"], rc["Kanada"], rc["Avrupa"], rc["LatAm"]), (4, 1, 5, 1))
             else:
                 self.assertGreaterEqual(len(h1.geos(mod)), 3, mod)
                 self.assertGreaterEqual(rc["ABD"] * 2, len(h1.geos(mod)), mod)
@@ -271,6 +287,9 @@ class TestGeography(unittest.TestCase):
             for gid in h1.geos(mod):
                 g = m["geos"][gid]
                 lm = g.get("landmark")
+                if g.get("simge_istisna"):   # 17 Ara toplu: Australian bush town, simge gerekmez
+                    self.assertFalse(lm, (mod, gid))
+                    continue
                 self.assertTrue(lm, (mod, gid))   # 10 Ara: her aktif coğrafyada simge yapı zorunlu
                 ek = h1.mod_ek(mod, gid)
                 if g.get("erupts"):   # 10 Ara (2): simge patlayan volkanın kendisi (Kīlauea, Vezüv), satır yok

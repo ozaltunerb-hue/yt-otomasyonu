@@ -72,9 +72,10 @@ class TestAtes(unittest.TestCase):
 
     def test_g1_never_with_s2(self):
         keys = [k for k, _ in h1.combos("ates")]
-        self.assertEqual(len(keys), 360)
+        self.assertEqual(len(keys), 570)   # 17 Ara toplu: + A24 Vancouver, A25 bush (G1 yalnız S3)
         self.assertFalse([k for k in keys if k[3] == "G1" and k[2] == "S2"])
-        self.assertTrue([k for k in keys if k[3] == "G1" and k[2] == "S1"])
+        # 17 Ara toplu (dolu sahne d): benzinlik kamerası meydan sahnesinde (S1) de yok, yalnız yol sahnesi S3
+        self.assertFalse([k for k in keys if k[3] == "G1" and k[2] == "S1"])
         self.assertTrue([k for k in keys if k[3] == "G1" and k[2] == "S3"])
         self.assertFalse(h1.fits("ates", "A21", "M1F1", "S2", "G1"))
 

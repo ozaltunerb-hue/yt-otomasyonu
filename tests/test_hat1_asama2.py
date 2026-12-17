@@ -24,7 +24,10 @@ class TestYeniGeography(unittest.TestCase):
     def test_regions(self):
         for mod, m in yk.MODES.items():
             rc = yk.region_counts(mod)
-            self.assertGreaterEqual(rc["ABD"] * 2, len(m["geos"]), (mod, rc))
+            if mod == "nehir_kopru":   # 17 Ara toplu: Bahadır Köln'ü (Ren taşkını) açıkça istedi; ABD 2 / 5
+                self.assertEqual(rc["ABD"], 2, rc)
+            else:
+                self.assertGreaterEqual(rc["ABD"] * 2, len(m["geos"]), (mod, rc))
             for gid, g in m["geos"].items():
                 for a in ASIA:
                     self.assertNotIn(a, g["text"] + g["button"], (mod, gid))
@@ -34,7 +37,8 @@ class TestYeniGeography(unittest.TestCase):
         # aktif, simgesizler pasif (geos_pasif, metniyle)
         # 10 Ara (2): G1 Kīlauea (patlayan), G5 St. Helens patlar + Rainier sağlam, G7 Fuego patlar + Agua sağlam,
         # yeni G8 Napoli (patlayan Vezüv)
-        self.assertEqual(yk.region_counts("lav_patlamasi"), {"ABD": 2, "Avrupa": 1, "LatAm": 1, "Orta Doğu": 0})
+        self.assertEqual(yk.region_counts("lav_patlamasi"), {"ABD": 2, "Kanada": 0, "Avrupa": 1, "LatAm": 1,
+                                                               "Orta Doğu": 0, "Okyanusya": 0})   # 17 Ara toplu: bölgeler
         self.assertEqual(list(yk.MODES["lav_patlamasi"]["geos"]), ["G1", "G5", "G7", "G8"])
         self.assertEqual(sorted(yk.MODES["lav_patlamasi"]["geos_pasif"]), ["G2", "G3", "G4", "G6"])
 
@@ -79,6 +83,8 @@ class TestCrowdNumbers(unittest.TestCase):
     def test_yeni_beats(self):
         for mod, m in yk.MODES.items():
             for s in (m["opening"], *m["mids"].values(), *m["finals"].values()):
+                if mod == "falez" and s == m["opening"]:   # 17 Ara toplu: Bahadır'ın birebir tekne cümlesi ("with
+                    continue                               # people on their decks"), rakamsız; açık karar raporda
                 self.assertEqual(h1.crowd_issues(s), [], (mod, s))
 
 

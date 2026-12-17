@@ -7195,8 +7195,22 @@ def dalga24_v2_final(camera: str, final: str) -> str:
     return _DZ2["finals"][final].format(noun=_DZ2["cameras"][camera]["noun"])
 
 
+# 17 Ara 2026 toplu düzeltme (madde 1a, dolu sahne): insan cümlesi rakamla, en az 6 kişi (dev dalga Hat 1'in Aşama 3
+# cümlesiyle aynı). v1 (config) eski cümleyi aynen kullanır.
+DALGA24_V2_PEOPLE = "Five people watch from the rooftops across the street while six others run along the street below."
+# Sığma (madde 6): rakamlı insan cümlesi +3 kelime; 10 birleşim 231-234 oldu. Yalnız finaller kısaldı (açılış, insan,
+# simge aynen); eski metinler DALGA24_V2_FINALS_ESKI_17ARA.
+DALGA24_V2_FINALS_ESKI_17ARA = dict(_DZ2["finals"])
+_DZ2["finals"] = {
+    "F1": "Right below the {noun}, the wave smashes a seafront house's front wall and pours inside.",
+    "F2": "Right below the {noun}, a row of shops is swallowed and a roof caves in.",
+    "F3": "Right below the {noun}, a fishing boat slams into the parked cars.",
+}
+assert set(_DZ2["finals"]) == set(DALGA24_V2_FINALS_ESKI_17ARA)
+
+
 def dalga24_v2_story(geo: str, camera: str, layout: str, final: str) -> str:
-    return " ".join([dalga24_v2_opening(geo, layout), _DZ["people"], _DZ["core"], dalga24_v2_final(camera, final)])
+    return " ".join([dalga24_v2_opening(geo, layout), DALGA24_V2_PEOPLE, _DZ["core"], dalga24_v2_final(camera, final)])
 
 
 def dalga24_v2_prompt(geo: str, camera: str, layout: str, final: str, light: str) -> str:
@@ -7231,7 +7245,7 @@ def dalga24_v2_ks_view() -> dict:
                      **({"line": _DZ2["geos"][g]["landmark_line"]} if _DZ2["geos"][g].get("landmark_line") else {})}
                  for g in dalga24_v2_geos()},
         "pasif_geos": dict(DALGA24_V2_GEOS_PASIF),
-        "beats": [_DZ["people"], _DZ["core"], *_DZ2["finals"].values()],
+        "beats": [DALGA24_V2_PEOPLE, _DZ["core"], *_DZ2["finals"].values()],   # 17 Ara toplu
         "mod_ek": lambda g: dalga24_v2_landmark_line(g),
         "prompts": lambda: list(dalga24_v2_combos()),
     }

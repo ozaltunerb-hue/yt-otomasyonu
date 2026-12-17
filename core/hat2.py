@@ -329,6 +329,8 @@ def issues(structure: dict, info: dict) -> list[str]:
     for need in OPENING_NEEDS:
         if need not in first:
             out.append(f"açılışta «{need}» yok")
+    import core.dolu_sahne as ds   # 17 Ara toplu (madde 1): Onay'dan önce dolu sahne kapısı
+    out += ds.issues(text, f"hat2:{mod}")
     return out
 
 
@@ -456,3 +458,10 @@ MODES["dolu_supercell"]["check"] = (
 
 # Yükleme anında: 72 birleşimin hepsi sınır içinde (talimat: hiçbir birleşim seçimden çıkarılmaz)
 assert all(fits(p) for *_, p in combos()), "Hat 2 dolu: sığmayan birleşim var"
+
+# ── 17 Ara 2026 TOPLU DÜZELTME (Bahadır, madde 5): yüksek gelirli kitle coğrafyası. Calgary, Kanada'nın gerçek dolu
+# koridoru ("hail alley"); Alberta'da süper hücre hortumu da görülür (1987 Edmonton). Simge Calgary Tower.
+GEOS["G5"] = {"name": "Calgary", "button": "🇨🇦 Calgary · Calgary Tower", "street": "a downtown Calgary street",
+              "landmark": "Calgary Tower", "desc": "a tall tower with a red observation deck",
+              "shelter": "a building lobby", "ref": "the Calgary Tower"}
+assert all(fits(p) for *_, p in combos()), "Hat 2 dolu: Calgary ile sığmayan birleşim var"

@@ -31,9 +31,11 @@ EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum",
                  | {"hat1:meteor"})   # 17 Ara: + meteor Hat 1; - yeni:dolu, - kasırga (pasif, simge kuralı)
 # 17 Ara simge kuralı (Bahadır): talimattaki onaylı liste "en az 3 coğrafya, yarısı ABD" kuralının yerine geçer
 # (aktif coğrafya sayısı, ABD sayısı); her modda en az bir ABD
-SIMGE_17ARA_SAYI = {"hat1:ates": (3, 1), "hat1:orman": (3, 1), "hat1:kul": (3, 2), "hat1:sel": (7, 4), "hat1:hortum": (4, 3),
-                    "hat1:cadde": (3, 1), "hat1:heyelan": (2, 1), "hat1:dalga": (5, 3), "hat1:bomba": (3, 2),
-                    "hat1:meteor": (4, 2), "yeni:nehir_kopru": (4, 2), "yeni:falez": (2, 1), "yer_yarilmasi": (5, 4),
+# 17 Ara toplu (madde 5): ates/orman + Vancouver + bush, sel + Toronto/Köln/Hamburg/Londra, dalga + Sidney,
+# nehir + Köln, falez + Twelve Apostles/Lake Powell
+SIMGE_17ARA_SAYI = {"hat1:ates": (5, 1), "hat1:orman": (5, 1), "hat1:kul": (3, 2), "hat1:sel": (11, 4), "hat1:hortum": (4, 3),
+                    "hat1:cadde": (3, 1), "hat1:heyelan": (2, 1), "hat1:dalga": (6, 3), "hat1:bomba": (3, 2),
+                    "hat1:meteor": (4, 2), "yeni:nehir_kopru": (5, 2), "yeni:falez": (4, 2), "yer_yarilmasi": (5, 4),
                     "baraj": (1, 1), "ates_tahliye:mahalle": (3, 1), "ates_tahliye:heli": (3, 1), "dalga24": (4, 2)}
 
 
@@ -66,10 +68,14 @@ class TestViews(unittest.TestCase):
             self.assertEqual((len(geos), regions.count("ABD")), SIMGE_17ARA_SAYI[v["key"]], (v["key"], regions))
             self.assertGreaterEqual(regions.count("ABD"), 1, v["key"])
             # 10 Ara (2) (Bahadır): kum fırtınasında Dubai (Orta Doğu) açık talimatla; 17 Ara: meteor Sidney
-            allowed = ({"ABD", "Avrupa", "LatAm"} | ({"Orta Doğu"} if v["key"] == "yeni:kum_firtinasi" else set())
+            # 17 Ara toplu: yüksek gelirli kitle coğrafyası Kanada + Okyanusya (Avustralya) her modda serbest
+            allowed = ({"ABD", "Kanada", "Avrupa", "LatAm", "Okyanusya"}
+                       | ({"Orta Doğu"} if v["key"] == "yeni:kum_firtinasi" else set())
                        | ({"Okyanusya"} if v["key"] == "hat1:meteor" else set()))
             self.assertTrue(set(regions) <= allowed, (v["key"], regions))
             for gid, g in geos.items():
+                if g.get("simge_istisna"):   # 17 Ara toplu: Australian bush town, simge gerekmez
+                    continue
                 self.assertTrue(g["landmark"], (v["key"], gid))
                 # 10 Ara (2): coğrafyaya özel simge satırı ("line") varsa simge o satırda da sayılır (Washington:
                 # setting'de patlayan St. Helens, Rainier yalnız "stands untouched" satırında)
@@ -80,12 +86,21 @@ class TestViews(unittest.TestCase):
         for v in VIEWS:
             beats = " ".join(v["beats"]).lower()
             for gid, g in v["geos"].items():
+                if g.get("simge_istisna"):
+                    continue
                 self.assertNotIn(ks.landmark_core(g["landmark"]).lower(), beats, (v["key"], gid))
 
     def test_mod_ek_landmark_line(self):
         for v in VIEWS:
             for gid, g in v["geos"].items():
                 line = v["mod_ek"](gid)
+                if g.get("simge_istisna"):   # 17 Ara toplu: simgesiz bush kasabası, satır yok
+                    self.assertEqual(g["line"], "", (v["key"], gid))
+                    continue
+                if g.get("simge_dogal"):   # 17 Ara toplu: doğal simge (Twelve Apostles, Lake Powell) setting cümlesinde
+                    self.assertEqual(g["line"], "", (v["key"], gid))
+                    self.assertIn(g["landmark"].lower(), g["setting"].lower(), (v["key"], gid))
+                    continue
                 if g.get("erupts"):   # 10 Ara (2): simge patlayan volkanın kendisi, "stays untouched" satırı yok
                     self.assertEqual(g["line"], "", (v["key"], gid))
                     self.assertNotIn(g["landmark"], line, (v["key"], gid))
@@ -111,6 +126,8 @@ class TestViews(unittest.TestCase):
                      for g in v["geos"].values() for s in (False, True)}
             lines |= {g["line"] for g in v["geos"].values() if g.get("line")}
             lines |= {g["setting"] for g in v["geos"].values() if g.get("erupts")}   # 10 Ara (2): simge = volkan
+            lines |= {g["setting"] for g in v["geos"].values()   # 17 Ara toplu: doğal simge / bush istisnası
+                      if g.get("simge_dogal") or g.get("simge_istisna")}
             for key, p in rows:
                 self.assertLessEqual(len(p.split()), 230, (v["key"], key))
                 self.assertLessEqual(len(p), 1400, (v["key"], key))

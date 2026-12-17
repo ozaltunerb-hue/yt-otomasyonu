@@ -50,11 +50,11 @@ class TestCombos(unittest.TestCase):
                     info = {"prompt": p, "story": sc["story"], "style_suffix": sc["style_suffix"]}
                     self.assertEqual(submit_issues(sc["structure"], info), [])
                     seen.add((g, k))
-        self.assertEqual(len(seen), 12)
+        self.assertEqual(len(seen), 15)   # 17 Ara toplu: + G5 Calgary
 
     def test_all_72_fit(self):
         rows = list(h2.combos())
-        self.assertEqual(len(rows), 4 * 3 * 3 * 2)
+        self.assertEqual(len(rows), 5 * 3 * 3 * 2)   # 17 Ara toplu: + G5 Calgary
         for g, k, a, b, p in rows:
             self.assertTrue(h2.fits(p), (g, k, a, b, len(p.split()), len(p)))
 

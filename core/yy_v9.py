@@ -111,17 +111,19 @@ def opening(city: str, layout: str) -> str:
     head_old = f"{lay} in {ref['city']}, lined with {ref['character']}"
     assert base.startswith(head_old) and base.count(hp._YY8_PEOPLE_NEW) == 1
     c = CITIES[city]
-    out = f"{lay} in {c['city']}, lined with {c['character']}" + base[len(head_old):]
+    out = f"{lay} in {c['city']}, lined with {c['character']}{TRAFFIC}" + base[len(head_old):]
     return out.replace(hp._YY8_PEOPLE_NEW, PEOPLE_NEW)
 
 
 def mids(city: str) -> dict[str, str]:
-    return {**hp.YER_YARILMASI_V6_MIDS, **(hp.YER_YARILMASI_V6_TRAM_MIDS if CITIES[city]["tram"] else {}),
-            **hp.YER_YARILMASI_V8_NEW_MIDS, "O_SU": O_SU}
+    """Aktif ortalar. 17 Ara toplu: O_BUS ve O_TRAM pasif (MIDS_PASIF), O_COKUS kısa hâl (sığma)."""
+    out = {**hp.YER_YARILMASI_V6_MIDS, **(hp.YER_YARILMASI_V6_TRAM_MIDS if CITIES[city]["tram"] else {}),
+           **hp.YER_YARILMASI_V8_NEW_MIDS, "O_SU": O_SU, **MIDS_17ARA}
+    return {k: v for k, v in out.items() if k not in MIDS_PASIF}
 
 
 def final_text(camera: str, final: str) -> str:
-    return hp._YY7["finals"][final].format(taraf=CAMERAS[camera]["taraf"])
+    return (FINALS_17ARA.get(final) or hp._YY7["finals"][final]).format(taraf=CAMERAS[camera]["taraf"])
 
 
 def camera_text(camera: str, city: str) -> str:
@@ -149,8 +151,13 @@ def tail(camera: str, light: str, city: str) -> str:
 
 
 def skeletons() -> list[str]:
-    return [f"{k}|{s}|{m}|{f}" for k in CAMERAS if k not in CAMERAS_PASIF for s in hp._YY7["layouts"] for m in hp.yer_yarilmasi_v8_all_mids()
-            for f in hp._YY7["finals"] if s in hp._YY7["final_layouts"].get(f, tuple(hp._YY7["layouts"]))]
+    """17 Ara toplu: pasif ortalar (O_BUS, O_TRAM) ve final (F1) yok; O_COKUS göz hizası kamerayla asla."""
+    import core.kamera_simge as ks
+    return [f"{k}|{s}|{m}|{f}" for k in CAMERAS if k not in CAMERAS_PASIF for s in hp._YY7["layouts"]
+            for m in hp.yer_yarilmasi_v8_all_mids() if m not in MIDS_PASIF
+            for f in hp._YY7["finals"] if f not in FINALS_PASIF
+            if s in hp._YY7["final_layouts"].get(f, tuple(hp._YY7["layouts"]))
+            and not (ks.is_eye(k) and m in EYE_MID_EXCLUDE)]
 
 
 def menu_geos() -> list[str]:
@@ -172,7 +179,10 @@ def prompt(city: str, camera: str, layout: str, mid: str, final: str, light: str
 
 def fits(*key) -> bool:
     p = prompt(*key)
-    return len(p.split()) <= hp.YER_YARILMASI_MAX_WORDS and len(p) <= hp.YER_YARILMASI_MAX_CHARS
+    if len(p.split()) > hp.YER_YARILMASI_MAX_WORDS or len(p) > hp.YER_YARILMASI_MAX_CHARS:
+        return False
+    import core.dolu_sahne as ds   # 17 Ara toplu (madde 1): dolu sahne şartı (G1 benzinlik meydanda yok vb.)
+    return ds.ok(p, MOD_KEY)
 
 
 def fit_options(sk: str, city: str | None = None) -> list[tuple[str, str]]:
@@ -182,6 +192,7 @@ def fit_options(sk: str, city: str | None = None) -> list[tuple[str, str]]:
 
 
 def all_combos():
+    """İskelet × şehir × ışık (sığma ve dolu sahne süzgeci yok; skeletons() pasifleri ve O_COKUS+göz hizasını zaten eler)."""
     for sk in skeletons():
         k, s, m, f = sk.split("|")
         for c in CITIES:
@@ -192,9 +203,32 @@ def all_combos():
 
 
 def combos():
+    import core.dolu_sahne as ds
     for key, p in all_combos():
-        if len(p.split()) <= hp.YER_YARILMASI_MAX_WORDS and len(p) <= hp.YER_YARILMASI_MAX_CHARS:
+        if len(p.split()) <= hp.YER_YARILMASI_MAX_WORDS and len(p) <= hp.YER_YARILMASI_MAX_CHARS and ds.ok(p, MOD_KEY):
             yield key, p
+
+
+# ── 17 Ara 2026 TOPLU DÜZELTME (Bahadır, madde 2) ────────────────────────────────────────────────────────────────
+# Açılış sahne tarifine trafik (beat değil, sahne; şehir karakterinden hemen sonra). O_BUS (otobüs), O_TRAM (tramvay
+# ortası) ve F1 (köşe binası finali) PASİF: hit'te ve Zürih'te kullanıldı (kod duruyor, hp tabloları aynen). O_COKUS
+# (yakın taraf kaldırım çöker) göz hizası kameralarla (G1/G2/G4) asla eşleşmez: kamera o kaldırımda duruyor.
+# Sığma (madde 6): trafik cümlesi +14 kelime; yalnız orta kısaldı (O_COKUS kısa hâl, zorunlu "drops a full storey"
+# aynen). Açılış, simge ve insan cümleleri aynen.
+TRAFFIC = ", with cars and taxis stopped at the lights and drivers jumping out to run"
+MIDS_PASIF = {"O_BUS": "17 Ara toplu: otobüs ortası hit'te kullanıldı, tekrar istenmiyor",
+              "O_TRAM": "17 Ara toplu: tramvay ortası Zürih'te kullanıldı, tekrar istenmiyor"}
+FINALS_PASIF = {"F1": "17 Ara toplu: köşe binası finali hit'te ve Zürih'te kullanıldı, tekrar istenmiyor"}
+EYE_MID_EXCLUDE = ("O_COKUS",)
+# Yüksek kameralar (K1/K2/K4) trafik cümlesiyle 236-253 kelime: orta ve finaller kısaldı, zorunlu ifadeler aynen
+# ("water main bursts", "drops a full storey", "pedestrian overpass on the far edge", "clock tower on the far side",
+# "facade of an apartment block"). Böylece her kamera her şehir/orta/finalle sığar (en uzun 229).
+O_COKUS_17ARA = "The near-side road drops a full storey."
+O_SU_17ARA = "A water main bursts along the fissure."
+MIDS_17ARA = {"O_COKUS": O_COKUS_17ARA, "O_SU": O_SU_17ARA}
+FINALS_17ARA = {"F2": "The pedestrian overpass on the far edge snaps.",
+                "F3": "The clock tower on the far side collapses.",
+                "F4": "The facade of an apartment block peels away."}
 
 
 def ks_view() -> dict:
@@ -206,8 +240,8 @@ def ks_view() -> dict:
         "geos": {g: {"landmark": c["landmark"], "setting": f"{c['city']}, lined with {c['character']}",
                      "region": c["region"]} for g, c in CITIES.items()},
         "pasif_geos": dict(CITIES_PASIF),
-        "beats": [*hp.YER_YARILMASI_V6_MIDS.values(), *hp.YER_YARILMASI_V6_TRAM_MIDS.values(),
-                  *hp.YER_YARILMASI_V8_NEW_MIDS.values(), O_SU, *hp._YY7["finals"].values()],
+        "beats": [*{m: t for c in CITIES for m, t in mids(c).items()}.values(),   # 17 Ara toplu: yalnız aktifler
+                  *[FINALS_17ARA.get(f, t) for f, t in hp._YY7["finals"].items() if f not in FINALS_PASIF]],
         "mod_ek": lambda g: ks.landmark_line(CITIES[g]["landmark"], short=True, mod_key=MOD_KEY),
         "prompts": lambda: list(combos()),
     }
@@ -411,6 +445,14 @@ def issues(structure: dict, info: dict) -> list[str]:
     if tb["mid"] == "O_SU" and len(O_SU.split()) > O_SU_MAX_WORDS:
         out.append(f"su borusu cümlesi {len(O_SU.split())} kelime (en fazla {O_SU_MAX_WORDS})")
     out += h1.crowd_issues(want_story)
+    if tb["mid"] in MIDS_PASIF or tb["final"] in FINALS_PASIF:   # 17 Ara toplu
+        out.append(f"pasif orta/final ({tb['mid']}, {tb['final']})")
+    if ks.is_eye(tb["camera"]) and tb["mid"] in EYE_MID_EXCLUDE:
+        out.append(f"göz hizası kamera zemini çöken orta ile ({tb['camera']}, {tb['mid']})")
+    if TRAFFIC.strip(", ") not in text:
+        out.append("açılışta trafik cümlesi yok")
+    import core.dolu_sahne as ds   # 17 Ara toplu (madde 1): Onay'dan önce dolu sahne kapısı
+    out += ds.issues(text, MOD_KEY)
     out += [f"yasak fiil: {x.group(0)}" for x in h1.YASAK_FIIL_RX.finditer(want_story)]
     if ks.is_eye(tb["camera"]):   # 17 Ara gece: sabitlik göz hizası ortak cümlesinde
         out += ks.eye_issues(text, tb["camera"])

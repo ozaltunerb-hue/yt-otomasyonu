@@ -142,9 +142,13 @@ DZ_PLACES = {
     "D5": "a Greek island seafront of white cube houses with blue shutters, scooters and small cars, wide seafront road",
     "D6": "a US Gulf Coast town of raised wooden houses on stilts, power lines and pickup trucks, wide seafront road",
 }
-DZ_FINALS = {"F1": "the wave smashes the front wall of a seafront house and pours inside.",
-             "F2": "the ground floors of a row of shops are swallowed and a roof caves in.",
-             "F3": "a fishing boat is carried into the street and slams into the parked cars."}
+DZ_FINALS_PRE_17ARA_TOPLU = {"F1": "the wave smashes the front wall of a seafront house and pours inside.",
+                             "F2": "the ground floors of a row of shops are swallowed and a roof caves in.",
+                             "F3": "a fishing boat is carried into the street and slams into the parked cars."}
+# 17 Ara toplu (dolu sahne): rakamlı insan cümlesi +3 kelime; sığma için yalnız finaller kısaldı
+DZ_FINALS = {"F1": "the wave smashes a seafront house's front wall and pours inside.",
+             "F2": "a row of shops is swallowed and a roof caves in.",
+             "F3": "a fishing boat slams into the parked cars."}
 DZ_LIGHTS = {"L1": "Overcast light.", "L2": "Midday sun.", "L3": "Late afternoon golden light.", "L4": "Rain squall."}
 DZ_FIXTURE_PRE_10ARA = os.path.join(FIXTURES, "dalga24_v2_runs_40.json")   # 10 Ara öncesi (dosya duruyor)
 # 10 Ara 2026 (kamera çeşitliliği + simge yapı): D1-D6 pasif, D7-D12 simgeli, K2 karşı köşe, K4 eklendi, simge satırı.
@@ -152,13 +156,16 @@ DZ_FIXTURE_PRE_10ARA = os.path.join(FIXTURES, "dalga24_v2_runs_40.json")   # 10 
 DZ_FIXTURE_PRE_16ARA = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40.json")   # 10 Ara kaydı (dosya duruyor)
 # 16 Ara 2026 (birleşik talimat): A1 açılışı (2b), yakın simge satırı (3b), K4 pasif (4b), kamera son 2 (4a)
 DZ_FIXTURE_PRE_17ARA_SABAH = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_17ara.json")   # 17 Ara simge kuralı (dosya duruyor)
-DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_17ara_sabah.json")   # 17 Ara sabah: göz hizası G6/G7
+DZ_FIXTURE_PRE_17ARA_TOPLU = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_17ara_sabah.json")   # 17 Ara sabah: G6/G7
+# 17 Ara toplu (dolu sahne kapısı): rakamlı insan cümlesi + kısa finaller; eski metinler geri konunca eski kilit aynen
+DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_17ara_toplu.json")
 # 3 Ara 2026 (araç kuralı): dev dalga T3 pasif, normal sahnenin rastgele akışı değişti; dalga24 v2 metinleri aynı, 40
 # tohumun 15'inde seçim farklı. Fixture yeniden yazıldı (önceki 38c0a00af5d63c00f986b4436d74889dfcff344fa3db682612c0c81108b0fb7a)
 DZ_V2_SHA256_PRE_10ARA = "290b072f7f5ab32afd8d74635c885dd23ac5e695d00949dbb5dfdad60028624f"
 DZ_V2_SHA256_PRE_16ARA = "792b5274183f888b926a5de6e8fdcacc7ff5234376232a3331ef18531cb14f77"   # v2 + 10 Ara
 DZ_V2_SHA256_PRE_17ARA_SABAH = "eb2fd3720ff0e079df48cc9f91b3bcce3a59f0352f9ad86972fffbe6d06fbd29"   # 17 Ara simge kuralı
-DZ_V2_SHA256 = "9b41eefb14a556eb8918b1f4e2f00acdb82df9b322220e563f9ff20f27933f13"   # 40 tohum, 17 Ara sabah: G6/G7 (19/40 göz hizası)
+DZ_V2_SHA256_PRE_17ARA_TOPLU = "9b41eefb14a556eb8918b1f4e2f00acdb82df9b322220e563f9ff20f27933f13"   # 17 Ara sabah: G6/G7
+DZ_V2_SHA256 = "33261153a626626ea81c8801b3e23e86645aa09ea63f3141e9017fc537c0412a"   # 40 tohum, 17 Ara toplu (dolu sahne)
 
 
 class TestDalga24V2(_DiversityChecks, _Quiet):
@@ -202,14 +209,14 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
             tmpl = DZ_A1 if lay["opening"] == "A1" else DZ_A2
             place = hp.DALGA24_V2["geos"][g]["place"]
             self.assertTrue(p.startswith(tmpl.format(place=place, shops=lay["shops"]) + " "), (g, s))
-            self.assertIn(" " + hp._DZ["people"] + " " + hp._DZ["core"] + " Right below the ", p)
+            self.assertIn(" " + hp.DALGA24_V2_PEOPLE + " " + hp._DZ["core"] + " Right below the ", p)   # 17 Ara toplu
             self.assertTrue(p.endswith(" " + tail))
             self.assertIn(DZ_FINALS[f], p)
             self.assertIn("the camera stays fixed", p)
             self.assertNotIn("turns slightly to follow", p)
             self.assertIn(s, hp.DALGA24_V2["camera_layouts"][k])
         # 16 Ara: K4 pasif (18 iskelet); yakın simge satırıyla 230 kelimeye sığanlar (sığmayan seçilmez)
-        self.assertEqual(n, 284)   # 17 Ara: D8/D9 pasif (16 Ara 428)
+        self.assertEqual(n, 288)   # 17 Ara toplu: kısa finallerle 288 (17 Ara 284, 16 Ara 428)
         self.assertEqual(len(hp.dalga24_v2_skeletons()), 36)   # 17 Ara sabah: 18 + G6/G7 (2 kamera x 3 düzen x 3 final)
         self.assertEqual(hp.dalga24_v2_tail("K1", "L1"), DZ_HIT_TAIL_FIXED)
 
@@ -259,6 +266,20 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
         self.assertEqual(snapshot_hash(runs), DZ_V2_SHA256)
         for r in runs.values():
             self.assertLessEqual(len(r["prompt"].split()), MAX_WORDS)
+            self.assertIn(hp.DALGA24_V2_PEOPLE, r["prompt"])
+
+    def test_pre_17ara_toplu_lock(self):
+        """17 Ara toplu öncesi kilit: insan cümlesi ve finaller eski hâline konunca 40 tohum bayt bayt aynı (dolu sahne
+        kapısı eski metinde rakamsız insan cümlesi yüzünden hepsini reddeder; kilit yalnız metin kurulumunu sınar)."""
+        from unittest.mock import patch
+        import core.dolu_sahne as ds
+        with patch.object(hp, "DALGA24_V2_PEOPLE", hp._DZ["people"]), \
+                patch.dict(hp._DZ2["finals"], hp.DALGA24_V2_FINALS_ESKI_17ARA), \
+                patch.object(ds, "view_key_of", lambda config: None):
+            old = runs_40(self.CONFIG)
+        with open(DZ_FIXTURE_PRE_17ARA_TOPLU, encoding="utf-8") as fh:
+            self.assertEqual(old, json.load(fh))
+        self.assertEqual(snapshot_hash(old), DZ_V2_SHA256_PRE_17ARA_TOPLU)
 
 
 # ── 2) 🔥 ⭐ Hit kopyası (ateş hortumu) v4 ───────────────────────────────────────────────────────────────────────────

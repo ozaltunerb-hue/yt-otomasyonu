@@ -192,11 +192,14 @@ class TestAtesHortumuSehirKenari(unittest.TestCase):
     def test_scene_geo_mid_final_axes(self):
         a = h1.MODES["ates"]
         self.assertEqual(set(a["scenes"]), {"S1", "S2", "S3"})
-        self.assertEqual(h1.geos("ates"), ["A21", "A22", "A23"])
+        # 17 Ara toplu: + A24 Vancouver (şehir kenarı), A25 Australian bush town (simge istisnası)
+        self.assertEqual(h1.geos("ates"), ["A21", "A22", "A23", "A24", "A25"])
         self.assertEqual({a["geos"][g]["landmark"] for g in h1.geos("ates")},
-                         {"Griffith Observatory", "Acropolis", "25 de Abril Bridge"})
+                         {"Griffith Observatory", "Acropolis", "25 de Abril Bridge", "downtown Vancouver skyline", None})
         self.assertEqual(len(h1.active_beats("ates")), 6)
         for g in h1.geos("ates"):
+            if a["geos"][g].get("simge_istisna"):
+                continue
             self.assertIn("close and large right behind", a["geos"][g]["text"])
         self.assertEqual(h1.cameras("ates"), ["K1", "K2", "K4", "K5", "G1", "G2", "G4"])
 
@@ -222,7 +225,7 @@ class TestAtesHortumuSehirKenari(unittest.TestCase):
     def test_all_combos_fit_and_gate(self):
         allc = [(k, p) for k, p in h1.combos("ates", active_only=False)
                 if k[0] in h1.geos("ates") and k[1] in h1.active_beats("ates")]
-        self.assertEqual(len(allc), 3 * 6 * 3 * 7)
+        self.assertEqual(len(allc), 5 * 6 * 3 * 7)   # 17 Ara toplu: 5 coğrafya
         for _, p in allc:
             self.assertLessEqual(len(p.split()), 230)
             self.assertLessEqual(len(p), 1400)
@@ -242,15 +245,21 @@ class TestFalez(unittest.TestCase):
     def test_sea_geos_no_lake(self):
         m = yk.MODES["falez"]
         for (k, a, b, li, g), p in yk.combos("falez"):
+            if g == "G9":   # 17 Ara toplu: Lake Powell göl (Bahadır, 9 Ara hit coğrafyası)
+                self.assertEqual(m["geos"][g]["su"], "göl")
+                self.assertNotIn("ocean", p.lower())
+                continue
             self.assertEqual(m["geos"][g]["su"], "deniz")
             self.assertNotIn("lake", p.lower())
-            self.assertIn("sea cliff above the ocean", p)
+            # 17 Ara toplu: yeni açılış (Bahadır birebir) "toward the water"; M1 kısa hâli "plunges in"
+            self.assertIn("already breaking off and falling toward the water", p)
             if a == "M1":
-                self.assertIn("plunges into the ocean", p)
+                self.assertIn("The slab plunges in", p)
 
     def test_lake_geo_keeps_lake(self):
         self.assertEqual(yk.MODES["falez"]["geos_pasif"]["G1"]["su"], "göl")
-        self.assertIn("canyon wall above a lake", yk.adapt("falez", yk.MODES["falez"]["opening"], "G1"))
+        # 17 Ara toplu: yeni açılışta deniz kelimesi yok ("toward the water"); göl coğrafyasında "ocean" çıkmaz
+        self.assertNotIn("ocean", yk.adapt("falez", yk.MODES["falez"]["opening"], "G1"))
 
     def test_build_scene_story_and_caption(self):
         sc = yk.build_scene("falez", None, random.Random(4), geo="G5")

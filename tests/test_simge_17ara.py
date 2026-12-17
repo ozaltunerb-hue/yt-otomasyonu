@@ -143,8 +143,9 @@ class TestAtesHortumu(unittest.TestCase):
     }
 
     def test_geos(self):
-        self.assertEqual(h1.geos("ates"), ["A21", "A22", "A23"])   # 17 Ara gece (önce A11-A13)
-        self.assertEqual(h1.fitting_geos("ates"), ["A21", "A22", "A23"])
+        # 17 Ara gece (önce A11-A13); 17 Ara toplu: + A24 Vancouver, A25 Australian bush town
+        self.assertEqual(h1.geos("ates"), ["A21", "A22", "A23", "A24", "A25"])
+        self.assertEqual(h1.fitting_geos("ates"), ["A21", "A22", "A23", "A24", "A25"])
         for gid, text in self.TEXTS_17ARA_GECE.items():
             self.assertEqual(h1.MODES["ates"]["geos"][gid]["text"], text)
         for gid, text in self.TEXTS.items():   # eski sürüm pasif, metin aynen
@@ -162,7 +163,8 @@ class TestAtesHortumu(unittest.TestCase):
                     self.assertIn("The tornado's top is never cut off.", p, (g, k))
                     continue
                 self.assertIn(frag, p, (g, k))
-            self.assertIn(f"{self.TEXTS_17ARA_GECE[g]}, its wide base engulfing the houses.", p)   # 17 Ara gece
+            text = self.TEXTS_17ARA_GECE.get(g) or h1.MODES["ates"]["geos"][g]["text"]   # 17 Ara toplu: A24/A25
+            self.assertIn(f"{text}, its wide base engulfing the houses.", p)   # 17 Ara gece
 
     def test_all_geos_rotate_cameras(self):
         for g in h1.geos("ates"):
@@ -205,7 +207,7 @@ class TestHat2Dolu(unittest.TestCase):
 
     def test_limits_and_gate(self):
         rows = list(h2.combos())
-        self.assertEqual(len(rows), 72)
+        self.assertEqual(len(rows), 90)   # 17 Ara toplu: + G5 Calgary
         for g, k, a, b, p in rows:
             self.assertTrue(h2.fits(p), (g, k, a, b, len(p.split()), len(p)))
         sc = h2.build_scene("dolu_supercell", [], rng=random.Random(5), geo="G4")
@@ -229,7 +231,9 @@ class TestKopru(unittest.TestCase):
 
     def test_opening(self):
         m = yk.MODES["nehir_kopru"]
-        self.assertEqual(m["opening"], f"{self.OPEN} {self.PEOPLE}")
+        # 17 Ara toplu (dolu sahne b): açılışta park etmiş arabalar (kara sahnesinde araç)
+        self.assertEqual(m["opening"], f"{self.OPEN} {self.PEOPLE}".replace(
+            "riverside street toward the camera", "riverside street and its parked cars toward the camera"))
         rows = list(yk.combos("nehir_kopru", fit_only=True))
         self.assertTrue(rows)
         for key, p in rows:
@@ -241,8 +245,10 @@ class TestKopru(unittest.TestCase):
         m = yk.MODES["nehir_kopru"]
         self.assertEqual(m["finals"], {"F1": ("The middle span of the bridge sags, twists and breaks away into the river, "
                                               "and the brown current pours over the broken bridge.")})
-        self.assertEqual(m["mids"]["M1"], ("A huge floating tree trunk smashes into the bridge railing and tears a whole "
-                                           "section of it into the river."))
+        # 17 Ara toplu (madde 6 sığma): M1 kısaldı, eski metin kayıtlı
+        self.assertEqual(yk.NEHIR_M1_ESKI_17ARA_TOPLU, ("A huge floating tree trunk smashes into the bridge railing and "
+                                                       "tears a whole section of it into the river."))
+        self.assertEqual(m["mids"]["M1"], yk.NEHIR_M1_17ARA_TOPLU)
 
     def test_every_geo_has_three_cameras(self):
         rows = list(yk.combos("nehir_kopru", fit_only=True))
@@ -267,9 +273,9 @@ class TestMeteorHat1(unittest.TestCase):
 
     def test_only_three_changes_plus_camera_slot(self):
         reps = h1.MODES["meteor"]["replacements"]
-        self.assertEqual(len(reps), 4)
+        self.assertEqual(len(reps), 5)   # 17 Ara toplu: + "Four people" -> "Six people" (dolu sahne a)
         t = h1.template("meteor")
-        for s in ("Four people run off right below.",
+        for s in ("Six people run off right below.",
                   "9-15s: The falling water column crashes onto the promenade as a white, foaming flood, smashing the "
                   "beach kiosks.",
                   "the impact point is visible offshore from the first second; slight hand shake, the camera stays fixed "

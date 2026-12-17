@@ -379,7 +379,10 @@ N_FIT_17ARA = {"nehir_kopru": 72, "falez": 48}   # yüksek kameralar (17 Ara gec
 N_FIT_17ARA_GECE = {"nehir_kopru": 120, "falez": 64}
 LONGEST_17ARA = {"nehir_kopru": (229, 1352), "falez": (225, 1313)}
 # 17 Ara gece: falez deniz metni ("the sea cliff above the ocean") en uzunu 1 karakter uzattı
-LONGEST_17ARA_GECE = {"nehir_kopru": (229, 1352), "falez": (225, 1314)}
+LONGEST_17ARA_GECE_ONCE = {"nehir_kopru": (229, 1352), "falez": (225, 1314)}
+# 17 Ara toplu: köprü + G12 Köln, açılışta park etmiş arabalar, M1 kısa; falez yeni açılış/tekneler + G8/G9
+N_FIT_17ARA_TOPLU = {"nehir_kopru": (148, 88), "falez": (128, 96)}   # (toplam, yüksek kamera)
+LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
 
 
 def _dolu_aktif():
@@ -477,9 +480,9 @@ class TestTexts(unittest.TestCase):
                 self.assertLessEqual(len(p), yk.MAX_CHARS, (mod, key))
                 longest[mod] = max(longest.get(mod, (0, 0)), (len(p.split()), len(p)))
             m = yk.MODES[mod]
-            self.assertEqual(n, N_FIT_17ARA_GECE[mod], mod)   # 17 Ara gece (önceki N_FIT_17ARA, N_FIT_16ARA3, ...)
-            self.assertEqual(sum(1 for key, _ in yk.combos(mod, fit_only=True) if not key[0].startswith("G")),
-                             N_FIT_17ARA[mod], mod)   # yüksek kameraların birleşim sayısı aynen
+            # 17 Ara toplu (önceki N_FIT_17ARA_GECE, N_FIT_17ARA, N_FIT_16ARA3, ...)
+            self.assertEqual((n, sum(1 for key, _ in yk.combos(mod, fit_only=True) if not key[0].startswith("G"))),
+                             N_FIT_17ARA_TOPLU[mod], mod)
             self.assertLessEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
             for k in m["cameras"]:   # her kamera × coğrafya en az bir sığan birleşim
                 for g in m["geos"]:
@@ -505,7 +508,7 @@ class TestTexts(unittest.TestCase):
                 self.assertNotIn("a crowd", text.lower(), (mod, key))
                 self.assertIsNone(re.search(r"\d+\s+(?:people|tourist|boats)", text), (mod, key))
         counts = {"kum_firtinasi": "ten people", "nehir_kopru": "six people", "dolu": "six people",   # 17 Ara köprü
-                  "falez": "twelve tourist boats, each carrying eight people", "lav_patlamasi": "eight people",
+                  "falez": "five different boats", "lav_patlamasi": "eight people",   # 17 Ara toplu: falez
                   "yagmur_bombasi": "eight people"}
         for mod, phrase in counts.items():
             if mod in yk.MODES_PASIF:

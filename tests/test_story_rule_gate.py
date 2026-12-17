@@ -957,7 +957,7 @@ class TestStructuredScene(unittest.TestCase):
         self.assertNotIn("0-4s", scene["story"])
 
     def test_metadata_gets_plain_story(self):
-        src = inspect.getsource(pg.generate_creative_prompts)
+        src = inspect.getsource(pg._generate_creative_prompts_once)   # 17 Ara toplu: dolu sahne sarmalayıcısının içi
         # 21 Eki (Aşama 7): eski metadata çağrısı kalktı; caption bilgisi düz hikâyeden (etiketsiz)
         self.assertIn('scene.get("plain_story") or story', src)
         self.assertNotIn("_generate_metadata(", src)

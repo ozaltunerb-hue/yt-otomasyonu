@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from config import settings
 from logger import get_logger
+from core.dolu_sahne import DoluSahneError   # 17 Ara toplu (madde 1)
 from core.prompt_generator import (generate_prompts, NoValidScenarioError, make_story_validator, EventMismatchError,
                                    event_fidelity_issues, scenario_text)
 from core.trace_format import format_generation, format_final_prompt, format_rewrite_attempts, preflight_warning
@@ -803,6 +804,14 @@ async def _execute_pipeline(
         status.fail(f"{label}: {err}")
         _autosave(meta, "🚫 Kie reddi")
         raise
+
+    except DoluSahneError as dse:
+        # 17 Ara toplu (madde 1): 20 denemede dolu sahne şartını sağlayan kombinasyon yok; Kie'ye gönderilmedi
+        log.error(f"🚫 {dse} · " + "; ".join(dse.problems))
+        if tracker.page_id:
+            await asyncio.to_thread(tracker.update_with_error, f"{dse} · " + "; ".join(dse.problems))
+        status.fail(str(dse))
+        return {"success": False, "reason": "dolu_sahne", "error": str(dse), **_fail_meta(meta)}
 
     except NoValidScenarioError as nvse:
         elapsed = time.time() - start_time
