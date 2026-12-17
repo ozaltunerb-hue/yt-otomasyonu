@@ -108,4 +108,9 @@ Toplam: **2349 test, 0 hata, 0 başarısız** (bellek için 8 parçada sırayla 
 
 ## 6) Commit / deploy
 
-__DEPLOY__
+- Commit: **1fa6fd8** (main'e push edildi, 90353ff..1fa6fd8)
+- Testler: 2349 yeşil (yerelde 8 parçada sırayla; CI'da da yeşil)
+- GitHub CI: run 49963554929 **success**
+- Railway deploy: **2ad228a9 SUCCESS** (eski e10986f0 REMOVED). Bot TEST modunda açıldı, açılışta 2 Telegram "Conflict" hatası çıktı (eski/yeni bot çakışması, normal), sonra tekrar etmedi.
+- Push öncesi bot boştaydı: son üretim 01:20 UTC'de bitmişti, Railway'de bekleyen deploy yoktu.
+- Telegram testi bekliyor: meteor New York + G6/G7, ateş hortumu (huni bir blok uzakta mı, tepe mantar gibi mi), baraj G6 (insanlar ve simge küçük mü).
