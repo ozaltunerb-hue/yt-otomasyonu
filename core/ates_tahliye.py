@@ -358,12 +358,18 @@ def skeletons(kind: str, surum: str | None = "v1") -> list[str]:
             if b not in pasif]
 
 
-def story(kind: str, mid: str, final: str, surum: str | None = None) -> str:
+def adapt(kind: str, text: str, camera: str | None = None) -> str:
+    """17 Ara gece: göz hizası kamerada hikâyedeki yüksek kamera konumu ("run below") uyar."""
+    import core.kamera_simge as ks
+    return ks.eye_fix_story(f"ates_tahliye:{kind}", text) if ks.is_eye(camera) else text
+
+
+def story(kind: str, mid: str, final: str, surum: str | None = None, camera: str | None = None) -> str:
     m, t = MODES[kind], texts(kind, surum)
     if mid not in t["mids"] or final not in t["finals"]:
         raise es.StructureError(f"{m['label']}: orta/final yok ({mid}, {final})")
     a, b, c = es.SLICE_LABELS
-    return f"{a}: {t['opening']} {b}: {t['mids'][mid]} {c}: {t['finals'][final]}"
+    return adapt(kind, f"{a}: {t['opening']} {b}: {t['mids'][mid]} {c}: {t['finals'][final]}", camera)
 
 
 def tail(camera: str, light: str, geo: str, style: str = STYLE, camera_tpl: str = CAMERA,
@@ -390,7 +396,10 @@ def camera_text(kind: str, camera: str, geo: str, surum: str | None = None) -> s
 
 
 def kind_tail(kind: str, camera: str, light: str, geo: str, surum: str | None = None) -> str:
+    import core.kamera_simge as ks
     t = texts(kind, surum)
+    if ks.is_eye(camera) and t["ks"] and camera in t["cameras"]:   # 17 Ara gece: göz hizası (K1 ile kurulur)
+        return ks.eye_apply(f"ates_tahliye:{kind}", kind_tail(kind, "K1", light, geo, surum), camera)
     return tail(camera, light, geo, t["style"], t["camera_tpl"], t["cameras"], t["geos"], t["ks"],
                 mod_key=f"ates_tahliye:{kind}")
 
@@ -406,7 +415,8 @@ def ks_view(kind: str) -> dict:
     t = texts(kind)
     return {
         "key": f"ates_tahliye:{kind}", "region_of": lambda g: GEOS_KS[g]["region"],
-        "cameras": {k: (lambda g, k=k: t["camera_tpl"].format(k=camera_text(kind, k, g))) for k in t["cameras"]
+        "cameras": {k: (lambda g, k=k: camera_text(kind, k, g) if ks.is_eye(k) else
+                        t["camera_tpl"].format(k=camera_text(kind, k, g))) for k in t["cameras"]
                     if k not in CAMERAS_KS_PASIF},
         "geos": {g: {"landmark": v["landmark"], "setting": v["text"], "region": v["region"]}
                  for g, v in t["geos"].items()},
@@ -418,7 +428,7 @@ def ks_view(kind: str) -> dict:
 
 
 def prompt(kind: str, camera: str, mid: str, final: str, light: str, geo: str, surum: str | None = None) -> str:
-    return f"{story(kind, mid, final, surum)} {kind_tail(kind, camera, light, geo, surum)}"
+    return f"{story(kind, mid, final, surum, camera)} {kind_tail(kind, camera, light, geo, surum)}"
 
 
 def combos(kind: str, surum: str | None = None, fit_only: bool = False):
@@ -534,10 +544,11 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
     if t["ks"]:
         import core.kamera_simge as ks
         ks.remember_onay(f"ates_tahliye:{kind}", camera)   # 16 Ara (4a): re-roll bu kamerayı eler
-    st_text = story(kind, mid, final, sv)
+    st_text = story(kind, mid, final, sv, camera)
     tl = kind_tail(kind, camera, light, geo, sv)
     text = prompt(kind, camera, mid, final, light, geo, sv)
-    plain = " ".join([t["opening"], t["mids"][mid], t["finals"][final]])
+    op_t, mid_t, fin_t = (adapt(kind, x, camera) for x in (t["opening"], t["mids"][mid], t["finals"][final]))
+    plain = " ".join([op_t, mid_t, fin_t])
     repeat = (f"iskelet son {SKELETON_BLOCK} · coğrafya son {GEO_BLOCK} · ışık son {LIGHT_BLOCK} "
               f"(geçmiş: {history_source})")
     if pinned:
@@ -548,10 +559,11 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=m["label"],
         camera=f"{camera} {t['camera_labels'][camera]}, sabit (never pans, turns or follows)",
-        opening=t["opening"], mid=(mid, t["mids"][mid]), final=(final, t["finals"][final]), plain=plain,
+        opening=op_t, mid=(mid, mid_t), final=(final, fin_t), plain=plain,
         spot=t["camera_labels"][camera], weather=LIGHTS[light],
         axes={"sürüm": sv, "kamera noktası": camera, "orta": mid, "final": final, "ışık": light,
-              "coğrafya": f"{geo} {geos[geo]['name']}", "kamera modu": "elde, sabit"},
+              "coğrafya": f"{geo} {geos[geo]['name']}",
+              "kamera modu": "göz hizası, sabit" if camera.startswith("G") else "elde, sabit"},
         repeat=repeat)
     trace = {**trace, "mode": mod, "surum": sv, "cografya": geo, "axes_source": history_source,
              "no_vehicle_axis": True, "no_people_axis": True}
@@ -572,9 +584,9 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
     structure = {"ates_tahliye": tb, "axes_json": axes_json, "axes_line": None,
                  "environment": f"Coğrafya: {geo} {geos[geo]['name']} · kamera = {camera} ({m['label']})",
                  "story_source": f"Hikâye: kod (birebir) · {m['label']}", "story_source_kind": "code",
-                 "caption_info": {"opening": t["opening"], "people": None, "kadraj": None,
-                                  "beat_2": hp.donma_caption_beat(t["mids"][mid]),
-                                  "beat_3": hp.donma_caption_beat(t["finals"][final])},
+                 "caption_info": {"opening": op_t, "people": None, "kadraj": None,
+                                  "beat_2": hp.donma_caption_beat(mid_t),
+                                  "beat_3": hp.donma_caption_beat(fin_t)},
                  "caption_candidates": None}
     problems = issues(structure, {"prompt": text, "story": st_text, "style_suffix": tl})
     if problems:
@@ -617,14 +629,19 @@ def issues(structure: dict, info: dict) -> list[str]:
         return [f"{m['label']}: sürüm yok ({sv})"]
     try:
         want = prompt(kind, tb.get("camera"), tb.get("mid"), tb.get("final"), tb.get("light"), tb.get("geo"), sv)
-        want_story = story(kind, tb["mid"], tb["final"], sv)
+        want_story = story(kind, tb["mid"], tb["final"], sv, tb["camera"])
         want_tail = kind_tail(kind, tb["camera"], tb["light"], tb["geo"], sv)
     except (es.StructureError, KeyError, TypeError) as e:
         return [str(e)]
     out = []
     if texts(kind, sv)["ks"]:   # 10 Ara: kamera lint + simge yapı
         import core.kamera_simge as ks
-        out += ks.camera_issues(texts(kind, sv)["camera_tpl"].format(k=camera_text(kind, tb["camera"], tb["geo"], sv)))
+        if ks.is_eye(tb["camera"]):   # 17 Ara gece: göz hizası tam cümle
+            out += ks.camera_issues(camera_text(kind, tb["camera"], tb["geo"], sv))
+            out += ks.eye_issues(info.get("prompt", "") or "", tb["camera"])
+        else:
+            out += ks.camera_issues(texts(kind, sv)["camera_tpl"].format(k=camera_text(kind, tb["camera"], tb["geo"],
+                                                                                        sv)))
         if not GEOS_KS[tb["geo"]].get("landmark"):
             out.append(f"simge yapı yok ({tb['geo']})")
     if tb.get("iskelet") != skeleton_key(tb["camera"], tb["mid"], tb["final"]):
@@ -638,6 +655,8 @@ def issues(structure: dict, info: dict) -> list[str]:
     text = info.get("prompt", "") or ""
     low = text.lower()
     for need in texts(kind, sv)["required"]:
+        if tb["camera"].startswith("G") and need in EYE_NOT_REQUIRED:   # 17 Ara gece: yüksek kamera ifadeleri
+            continue
         if need.lower() not in low:
             out.append(f'"{need}" eksik')
     for bad in texts(kind, sv)["forbidden"]:
@@ -684,3 +703,21 @@ GEOS_KS_HELI.update({
 # 3 aktif coğrafyada "son 3" imkânsız (her üretim tekrar ederdi); kural "son 2" (her coğrafya 2 üretim arayla döner).
 GEO_BLOCK_10ARA = GEO_BLOCK
 GEO_BLOCK = min(GEO_BLOCK, len(GEOS_KS) - 1)
+
+
+# ── 17 Ara 2026 gece (Bahadır, madde 1): GÖZ HİZASI KAMERALAR (core.kamera_simge.EYE_MODES: mahalle ve heli G4 araba
+# içi + G5 bina girişi). Yüksek kameralar (K1-K4) aynen. Göz hizasında yüksek kamera cümlesinin zorunlu ifadeleri
+# ("high vantage", "the camera stays fixed, never descending, ...") beklenmez; sabitlik ortak cümlede. Heli açılışındaki
+# "Six residents run below." göz hizasında "run along the street".
+EYE_NOT_REQUIRED = ("the camera stays fixed, never descending, never pans, turns or follows", "high vantage")
+
+
+def _add_eye() -> None:
+    import core.kamera_simge as ks
+    for k in ks.eye_cams("ates_tahliye:mahalle"):
+        assert ks.eye_cams("ates_tahliye:heli") == ks.eye_cams("ates_tahliye:mahalle")   # CAMERAS_KS ortak
+        CAMERAS_KS[k] = ks.eye_sentence("ates_tahliye:mahalle", k)
+        CAMERA_LABELS_KS[k] = ks.EYE_ROLES[k].strip("()")
+
+
+_add_eye()

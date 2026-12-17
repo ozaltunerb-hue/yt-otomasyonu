@@ -28,6 +28,8 @@ os.environ.setdefault("NOTION_SOCIAL_TOKEN", "test")
 os.environ.setdefault("NOTION_DB_YOUTUBE_OTOMASYON", "test")
 
 import core.yeni_kategoriler as yk   # noqa: E402
+import core.kamera_simge as ks   # noqa: E402  (17 Ara gece)
+import core.kamera_menu as km   # noqa: E402
 
 ORTAK_EK = ("the camera stays fixed, never pans, turns or follows; one continuous shot, no zoom, no cuts, no person or "
             "face close to the camera. All people are ordinary civilians in everyday clothes, natural light, never CGI. "
@@ -372,8 +374,12 @@ LONGEST_16ARA3 = {**LONGEST_16ARA2, "nehir_kopru": (230, 1380), "yagmur_bombasi"
 LONGEST_16ARA4 = {k: v for k, v in LONGEST_16ARA3.items() if k != "yagmur_bombasi"}
 # 17 Ara (simge kuralı): 🧊 dolu pasif (yerini Hat 2 aldı); köprü yeni açılış + G10 DC/G11 Paris (72/72 sığar); falez
 # G4 Big Sur ve G6 Rio pasif, G7 Rio istisna cümlesiyle (2 coğrafya: 48)
-N_FIT_17ARA = {"nehir_kopru": 72, "falez": 48}
+N_FIT_17ARA = {"nehir_kopru": 72, "falez": 48}   # yüksek kameralar (17 Ara gece öncesi toplam)
+# 17 Ara gece: göz hizası kameralar eklendi (köprü G1/G2, falez G4)
+N_FIT_17ARA_GECE = {"nehir_kopru": 120, "falez": 64}
 LONGEST_17ARA = {"nehir_kopru": (229, 1352), "falez": (225, 1313)}
+# 17 Ara gece: falez deniz metni ("the sea cliff above the ocean") en uzunu 1 karakter uzattı
+LONGEST_17ARA_GECE = {"nehir_kopru": (229, 1352), "falez": (225, 1314)}
 
 
 def _dolu_aktif():
@@ -471,14 +477,16 @@ class TestTexts(unittest.TestCase):
                 self.assertLessEqual(len(p), yk.MAX_CHARS, (mod, key))
                 longest[mod] = max(longest.get(mod, (0, 0)), (len(p.split()), len(p)))
             m = yk.MODES[mod]
-            self.assertEqual(n, N_FIT_17ARA[mod], mod)   # 17 Ara (önceki N_FIT_16ARA3, N_FIT_16ARA2, ...)
+            self.assertEqual(n, N_FIT_17ARA_GECE[mod], mod)   # 17 Ara gece (önceki N_FIT_17ARA, N_FIT_16ARA3, ...)
+            self.assertEqual(sum(1 for key, _ in yk.combos(mod, fit_only=True) if not key[0].startswith("G")),
+                             N_FIT_17ARA[mod], mod)   # yüksek kameraların birleşim sayısı aynen
             self.assertLessEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
             for k in m["cameras"]:   # her kamera × coğrafya en az bir sığan birleşim
                 for g in m["geos"]:
                     self.assertTrue(any(key[0] == k and key[4] == g for key, _ in yk.combos(mod, fit_only=True)),
                                     (mod, k, g))
         # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325; 10 Ara: kamera + simge yapı
-        self.assertEqual(longest, LONGEST_17ARA)   # 17 Ara (önceki LONGEST_16ARA4, LONGEST_16ARA3, ...)
+        self.assertEqual(longest, LONGEST_17ARA_GECE)   # 17 Ara gece (önceki LONGEST_17ARA, LONGEST_16ARA4, LONGEST_16ARA3, ...)
         for mod, (w, c) in longest.items():
             self.assertLessEqual(w, 230, mod)
             self.assertLessEqual(c, 1400, mod)
@@ -533,7 +541,10 @@ class TestTexts(unittest.TestCase):
                                                   "from first to last second;"), (mod, k))
                     text = text[:-len(" the camera never tilts, pans or zooms, the frame stays the same from first to "
                                       "last second;")]
-                if text.startswith(("Dashcam", "Security camera")):
+                if k.startswith("G"):   # 17 Ara gece: göz hizası kamera (sabit, el sallantısı yok)
+                    self.assertTrue(text.startswith("Filmed from"), (mod, k))
+                    self.assertNotIn("hand shake", text, (mod, k))
+                elif text.startswith(("Dashcam", "Security camera")):
                     self.assertNotIn("hand shake", text, (mod, k))
                     self.assertTrue(text.endswith(";"), (mod, k))
                 else:
@@ -550,6 +561,9 @@ class TestTexts(unittest.TestCase):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
             for k, text in m["cameras"].items():
                 self.assertNotIn((mod, k), LOW_ANGLES)
+                if k.startswith("G"):   # 17 Ara gece: onaylı göz hizası havuzu (G1-G5), kendi denetimi var
+                    self.assertEqual(text, ks.eye_sentence(f"yeni:{mod}", k), (mod, k))
+                    continue
                 self.assertTrue(any(w in text for w in ("high vantage", "mounted high", "same height",
                                                         "top floor", "higher",
                                                         # 16 Ara ek: 3. yakın kamera (talimat kalıbı)
@@ -614,7 +628,7 @@ class TestSelection(_Quiet):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
             for seed in (1, 2, 3):
                 picks = [tb for tb, _ in self._run(mod, 30, seed)]
-                ncam = len(m["cameras"])
+                ncam = min(3, len(m["cameras"]))   # kural "son 2 üretimin kamerası" (17 Ara gece: 3'ten fazla kamera)
                 for i, tb in enumerate(picks):
                     self.assertEqual(tb["iskelet"], f"{tb['camera']}|{tb['mid']}|{tb['final']}")
                     self.assertNotIn(tb["iskelet"], [p["iskelet"] for p in picks[max(0, i - 5):i]], (mod, seed, i))
@@ -809,12 +823,16 @@ class TestV2(_Quiet):
             ortak = yk.MODES[mod].get("ortak_ek", ORTAK_EK)
             for key, p in yk.combos(mod, fit_only=True):   # 10 Ara: sığmayan birleşim seçilmez
                 self.assertIn(line, p, (mod, key))
-                self.assertIn(ortak, p, (mod, key))
+                if key[0].startswith("G"):   # 17 Ara gece: göz hizasında kamera kısmı havuz + ortak cümle
+                    self.assertIn(ortak.split(". ", 1)[1], p, (mod, key))
+                    self.assertIn(ks.EYE_COMMON, p, (mod, key))
+                else:
+                    self.assertIn(ortak, p, (mod, key))
                 self.assertLessEqual(len(p.split()), 230, (mod, key))
                 self.assertLessEqual(len(p), 1400, (mod, key))
                 self.assertEqual(yk.term_hits(p, mod), [], (mod, key))
                 longest = max(longest, (len(p.split()), len(p), (mod, key)))
-        self.assertEqual(longest[:2], max(LONGEST_17ARA.values()))   # 17 Ara (önceki LONGEST_16ARA2, LONGEST_EK16ARA)
+        self.assertEqual(longest[:2], max(LONGEST_17ARA_GECE.values()))   # 17 Ara (önceki LONGEST_16ARA2, LONGEST_EK16ARA)
 
     def test_openings_numbered_people(self):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
@@ -911,8 +929,16 @@ class TestPipeline(_Quiet):
                     d = asyncio.run(pg.generate_creative_prompts(cfg))
                 sc = d["scenes"][0]
                 st = d["structure"]
-                self.assertTrue(sc["prompt"].startswith(f"0-4s: {m['opening']} 4-9s: "))
-                self.assertIn(m.get("ortak_ek", yk.ORTAK_EK), sc["style_suffix"])   # 16 Ara (2): ORTAK_EK_V8
+                # 17 Ara gece: açılış coğrafyanın suyuna / göz hizası kameraya uyar (yk.adapt)
+                tb = st["yeni_kategori"]
+                self.assertTrue(sc["prompt"].startswith(
+                    f"0-4s: {yk.adapt(mod, m['opening'], tb['geo'], tb['camera'])} 4-9s: "))
+                ortak = m.get("ortak_ek", yk.ORTAK_EK)   # 16 Ara (2): ORTAK_EK_V8
+                if tb["camera"].startswith("G"):   # 17 Ara gece: göz hizası kamerada kamera kısmı havuz + ortak cümle
+                    self.assertIn(ortak.split(". ", 1)[1], sc["style_suffix"])
+                    self.assertIn(ks.EYE_COMMON, sc["style_suffix"])
+                else:
+                    self.assertIn(ortak, sc["style_suffix"])
                 self.assertEqual(st["yeni_kategori"]["mod"], mod)
                 if geo:
                     self.assertEqual(st["yeni_kategori"]["geo"], geo)
@@ -970,7 +996,9 @@ class TestBot(unittest.TestCase):
             call = upd.callback_query.edit_message_text.await_args
             self.assertIn("Hangi kamera?", call.args[0])
             self.assertEqual([x.callback_data for r in call.kwargs["reply_markup"].inline_keyboard for x in r],
-                             [f"uret:ykk:{m['code']}:{g2}:{k}" for k in m["cameras"]]
+                             # 17 Ara gece: iki grup, her grubun başında tıklanmayan başlık ("uret:hd")
+                             [cb for _, cams in km.groups(f"yeni:{mod}")
+                              for cb in ["uret:hd"] + [f"uret:ykk:{m['code']}:{g2}:{k}" for k in cams]]
                              + [f"uret:ykk:{m['code']}:{g2}:r", f"uret:ykm:{m['code']}"])
             upd = self._click(f"uret:ykk:{m['code']}:{g2}:r")
             call = upd.callback_query.edit_message_text.await_args

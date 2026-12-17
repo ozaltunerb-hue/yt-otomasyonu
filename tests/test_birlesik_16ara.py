@@ -145,8 +145,11 @@ class TestCameras(unittest.TestCase):
             self.assertIn("K4", cams, mod)
             self.assertIn("K5", cams, mod)
             self.assertRegex(h1.MODES[mod]["cameras"]["K4"], r"third-floor (balcony|terrace|window)")
-            self.assertRegex(h1.MODES[mod]["cameras"]["K5"], r"(rooftop( terrace)?|top-floor window) of the corner (building|house)")
-            for k in cams:
+            if mod == "ates":   # 17 Ara gece: şehir kenarı sürümü, sığma için kısa ("on the flat rooftop right beside it")
+                self.assertRegex(h1.MODES[mod]["cameras"]["K5"], r"flat rooftop right beside")
+            else:
+                self.assertRegex(h1.MODES[mod]["cameras"]["K5"], r"(rooftop( terrace)?|top-floor window) of the corner (building|house)")
+            for k in [c for c in cams if not c.startswith("G")]:   # 17 Ara gece: göz hizası kameralar ayrı test
                 self.assertNotRegex(h1.MODES[mod]["cameras"][k], r"second floor|second-floor|ground level")
 
     def test_every_view_has_two_cameras_per_geo(self):

@@ -125,7 +125,10 @@ def final_text(camera: str, final: str) -> str:
 
 
 def camera_text(camera: str, city: str) -> str:
-    """Kamera cümlesi (stil ekindeki konum yuvası)."""
+    """Kamera cümlesi (stil ekindeki konum yuvası). 17 Ara gece: göz hizası kamerada tam cümle."""
+    import core.kamera_simge as ks
+    if ks.is_eye(camera):
+        return ks.eye_sentence(MOD_KEY, camera)
     if camera in _SLOT_TEXTS:
         return _SLOT_TEXTS[camera].format(landmark=CITIES[city]["landmark"])
     return f"on the rooftop terrace of a corner building diagonally across the street, {CAMERAS[camera]['side']}"
@@ -133,6 +136,8 @@ def camera_text(camera: str, city: str) -> str:
 
 def tail(camera: str, light: str, city: str) -> str:
     import core.kamera_simge as ks
+    if ks.is_eye(camera):   # 17 Ara gece: K1 ile kurulur, kamera cümlesi göz hizasıyla değişir
+        return ks.eye_apply(MOD_KEY, tail("K1", light, city), camera)
     if camera in _SLOT_TEXTS:
         base = hp.yer_yarilmasi_v7_tail("K1", light)
         old = _K3_SLOT.replace("street, normal", f"street, {CAMERAS['K1']['side']}, normal")
@@ -331,10 +336,12 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
         {"trace": base_trace}, {}, mode=MODE_LABEL,
         camera=f"{camera} {CAMERAS[camera]['desc']} (the camera stays fixed on the fissure); {camera_text(camera, city)}",
         opening=op, mid=(mid, mid_text), final=(final, fin_text), plain=plain, vehicle=None,
-        spot=f"Rooftop terrace, {CAMERAS[camera]['side']}",
+        spot=(f"Eye level, {CAMERAS[camera]['side']}" if camera.startswith("G") else
+              f"Rooftop terrace, {CAMERAS[camera]['side']}"),
         weather=hp._YY7["lights"][light],
         axes={"sürüm": SURUM, "şehir": f"{city} {c['name']} ({geo_source})", "kamera tarafı": camera,
-              "düzen": layout, "ışık": light, "orta": mid, "final": final, "kamera modu": "elde, sabit"},
+              "düzen": layout, "ışık": light, "orta": mid, "final": final,
+              "kamera modu": "göz hizası, sabit" if camera.startswith("G") else "elde, sabit"},
         repeat=repeat)
     trace = {**trace, "mode": hp.YER_YARILMASI_MOD, "surum": SURUM, "cografya": city,
              "axes_source": history_source, "no_vehicle_axis": True}
@@ -350,7 +357,7 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
     axes_json = ah.axes_json(hp.YER_YARILMASI_EVENT, axes, {"cografya": []})
     structure = {hp.YER_YARILMASI_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
                  "story_source": f"Hikâye: kod (birebir) · {MODE_LABEL}", "story_source_kind": "code",
-                 "caption_info": {"opening": op, "people": 8, "kadraj": "teras",
+                 "caption_info": {"opening": op, "people": 8, "kadraj": "göz hizası" if camera.startswith("G") else "teras",
                                   "beat_2": hp.donma_caption_beat(mid_text),
                                   "beat_3": hp.donma_caption_beat(fin_text)},
                  "caption_candidates": None}
@@ -390,9 +397,10 @@ def issues(structure: dict, info: dict) -> list[str]:
     text = info.get("prompt", "") or ""
     low = text.lower()
     req = hp.YER_YARILMASI_V8_MID_REQUIRED[tb["mid"]]
-    base_req = tuple(x for x in hp.YER_YARILMASI_V7_REQUIRED
-                     if not (tb["camera"] in _SLOT_TEXTS and x in _K1K2_ONLY_REQUIRED))
     import core.kamera_simge as ks
+    base_req = tuple(x for x in hp.YER_YARILMASI_V7_REQUIRED
+                     if not (tb["camera"] in _SLOT_TEXTS and x in _K1K2_ONLY_REQUIRED)
+                     and not (ks.is_eye(tb["camera"]) and x in EYE_NOT_REQUIRED))
     out += ks.camera_issues(camera_text(tb["camera"], tb["geo"]))
     for need in base_req + (req, hp.YER_YARILMASI_V7_FINAL_REQUIRED[tb["final"]], PEOPLE_NEW):
         if need.lower() not in low:
@@ -404,7 +412,9 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append(f"su borusu cümlesi {len(O_SU.split())} kelime (en fazla {O_SU_MAX_WORDS})")
     out += h1.crowd_issues(want_story)
     out += [f"yasak fiil: {x.group(0)}" for x in h1.YASAK_FIIL_RX.finditer(want_story)]
-    if "the camera stays fixed" not in text:
+    if ks.is_eye(tb["camera"]):   # 17 Ara gece: sabitlik göz hizası ortak cümlesinde
+        out += ks.eye_issues(text, tb["camera"])
+    elif "the camera stays fixed" not in text:
         out.append("kamera sabit değil")
     for lab in es.SLICE_LABELS:
         if f"{lab}: " not in text:
@@ -426,3 +436,19 @@ CITIES_PASIF.update(CITIES_PASIF_17ARA)
 CITIES["C10"] = {"name": "Los Angeles", "city": "Los Angeles", "character": "palm trees below the Griffith Observatory",
                  "tram": False, "landmark": "Griffith Observatory", "region": "ABD"}
 GEO_BUTTONS["C10"] = "🇺🇸 Los Angeles · Griffith"
+
+
+# ── 17 Ara 2026 gece (Bahadır, madde 1): GÖZ HİZASI KAMERALAR (core.kamera_simge.EYE_MODES: G1 benzinlik, G2 dükkân,
+# G4 araba içi). Yüksek kameralar aynen. Göz hizasında yüksek kamera cümlesinin zorunlu ifadeleri (köşe çatı terası,
+# korkuluk, normal lens, "never moves forward") beklenmez; sabitlik ortak cümlede. Final F1'in "{taraf}" yuvası: right.
+EYE_NOT_REQUIRED = ("rooftop terrace of a corner building", "diagonally across the street", "normal lens",
+                    "terrace railing stays", "never moves forward")
+
+
+def _add_eye() -> None:
+    import core.kamera_simge as ks
+    for k in ks.eye_cams(MOD_KEY):
+        CAMERAS[k] = {"desc": ks.EYE_ROLES[k].strip("()"), "side": ks.EYE_BUTTONS[k].lower(), "taraf": "right"}
+
+
+_add_eye()

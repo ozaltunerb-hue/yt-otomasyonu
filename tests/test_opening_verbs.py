@@ -49,7 +49,7 @@ class TestGate(_Quiet):
         self.assertEqual(ak.opening_of("A wave crashes. People run."), "A wave crashes.")
 
     def test_levels(self):
-        self.assertEqual(ak.level("hat1:ates"), ak.UYARI)
+        self.assertEqual(ak.level("hat1:ates"), ak.HATA)   # 17 Ara gece: şehir kenarı açılışı onaylı (önce UYARI)
         self.assertEqual(ak.level("hat1:dalga"), ak.HATA)
         self.assertEqual(ak.level("yeni:falez"), ak.HATA)
         self.assertEqual(ak.level("dalga24"), ak.HATA)
@@ -112,6 +112,10 @@ class TestStyleLine(_Quiet):
         for mod in h1.active_modes():
             t = h1.template(mod).lower()
             with self.subTest(mod=mod):
+                if mod == "ates":   # 17 Ara gece: "at full speed" insan cümlesinde, stil satırında tekrar yok
+                    self.assertIn("real time, never in slow motion.", t)
+                    self.assertIn("flee at full speed toward and past the camera", t)
+                    continue
                 self.assertTrue("real time, never slow motion, people run at full speed" in t
                                 or "real time, never in slow motion, people run at full speed" in t)
 

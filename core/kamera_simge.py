@@ -94,7 +94,12 @@ def landmark_core(landmark: str) -> str:
 
 
 def camera_issues(text: str) -> list[str]:
-    return [f"kamera kuralı: {x.group(0)}" for x in CAMERA_BAD_RX.finditer(text or "")]
+    """17 Ara gece: onaylı göz hizası cümleleri (EYE_CAMERAS, "inside a shop" dahil) kuralın istisnası; takip/çevirme
+    yasağı onlarda da geçerli (ortak cümle "never pans, turns or follows")."""
+    text = text or ""
+    for s in EYE_CAMERAS.values():
+        text = text.replace(s, " ")
+    return [f"kamera kuralı: {x.group(0)}" for x in CAMERA_BAD_RX.finditer(text)]
 
 
 def shared_cam_geo(hist: list[dict], cam_key: str = "kamera", geo_key: str = "cografya") -> set[tuple]:
@@ -174,4 +179,140 @@ def views() -> list[dict]:
     for kind in at.MODES:
         out.append(at.ks_view(kind))
     out.append(hp.dalga24_v2_ks_view())
+    return out
+
+
+# ── 17 Ara 2026 gece (Bahadır, madde 1): GÖZ HİZASI KAMERALAR ─────────────────────────────────────────────────────
+# Yüksek kameraların hepsi kalır; her moda konusuna uyan 2-3 göz hizası kamera eklenir (havuz G1-G5, metinler
+# BİREBİR). Göz hizası kamerada modun yüksek kamera cümlesinin TAMAMI ("Handheld ... footage" ile başlayıp ilk noktada
+# biten cümle: konum + high vantage + korkuluk/pencere + sabitlik kısıtları) şu iki cümleyle değişir: havuz cümlesi +
+# ortak cümle. Modun kamera cümlesinde olup kamerayla ilgisi olmayan kısıtlar (olay/simge kadrajda, yakın insan yok)
+# "keep" ile ayrı cümle olarak kalır. Hikâyede yüksek kameraya bağlı konum ifadeleri ("right below the balcony")
+# "fixes" ile göz hizasına uyar. Kamera tehlikenin tam içinde kalmaz: suyun/çamurun/bulutun sokağı doldurduğu
+# modlarda yalnız camın arkasındaki konumlar (G1/G2); dev dalga, meteor ve baraj modlarında hiçbiri (rapor).
+EYE_CAMERAS = {
+    "G1": ("Filmed from inside a gas station convenience store, through its front glass, at chest height, looking out "
+           "past the pumps to the road."),
+    "G2": ("Filmed from inside a shop, through its front window, at chest height, looking across the sidewalk to the "
+           "street."),
+    "G3": "Filmed from inside a glass bus shelter on the sidewalk, at chest height, looking along the street.",
+    "G4": "Filmed from the driver's seat of a parked car, through its windshield, at chest height.",
+    "G5": "Filmed from a building's front doorway under its awning, at chest height, looking out at the street.",
+}
+EYE_COMMON = "Steady; the camera never pans, turns or follows; one continuous shot, no zoom, no cuts."
+EYE_BUTTONS = {"G1": "Benzinlik marketi", "G2": "Dükkân vitrini", "G3": "Otobüs durağı", "G4": "Araba içi",
+               "G5": "Bina girişi"}
+EYE_ROLES = {"G1": "(göz hizası: benzinlik marketi camı)", "G2": "(göz hizası: dükkân vitrini)",
+             "G3": "(göz hizası: cam otobüs durağı)", "G4": "(göz hizası: park etmiş araba, ön cam)",
+             "G5": "(göz hizası: bina girişi, saçak altı)"}
+EYE_START = "Filmed from"
+GROUP_HIGH, GROUP_EYE = "⬆️ Yüksek", "👁 Göz hizası"
+# Yüksek kamera cümlesi: "Handheld (phone) footage ..." ilk noktaya kadar ("St." kısaltması nokta sayılmaz)
+CAM_SENTENCE_RX = re.compile(r"Handheld (?:phone )?footage.*?(?<!\bSt)\.(?=\s|$)", re.S)
+_NO_CLOSE = "No person or face close to the camera."
+# views() anahtarı -> {"cams": eklenen göz hizası kameralar, "keep": korunan kısıt cümlesi, "fixes": hikâye uyumu}.
+# Listede olmayan aktif mod: göz hizası yok (gerekçe EYE_SKIP). 🆕 Hat 2 dolu zaten göz hizası (K1-K3, 16 Ara 5).
+EYE_MODES: dict[str, dict] = {
+    # ateş hortumu: insanlar talimat gereği "toward and past the camera" kaçıyor; Hat 2 göz hizasındaki gibi yakın insan
+    # yasağı göz hizasında yok (sığma da gerektiriyor); huninin tepesi kesilmez
+    "hat1:ates": {"cams": ["G1", "G2", "G4"], "keep": "The tornado's top is never cut off."},
+    "hat1:orman": {"cams": ["G3", "G4", "G5"],
+                   "fixes": [("the house right below the balcony", "the house right across the street")]},
+    "hat1:kul": {"cams": ["G1", "G2"], "keep": "The erupting volcano stays visible in the upper third of the frame."},
+    "hat1:sel": {"cams": ["G1", "G2"], "keep": _NO_CLOSE},
+    "hat1:hortum": {"cams": ["G2", "G5"], "keep": _NO_CLOSE},
+    "hat1:cadde": {"cams": ["G2", "G5"]},
+    "hat1:heyelan": {"cams": ["G1", "G2"]},
+    "hat1:bomba": {"cams": ["G2", "G5"], "keep": "The erupting volcano stays visible above the rooftops.",
+                   "fixes": [("right below the terrace", "right in front of the camera")]},
+    "yeni:nehir_kopru": {"cams": ["G1", "G2"], "keep": _NO_CLOSE,
+                         "fixes": [("right below the camera away from the river", "along the street away from the river")]},
+    "yeni:falez": {"cams": ["G4"], "keep": _NO_CLOSE},
+    "yer_yarilmasi": {"cams": ["G1", "G2", "G4"]},
+    "ates_tahliye:mahalle": {"cams": ["G4", "G5"]},
+    "ates_tahliye:heli": {"cams": ["G4", "G5"], "fixes": [("Six residents run below.", "Six residents run along the street.")]},
+}
+# Eklenmeyen kameralar ve gerekçesi (rapor + test: her aktif modda en az 2 göz hizası ya da burada gerekçe)
+EYE_SKIP: dict[str, str] = {
+    "hat1:dalga": ("dev dalga karşı çatıları aşıp sokağı dolduruyor ve kameranın binasının zemin kat vitrinlerini "
+                   "söküyor; göz hizasındaki her konum (vitrin, giriş, durak, araba) suyun tam içinde kalır"),
+    "dalga24": "dev dalga (24 Eylül modu): aynı gerekçe, final kameranın altındaki cepheyi yıkıyor",
+    "hat1:meteor": "dev dalga sahil yolunu ve arabaları süpürüyor, promenadı köpüklü sel basıyor; sokak seviyesi suyun içinde",
+    "baraj": "baraj taşkını evleri ve arabaları süpürüyor; kasabada göz hizasındaki her konum selin yolunda",
+    "yeni:falez": ("yalnız G4: falez çöküşü suyun üstünde; benzinlik, dükkân, durak ve bina girişi 'sokağa' bakıyor, "
+                   "falez ve tekneler kadraja girmez. Kıyı yolunda park etmiş araba körfezi görür"),
+}
+EYE_PASIF_NEDEN = {   # modda eklenmeyen tek tek kameralar (rapor tablosu)
+    "hat1:ates": {"G3": "talimatta yok", "G5": "talimatta yok"},
+    "hat1:orman": {"G1": "yangının yanına benzinlik: patlama riski (Seedance patlama çizer)",
+                   "G2": "tepe mahallesinde dükkân vitrini zorlama"},
+    "hat1:kul": {"G3": "açık durak bulutun tam içinde", "G4": "araba sokakta, bulutun tam içinde",
+                 "G5": "açık kapı bulutun tam içinde"},
+    "hat1:sel": {"G3": "durak suyun içinde", "G4": "arabaları sel kaldırıyor (kamera arabası da gider)",
+                 "G5": "açık kapıdan su giriyor (ikinci dalga birinci kat boyu)"},
+    "hat1:hortum": {"G1": "rıhtımda benzinlik zorlama", "G3": "cam durak hortumun yolunda",
+                    "G4": "araba rıhtım yolunda, hortumun yolunda"},
+    "hat1:cadde": {"G1": "palmiyeli sahil caddesinde benzinlik zorlama", "G3": "durak hortumun geçtiği kaldırımda",
+                   "G4": "hortum minibüsü havaya kaldırıyor; park etmiş araba aynı yolda"},
+    "hat1:heyelan": {"G3": "durak çamurun içinde", "G4": "çamur park etmiş kamyoneti süpürüyor",
+                     "G5": "açık kapı çamur akan ana caddede"},
+    "hat1:bomba": {"G1": "yanan taşlar arasında benzinlik: patlama riski", "G3": "cam durak taş yağmurunun altında",
+                   "G4": "taşlar arabaları tutuşturuyor (kamera arabası da yanar)"},
+    "yeni:nehir_kopru": {"G3": "durak suyun taştığı caddede", "G4": "su caddeye taşıyor, araba suyun içinde",
+                         "G5": "açık kapı suyun yolunda"},
+    "yeni:falez": {"G1": "sokağa bakıyor, falez kadraja girmez", "G2": "sokağa bakıyor, falez kadraja girmez",
+                   "G3": "sokağa bakıyor, falez kadraja girmez", "G5": "sokağa bakıyor, falez kadraja girmez"},
+    "yer_yarilmasi": {"G3": "cam durak kaldırımda, yarığın kenarında (tehlikenin içinde)",
+                      "G5": "giriş kameraya koşan insanların yolunu kapatır; 3 kamera yeterli"},
+    "ates_tahliye:mahalle": {"G1": "banliyö sokağında benzinlik yok; yangın yanında patlama riski",
+                             "G2": "banliyö sokağında dükkân yok", "G3": "banliyö sokağında durak zorlama"},
+    "ates_tahliye:heli": {"G1": "banliyöde benzinlik yok; ayrıca 230 kelimeye 110 birleşimin 95'i sığıyor",
+                          "G2": "banliyö sokağında dükkân yok", "G3": "banliyö sokağında durak zorlama"},
+}
+
+
+def is_eye(camera: str | None) -> bool:
+    return camera in EYE_CAMERAS
+
+
+def eye_cams(view_key: str) -> list[str]:
+    return list((EYE_MODES.get(view_key) or {}).get("cams", ()))
+
+
+def eye_sentence(view_key: str, camera: str) -> str:
+    """Göz hizası kamera metni: havuz cümlesi + ortak cümle (+ modun korunan kısıtı)."""
+    keep = (EYE_MODES.get(view_key) or {}).get("keep") or ""
+    return " ".join(x for x in (EYE_CAMERAS[camera], EYE_COMMON, keep) if x)
+
+
+def eye_fix_story(view_key: str, text: str) -> str:
+    for old, new in (EYE_MODES.get(view_key) or {}).get("fixes", ()):
+        text = text.replace(old, new)
+    return text
+
+
+def eye_apply(view_key: str, text: str, camera: str) -> str:
+    """Yüksek kamerayla kurulmuş metinde kamera cümlesini göz hizası cümlesiyle değiştirir + hikâye uyumu."""
+    m = CAM_SENTENCE_RX.search(text)
+    if not m:
+        raise ValueError(f"{view_key}: kamera cümlesi bulunamadı")
+    out = text[:m.start()] + eye_sentence(view_key, camera) + text[m.end():]
+    return eye_fix_story(view_key, out)
+
+
+def camera_group(view_key: str, camera: str) -> str:
+    """Telegram kamera menüsü grubu. 🆕 Hat 2 dolunun kameraları zaten göz hizası (16 Ara 5)."""
+    if is_eye(camera) or view_key.startswith("hat2:"):
+        return GROUP_EYE
+    return GROUP_HIGH
+
+
+def eye_issues(text: str, camera: str) -> list[str]:
+    """Göz hizası prompt'unda yüksek kamera izi kalmasın; ortak cümle tam olsun."""
+    out = []
+    if EYE_CAMERAS[camera] not in text or EYE_COMMON not in text:
+        out.append(f"göz hizası cümlesi eksik ({camera})")
+    for w in ("high vantage", "Handheld"):
+        if w in text:
+            out.append(f"göz hizası kamerada yüksek kamera izi: {w}")
     return out

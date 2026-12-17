@@ -213,16 +213,21 @@ class TestCameraMenu(unittest.TestCase):
             cams = km.cameras(key)
             kb = bot.mod_camera_keyboard(key, "nx:a", "bk", last=cams[-1])
             texts = [b.text for row in kb.inline_keyboard for b in row]
+            # 17 Ara gece: iki gruplu modda "⬆️ Yüksek ▾" / "👁 Göz hizası ▾" başlık satırları; kamera düğmesi değil
+            heads = [t for t in texts if t.endswith(" ▾")]
+            self.assertEqual(len(heads), 2 if len(km.groups(key)) == 2 else 0, key)
+            texts = [t for t in texts if not t.endswith(" ▾")]
             self.assertEqual(texts[-2:], [bot.RANDOM_LABEL, "🔙 Geri"], key)
             self.assertEqual(len(texts), len(cams) + 2, key)
             self.assertTrue(texts[len(cams) - 1].endswith("✓ son"), texts)
             for k in cams:
-                self.assertIn(k, km.BUTTONS[key])
+                # 17 Ara gece: göz hizası kameraların düğmesi ortak havuzdan (ks.EYE_BUTTONS)
+                self.assertTrue(k in km.BUTTONS[key] or k in ks.EYE_BUTTONS, (key, k))
             for row in kb.inline_keyboard:
                 for b in row:
                     self.assertLessEqual(len(b.callback_data.encode()), 64)
             if key in want:
-                self.assertEqual([km.button(key, k) for k in cams], want[key])
+                self.assertEqual([km.button(key, k) for k in cams if not ks.is_eye(k)], want[key])   # 17 Ara gece: yüksekler aynen
         self.assertEqual(km.parse("kasirga", "K3", "r"), (False, None))   # pasif kamera menüde yok
         self.assertEqual(km.parse("kasirga", "K4", "r"), (True, "K4"))
         self.assertEqual(km.parse("kasirga", "r", "r"), (True, None))

@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""
+17 Ara 2026 gece, Bahadır: göz hizası kameralar + ateş hortumu şehir kenarı + falez düzeltmesi.
+
+- Göz hizası (G1-G5, metinler birebir + ortak cümle): yüksek kameraların hepsi kalır; her aktif modda en az 2 göz hizası
+  kamera ya da core.kamera_simge.EYE_SKIP'te gerekçe. Göz hizasında yüksek kamera cümlesi ("Handheld ... high vantage")
+  kalmaz. Telegram kamera menüsü iki grup: "⬆️ Yüksek" ve "👁 Göz hizası"; 🎲 iki gruptan seçer; re-roll seçili kamerayı
+  korur.
+- 🔥 Ateş hortumu (Hat 1, ad aynı): "hillside neighborhood" yok, ilk cümlede "already moving down", huni cümleleri hit
+  ile birebir, mekân ekseni S1-S3 son 2 tekrar etmez, Los Angeles / Atina / Lizbon, patlama ve mantar bulutu yok.
+- 🪨 Falez: deniz coğrafyalarında "lake" yok, "sea cliff above the ocean" ve "the ocean" var; göl coğrafyasında eski metin.
+- Tüm kombinasyonlar 230 kelime / 1400 karakter. Gerçek Kie / GPT / Notion çağrısı yok.
+"""
+import os
+import random
+import re
+import sys
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, ROOT)
+for _k, _v in {"KIE_API_KEY": "ci-dummy", "OPENAI_API_KEY": "sk-ci-dummy", "NOTION_SOCIAL_TOKEN": "ci-dummy",
+               "NOTION_DB_YOUTUBE_OTOMASYON": "ci-dummy"}.items():
+    os.environ.setdefault(_k, _v)
+
+import core.event_structure as es   # noqa: E402,F401  (döngüsel import sırası)
+import core.acilis_kapisi as ak   # noqa: E402
+import core.ates_tahliye as at   # noqa: E402
+import core.hat1 as h1   # noqa: E402
+import core.hat2 as h2   # noqa: E402
+import core.hit_prompts as hp   # noqa: E402
+import core.kamera_menu as km   # noqa: E402
+import core.kamera_simge as ks   # noqa: E402
+import core.yeni_kategoriler as yk   # noqa: E402
+import core.yy_v9 as y9   # noqa: E402
+
+BUILDUP = re.compile(r"(?<![\w-])(?:rises|builds|approaches|forms|begins|starts|gathers|slowly)(?![\w-])", re.I)
+FUNNEL = ("A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, tears "
+          "out of a burning forest into", "its wide base engulfing the houses.",
+          "A rotating funnel of flame with orbiting debris, never a straight plume or explosion.",
+          "The fire tornado is a visibly rotating funnel of bright flame, never a smoke column.")
+VIEWS = {v["key"]: v for v in ks.views()}
+ALL = {k: v["prompts"]() for k, v in VIEWS.items()}
+
+
+class TestGozHizasiHavuz(unittest.TestCase):
+    def test_pool_texts_verbatim(self):
+        self.assertEqual(ks.EYE_CAMERAS["G1"], "Filmed from inside a gas station convenience store, through its front "
+                         "glass, at chest height, looking out past the pumps to the road.")
+        self.assertEqual(ks.EYE_CAMERAS["G4"], "Filmed from the driver's seat of a parked car, through its windshield, "
+                         "at chest height.")
+        self.assertEqual(ks.EYE_COMMON.lower(), "steady; the camera never pans, turns or follows; one continuous shot, "
+                         "no zoom, no cuts.")
+        self.assertEqual(set(ks.EYE_CAMERAS), {"G1", "G2", "G3", "G4", "G5"})
+
+    def test_every_active_mode_has_two_or_reason(self):
+        for key in list(VIEWS) + ["hat2:dolu_supercell"]:
+            cams = VIEWS[key]["cameras"] if key in VIEWS else h2.cameras("dolu_supercell")
+            eye = [k for k in cams if ks.camera_group(key, k) == ks.GROUP_EYE]
+            high = [k for k in cams if ks.camera_group(key, k) == ks.GROUP_HIGH]
+            if len(eye) < 2:
+                self.assertIn(key, ks.EYE_SKIP, key)
+                self.assertTrue(ks.EYE_SKIP[key].strip(), key)
+            if key != "hat2:dolu_supercell":
+                self.assertGreaterEqual(len(high), 2, key)   # yüksekler kalır
+
+    def test_high_cameras_unchanged(self):
+        self.assertEqual(h1.cameras("kul", include_pasif=False)[:4], ["K1", "K2", "K4", "K5"])
+        self.assertEqual([k for k in yk.MODES["falez"]["cameras"] if not ks.is_eye(k)], ["K1", "K2", "K4"])
+        self.assertEqual([k for k in VIEWS["yer_yarilmasi"]["cameras"] if not ks.is_eye(k)], ["K1", "K2", "K4"])
+        self.assertEqual([k for k in VIEWS["baraj"]["cameras"]], ["K1", "K3", "K4"])
+
+    def test_eye_prompts_have_no_high_camera_sentence(self):
+        n = 0
+        for key, ps in ALL.items():
+            for _, p in ps:
+                if ks.EYE_COMMON not in p:
+                    continue
+                n += 1
+                self.assertNotIn("high vantage", p, key)
+                self.assertNotIn("Handheld", p, key)
+                self.assertTrue(any(s in p for s in ks.EYE_CAMERAS.values()), key)
+                self.assertEqual(ks.camera_issues(p), [], key)
+        self.assertGreater(n, 1000)
+
+    def test_eye_skip_modes_have_no_eye_camera(self):
+        for key in ("hat1:dalga", "hat1:meteor", "baraj", "dalga24"):
+            self.assertFalse(any(ks.EYE_COMMON in p for _, p in ALL[key]), key)
+
+    def test_story_fixes(self):
+        p = h1.prompt("bomba", "B1", h1.active_beats("bomba")[0], None, "G2")
+        self.assertNotIn("right below the terrace", p)
+        self.assertIn("right in front of the camera", p)
+        sc = yk.prompt("nehir_kopru", "G1", "M1", "F1", "L1", "G9")
+        self.assertNotIn("right below the camera", sc)
+        p = at.prompt("heli", "G5", "M1", "F2", "L1", "G10")
+        self.assertIn("Six residents run along the street.", p)
+        self.assertNotIn("run below", p)
+
+    def test_every_eye_camera_builds_in_every_geo(self):
+        r = random.Random(7)
+        for mod in h1.active_modes():
+            for cam in ks.eye_cams(f"hat1:{mod}"):
+                for g in h1.fitting_geos(mod):
+                    sc = h1.build_scene(mod, None, r, geo=g, camera=cam)
+                    self.assertEqual(sc["structure"]["hat1"]["camera"], cam)
+                    self.assertIn(ks.EYE_CAMERAS[cam], sc["prompt"])
+                    self.assertIn("göz hizası", sc["structure"]["hat1"]["lines"])
+        for mod in yk.active_modes():
+            for cam in ks.eye_cams(f"yeni:{mod}"):
+                for g in yk.MODES[mod]["geos"]:
+                    sc = yk.build_scene(mod, None, r, geo=g, camera=cam)
+                    self.assertEqual(sc["structure"]["yeni_kategori"]["camera"], cam)
+        for cam in ks.eye_cams("yer_yarilmasi"):
+            for g in y9.CITIES:
+                sc = y9.build_scene(None, hp.YER_YARILMASI_EVENT, None, r, geo=g, camera=cam)
+                self.assertIn(ks.EYE_CAMERAS[cam], sc["prompt"])
+
+    def test_random_picks_both_groups(self):
+        for mod in ("ates", "kul", "sel"):
+            seen = set()
+            for i in range(80):
+                h1._MEMORY[mod].clear()
+                seen.add(h1.pick(mod, [], random.Random(i))["camera"])
+            self.assertTrue(seen & set(ks.EYE_CAMERAS), mod)
+            self.assertTrue(seen - set(ks.EYE_CAMERAS), mod)
+        seen = {at.build_scene("mahalle", None, random.Random(i))["structure"]["ates_tahliye"]["camera"]
+                for i in range(40)}
+        self.assertTrue(seen & {"G4", "G5"})
+
+    def test_reroll_keeps_menu_camera(self):
+        hist = [{"cografya": "A21", "beat": "M1F1", "arac": "S1", "kamera": "G1"}]
+        for i in range(10):
+            ax = h1.pick("ates", hist, random.Random(i), camera="G1")
+            self.assertEqual(ax["camera"], "G1")
+            self.assertTrue(ax["camera_menu"])
+
+
+class TestKameraMenusu(unittest.TestCase):
+    def test_groups(self):
+        for key in km.keys():
+            gs = km.groups(key)
+            names = [g for g, _ in gs]
+            self.assertTrue(set(names) <= {ks.GROUP_HIGH, ks.GROUP_EYE}, key)
+            self.assertEqual(sum(len(c) for _, c in gs), len(km.cameras(key)), key)
+            self.assertIn(ks.GROUP_EYE, names, key)
+        self.assertEqual(km.groups("yer_yarilmasi"), [(ks.GROUP_HIGH, ["K1", "K2", "K4"]),
+                                                      (ks.GROUP_EYE, ["G1", "G2", "G4"])])
+        self.assertEqual(km.button("yer_yarilmasi", "G1"), "Benzinlik marketi")
+
+    def test_bot_keyboards_have_two_headers(self):
+        try:
+            import bot
+        except Exception as e:   # noqa: BLE001
+            self.skipTest(f"bot yüklenemedi: {e}")
+        kb = bot.hat1_camera_keyboard("ates", "A21")
+        texts = [b.text for row in kb.inline_keyboard for b in row]
+        self.assertIn(f"{ks.GROUP_HIGH} ▾", texts)
+        self.assertIn(f"{ks.GROUP_EYE} ▾", texts)
+        self.assertLess(texts.index(f"{ks.GROUP_HIGH} ▾"), texts.index("Hit kamerası"))
+        self.assertLess(texts.index(f"{ks.GROUP_EYE} ▾"), texts.index("Benzinlik marketi"))
+        self.assertIn(bot.RANDOM_LABEL, texts)
+        heads = [b for row in kb.inline_keyboard for b in row if b.text.endswith(" ▾")]
+        self.assertTrue(all(b.callback_data.endswith(bot.CAMERA_GROUP_HEADER) for b in heads))
+        kb2 = bot.mod_camera_keyboard("yeni:nehir_kopru", "ykk:x:G9", "yke")
+        texts2 = [b.text for row in kb2.inline_keyboard for b in row]
+        self.assertIn(f"{ks.GROUP_EYE} ▾", texts2)
+        self.assertIn("Dükkân vitrini", texts2)
+        # tek gruplu mod (Hat 2: üç kamera da göz hizası): başlık satırı yok
+        rows = bot.camera_group_rows("hat2:dolu_supercell", ["K1", "K2", "K3"], str, lambda k: f"x:{k}")
+        self.assertFalse([b for r in rows for b in r if b.text.endswith(" ▾")])
+        self.assertEqual(sum(len(r) for r in rows), 3)
+
+
+class TestAtesHortumuSehirKenari(unittest.TestCase):
+    def test_no_hillside_neighborhood_and_first_sentence(self):
+        for _, p in ALL["hat1:ates"]:
+            self.assertNotIn("hillside neighborhood", p)
+            first = re.split(r"(?<=[.!?])\s+", ak.opening_of(p))[0]
+            self.assertIn("already moving down", first)
+            self.assertIsNone(BUILDUP.search(first), first)
+
+    def test_funnel_sentences_verbatim_with_hit(self):
+        for s in FUNNEL[:3]:
+            self.assertIn(s.split(" into")[0] if s.endswith("into") else s, h1.HIT_ATES)
+        for _, p in ALL["hat1:ates"]:
+            for s in FUNNEL:
+                self.assertIn(s, p)
+
+    def test_scene_geo_mid_final_axes(self):
+        a = h1.MODES["ates"]
+        self.assertEqual(set(a["scenes"]), {"S1", "S2", "S3"})
+        self.assertEqual(h1.geos("ates"), ["A21", "A22", "A23"])
+        self.assertEqual({a["geos"][g]["landmark"] for g in h1.geos("ates")},
+                         {"Griffith Observatory", "Acropolis", "25 de Abril Bridge"})
+        self.assertEqual(len(h1.active_beats("ates")), 6)
+        for g in h1.geos("ates"):
+            self.assertIn("close and large right behind", a["geos"][g]["text"])
+        self.assertEqual(h1.cameras("ates"), ["K1", "K2", "K4", "K5", "G1", "G2", "G4"])
+
+    def test_people_and_no_explosion(self):
+        for _, p in ALL["hat1:ates"]:
+            self.assertIn("Eight people and several cars flee at full speed toward and past the camera.", p)
+            self.assertIn("No mushroom clouds.", p)
+            story = h1._split("ates", p)[0]
+            self.assertEqual(h1.story_bad("ates", story), [])
+            self.assertEqual(h1.lint("ates", p), [])
+
+    def test_scene_last_two_not_repeated(self):
+        hist, scenes = [], []
+        r = random.Random(3)
+        for _ in range(12):
+            ax = h1.pick("ates", hist, r)
+            scenes.append(ax["vehicle"])
+            hist.append({"cografya": ax["geo"], "beat": ax["beat"], "arac": ax["vehicle"], "kamera": ax["camera"]})
+        for i in range(2, len(scenes)):
+            self.assertNotIn(scenes[i], scenes[i - 2:i])
+
+    def test_all_combos_fit_and_gate(self):
+        allc = [(k, p) for k, p in h1.combos("ates", active_only=False)
+                if k[0] in h1.geos("ates") and k[1] in h1.active_beats("ates")]
+        self.assertEqual(len(allc), 3 * 6 * 3 * 7)
+        for _, p in allc:
+            self.assertLessEqual(len(p.split()), 230)
+            self.assertLessEqual(len(p), 1400)
+        self.assertEqual(ak.level("hat1:ates"), ak.HATA)
+        sc = h1.build_scene("ates", None, random.Random(1))
+        self.assertIn("Sahne: S", sc["structure"]["hat1"]["lines"])
+
+    def test_old_version_kept(self):
+        a = h1.MODES["ates"]
+        self.assertIn("A11", a["geos"])
+        self.assertTrue(a["geos"]["A11"]["pasif"])
+        self.assertFalse(a["beats"]["M_AGAC"]["active"])
+        self.assertTrue(a["replacements_17ara"])
+
+
+class TestFalez(unittest.TestCase):
+    def test_sea_geos_no_lake(self):
+        m = yk.MODES["falez"]
+        for (k, a, b, li, g), p in yk.combos("falez"):
+            self.assertEqual(m["geos"][g]["su"], "deniz")
+            self.assertNotIn("lake", p.lower())
+            self.assertIn("sea cliff above the ocean", p)
+            if a == "M1":
+                self.assertIn("plunges into the ocean", p)
+
+    def test_lake_geo_keeps_lake(self):
+        self.assertEqual(yk.MODES["falez"]["geos_pasif"]["G1"]["su"], "göl")
+        self.assertIn("canyon wall above a lake", yk.adapt("falez", yk.MODES["falez"]["opening"], "G1"))
+
+    def test_build_scene_story_and_caption(self):
+        sc = yk.build_scene("falez", None, random.Random(4), geo="G5")
+        self.assertNotIn("lake", sc["story"])
+        self.assertNotIn("lake", sc["plain_story"])
+        self.assertNotIn("lake", sc["structure"]["caption_info"]["opening"])
+
+
+class TestSinir(unittest.TestCase):
+    def test_all_active_prompts_within_limits(self):
+        for key, ps in ALL.items():
+            self.assertTrue(ps, key)
+            for _, p in ps:
+                self.assertLessEqual(len(p.split()), 230, key)
+                self.assertLessEqual(len(p), 1400, key)
+
+    def test_eye_cams_fit_every_geo(self):
+        for mod in h1.active_modes():
+            for cam in ks.eye_cams(f"hat1:{mod}"):
+                for g in h1.fitting_geos(mod):
+                    self.assertTrue(any(h1.fits(mod, g, b, v, cam) for b in h1.active_beats(mod, g)
+                                        for v in (h1.vehicles(mod, g) or (None,))), (mod, cam, g))
+
+
+if __name__ == "__main__":
+    unittest.main()

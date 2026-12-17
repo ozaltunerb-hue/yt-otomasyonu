@@ -67,8 +67,11 @@ TEMPLATE_SHA_PRE_16ARA = {
 TEMPLATE_SHA_PRE_16ARA3 = {"bomba": "0e2f7a5d0cb42ec72043d95668e45c43bbfa199d912d1e11527280fe1706483e"}
 # 17 Ara 2026: ateş hortumu coğrafya yuvası "into a residential area of Greece," -> "into {geo}," (huni cümleleri aynen).
 TEMPLATE_SHA_PRE_17ARA = {"ates": "283231d9154e5acf8263e9dd2a2c82d2731013751d765d3335d85bbc4eeca259"}
+# 17 Ara 2026 gece: ateş hortumu şehir kenarı (ilk kare cümlesi, insan cümlesi, orta+final yuvası, iki tekrar çıktı;
+# huni cümleleri aynen). Önceki:
+TEMPLATE_SHA_PRE_17ARA_GECE = {"ates": "15dcd62608fd86b3b693c64a15619e986516bdc339c40a6594bc2498cd20b82d"}
 TEMPLATE_SHA = {
-    "ates": "15dcd62608fd86b3b693c64a15619e986516bdc339c40a6594bc2498cd20b82d",
+    "ates": "f603e5750a17b5409038163c389a9d904f1f7fda5864c8e24d0b69c8abadbf7d",
     "orman": "a4252fe6061b35fa6f4768e1fb4312c4010d15caf8a58a015a2549a7a395a7a1",
     "kul": "08deef889df6dd1f05fb89da04c9d0f599b50060c46406bace3d928020618630",
     "sel": "6cccea2e8f46ca8bf41f2ba62a7cf2cd33dd958dad94a4e4bdea7fa3568c9bff",
@@ -124,12 +127,18 @@ class TestFreeze(unittest.TestCase):
             fs = h1.frozen_sentences(mod)
             self.assertGreaterEqual(len(fs), 5, mod)
             for key, p in h1.combos(mod):
-                for s in fs:   # 16 Ara (3): kameraya uyan konum ifadesi (dalga/bomba "right below the camera")
-                    self.assertIn(h1.beat_for_camera(mod, s, key[3]), p, mod)
+                # 16 Ara (3): kameraya uyan konum ifadesi; 17 Ara gece: göz hizasında yüksek kamera cümlesi beklenmez
+                for s in h1.expected_frozen(mod, *key):
+                    self.assertIn(s, p, (mod, key))
+                if not key[3].startswith("G"):
+                    for s in fs:
+                        self.assertIn(h1.beat_for_camera(mod, s, key[3]), p, mod)
 
     def test_hit_beat_is_in_pool(self):
         for mod, m in h1.MODES.items():
-            beat_old = [old for old, new, _ in m["replacements"] if new == "{beat}"][0]
+            # 17 Ara gece: ateşte yuva artık orta+final; hit ortasının havuzda kaldığı eski değişiklik setinden bakılır
+            reps = m["replacements_17ara"] if mod == "ates" else m["replacements"]
+            beat_old = [old for old, new, _ in reps if new == "{beat}"][0]
             texts = [b["text"] for b in m["beats"].values()]
             if mod == "heyelan":   # 5c: "parked vehicles" -> "a parked {vehicle}"; Aşama 3: "Seven villagers"
                 self.assertIn(beat_old.replace("parked vehicles", "a parked {vehicle}").replace(
@@ -308,7 +317,9 @@ class TestScene(unittest.TestCase):
             sc = h1.build_scene(mod, rng=random.Random(3))
             info = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
             self.assertEqual(h1.issues(sc["structure"], info), [], mod)
-            bad = dict(info, prompt=info["prompt"].replace(h1.frozen_sentences(mod)[0], "X."))
+            # 17 Ara gece: göz hizası kamerada ilk dondurulmuş cümle prompt'ta olmayabilir; bulunanı boz
+            s0 = [s for s in h1.frozen_sentences(mod) if s in info["prompt"]][0]
+            bad = dict(info, prompt=info["prompt"].replace(s0, "X."))
             self.assertTrue(h1.issues(sc["structure"], bad), mod)
             self.assertIn("HAT 1", sc["structure"]["hat1"]["lines"])
 

@@ -68,8 +68,11 @@ class TestTahliye(unittest.TestCase):
                 self.assertNotIn("refill hose", low)
                 self.assertLessEqual(len(p.split()), 230)
                 self.assertLessEqual(len(p), 1400)
-                self.assertIn("burning houses", low)
                 k, m, f, li, g = key
+                if k.startswith("G"):   # 17 Ara gece: göz hizası kamerada yüksek kamera cümlesi ("burning houses") yok
+                    self.assertIn("at chest height", low)
+                else:
+                    self.assertIn("burning houses", low)
                 if k in ("K1", "K2", "K3"):   # 10 Ara: K4 karşı köşe, K5 daha yüksek ve geride
                     self.assertIn("right across the street", low)
                 self.assertEqual(at.safety_issues(kind, at.story(kind, m, f), at.kind_tail(kind, k, li, g)), [],

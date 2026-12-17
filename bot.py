@@ -996,6 +996,22 @@ def hat1_produce_keyboard(mod: str, gid: str = RANDOM_ID, kid: str = RANDOM_ID) 
 # 🎲 Rastgele; son kullanılan kameranın yanında "✓ son". Seçilen kamera re-roll'da korunur (diğer eksenler değişir);
 # 🎲 Rastgele'de son 2 üretimin ve re-roll'un kamerası elenir (core/kamera_simge.camera_pool).
 HAT1_CAM_LAST = "✓ son"
+CAMERA_GROUP_HEADER = "hd"   # 17 Ara gece: grup başlığı düğmesi (basınca bir şey olmaz)
+
+
+def camera_group_rows(view_key: str, cams: list[str], label, callback) -> list[list]:
+    """17 Ara gece (Bahadır): kamera menüsü iki grup, "⬆️ Yüksek" ve "👁 Göz hizası". Her grubun başında tıklanmayan
+    başlık satırı, altında ikişerli kamera düğmeleri. Boş grup gösterilmez. 🎲 Rastgele iki gruptan da seçer."""
+    import core.kamera_simge as ks
+    rows = []
+    found = [(g, [k for k in cams if ks.camera_group(view_key, k) == g]) for g in (ks.GROUP_HIGH, ks.GROUP_EYE)]
+    found = [(g, group) for g, group in found if group]
+    for g, group in found:
+        if len(found) > 1:   # tek gruplu modda (Hat 2 hepsi göz hizası, kasırga hepsi yüksek) başlık gereksiz
+            rows.append([InlineKeyboardButton(f"{g} ▾", callback_data=f"{CALLBACK_PREFIX}{CAMERA_GROUP_HEADER}")])
+        buttons = [InlineKeyboardButton(label(k), callback_data=callback(k)) for k in group]
+        rows += [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    return rows
 
 
 def parse_hat1_cam(mod: str, kid: str) -> tuple[bool, str | None]:
@@ -1009,10 +1025,9 @@ def parse_hat1_cam(mod: str, kid: str) -> tuple[bool, str | None]:
 def hat1_camera_keyboard(mod: str, gid: str, last: str | None = None) -> InlineKeyboardMarkup:
     h1 = _h1()
     code = h1.MODES[mod]["code"]
-    buttons = [InlineKeyboardButton(h1.CAMERA_BUTTONS.get(k, k) + (f" {HAT1_CAM_LAST}" if k == last else ""),
-                                    callback_data=f"{CALLBACK_PREFIX}h1k:{code}:{gid}:{k}")
-               for k in h1.cameras(mod)]
-    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows = camera_group_rows(f"hat1:{mod}", h1.cameras(mod),
+                             lambda k: h1.CAMERA_BUTTONS.get(k, k) + (f" {HAT1_CAM_LAST}" if k == last else ""),
+                             lambda k: f"{CALLBACK_PREFIX}h1k:{code}:{gid}:{k}")
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}h1k:{code}:{gid}:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}h1m:{code}")])
     return InlineKeyboardMarkup(rows)
@@ -1020,9 +1035,11 @@ def hat1_camera_keyboard(mod: str, gid: str, last: str | None = None) -> InlineK
 
 def hat1_camera_text(mod: str, cam: str | None) -> str:
     h1 = _h1()
+    import core.kamera_simge as ks
     if cam:
-        return f"{cam} {h1.CAMERA_BUTTONS.get(cam, cam)} (menüden, re-roll'da korunur)"
-    return f"🎲 Rastgele (son {h1.CAMERA_BLOCK} üretimin ve re-roll'un kamerası elenir)"
+        return (f"{ks.camera_group(f'hat1:{mod}', cam)} · {cam} {h1.CAMERA_BUTTONS.get(cam, cam)} "
+                "(menüden, re-roll'da korunur)")
+    return (f"🎲 Rastgele, iki gruptan (son {h1.CAMERA_BLOCK} üretimin ve re-roll'un kamerası elenir)")
 
 
 async def hat1_last_camera(mod: str) -> str | None:
@@ -1101,9 +1118,8 @@ async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> N
 # "✓ son". ✅ Üret düğmesi kamerayı taşır: re-roll'da korunur, diğer eksenler değişir; 🎲 Rastgele'de 4a kuralı.
 def mod_camera_keyboard(key: str, next_cb: str, back_cb: str, last: str | None = None) -> InlineKeyboardMarkup:
     import core.kamera_menu as km
-    buttons = [InlineKeyboardButton(km.button(key, k) + (f" {km.LAST}" if k == last else ""),
-                                    callback_data=f"{CALLBACK_PREFIX}{next_cb}:{k}") for k in km.cameras(key)]
-    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows = camera_group_rows(key, km.cameras(key), lambda k: km.button(key, k) + (f" {km.LAST}" if k == last else ""),
+                             lambda k: f"{CALLBACK_PREFIX}{next_cb}:{k}")
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}{next_cb}:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}{back_cb}")])
     return InlineKeyboardMarkup(rows)
@@ -1111,9 +1127,10 @@ def mod_camera_keyboard(key: str, next_cb: str, back_cb: str, last: str | None =
 
 def mod_camera_text(key: str, cam: str | None) -> str:
     import core.kamera_menu as km
+    import core.kamera_simge as ks
     if cam:
-        return f"{cam} {km.button(key, cam)} (menüden, re-roll'da korunur)"
-    return "🎲 Rastgele (son 2 üretimin ve re-roll'un kamerası elenir)"
+        return f"{ks.camera_group(key, cam)} · {cam} {km.button(key, cam)} (menüden, re-roll'da korunur)"
+    return "🎲 Rastgele, iki gruptan (son 2 üretimin ve re-roll'un kamerası elenir)"
 
 
 async def mod_last_camera(key: str) -> str | None:
@@ -2034,6 +2051,8 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     if action == "x" and not args:
         await query.edit_message_text("❌ İptal edildi. /uret ile yeniden başlayabilirsin.")
+        return
+    if action == CAMERA_GROUP_HEADER and not args:   # 17 Ara gece: kamera menüsü grup başlığı, menü aynen kalır
         return
     if action == "ap" and len(args) == 2 and args[1] in ("y", "n"):
         await _on_approval(query, context, *args)

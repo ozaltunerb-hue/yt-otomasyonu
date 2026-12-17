@@ -41,7 +41,8 @@ BUILDUP = re.compile(r"(?<![\w-])(?:rises|builds|approaches|forms|begins|starts|
                      re.IGNORECASE)
 BOOM = re.compile(r"\bexplod\w*|\bmushroom\b|\bfireballs?\b", re.IGNORECASE)
 NEGATIONS = ("No explosions, fire or mushroom clouds", "never a straight plume or explosion",
-             "No explosions, no fireballs, no giant splashes", "No explosions, no fireballs, no mushroom clouds")
+             "No explosions, no fireballs, no giant splashes", "No explosions, no fireballs, no mushroom clouds",
+             "No mushroom clouds.")   # 17 Ara gece: ateş hortumu şehir kenarı stil eki
 
 
 def all_prompts() -> list[tuple[str, str]]:
@@ -126,6 +127,12 @@ class TestAtesHortumu(unittest.TestCase):
               ", its wide base engulfing the houses.",
               "the tornado filling half the frame, top never cut off",
               "A rotating funnel of flame with orbiting debris, never a straight plume or explosion.")
+    # 17 Ara gece: şehir kenarı sürümü A21-A23 aktif; A11-A13 (aşağıdaki TEXTS) pasif, metinleri aynen duruyor
+    TEXTS_17ARA_GECE = {
+        "A21": "the Griffith Observatory close and large right behind",
+        "A22": "the Acropolis close and large right behind",
+        "A23": "the 25 de Abril Bridge close and large right behind",
+    }
     TEXTS = {
         "A11": ("a hillside neighborhood of Los Angeles among dry brush, the Griffith Observatory with its white domes on "
                 "the ridge close and large right behind"),
@@ -135,10 +142,13 @@ class TestAtesHortumu(unittest.TestCase):
     }
 
     def test_geos(self):
-        self.assertEqual(h1.geos("ates"), ["A11", "A12", "A13"])
-        self.assertEqual(h1.fitting_geos("ates"), ["A11", "A12", "A13"])
-        for gid, text in self.TEXTS.items():
+        self.assertEqual(h1.geos("ates"), ["A21", "A22", "A23"])   # 17 Ara gece (önce A11-A13)
+        self.assertEqual(h1.fitting_geos("ates"), ["A21", "A22", "A23"])
+        for gid, text in self.TEXTS_17ARA_GECE.items():
             self.assertEqual(h1.MODES["ates"]["geos"][gid]["text"], text)
+        for gid, text in self.TEXTS.items():   # eski sürüm pasif, metin aynen
+            self.assertEqual(h1.MODES["ates"]["geos"][gid]["text"], text)
+            self.assertIn(gid, h1.pasif_geos("ates"))
         for gid in ("A1", "A2", "A8", "A9"):
             self.assertIn(gid, h1.pasif_geos("ates"))
 
@@ -147,8 +157,11 @@ class TestAtesHortumu(unittest.TestCase):
             self.assertIn(frag, h1.HIT_ATES)
         for (g, b, v, k), p in h1.combos("ates"):
             for frag in self.FUNNEL:
+                if k.startswith("G") and "top never cut off" in frag:   # 17 Ara gece: göz hizasında ayrı cümle
+                    self.assertIn("The tornado's top is never cut off.", p, (g, k))
+                    continue
                 self.assertIn(frag, p, (g, k))
-            self.assertIn(f"into {self.TEXTS[g]}, its wide base engulfing the houses.", p)
+            self.assertIn(f"{self.TEXTS_17ARA_GECE[g]}, its wide base engulfing the houses.", p)   # 17 Ara gece
 
     def test_all_geos_rotate_cameras(self):
         for g in h1.geos("ates"):

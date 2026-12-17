@@ -51,7 +51,16 @@ def cameras(key: str) -> list[str]:
 
 
 def button(key: str, cam: str) -> str:
-    return BUTTONS.get(key, {}).get(cam, cam)
+    import core.kamera_simge as ks
+    return BUTTONS.get(key, {}).get(cam) or ks.EYE_BUTTONS.get(cam, cam)   # 17 Ara gece: göz hizası adları
+
+
+def groups(key: str) -> list[tuple[str, list[str]]]:
+    """17 Ara gece: menü iki grup, "⬆️ Yüksek" ve "👁 Göz hizası" (boş grup gösterilmez)."""
+    import core.kamera_simge as ks
+    cams = cameras(key)
+    out = [(g, [k for k in cams if ks.camera_group(key, k) == g]) for g in (ks.GROUP_HIGH, ks.GROUP_EYE)]
+    return [(g, ks_) for g, ks_ in out if ks_]
 
 
 def parse(key: str, kid: str, random_id: str = "r") -> tuple[bool, str | None]:

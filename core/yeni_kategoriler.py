@@ -1117,6 +1117,41 @@ def _apply_17ara(out: dict) -> dict:
 
 
 MODES = _apply_17ara(MODES)
+
+
+# ── 17 Ara 2026 gece (Bahadır) ────────────────────────────────────────────────────────────────────────────────────
+# (1) GÖZ HİZASI KAMERALAR: core.kamera_simge.EYE_MODES (köprü G1/G2, falez G4). Kamera listesine eklenir; stil eki
+#     modun ilk yüksek kamerasıyla kurulur, kamera cümlesi (kamera metni + ortak ekin kamera kısmı) göz hizası cümlesiyle
+#     değişir (ks.eye_apply). Yüksek kameraların hepsi aynen.
+# (3) FALEZ ÇELİŞKİSİ: hikâye "canyon wall above a lake" diyordu, aktif iki coğrafya (San Francisco, Rio) deniz falezi.
+#     Hikâye coğrafyanın suyuna göre: göl ("su": "göl", yalnız pasif G1 Arizona) eski metin aynen; deniz coğrafyalarında
+#     "sea cliff above the ocean" ve "the ocean". Dalga ve tekne cümlelerinde gölü söyleyen başka ifade yok ("the water",
+#     "the small beach"); kontrol testte (deniz coğrafyasında "lake" geçmez).
+FALEZ_DENIZ_17ARA_GECE = (("the canyon wall above a lake", "the sea cliff above the ocean"),
+                          ("plunges into the lake", "plunges into the ocean"))
+
+
+def _apply_17ara_gece(out: dict) -> dict:
+    import core.kamera_simge as ks
+    for mod, m in out.items():
+        cams = ks.eye_cams(f"yeni:{mod}")
+        if not cams:
+            continue
+        m["eye_base"] = next(iter(m["cameras"]))
+        for k in cams:
+            assert k not in m["cameras"], (mod, k)
+            m["cameras"][k] = ks.eye_sentence(f"yeni:{mod}", k)
+            m["camera_labels"][k] = ks.EYE_ROLES[k].strip("()")
+    f = out["falez"]
+    for g in list(f["geos"].values()) + list(f.get("geos_pasif", {}).values()):
+        g["su"] = "göl" if "lake" in g["text"] else "deniz"
+    f["su_variants"] = {"deniz": FALEZ_DENIZ_17ARA_GECE}
+    for old, _ in FALEZ_DENIZ_17ARA_GECE:
+        assert (old in f["opening"]) or any(old in v for v in f["mids"].values()), old
+    return out
+
+
+MODES = _apply_17ara_gece(MODES)
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 
@@ -1215,19 +1250,36 @@ def skeletons(mod: str) -> list[str]:
     return [skeleton_key(k, a, b) for k in m["cameras"] for a in m["mids"] for b in m["finals"] if (a, b) not in banned]
 
 
-def story(mod: str, mid: str, final: str) -> str:
+def adapt(mod: str, text: str, geo: str | None = None, camera: str | None = None) -> str:
+    """17 Ara gece: hikâye parçası coğrafyanın suyuna (falez deniz/göl) ve göz hizası kameraya uyar."""
+    import core.kamera_simge as ks
+    m = MODES[mod]
+    if geo is not None and m.get("su_variants"):
+        g = m["geos"].get(geo) or m.get("geos_pasif", {}).get(geo) or {}
+        for old, new in m["su_variants"].get(g.get("su"), ()):
+            text = text.replace(old, new)
+    if ks.is_eye(camera):
+        text = ks.eye_fix_story(f"yeni:{mod}", text)
+    return text
+
+
+def story(mod: str, mid: str, final: str, geo: str | None = None, camera: str | None = None) -> str:
+    """geo/camera (17 Ara gece): falez suyu ve göz hizası uyumu; verilmezse metin aynen."""
     m = MODES[mod]
     if mid not in m["mids"] or final not in m["finals"] or (mid, final) in m.get("yasak_ciftler", ()):
         raise es.StructureError(f"{m['button']}: orta/final yok ({mid}, {final})")
     a, b, c = es.SLICE_LABELS
-    return f"{a}: {m['opening']} {b}: {m['mids'][mid]} {c}: {m['finals'][final]}"
+    return adapt(mod, f"{a}: {m['opening']} {b}: {m['mids'][mid]} {c}: {m['finals'][final]}", geo, camera)
 
 
 def tail(mod: str, camera: str, light: str, geo: str) -> str:
     """IŞIK + KAMERA + ORTAK_EK + [MOD_EK] + SETTING (Kie'ye stil eki olarak ayrı gider)."""
+    import core.kamera_simge as ks
     m = MODES[mod]
     if camera not in m["cameras"] or light not in m["lights"] or geo not in m["geos"]:
         raise es.StructureError(f"{m['button']}: kamera/ışık/coğrafya yok ({camera}, {light}, {geo})")
+    if ks.is_eye(camera):   # 17 Ara gece: yüksek kamerayla kurulur, kamera cümlesi göz hizasıyla değişir
+        return ks.eye_apply(f"yeni:{mod}", tail(mod, m["eye_base"], light, geo), camera)
     parts = [m["lights"][light], camera_text(mod, camera, geo), m.get("ortak_ek", ORTAK_EK)]
     if m.get("mod_ek"):
         parts.append(m["mod_ek"])
@@ -1238,7 +1290,7 @@ def tail(mod: str, camera: str, light: str, geo: str) -> str:
 
 
 def prompt(mod: str, camera: str, mid: str, final: str, light: str, geo: str) -> str:
-    return f"{story(mod, mid, final)} {tail(mod, camera, light, geo)}"
+    return f"{story(mod, mid, final, geo, camera)} {tail(mod, camera, light, geo)}"
 
 
 def combos(mod: str, fit_only: bool = False):
@@ -1475,10 +1527,11 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     _LAST_ONAY[mod] = {"iskelet": sk, "mid": mid, "final": final}
     import core.kamera_simge as ks
     ks.remember_onay(f"yeni:{mod}", camera)   # 16 Ara (4a): re-roll bu kamerayı eler
-    st_text = story(mod, mid, final)
+    st_text = story(mod, mid, final, geo, camera)
     tl = tail(mod, camera, light, geo)
     text = prompt(mod, camera, mid, final, light, geo)
-    plain = " ".join([m["opening"], m["mids"][mid], m["finals"][final]])
+    op_t, mid_t, fin_t = (adapt(mod, x, geo, camera) for x in (m["opening"], m["mids"][mid], m["finals"][final]))
+    plain = " ".join([op_t, mid_t, fin_t])
     repeat = (f"iskelet son {SKELETON_BLOCK} · K dönüşümlü · coğrafya son {GEO_BLOCK}"
               + (" (menü seçimi, elenmedi)" if geo_menu else "") + f" · ışık son {LIGHT_BLOCK} "
               f"(geçmiş: {history_source}, iptaller sayılmaz)"
@@ -1490,11 +1543,11 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=label,
         camera=f"{camera} {camera_label(mod, camera)}, sabit (never pans, turns or follows)",
-        opening=m["opening"], mid=(mid, m["mids"][mid]), final=(final, m["finals"][final]), plain=plain,
+        opening=op_t, mid=(mid, mid_t), final=(final, fin_t), plain=plain,
         spot=camera_label(mod, camera), weather=m["lights"][light],
         axes={"sürüm": SURUM, "kamera": camera, "orta": mid, "final": final, "ışık": light,
               "coğrafya": f"{geo} {m['geos'][geo]['name']}" + (" (menü)" if geo_menu else ""),
-              "kamera modu": "sabit"},
+              "kamera modu": "göz hizası, sabit" if ks.is_eye(camera) else "sabit"},
         repeat=repeat)
     trace = {**trace, "mode": mod, "surum": SURUM, "cografya": geo, "axes_source": history_source,
              "no_vehicle_axis": True, "no_people_axis": True}
@@ -1511,9 +1564,9 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     structure = {"yeni_kategori": tb, "axes_json": axes_json, "axes_line": None,
                  "environment": f"Coğrafya: {geo} {m['geos'][geo]['name']} · kamera = {camera} ({label})",
                  "story_source": f"Hikâye: kod (birebir) · {label}", "story_source_kind": "code",
-                 "caption_info": {"opening": m["opening"], "people": None, "kadraj": None,
-                                  "beat_2": hp.donma_caption_beat(m["mids"][mid]),
-                                  "beat_3": hp.donma_caption_beat(m["finals"][final])},
+                 "caption_info": {"opening": op_t, "people": None, "kadraj": None,
+                                  "beat_2": hp.donma_caption_beat(mid_t),
+                                  "beat_3": hp.donma_caption_beat(fin_t)},
                  "caption_candidates": None}
     problems = issues(structure, {"prompt": text, "story": st_text, "style_suffix": tl})
     if problems:
@@ -1535,7 +1588,7 @@ def issues(structure: dict, info: dict) -> list[str]:
         return [f"{m['button']}: sürüm yok ({tb.get('surum')})"]
     try:
         want = prompt(mod, tb.get("camera"), tb.get("mid"), tb.get("final"), tb.get("light"), tb.get("geo"))
-        want_story = story(mod, tb["mid"], tb["final"])
+        want_story = story(mod, tb["mid"], tb["final"], tb["geo"], tb["camera"])
         want_tail = tail(mod, tb["camera"], tb["light"], tb["geo"])
     except (es.StructureError, KeyError, TypeError) as e:
         return [str(e)]
@@ -1553,7 +1606,11 @@ def issues(structure: dict, info: dict) -> list[str]:
     if info.get("prompt") != want:
         out.append("prompt kalıpla yeniden kurulanla birebir aynı değil")
     text = info.get("prompt", "") or ""
-    if m.get("ortak_ek", ORTAK_EK) not in text:
+    oe = m.get("ortak_ek", ORTAK_EK)
+    if ks.is_eye(tb["camera"]):   # 17 Ara gece: ortak ekin kamera kısmı göz hizası cümlesine geçti
+        oe = oe.split(". ", 1)[1]
+        out += ks.eye_issues(text, tb["camera"])
+    if oe not in text:
         out.append("ortak ek eksik")
     if m.get("mod_ek") and m["mod_ek"] not in text:
         out.append("mod eki eksik")

@@ -268,7 +268,8 @@ class TestPipeline(_Quiet):
             sc = d["scenes"][0]
             st = d["structure"]
             want = at.texts(kind)   # 3 Ara (4): aktif sürüm (heli v2)
-            self.assertTrue(sc["prompt"].startswith(f"0-4s: {want['opening']} 4-9s: "))
+            # 17 Ara gece: göz hizası kamerada heli açılışı "run below" -> "run along the street" (at.adapt)
+            self.assertTrue(sc["prompt"].startswith(f"0-4s: {at.adapt(kind, want['opening'], st['ates_tahliye']['camera'])} 4-9s: "))
             self.assertIn(want["style"], sc["prompt"])
             self.assertEqual(st["ates_tahliye"]["kind"], kind)
             self.assertEqual(cp.submit_issues(st, {"prompt": sc["prompt"], "story": sc["story"],

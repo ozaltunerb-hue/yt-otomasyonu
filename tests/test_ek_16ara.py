@@ -93,11 +93,12 @@ class TestThirdCamera(unittest.TestCase):
     def test_no_other_view_changed_camera_count(self):
         """Kapsam dışı modlarda kamera listesi aynen (Hat 1: 4, baraj 3, ateş tahliye 4, dalga24 3, yağmur bombası 3)."""
         expect = {"baraj": 3, "dalga24": 3, "yeni:yagmur_bombasi": 3, "ates_tahliye:mahalle": 4, "ates_tahliye:heli": 4}
-        for v in ks.views():
+        for v in ks.views():   # 17 Ara gece: göz hizası kameralar (G1-G5) sayılmaz, yüksekler aynen
+            high = [k for k in v["cameras"] if not ks.is_eye(k)]
             if v["key"].startswith("hat1:"):
-                self.assertEqual(len(v["cameras"]), 4, v["key"])
+                self.assertEqual(len(high), 4, v["key"])
             elif v["key"] in expect:
-                self.assertEqual(len(v["cameras"]), expect[v["key"]], v["key"])
+                self.assertEqual(len(high), expect[v["key"]], v["key"])
             else:
                 self.assertIn(v["key"], NEW_CAMS)
 

@@ -47,16 +47,18 @@ class TestBomba(unittest.TestCase):
         for s in SEEDS:
             sc = h1.build_scene("bomba", [], rng=random.Random(s))
             p, cam = sc["prompt"], sc["structure"]["hat1"]["camera"]
-            where = "terrace" if cam in ("K1", "K2") else "camera"
+            # 17 Ara gece: göz hizası kamerada "right in front of the camera"
+            where = ("in front of the camera" if cam.startswith("G")
+                     else "below the terrace" if cam in ("K1", "K2") else "below the camera")
             self.assertTrue(p.startswith("0-4s: Dark volcanic rocks glowing at their cracks rain down, with no light "
                                          "trails behind them, and slam into a village street in "), p)
             self.assertIn(f"punching through roofs and igniting cars; the nearest rocks slam into the street right "
-                          f"below the {where}. Seven people sprint away, dodging around the burning vehicles", p)
+                          f"{where}. Seven people sprint away, dodging around the burning vehicles", p)
             # orta: yalnız "A projectile" -> "A glowing rock" (Bahadır kararı)
             self.assertIn("4-9s: A glowing rock collides with a shop sign, sending it crashing down, narrowly missing "
                           "a fleeing pedestrian.", p)
             self.assertIn(f"9-15s: Another glowing boulder bounds along the street and crushes the hood of a parked "
-                          f"pickup truck right below the {where}, its windshield shattering.", p)
+                          f"pickup truck right {where}, its windshield shattering.", p)
             self.assertIn(h1.BOMBA_STIL_16ARA3, sc["style_suffix"])
             self.assertIn("No person or face close to the camera.", p)   # kısa hal (sınır, Bahadır kararı)
             self.assertNotIn("Four people", p)
@@ -85,7 +87,9 @@ class TestBomba(unittest.TestCase):
         self.assertIn("erupts in flames", m["beats"]["F_HIT"]["text"])   # silinmedi
         self.assertEqual(h1.active_beats("bomba"), ["F_KAPUT"])
         self.assertEqual(h1.fitting_geos("bomba"), ["B1", "B2", "B3"])   # Antigua sığmaz
-        self.assertEqual(len(list(h1.combos("bomba"))), 12)
+        # 17 Ara gece: göz hizası G2/G5 ile 18 (yüksek kameralarla 12, önceki değer)
+        self.assertEqual(len([k for k, _ in h1.combos("bomba") if not k[3].startswith("G")]), 12)
+        self.assertEqual(len(list(h1.combos("bomba"))), 18)
         self.assertEqual(h1.HIT_BOMBA.count("Glowing volcanic bombs streak down"), 1)   # hit kaydı aynen
 
     def test_mid_unchanged_except_word(self):
@@ -113,7 +117,9 @@ class TestStLouisAndDallas(unittest.TestCase):
         g = yk.MODES["nehir_kopru"]["geos"]["G9"]
         self.assertEqual(g["landmark"], "Willis Tower")
         self.assertEqual(yk.region_counts("nehir_kopru")["ABD"], 2)
-        self.assertEqual(len(list(yk.combos("nehir_kopru", fit_only=True))), 72)
+        # 17 Ara gece: göz hizası G1/G2 ile 120 (yüksek kameralarla 72, önceki değer)
+        self.assertEqual(len([k for k, _ in yk.combos("nehir_kopru", fit_only=True) if not k[0].startswith("G")]), 72)
+        self.assertEqual(len(list(yk.combos("nehir_kopru", fit_only=True))), 120)
 
     def test_hat2_dallas(self):
         # 16 Ara (5): v2'de Dallas G1 (menüden), Reunion Tower tarifi aynen; v1 kalıbı MODES_V1'de kayıtlı

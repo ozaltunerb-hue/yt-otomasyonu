@@ -126,6 +126,9 @@ class TestHat1CloseLine(unittest.TestCase):
                 if mod == "meteor":   # 17 Ara: hit'in kendi ifadesi ("no person, face or tall building close ...")
                     self.assertIn(h1.CLOSE_PHRASE_METEOR, p.lower(), (mod, key))
                     continue
+                if mod == "ates" and ks.is_eye(key[3]):   # 17 Ara gece: insanlar kameranın yanından geçer (Hat 2 kararı)
+                    self.assertNotIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
+                    continue
                 self.assertIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
         self.assertIn("The mudflow is thick, dark brown mud with rocks and logs, heavy and slow-rolling, never "
                       "ocean-like waves or white foam.", h1.mod_ek("heyelan", h1.geos("heyelan")[0]))
