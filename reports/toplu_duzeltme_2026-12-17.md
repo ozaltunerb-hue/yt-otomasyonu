@@ -142,4 +142,4 @@ Eski testlerde güncellenen beklentiler (bilinçli değişiklikler): Hat 1 şabl
 
 ## 8) Commit / deploy
 
-COMMIT_YERI
+Commit **50a9a82** (bekleyen rapor commit'i e8110f5 ile birlikte) `master:main` push edildi. Push öncesi bot boştaydı (Notion son kayıt 17 Ara 03:52 UTC, üretim yok), Railway'de bekleyen deploy yoktu. GitHub CI (tests): **success**. Railway deploy **845b86b0: SUCCESS** (18 Ara 01:55 TR).
