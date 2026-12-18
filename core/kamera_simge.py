@@ -364,3 +364,12 @@ def eye_issues(text: str, camera: str, view_key: str | None = None) -> list[str]
         if w in text:
             out.append(f"göz hizası kamerada yüksek kamera izi: {w}")
     return out
+
+
+# 18 Ara 2026 (Bahadır): 🌋 kül bulutu Hat 1 tabanı 4 Ara v11 Ekvador (sahne beyaz kiliseli kasaba MEYDANI). Benzinlik
+# kamerası G1 meydanda olamaz (dolu sahne (d)); kül bulutunda yalnız G2 (eski liste EYE_MODES_ESKI_18ARA).
+EYE_MODES_ESKI_18ARA = {"hat1:kul": dict(EYE_MODES["hat1:kul"])}
+EYE_MODES["hat1:kul"] = {**EYE_MODES["hat1:kul"], "cams": ["G2"]}
+EYE_SKIP["hat1:kul"] = ("18 Ara: v11 tabanında sahne kiliseli kasaba meydanı; benzinlik kamerası (G1) yalnız yol tipi "
+                        "sahnede (dolu sahne d), G3-G5 bulutun tam içinde. Yalnız G2")
+EYE_PASIF_NEDEN["hat1:kul"] = {**EYE_PASIF_NEDEN["hat1:kul"], "G1": "18 Ara: v11 meydan sahnesi, benzinlik yol tipi değil"}

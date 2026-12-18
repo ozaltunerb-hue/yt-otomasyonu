@@ -381,8 +381,12 @@ LONGEST_17ARA = {"nehir_kopru": (229, 1352), "falez": (225, 1313)}
 # 17 Ara gece: falez deniz metni ("the sea cliff above the ocean") en uzunu 1 karakter uzattı
 LONGEST_17ARA_GECE_ONCE = {"nehir_kopru": (229, 1352), "falez": (225, 1314)}
 # 17 Ara toplu: köprü + G12 Köln, açılışta park etmiş arabalar, M1 kısa; falez yeni açılış/tekneler + G8/G9
-N_FIT_17ARA_TOPLU = {"nehir_kopru": (148, 88), "falez": (128, 96)}   # (toplam, yüksek kamera)
-LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
+# 18 Ara: köprüye G13 Pittsburgh (+29), falez tekne cümlesi rakamlı (+2 kelime, 4 birleşim sınırı aşar). Önceki:
+N_FIT_17ARA_TOPLU_ESKI = {"nehir_kopru": (148, 88), "falez": (128, 96)}
+N_FIT_17ARA_TOPLU = {"nehir_kopru": (177, 105), "falez": (124, 92)}   # (toplam, yüksek kamera)
+# 18 Ara: Pittsburgh (köprü 1383 karakter), falez rakamlı tekne cümlesi (230). Önceki 17 Ara gece:
+LONGEST_17ARA_GECE_ESKI = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
+LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
 
 
 def _dolu_aktif():

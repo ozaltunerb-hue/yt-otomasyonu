@@ -33,9 +33,9 @@ EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum",
 # (aktif coğrafya sayısı, ABD sayısı); her modda en az bir ABD
 # 17 Ara toplu (madde 5): ates/orman + Vancouver + bush, sel + Toronto/Köln/Hamburg/Londra, dalga + Sidney,
 # nehir + Köln, falez + Twelve Apostles/Lake Powell
-SIMGE_17ARA_SAYI = {"hat1:ates": (5, 1), "hat1:orman": (5, 1), "hat1:kul": (3, 2), "hat1:sel": (11, 4), "hat1:hortum": (4, 3),
+SIMGE_17ARA_SAYI = {"hat1:ates": (5, 1), "hat1:orman": (5, 1), "hat1:kul": (3, 2), "hat1:sel": (9, 4), "hat1:hortum": (4, 3),
                     "hat1:cadde": (3, 1), "hat1:heyelan": (2, 1), "hat1:dalga": (6, 3), "hat1:bomba": (3, 2),
-                    "hat1:meteor": (4, 2), "yeni:nehir_kopru": (5, 2), "yeni:falez": (4, 2), "yer_yarilmasi": (5, 4),
+                    "hat1:meteor": (4, 2), "yeni:nehir_kopru": (6, 3), "yeni:falez": (4, 2), "yer_yarilmasi": (5, 4),
                     "baraj": (1, 1), "ates_tahliye:mahalle": (3, 1), "ates_tahliye:heli": (3, 1), "dalga24": (4, 2)}
 
 
@@ -145,6 +145,9 @@ class TestHat1CloseLine(unittest.TestCase):
                         self.assertIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
                         continue
                     self.assertIn(h1.CLOSE_PHRASE_METEOR, p.lower(), (mod, key))
+                    continue
+                if mod == "kul":   # 18 Ara: v11 birebir, kalabalık kameranın altında "big in frame" (bütün kameralar)
+                    self.assertNotIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
                     continue
                 if mod == "ates":   # 17 Ara gece göz hizası, 17 Ara sabah tüm kameralar: insanlar kameranın yanından geçer
                     self.assertNotIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))

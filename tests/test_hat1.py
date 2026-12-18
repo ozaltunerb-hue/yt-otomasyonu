@@ -27,7 +27,7 @@ HIT_SHA = {
     "orman": "d6d580d516546710e4026001436750be3f605dcf4c193d9dd4be4eac0aae1ee5",
     # 17 Ara toplu (madde 3): kül Hat 1 tabanı 25 Kas v8 Guatemala (Notion 423d048d-625e-8142-b7b3-cde352e7d030,
     # f1b4def) birebir; önceki (13 Eki hit) 6d9d3f1c332bfc47560c064245126253e038356537bfa475d4d2a0a2f5affdea
-    "kul": "145413957393bc48f4f1ebc18eaa0239775e71d5a5bc89b96fb2ae75549baaf2",
+    "kul": "0dc6afc301945319d63a02e3289a81cc22bd8a6d6949a3eadb10ea7431bfa047",   # 18 Ara: v11 Ekvador (v8: 145413957393bc48f4f1ebc18eaa0239775e71d5a5bc89b96fb2ae75549baaf2)
     "sel": "68b9c4c0b37b8f12ce7aa15f96b4404ae47a9d2f2bb85010c8ab2e656842a8eb",
     "hortum": "9ed961ca0c764e30e7d18b38d9d5cf3cbd4f79070670806f19c4848644ec78d9",
     "cadde": "566a7df73c9d273c3915ac181b6c813cf5a3f66fd113dfee4dc3f6d161244cf5",
@@ -81,10 +81,12 @@ TEMPLATE_SHA_PRE_17ARA_TOPLU = {
     "hortum": "152abc52003cad92daad5f34889b1a486b616401a39cd256e0b4e760404a9645",
     "meteor": "ce08fabc9e5dea834d921140ef4679d949557aa613578ad232574623cfc3bd97",
 }
+# 18 Ara 2026: kül tabanı v11 Ekvador. Önceki (v8):
+TEMPLATE_SHA_PRE_18ARA = {"kul": "1653ad56331a50bb8e9d2392c9fd92a4ef66d5148d0ab332e69bc76b2f2e320c"}
 TEMPLATE_SHA = {
     "ates": "48a78bcacc0b5c5173d92a307093193380aeb444ec2bc476cbf53b4c09379a7a",   # 17 Ara sabah: only one block away + yakın insan tekrarı (17 Ara gece f603e575)
     "orman": "ba7268325741dabd29e25af2c60d83f70de94555683a13f2f6fbac63aaa9950e",
-    "kul": "1653ad56331a50bb8e9d2392c9fd92a4ef66d5148d0ab332e69bc76b2f2e320c",
+    "kul": "fa1e238820852203869b574afe834cf5841d5724acb60938bb38a3ffe119ece0",   # 18 Ara: v11 tabanı (önceki TEMPLATE_SHA_PRE_18ARA)
     "sel": "1647375dce210e71f65509161a1209f7be5578aa1c986bd256d74f4fcdd1719c",
     "hortum": "af74168a83d58bc223cd315944921561c49611c8619a46f66b0268fcd9a43c1a",
     "cadde": "305b4340344cdb371d7cfb2344bdaed837e3b7a4d84a738eb06fa45d67a14a46",
@@ -111,7 +113,8 @@ class TestFreeze(unittest.TestCase):
         self.assertEqual({k: _sha(m["hit"]) for k, m in h1.MODES.items()}, HIT_SHA)
         self.assertEqual(h1.HIT_ORMAN, hp.HIT_PROMPTS[es.WILDFIRE]["prompt"])
         self.assertEqual(h1.HIT_KUL, hp.HIT_PROMPTS[es.PYROCLASTIC]["prompt"])
-        self.assertEqual(h1.MODES["kul"]["hit"], h1.HIT_KUL_V8)   # 17 Ara toplu: kül tabanı v8
+        self.assertEqual(h1.MODES["kul"]["hit"], h1.HIT_KUL_V11)   # 18 Ara: kül tabanı v11 (17 Ara toplu: v8)
+        self.assertEqual(h1.MODES["kul"]["hit_eski_18ara"], h1.HIT_KUL_V8)
         self.assertEqual(h1.HIT_HORTUM, hp.HIT_KOPYA_HORTUM_HIT_PROMPT)
         self.assertEqual(h1.HIT_DALGA, hp.dalga24_story("D1", "A1", "F1") + " " + hp.dalga24_tail(True))
 
@@ -271,8 +274,8 @@ class TestGeography(unittest.TestCase):
             if mod in SIMGE_17ARA_ISTISNA:
                 self.assertEqual(len(h1.geos(mod)), SIMGE_17ARA_ISTISNA[mod], mod)
                 self.assertGreaterEqual(rc["ABD"], 1, mod)
-            elif mod == "sel":   # 17 Ara toplu: Bahadır'ın istediği Toronto/Köln/Hamburg/Londra; ABD 4, Avrupa 5 (raporda karar)
-                self.assertEqual((rc["ABD"], rc["Kanada"], rc["Avrupa"], rc["LatAm"]), (4, 1, 5, 1))
+            elif mod == "sel":   # 17 Ara toplu: Toronto/Köln/Hamburg/Londra; 18 Ara: Paris + Lizbon pasif -> ABD 4, Avrupa 3
+                self.assertEqual((rc["ABD"], rc["Kanada"], rc["Avrupa"], rc["LatAm"]), (4, 1, 3, 1))
             else:
                 self.assertGreaterEqual(len(h1.geos(mod)), 3, mod)
                 self.assertGreaterEqual(rc["ABD"] * 2, len(h1.geos(mod)), mod)

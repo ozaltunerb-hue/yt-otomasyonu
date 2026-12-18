@@ -1591,6 +1591,7 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
     geo_text = sc["text"].format(city=g["city"], landmark=g["text"]) if sc else g["text"]
     text = beat_for_camera(mod, template(mod).format(geo=geo_text, beat=beat_text, shops=g.get("shops", ""),
                                                      vehicles=g.get("vehicles", ""),   # 17 Ara toplu: kül v8
+                                                     railing=(m.get("railings") or {}).get(base_cam, ""),   # 18 Ara
                                                      place=sc["place"] if sc else "street",
                                                      camera=camera_text(mod, base_cam, geo)), base_cam)
     return ks.eye_apply(f"hat1:{mod}", text, camera) if eye else text
@@ -2168,3 +2169,96 @@ def _apply_17ara_toplu() -> None:
 
 
 _apply_17ara_toplu()
+
+
+# ── 18 Ara 2026 (Bahadır) ────────────────────────────────────────────────────────────────────────────────────────
+# (1) 🌋 Kül bulutu Hat 1 tabanı: 25 Kas v8 Guatemala yerine 4 Ara paylaşılan ⭐ Hit kopyası v11 Ekvador üretiminin Kie
+#     prompt'u BİREBİR (Notion 42bd048d-625e-81d1-a98c-c4284ea1db8a, 3 Ara 02:18 UTC üretimi, fd6949d, iskelet
+#     K3|S2|F2; paylaşım 4 Ara, 168.513 izlenme, v8'in ~10 katı). Değişen yalnız coğrafya cümlesi ({geo} + o
+#     coğrafyanın park halindeki araçları; v8 ile aynı yuva). Orta ve final v11'in kendi metni. Kamera: K1 ("Hit
+#     kamerası") = v11'in tepe yolu virajı kamerası birebir; 10 Ara kalıcı kamera kuralı gereği menü (K2/K4/K5 + G2)
+#     aynen durur. Korkuluk ifadesi kameraya uyar: K1 "roadside railing" (v11 birebir), teras kameralarında "terrace
+#     railing" (13 Eki / v8 metni).
+#     Dolu sahne kapısı (a) için zorunlu tek ek: v11'in insan cümlesi rakamsız ("People watch ... a crowd of
+#     villagers"); "a crowd" Hat 1 Aşama 3 kuralıyla da yasak (sayısız kalabalık, crowd_issues). Yalnız rakam girdi:
+#     "Five people watch ... twelve villagers sprint" (v8'deki "eight villagers sprint" emsali), cümlenin geri kalanı
+#     aynen. Stil satırı (STYLE_LINE, "people run at full speed") 16 Ara kuralı, v8'de olduğu gibi eklenir.
+#     Yakın insan satırı ("No person or face close to the camera.") eklenmez: v11'de yok ve kalabalık kameranın hemen
+#     altında, "big in frame" (ateş hortumu emsali, no_close_line).
+HIT_KUL_V11 = (   # 3 Ara 02:18 UTC, 42bd048d-625e-81d1-a98c-c4284ea1db8a (4 Ara paylaşımı, Ekvador v11, 168.513)
+    "0-4s: A pyroclastic cloud races down the volcano’s flank and slams into the far side of the wide town square with a "
+    "white church of a small town of white adobe houses, spread out with yards and trees between them, old pickups and "
+    "small trucks parked along the roadside, with an open stretch of road between the camera and the first houses. "
+    "Glowing lava streaks down the volcano's cone. People watch from rooftops; from the first frame a crowd of villagers "
+    "sprints toward the camera right below it, big in frame. 4-9s: One falls; right in front of him a power pole crashes "
+    "across the road in sparks, and he scrambles up and runs on. 9-15s: The cloud swallows the church tower and slams "
+    "into the houses around the square. Handheld footage shot by a person standing at a hillside road bend above the "
+    "town, high vantage looking across the rooftops toward the erupting volcano; slight hand shake, the camera stays "
+    "fixed, tilting down no more than slightly and never descending, the erupting volcano always visible in the upper "
+    "third of the frame, a corner of the roadside railing in the foreground; one continuous shot, no zoom, no cuts. "
+    "Bystanders wear civilian clothes. Raw natural light matching the weather, never glossy or CGI; no hazmat suits. No "
+    "readable signs, text or flags.")
+KUL_V11_NOTION = "42bd048d-625e-81d1-a98c-c4284ea1db8a"
+KUL_V11_CAMERA = ("at a hillside road bend above the town, high vantage looking across the rooftops toward the erupting "
+                  "volcano")
+KUL_V11_RAILINGS = {"K1": "roadside", "K2": "terrace", "K3": "terrace", "K4": "terrace", "K5": "terrace"}
+KUL_V11_PEOPLE = ("People watch from rooftops; from the first frame a crowd of villagers sprints toward the camera right "
+                  "below it, big in frame.",
+                  "Five people watch from rooftops; from the first frame twelve villagers sprint toward the camera right "
+                  "below it, big in frame.")
+KUL_V11_REPLACEMENTS = (
+    ("a small town of white adobe houses, spread out with yards and trees between them, old pickups and small trucks "
+     "parked along the roadside,", "{geo}, {vehicles} parked along the roadside,",
+     "18 Ara (1): coğrafya cümlesi (yer + o coğrafyanın park halindeki araçları), v8 ile aynı yuva"),
+    (*KUL_V11_PEOPLE, "18 Ara (1): dolu sahne (a) en az 6 kişi rakamla + Aşama 3 sayısız kalabalık yasağı; yalnız rakam"),
+    ("One falls; right in front of him a power pole crashes across the road in sparks, and he scrambles up and runs on.",
+     "{beat}", "beat yuvası (orta): v11'in kendi ortası (tek aktif beat, metin birebir)"),
+    (KUL_V11_CAMERA, "{camera}", "kamera yuvası: K1 = v11'in kendi kamerası (birebir), K2/K4/K5 + göz hizası menüde"),
+    ("a corner of the roadside railing in the foreground", "a corner of the {railing} railing in the foreground",
+     "korkuluk kameraya uyar: K1 roadside (v11 birebir), teras kameraları terrace"),
+    ("No readable signs, text or flags.", STYLE_LINE + " No readable signs, text or flags.", STYLE_LINE_WHY),
+)
+
+
+# Sığma (230 kelime): v11 metni ~214 kelime; coğrafya cümlesi uzun olan Hawaii (234) ve Washington (236) sınırı aşıyordu.
+# Talimat gereği değişebilen tek yer coğrafya cümlesi olduğundan yalnız o kısaldı (simge adı cümlede aynen).
+KUL_V11_GEO_TEXT = {
+    "V1": "a Big Island town of plantation houses below Kīlauea",
+    "V8": "a fir-lined Washington town below Mount St. Helens",
+}
+
+
+# (3) Coğrafya dengesi: ani selde ABD 4 / Avrupa 5 idi; Paris ve Lizbon pasif (ABD 4, Avrupa 3, Kanada 1, LatAm 1)
+SEL_PASIF_18ARA = {"S5": "18 Ara (3): coğrafya dengesi, ABD payı (Paris pasif)",
+                   "S6": "18 Ara (3): coğrafya dengesi, ABD payı (Lizbon pasif)"}
+
+
+def _apply_18ara() -> None:
+    k = MODES["kul"]
+    for key in ("hit", "replacements", "source", "cameras", "cameras_pasif", "cameras_erupts", "check"):
+        k[f"{key}_eski_18ara"] = k.get(key)
+    k["hit"] = HIT_KUL_V11
+    k["replacements"] = KUL_V11_REPLACEMENTS
+    k["source"] = (f"Kaynak: 3 Ara 02:18 UTC üretimi (Notion {KUL_V11_NOTION}, fd6949d, 4 Ara paylaşımı, Ekvador v11, "
+                   "168.513), birebir; yalnız coğrafya cümlesi (+ dolu sahne rakamı)")
+    k["cameras"] = {**k["cameras"], "K1": KUL_V11_CAMERA}
+    k["railings"] = KUL_V11_RAILINGS
+    k["no_close_line"] = True
+    k["beats"]["M_DIREK"]["text"] = KUL_V8_ORTA   # v11 ortası = v8'in uzun ortası (birebir)
+    k["beats"]["M_DIREK"]["active"] = True
+    k["beats"]["M_DIREK"]["kanit"] = "4 Ara v11 Ekvador (168.513): tabanın kendi ortası, birebir"
+    k["beats"]["M_HIT"]["active"] = False
+    k["check"] = ("⚠️ v11 karşılaştırması: bulut ilk karede volkandan inip beyaz kiliseli meydanın ucuna çarpıyor mu, "
+                  "kalabalık ilk karede kameranın altında kameraya koşuyor mu (kadrajda büyük), biri düşüp direk "
+                  "devrilince kalkıp koşuyor mu, bulut kilise kulesini yutuyor mu, kamera tepe yolu virajında sabit mi?")
+    for gid, text in KUL_V11_GEO_TEXT.items():   # sığma: yalnız coğrafya cümlesi kısaldı
+        g = k["geos"][gid]
+        g["text_eski_18ara"] = g["text"]
+        g["text"] = text
+    for gid, why in SEL_PASIF_18ARA.items():   # (3) coğrafya dengesi: kod ve metin duruyor, seçilmez
+        g = MODES["sel"]["geos"][gid]
+        assert not g.get("pasif"), gid
+        g["pasif"] = why
+
+
+_apply_18ara()

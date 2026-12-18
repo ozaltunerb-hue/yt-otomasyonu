@@ -24,10 +24,8 @@ class TestYeniGeography(unittest.TestCase):
     def test_regions(self):
         for mod, m in yk.MODES.items():
             rc = yk.region_counts(mod)
-            if mod == "nehir_kopru":   # 17 Ara toplu: Bahadır Köln'ü (Ren taşkını) açıkça istedi; ABD 2 / 5
-                self.assertEqual(rc["ABD"], 2, rc)
-            else:
-                self.assertGreaterEqual(rc["ABD"] * 2, len(m["geos"]), (mod, rc))
+            # 17 Ara toplu'da köprü ABD 2 / 5 istisnasıydı; 18 Ara Pittsburgh (G13) ile ABD 3 / 6, genel kurala döndü
+            self.assertGreaterEqual(rc["ABD"] * 2, len(m["geos"]), (mod, rc))
             for gid, g in m["geos"].items():
                 for a in ASIA:
                     self.assertNotIn(a, g["text"] + g["button"], (mod, gid))

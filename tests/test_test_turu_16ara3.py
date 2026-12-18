@@ -116,11 +116,12 @@ class TestStLouisAndDallas(unittest.TestCase):
     def test_nehir_chicago(self):
         g = yk.MODES["nehir_kopru"]["geos"]["G9"]
         self.assertEqual(g["landmark"], "Willis Tower")
-        self.assertEqual(yk.region_counts("nehir_kopru")["ABD"], 2)
+        self.assertEqual(yk.region_counts("nehir_kopru")["ABD"], 3)   # 18 Ara: + G13 Pittsburgh
         # 17 Ara gece: göz hizası G1/G2 ile 120 (yüksek kameralarla 72, önceki değer)
         # 17 Ara toplu: + G12 Köln, açılışa park etmiş arabalar, M1 kısa (sığan yüksek kamera 88, toplam 148)
-        self.assertEqual(len([k for k, _ in yk.combos("nehir_kopru", fit_only=True) if not k[0].startswith("G")]), 88)
-        self.assertEqual(len(list(yk.combos("nehir_kopru", fit_only=True))), 148)
+        # 18 Ara: + G13 Pittsburgh (yüksek 105, toplam 177)
+        self.assertEqual(len([k for k, _ in yk.combos("nehir_kopru", fit_only=True) if not k[0].startswith("G")]), 105)
+        self.assertEqual(len(list(yk.combos("nehir_kopru", fit_only=True))), 177)
 
     def test_hat2_dallas(self):
         # 16 Ara (5): v2'de Dallas G1 (menüden), Reunion Tower tarifi aynen; v1 kalıbı MODES_V1'de kayıtlı

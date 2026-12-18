@@ -37,7 +37,8 @@ class TestVolkanHat1(unittest.TestCase):
         g = h1.MODES["kul"]["geos"]["V1"]
         self.assertEqual(g["landmark"], "Kīlauea")
         self.assertTrue(g["erupts"])
-        self.assertIn("Kīlauea on Hawaii's Big Island", g["text"])
+        self.assertIn("Kīlauea", g["text"])   # 18 Ara: v11 sığma, coğrafya cümlesi kısaldı
+        self.assertIn("Kīlauea on Hawaii's Big Island", g["text_eski_18ara"])
         self.assertEqual(h1.landmark_line("kul", "V1"), "")
         ps = _h1_prompts("kul", "V1")
         self.assertTrue(ps)

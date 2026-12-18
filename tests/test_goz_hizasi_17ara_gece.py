@@ -121,6 +121,7 @@ class TestGozHizasiHavuz(unittest.TestCase):
     def test_random_picks_both_groups(self):
         for mod in ("ates", "kul", "sel"):
             seen = set()
+            ks._LAST_ONAY_CAM.pop(f"hat1:{mod}", None)   # 18 Ara: kül tek göz hizası (G2); önceki testin re-roll kamerası elenmesin
             for i in range(80):
                 h1._MEMORY[mod].clear()
                 seen.add(h1.pick(mod, [], random.Random(i))["camera"])

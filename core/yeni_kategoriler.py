@@ -1239,6 +1239,44 @@ def _apply_17ara_toplu(out: dict) -> dict:
 
 
 MODES = _apply_17ara_toplu(MODES)
+
+
+# ── 18 Ara 2026 (Bahadır) ────────────────────────────────────────────────────────────────────────────────────────
+# (2) 🪨 FALEZ: tekne cümlesi talimattan BİREBİR, rakamlı kişiyle ("about eight people on each deck"); falezin 6 kişi
+#     muafiyeti kalktı (core/dolu_sahne.PEOPLE_EXEMPT boş), kapıdan normal geçer.
+# (3) 🌉 KÖPRÜ: ABD payı için Pittsburgh (nehir kavşağı, sarı çelik köprüler; simge yakın ve büyük şehir silueti).
+FALEZ_TEKNE_ESKI_18ARA = "with people on their decks."
+FALEZ_TEKNE_18ARA = "with about eight people on each deck."
+FALEZ_CONFIRM_ACILIS_18ARA = ("İlk karede falezden dev bir kaya dilimi çoktan kopmuş, katı kaya kütlesi olarak suya düşer, "
+                              "çatlaktan toz dökülür; suya dağılmış beş farklı tekne (tur teknesi, feribot, yelkenliler, "
+                              "sürat teknesi), her güvertede yaklaşık sekiz kişi.")
+NEHIR_GEOS_18ARA = {
+    "G13": {"name": "Pittsburgh", "button": "🇺🇸 Pittsburgh", "landmark": "downtown Pittsburgh skyline",
+            "text": "Setting: a Pittsburgh riverside street with a yellow steel bridge over the Allegheny.",
+            "simge_neden": ("18 Ara: üç nehrin kavşağı, sarı çelik köprüler (1936 St. Patrick's Day taşkını gerçek); "
+                            "simge şehir silueti, köprünün hemen arkasında yakın ve büyük")},
+}
+
+
+def _apply_18ara(out: dict) -> dict:
+    f = out["falez"]
+    assert f["opening"].count(FALEZ_TEKNE_ESKI_18ARA) == 1
+    f["opening_eski_18ara"] = f["opening"]
+    f["opening"] = f["opening"].replace(FALEZ_TEKNE_ESKI_18ARA, FALEZ_TEKNE_18ARA)
+    f["confirm_desc_eski_18ara"] = f["confirm_desc"]
+    # 17 Ara toplu'daki Onay metni değişimi eşleşmemişti (metin hâlâ eski "on iki tur teknesi" açılışını anlatıyordu):
+    # açılış cümlesi yeni açılışa göre baştan yazıldı, orta/final kısmı aynen
+    first, rest = f["confirm_desc"].split(" Ortada", 1)
+    assert "on iki tur teknesi" in first
+    f["confirm_desc"] = (FALEZ_CONFIRM_ACILIS_18ARA + " Ortada" + rest)
+    n = out["nehir_kopru"]
+    for g, v in NEHIR_GEOS_18ARA.items():
+        assert g not in n["geos"] and g not in n.get("geos_pasif", {}), g
+        n["geos"][g] = dict(v)
+    return out
+
+
+MODES = _apply_18ara(MODES)
 CODES = {m["code"]: mod for mod, m in MODES.items()}
 
 

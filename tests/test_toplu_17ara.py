@@ -161,13 +161,13 @@ class TestYerYarilmasi(unittest.TestCase):
 
 class TestKulV8(unittest.TestCase):
     def test_v8_base(self):
+        # 18 Ara: kül tabanı v11 Ekvador (tests/test_18ara.py); v8 tabanı kayıtta aynen durur
         items = _views()["hat1:kul"]
-        self.assertEqual(len(items), 18)
         for _, p in items:
             self.assertNotIn("barely visible", p)
             self.assertNotIn("middle or far", p)
-            self.assertIn("No person or face close to the camera.", p)
-            self.assertIn("eight villagers sprint up the road toward the camera", p)
+        self.assertEqual(h1.MODES["kul"]["hit_eski_18ara"], h1.HIT_KUL_V8)
+        self.assertEqual(h1.MODES["kul"]["replacements_eski_18ara"], h1.KUL_V8_REPLACEMENTS)
         self.assertEqual(h1.KUL_V8_NOTION, "423d048d-625e-8142-b7b3-cde352e7d030")   # 25 Kas v8 Guatemala
 
     def test_geos_and_cameras_unchanged(self):
