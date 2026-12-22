@@ -343,3 +343,14 @@ Yeni test dosyası `tests/test_buyuk_duzeltme_22ara.py` (33 test) SON listesinde
 - Railway günlüğü: son üretim 19 Ara 20:04 (Ani sel, ✅ Tamamlandı, Test Modu). Sonrasında yalnız Telegram "Bad Gateway / ConnectError" ağ hataları var, çalışan üretim yok.
 - Notion son kayıt 19 Ara 20:01 UTC ✅ Tamamlandı. Yarım kalan iş yok.
 - e8110f5 commit'i zaten origin/main'deydi (bugünkü işten önce master == origin/main 16dc13b).
+
+## Commit, CI ve deploy
+
+- Commit: aef6aa9 "22 Ara büyük düzeltme: ateş hortumu, kameralar, açılışlar, dolu hit kopyası" (26 dosya). Push: `git push origin master:main` (16dc13b → aef6aa9).
+- GitHub CI (tests): aef6aa9 için completed / success.
+- Railway: deploy 17a132ac-2ef6-47d2-8de1-a0d8a45310fd, commit aef6aa9, SUCCESS (22 Ara 12:25 TR). Bot 12:33 TR'de TEST modunda açıldı, açılış ve teslim kurtarması boş (yarım iş yok). Açılışta bir kez "Conflict: terminated by other getUpdates request" görüldü: eski kopya kapanırken iki kopyanın kısa süre aynı anda bağlanması, tekrar etmedi.
+- Bu rapor ayrı bir commit ile eklendi (yalnız rapor değişti).
+
+## Telegram testi bekleyenler
+
+- 🔥 Ateş hortumu (yeni ilk kare, M4/F3), ani sel (araç satırı), köprü (mavna/tabliye), falez, yer yarılması (yarık genişliği), kül v11 (odak binası), ⭐ Hit kopyası (dolu).
