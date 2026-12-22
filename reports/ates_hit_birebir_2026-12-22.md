@@ -107,7 +107,12 @@ hâliyle tek başına koşuldu, yeşil.
 
 ## Commit ve deploy
 
-SONUC_DEPLOY
+- Push öncesi Railway kontrolü (13:27 UTC): canlı `74696d57` (78a2c7c) SUCCESS, devam eden deploy yok.
+- Kod commit'i **`7602bef`**, push `master:main`.
+- CI (GitHub Actions "tests", run 51069598234): **success**.
+- Railway deploy **`d28b8ccd`: SUCCESS** (13:28 UTC oluştu, CI'ı bekledi); eski `74696d57` REMOVED.
+- Bot açılışı 13:36 UTC: açılış ve teslim kurtarması boş; bir kez Telegram "Conflict" (eski ve yeni bot birkaç
+  saniye çakışır, normal), sonrasında tekrar etmedi.
 
 ## Telegram testi için
 
