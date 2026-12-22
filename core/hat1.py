@@ -1605,6 +1605,8 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
                                                      city=g.get("city", ""),   # 22 Ara (10): dolu şehir adı
                                                      # 22 Ara (2. tur): ateş hortumu açılışında sahneye göre yön
                                                      ilerle_acilis=(sc or {}).get("ilerle_acilis", "down the street"),
+                                                     # 22 Ara (3. tur): yandan geçiş açılışında sahnenin yeri
+                                                     yandan_yer=(sc or {}).get("yandan_yer", "street"),
                                                      camera=camera_text(mod, base_cam, geo)), base_cam)
     return ks.eye_apply(f"hat1:{mod}", text, camera) if eye else text
 
@@ -1882,7 +1884,8 @@ def lines(tb: dict) -> str:
     text = tb["prompt"]
     b = m["beats"][tb["beat"]]
     out = [
-        f"Mod: {m['button']} · HAT 1 (hit birebir, dondurulmuş)",
+        f"Mod: {m['button']} · {hat_label(tb['mod'])}" + (" (hit birebir, dondurulmuş)" if hat_label(tb['mod']) == "HAT 1"
+                                                            else " (hat1 motoru, aef6aa9 tabanı)"),
         f"Sürüm: {SURUM} · {SURUM_KS} (kamera çeşitliliği + simge yapı)",
         m["source"],
         f"Coğrafya: {tb['geo']} {g['name']} ({g['region']})" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
@@ -1907,6 +1910,9 @@ def lines(tb: dict) -> str:
 def confirm_desc(mod: str) -> str:
     m = MODES[mod]
     act = ", ".join(active_beats(mod))
+    if hat_label(mod) != "HAT 1":   # 22 Ara (3. tur): yandan geçiş (hat1 motoru, aef6aa9 tabanı)
+        return (f"{hat_label(mod)} (hat1 motoru): {m['source']}. Orta + final havuzu: {act}. Yalnız yüksek kamera, "
+                "sabit, zoom yok. Coğrafya, sahne, beat ve kelime sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
     return (f"HAT 1: hit'in Kie prompt'u cümle cümle birebir. Değişen yalnız coğrafya ve tek beat yuvası ({m['slot']}: "
             f"{act}). {m['source']}. Kamera yüksek ve sabit. Coğrafya, beat ve kelime sayısı ✋ Onay mesajında. "
             "Hikâye için GPT çağrılmaz.")
@@ -1977,7 +1983,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     base_trace = {"pipeline": "creative", "structured": True, "domain": m["domain"], "event": m["event"],
                   "ship": "None", "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": g["text"],
                   "outcome": "-", "recent_count": 0}
-    label = f"{m['button']} · HAT 1"
+    label = f"{m['button']} · {hat_label(mod)}"
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=label,
         camera=f"{camera} {CAMERA_ROLES.get(camera, '')}, sabit ({NEVER_FOLLOWS}); {camera_text(mod, camera, geo)}",
@@ -2639,3 +2645,87 @@ def _apply_22ara_ilerleme() -> None:
 
 
 _apply_22ara_ilerleme()
+
+
+# ── 22 Ara 2026 (3. tur) 🔥 ATEŞ HORTUMU · YANDAN GEÇİŞ · HAT 2 (Bahadır) ─────────────────────────────────────────────
+# Rapor: reports/ates_yandan_gecis_2026-12-22.md. Sabahki LA testi (aef6aa9, Hit kopyası, S3 kavşak, K1, M3 + F3) huniyi
+# doğru verdi, tek sorun hortumun yerinde durmasıydı; fdc3149'da "kameraya doğru" ilerletince Seedance huniyi büyütüp
+# ateş duvarına çevirdi. Bu mod AYRI bir mod (⭐ Hit kopyası (ateş hortumu) HAT 1 aynen durur): temeli aef6aa9'daki
+# ateş hortumu yapısı (replacements_eski_22ara2 / beats_eski_22ara2: huni cümleleri, S1-S3, M/F havuzu, kamera
+# cümleleri, stil eki), fdc3149 değişiklikleri YOK (advancing açılışı, "keeps advancing" stil cümlesi, M5, "never moves
+# closer", tekrar elemeleri). Değişen yalnız:
+#   (3) açılışta konum/hareket kısmı: "is already one block from the camera on {geo}" yerine sola yerleşik, soldan
+#       sağa geçen huni (S1 street, S2 square, S3 intersection; talimattan birebir). Huni tarifi kelimeleri aynen.
+#   (4) stil ekine, huni stil cümlesinin hemen ardına tek cümle (talimattan birebir).
+#   (5) kamera: yalnız yüksek kameralar (K1 hit, K2 karşı köşe, K4 balkon, K5 köşe çatı; göz hizası yok); kamera
+#       cümlesi "no zoom, no cuts, the framing stays the same from the first frame to the last." (talimattan birebir).
+#   (6) yandan harekete uymayan beat: aef6aa9 havuzunda huninin kameraya yaklaşmasını gerektiren aktif beat yok (M1
+#       araba fırlar, M3 direk düşer, M4 ağaç sokağa savrulur, F2 otobüs devrilir, F3 kamyonet {place} boyunca
+#       savrulur: hepsi huninin olduğu yerde). F1 "Debris flies past the camera." (moloz kameranın yanından geçer,
+#       yakınlık ister) ve M2 aef6aa9'daki gibi pasif; M1+F3 yasak çifti aynen. Ek pasif yok.
+#   (7) sığma (230/1400): bu modda hiçbir metin kısaltılmadı; sığmayan birleşim olsaydı fits() onu seçmezdi, rapora
+#       yazılırdı (test: hepsi sığar).
+YANDAN_MOD = "ates_yandan"
+YANDAN_KONUM_ESKI = "is already one block from the camera on {geo}"   # aef6aa9 açılışındaki konum kısmı
+YANDAN_KONUM = ("is already at the left side of the {yandan_yer} and sweeping quickly from left to right across it, "
+                "passing in front of the camera at the same distance the whole time on {geo}")
+YANDAN_YER = {"S1": "street", "S2": "square", "S3": "intersection"}
+YANDAN_STIL = "The funnel keeps moving sideways across the frame at a steady quick pace and never comes closer to the camera."
+YANDAN_KAMERA_ESKI = "no zoom, no cuts."
+YANDAN_KAMERA = "no zoom, no cuts, the framing stays the same from the first frame to the last."
+# fdc3149'a özgü cümleler (bu modda GİRMEZ; test)
+YANDAN_YASAK_FDC3149 = ("advancing steadily", "toward the camera on", "keeps advancing toward the camera",
+                        "ends much closer than it started", "the camera never moves closer",
+                        "The funnel advances down the street toward the camera",
+                        "The funnel crosses the intersection toward the camera")
+YANDAN_PASIF_EK: dict[str, str] = {}   # (6): yandan harekete uymadığı için bu modda ayrıca pasif yapılan beat yok
+YANDAN_PASIF_KALAN = {"M2": "aef6aa9 (22 Ara 1.7): zayıf an (çatı uçar)",
+                      "F1": "aef6aa9 (22 Ara 1.7): zayıf final; ayrıca moloz kameranın yanından geçer (yakınlık ister)",
+                      "M1+F3": "aef6aa9: iki araç fırlatma arka arkaya (yasak çift)"}
+
+
+def _yandan_mode() -> dict:
+    import copy
+    a = MODES["ates"]
+    y = copy.deepcopy({k: v for k, v in a.items() if "_eski" not in k and not k.startswith("replacements_")
+                       and k not in ("replacements", "beats", "check", "ilerle_orta_varsayilan")})
+    reps = list(a["replacements_eski_22ara2"])   # aef6aa9 şablonu (sha 79faa6b4…)
+    old, new, why = reps[0]
+    assert old == ATES_ACILIS_ESKI_22ARA and new == ATES_ACILIS_22ARA and new.count(YANDAN_KONUM_ESKI) == 1
+    reps[0] = (old, new.replace(YANDAN_KONUM_ESKI, YANDAN_KONUM),
+               why + " · 22 Ara (3. tur, Yandan geçiş): huni ilk karede solda, soldan sağa aynı mesafeden geçer")
+    reps.append((ATES_STIL_22ARA, f"{ATES_STIL_22ARA} {YANDAN_STIL}",
+                 "22 Ara (3. tur, Yandan geçiş 4): huni yana doğru hareket eder, kameraya yaklaşmaz"))
+    reps.append((YANDAN_KAMERA_ESKI, YANDAN_KAMERA, "22 Ara (3. tur, Yandan geçiş 5): zoom yok, kadraj sabit"))
+    beats = copy.deepcopy(a["beats_eski_22ara2"])
+    assert not any(k.startswith("M5") for k in beats)
+    for sid, sc in y["scenes"].items():
+        sc.pop("ilerle_acilis", None)
+        sc.pop("ilerle_orta", None)
+        sc["yandan_yer"] = YANDAN_YER[sid]
+    y.update({
+        "code": "h1x", "button": "🔥 Ateş hortumu · Yandan geçiş", "hat": "HAT 2", "hat2_menu": True,
+        "tag": "H1X", "replacements": tuple(reps), "beats": beats,
+        "source": ("Ateş hortumu · Yandan geçiş (22 Ara, 3. tur) · temel: aef6aa9 ateş hortumu (22 Ara sabah LA testi), "
+                   "huni cümleleri birebir; fdc3149 değişiklikleri yok; huni soldan sağa geçer"),
+        "check": ("⚠️ Kontrol: ilk karede dev ateş hortumu zaten caddenin/meydanın/kavşağın SOLUNDA mı, 15 sn boyunca "
+                  "soldan sağa hızla geçiyor mu (yerinde durmuyor), kameraya hep aynı mesafede mi (büyüyüp ateş duvarına "
+                  "dönmüyor), huni dönen alevden mi, tepesi kesilmiyor mu, sekiz kişi ve arabalar kaçıyor mu, kamera "
+                  "yüksek ve sabit mi, zoom yok mu?"),
+    })
+    return y
+
+
+MODES[YANDAN_MOD] = _yandan_mode()
+CODES["h1x"] = YANDAN_MOD
+_MEMORY[YANDAN_MOD] = []
+
+
+def hat_label(mod: str) -> str:
+    """Onay/menü etiketi: varsayılan "HAT 1"; 22 Ara (3. tur) yandan geçiş modu "HAT 2" (motor hat1)."""
+    return MODES[mod].get("hat", "HAT 1")
+
+
+def hat2_menu_modes() -> list[str]:
+    """🆕 Hat 2 menüsünde duran hat1 motorlu modlar (kategori menüsünde görünmez)."""
+    return [k for k in active_modes() if MODES[k].get("hat2_menu")]

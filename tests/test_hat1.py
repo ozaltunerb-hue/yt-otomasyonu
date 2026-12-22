@@ -40,6 +40,8 @@ HIT_SHA = {
     "meteor": "2bd3ce97cc0554e02ecdc296d01133e811d94c2c17fb64b3ca22002bb0f4b649",
     # 22 Ara (madde 10): ⭐ dolu hit kopyası, 16 Ara 16:07 UTC Dallas Hat 2 üretimi (Notion 438d048d-...-eafaf581306c)
     "dolu": "8478fb3ad4f76e6600fff507e5e47b7c0fccfb9df75a30d7cc1473b6d2f32a9f",
+    # 22 Ara (3. tur): 🔥 Ateş hortumu · Yandan geçiş · HAT 2, ateş hortumuyla aynı hit (28 Kas Yunanistan)
+    "ates_yandan": "813017e2a81db9969e4fe16e4eeb8875c26282ce81da92b1ad9eb29731eb10f2",
 }
 # 10 Ara 2026 (kamera çeşitliliği): hit kamera ifadesi {camera} yuvasına (K1 = hit'in kendi ifadesi), ates/orman/sel/
 # cadde/dalga yakın insan ifadesi, heyelan çamur cümlesi. Hit metni (HIT_SHA) aynı. Önceki şablon hash'leri:
@@ -103,10 +105,12 @@ TEMPLATE_SHA = {
     "bomba": "d85b023acd5d6cf4cc58d44fc299874900e210bf01cb6929c5499e270c41858d",
     "meteor": "d1750ba820019df812d00441250b8ee5fe554debd463273ca0ae211bd824db22",   # 17 Ara
     "dolu": "e4ed3e1d27f5256d6327d1b61d44a50a0617213978d0a2edafd3a3cd0c30d7a5",   # 22 Ara (madde 10)
+    # 22 Ara (3. tur): 🔥 Ateş hortumu · Yandan geçiş · HAT 2 (aef6aa9 79faa6b4... + açılış konumu, stil, kamera)
+    "ates_yandan": "39170931ee2164c2edb07c9bdf958a4ab483b909030f54dde98971b3f16b5e3d",
 }
 # 17 Ara simge kuralı (Bahadır): ateş hortumu LA/Atina/Lizbon (ABD yarıdan az), heyelan LA + Rio (2), meteor Rio/Sidney/
 # LA/Lizbon (Okyanusya). Bu modlarda "en az 3 coğrafya, yarısı ABD" kuralı yerine talimattaki liste geçer.
-SIMGE_17ARA_ISTISNA = {"ates": 5, "orman": 5, "cadde": 3, "heyelan": 2, "meteor": 4}   # 17 Ara toplu: ates/orman + Vancouver + bush
+SIMGE_17ARA_ISTISNA = {"ates": 5, "ates_yandan": 5, "orman": 5, "cadde": 3, "heyelan": 2, "meteor": 4}   # 17 Ara toplu: ates/orman + Vancouver + bush
 FOLLOW_PHRASES = ("always in frame", "pans to follow", "eye level", "turns slightly to follow", "camera follows")
 ASIA = ("Japan", "Japanese", "Indonesia", "Javanese", "Vietnam", "China", "Chinese", "Korea", "India", "Philippin",
         "Thai", "East Asian")
@@ -166,7 +170,8 @@ class TestFreeze(unittest.TestCase):
             if m.get("slot") == "yok":   # 22 Ara (10): dolu hit kopyası, beat yuvası yok
                 continue
             # 17 Ara gece: ateşte yuva artık orta+final; hit ortasının havuzda kaldığı eski değişiklik setinden bakılır
-            reps = m["replacements_17ara"] if mod == "ates" else m["replacements"]
+            # 22 Ara (3. tur): yandan geçiş ateş hortumunun aef6aa9 kopyası, aynı eski değişiklik setinden bakılır
+            reps = (h1.MODES["ates"]["replacements_17ara"] if mod in ("ates", "ates_yandan") else m["replacements"])
             beat_old = [old for old, new, _ in reps if new == "{beat}"][0]
             texts = [b["text"] for b in m["beats"].values()]
             if mod == "kul":   # 17 Ara toplu: v8 ortası M_DIREK'in eski hâli (havuzda kısa hâli, madde 6 sığma)
@@ -362,7 +367,7 @@ class TestScene(unittest.TestCase):
             s0 = [s for s in h1.frozen_sentences(mod) if s in info["prompt"]][0]
             bad = dict(info, prompt=info["prompt"].replace(s0, "X."))
             self.assertTrue(h1.issues(sc["structure"], bad), mod)
-            self.assertIn("HAT 1", sc["structure"]["hat1"]["lines"])
+            self.assertIn(h1.hat_label(mod), sc["structure"]["hat1"]["lines"])   # 22 Ara (3. tur): yandan geçiş HAT 2
 
     def test_repeat_prevention(self):
         hist = [{"cografya": "A1", "beat": "M_AGAC", "arac": None}, {"cografya": "A2", "beat": "M_AGAC", "arac": None}]

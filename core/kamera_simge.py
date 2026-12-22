@@ -407,6 +407,8 @@ EYE_MODES["yeni:nehir_kopru"] = {**EYE_MODES["yeni:nehir_kopru"],
                                       "six people sprinting at full speed along the riverside street.")]}
 # 22 Ara (madde 10): ⭐ dolu hit kopyası, kamera hit'teki arka kapı kamerası (tek, talimat istisnası)
 EYE_SKIP["hat1:dolu"] = "22 Ara (madde 10): dolu hit kopyası, yalnız hit'in arka kapı kamerası (göğüs hizası)"
+# 22 Ara (3. tur): 🔥 Ateş hortumu · Yandan geçiş · HAT 2 (hat1 motoru): yalnız yüksek kameralar (talimat madde 5)
+EYE_SKIP["hat1:ates_yandan"] = "22 Ara (3. tur, madde 5): ateş hortumu yandan geçiş, yalnız yüksek kamera"
 for _k, _old in EYE_MODES_ESKI_22ARA.items():
     for _c in _old.get("cams", ()):
         if _c not in EYE_MODES[_k]["cams"]:

@@ -955,7 +955,8 @@ def hat1_modes_for(domain: str) -> list[str]:
         return []
     evs = domain_events(domain)
     return [k for k in _h1().active_modes()   # 10 Ara: pasif Hat 1 modu (yy) menüde yok
-            if _h1().MODES[k]["domain"] == domain and _h1().MODES[k]["event"] in evs]
+            if _h1().MODES[k]["domain"] == domain and _h1().MODES[k]["event"] in evs
+            and not _h1().MODES[k].get("hat2_menu")]   # 22 Ara (3. tur): yandan geçiş yalnız 🆕 Hat 2 menüsünde
 
 
 def parse_hat1_geo(mod: str, gid: str) -> tuple[bool, str | None]:
@@ -1066,7 +1067,7 @@ def hat1_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None)
             "Tahmini maliyet: ~175 Kie kredisi (hikâye için GPT yok)\n\n"
             "Üretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
-            + f"\n\nMod: {m['button']} · HAT 1 (sürüm {h1.SURUM})\n"
+            + f"\n\nMod: {m['button']} · {h1.hat_label(mod)} (sürüm {h1.SURUM})\n"
             + h1.confirm_desc(mod))
 
 
@@ -1083,7 +1084,7 @@ async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> N
         if len(args) != 1:
             await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
             return
-        await query.edit_message_text(f"{m['button']} · HAT 1\nHangi coğrafya?", reply_markup=hat1_geo_keyboard(mod))
+        await query.edit_message_text(f"{m['button']} · {h1.hat_label(mod)}\nHangi coğrafya?", reply_markup=hat1_geo_keyboard(mod))
         return
     ok, geo = parse_hat1_geo(mod, args[1]) if len(args) in (2, 3) else (False, None)
     ok_cam, cam = parse_hat1_cam(mod, args[2]) if len(args) == 3 else (True, None)
@@ -1092,7 +1093,7 @@ async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> N
         return
     if action == "h1g":   # 16 Ara (Aşama 5): kamera menüsü
         last = await hat1_last_camera(mod)
-        await query.edit_message_text(f"{m['button']} · HAT 1\nCoğrafya: {hat1_geo_text(mod, geo)}\nHangi kamera?",
+        await query.edit_message_text(f"{m['button']} · {h1.hat_label(mod)}\nCoğrafya: {hat1_geo_text(mod, geo)}\nHangi kamera?",
                                       reply_markup=hat1_camera_keyboard(mod, args[1], last))
         return
     if action == "h1k":
@@ -1101,7 +1102,7 @@ async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> N
         return
     run_cfg = dict(cfg)
     async with _production_lock:
-        started = (f"🚀 Üretim başladı: {m['button']} · HAT 1 / {hat1_geo_text(mod, geo)}\n"
+        started = (f"🚀 Üretim başladı: {m['button']} · {h1.hat_label(mod)} / {hat1_geo_text(mod, geo)}\n"
                    f"Mod: {mode_label(run_cfg['mode'])}\n"
                    + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
                       else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
@@ -1186,6 +1187,9 @@ def hat2_mode_keyboard() -> InlineKeyboardMarkup:
     if "dolu" in _h1().active_modes():   # 22 Ara (madde 10): Hat 2 dolu hit'inin HAT 1 dondurulmuş kopyası
         rows.append([InlineKeyboardButton(_h1().MODES["dolu"]["button"] + " · HAT 1",
                                           callback_data=f"{CALLBACK_PREFIX}h1m:{_h1().MODES['dolu']['code']}")])
+    for hm in _h1().hat2_menu_modes():   # 22 Ara (3. tur): 🔥 Ateş hortumu · Yandan geçiş · HAT 2 (hat1 motoru)
+        rows.append([InlineKeyboardButton(f"{_h1().MODES[hm]['button']} · {_h1().hat_label(hm)}",
+                                          callback_data=f"{CALLBACK_PREFIX}h1m:{_h1().MODES[hm]['code']}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
     return InlineKeyboardMarkup(rows)
 

@@ -29,12 +29,13 @@ EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum",
                  | {f"yeni:{m}" for m in ("nehir_kopru", "falez")}   # 16 Ara ek (2): kum pasif; (4): yağmur pasif
                  | {"yer_yarilmasi", "baraj", "ates_tahliye:mahalle", "ates_tahliye:heli", "dalga24"}
                  | {"hat1:meteor"}   # 17 Ara: + meteor Hat 1; - yeni:dolu, - kasırga (pasif, simge kuralı)
-                 | {"hat1:dolu"})   # 22 Ara (madde 10): ⭐ dolu hit kopyası
+                 | {"hat1:dolu"}   # 22 Ara (madde 10): ⭐ dolu hit kopyası
+                 | {"hat1:ates_yandan"})   # 22 Ara (3. tur): 🔥 Ateş hortumu · Yandan geçiş · HAT 2
 # 17 Ara simge kuralı (Bahadır): talimattaki onaylı liste "en az 3 coğrafya, yarısı ABD" kuralının yerine geçer
 # (aktif coğrafya sayısı, ABD sayısı); her modda en az bir ABD
 # 17 Ara toplu (madde 5): ates/orman + Vancouver + bush, sel + Toronto/Köln/Hamburg/Londra, dalga + Sidney,
 # nehir + Köln, falez + Twelve Apostles/Lake Powell
-SIMGE_17ARA_SAYI = {"hat1:ates": (5, 1), "hat1:orman": (5, 1), "hat1:kul": (3, 2), "hat1:sel": (9, 4), "hat1:hortum": (4, 3),
+SIMGE_17ARA_SAYI = {"hat1:ates": (5, 1), "hat1:ates_yandan": (5, 1), "hat1:orman": (5, 1), "hat1:kul": (3, 2), "hat1:sel": (9, 4), "hat1:hortum": (4, 3),
                     "hat1:cadde": (3, 1), "hat1:heyelan": (2, 1), "hat1:dalga": (6, 3), "hat1:bomba": (3, 2),
                     "hat1:meteor": (4, 2), "yeni:nehir_kopru": (6, 3), "yeni:falez": (4, 2), "yer_yarilmasi": (5, 4),
                     "baraj": (1, 1), "ates_tahliye:mahalle": (3, 1), "ates_tahliye:heli": (3, 1), "dalga24": (4, 2),
@@ -154,7 +155,7 @@ class TestHat1CloseLine(unittest.TestCase):
                 if mod == "kul":   # 18 Ara: v11 birebir, kalabalık kameranın altında "big in frame" (bütün kameralar)
                     self.assertNotIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
                     continue
-                if mod == "ates":   # 17 Ara gece göz hizası, 17 Ara sabah tüm kameralar: insanlar kameranın yanından geçer
+                if mod in ("ates", "ates_yandan"):   # 22 Ara (3. tur): yandan geçiş aynı; 17 Ara gece göz hizası, 17 Ara sabah tüm kameralar: insanlar kameranın yanından geçer
                     self.assertNotIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
                     continue
                 self.assertIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))

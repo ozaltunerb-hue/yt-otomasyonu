@@ -112,7 +112,7 @@ class TestStyleLine(_Quiet):
         for mod in h1.active_modes():
             t = h1.template(mod).lower()
             with self.subTest(mod=mod):
-                if mod == "ates":   # 17 Ara gece: "at full speed" insan cümlesinde, stil satırında tekrar yok
+                if mod in ("ates", "ates_yandan"):   # 22 Ara (3. tur): yandan geçiş aynı; 17 Ara gece: "at full speed" insan cümlesinde, stil satırında tekrar yok
                     self.assertIn("real time, never in slow motion.", t)
                     self.assertIn("flee at full speed toward and past the camera", t)
                     continue

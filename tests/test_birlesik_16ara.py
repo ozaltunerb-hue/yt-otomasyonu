@@ -154,7 +154,7 @@ class TestCameras(unittest.TestCase):
             self.assertIn("K4", cams, mod)
             self.assertIn("K5", cams, mod)
             self.assertRegex(h1.MODES[mod]["cameras"]["K4"], r"third-floor (balcony|terrace|window)")
-            if mod == "ates":   # 17 Ara gece: şehir kenarı sürümü, sığma için kısa ("on the flat rooftop right beside it")
+            if mod in ("ates", "ates_yandan"):   # 22 Ara (3. tur): yandan geçiş aynı kameralar; 17 Ara gece: şehir kenarı sürümü, sığma için kısa ("on the flat rooftop right beside it")
                 self.assertRegex(h1.MODES[mod]["cameras"]["K5"], r"flat rooftop right beside")
             else:
                 self.assertRegex(h1.MODES[mod]["cameras"]["K5"], r"(rooftop( terrace)?|top-floor window) of the corner (building|house)")
