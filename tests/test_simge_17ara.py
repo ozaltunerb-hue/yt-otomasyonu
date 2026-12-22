@@ -166,7 +166,7 @@ class TestAtesHortumu(unittest.TestCase):
                 self.assertIn(frag, p, (g, k))
             text = self.TEXTS_17ARA_GECE.get(g) or h1.MODES["ates"]["geos"][g]["text"]   # 17 Ara toplu: A24/A25
             self.assertIn(f"{text}, its wide base engulfing the houses.", p)   # 17 Ara gece
-            self.assertIn("is already one block from the camera on", p)   # 22 Ara (madde 1)
+            self.assertIn("is already one block from the camera and advancing steadily straight", p)   # 22 Ara (2. tur)
 
     def test_all_geos_rotate_cameras(self):
         for g in h1.geos("ates"):

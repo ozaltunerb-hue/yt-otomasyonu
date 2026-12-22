@@ -215,7 +215,7 @@ class TestAtesHortumuSehirKenari(unittest.TestCase):
         self.assertEqual(h1.geos("ates"), ["A21", "A22", "A23", "A24", "A25"])
         self.assertEqual({a["geos"][g]["landmark"] for g in h1.geos("ates")},
                          {"Griffith Observatory", "Acropolis", "25 de Abril Bridge", "downtown Vancouver skyline", None})
-        self.assertEqual(len(h1.active_beats("ates")), 5)   # 22 Ara (madde 1): M1F2, M3F2, M3F3, M4F2, M4F3
+        self.assertEqual(len(h1.active_beats("ates")), 7)   # 22 Ara (2. tur): + M5F2, M5F3 (22 Ara: 5)
         for g in h1.geos("ates"):
             if a["geos"][g].get("simge_istisna"):
                 continue
@@ -245,7 +245,7 @@ class TestAtesHortumuSehirKenari(unittest.TestCase):
     def test_all_combos_fit_and_gate(self):
         allc = [(k, p) for k, p in h1.combos("ates", active_only=False)
                 if k[0] in h1.geos("ates") and k[1] in h1.active_beats("ates")]
-        self.assertEqual(len(allc), 5 * 5 * 3 * 4)   # 22 Ara: 5 beat, 4 yüksek kamera (17 Ara toplu: 5*6*3*7)
+        self.assertEqual(len(allc), 5 * 7 * 3 * 4)   # 22 Ara (2. tur): 7 beat (M5F2/M5F3), 4 yüksek kamera (22 Ara: 5*5*3*4)
         for _, p in allc:
             self.assertLessEqual(len(p.split()), 230)
             self.assertLessEqual(len(p), 1400)

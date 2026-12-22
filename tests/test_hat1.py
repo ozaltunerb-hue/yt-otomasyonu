@@ -91,7 +91,7 @@ TEMPLATE_SHA_PRE_22ARA = {"ates": "48a78bcacc0b5c5173d92a307093193380aeb444ec2bc
                           "sel": "1647375dce210e71f65509161a1209f7be5578aa1c986bd256d74f4fcdd1719c",
                           "kul": "fa1e238820852203869b574afe834cf5841d5724acb60938bb38a3ffe119ece0"}
 TEMPLATE_SHA = {
-    "ates": "79faa6b42a55b1b6f3813b9dd8c3329ab45c58ce7952925320ec8e10972eade5",   # 22 Ara (madde 1)
+    "ates": "73e13fe5b0f58eca1b0abfd3393100b44b3b4ca70d723d4df44db4cdf5c54f7a",   # 22 Ara (2. tur): ilerleme (22 Ara madde 1: 79faa6b4...)
     "orman": "ba7268325741dabd29e25af2c60d83f70de94555683a13f2f6fbac63aaa9950e",
     "kul": "ead5f8aa0fe1e733ad3e3815b50ad01fd1f5969e2927b21fd56253187b28b4c1",   # 22 Ara (madde 8): odak binası
     "sel": "8ea509af49b02ec08532ce614782b58f76af64fd98d6053b16f2cbba569f82b7",   # 22 Ara (4a, 5)

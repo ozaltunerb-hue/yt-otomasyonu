@@ -76,7 +76,7 @@ class TestAtes(unittest.TestCase):
         keys = [k for k, _ in h1.combos("ates")]
         # 22 Ara: 5 coğrafya x 5 beat x 3 sahne x 4 yüksek kamera; göz hizası (G1 dahil) hortum modlarında yok
         # (17 Ara toplu: 570, G1 yalnız S3)
-        self.assertEqual(len(keys), 300)
+        self.assertEqual(len(keys), 420)   # 22 Ara (2. tur): 7 beat (22 Ara: 300)
         self.assertFalse([k for k in keys if k[3] == "G1"])
         self.assertFalse(h1.fits("ates", "A21", "M1F2", "S2", "G1"))
 

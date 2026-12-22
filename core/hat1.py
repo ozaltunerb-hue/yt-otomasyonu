@@ -1603,6 +1603,8 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
                                                      focus=g.get("focus", KUL_FOCUS_VARSAYILAN[0]),   # 22 Ara (8)
                                                      focus_final=g.get("focus_final", KUL_FOCUS_VARSAYILAN[1]),
                                                      city=g.get("city", ""),   # 22 Ara (10): dolu şehir adı
+                                                     # 22 Ara (2. tur): ateş hortumu açılışında sahneye göre yön
+                                                     ilerle_acilis=(sc or {}).get("ilerle_acilis", "down the street"),
                                                      camera=camera_text(mod, base_cam, geo)), base_cam)
     return ks.eye_apply(f"hat1:{mod}", text, camera) if eye else text
 
@@ -1851,6 +1853,10 @@ def beat_text_of(mod: str, beat: str, vehicle: str | None = None, geo: str | Non
         g = m["geos"].get(geo) or {}
         sc = (m.get("scenes") or {}).get(vehicle) if g.get("city") else None
         t = t.replace("{place}", sc["place"] if sc else "street")
+    if "{ilerle_orta}" in t:   # 22 Ara (2. tur): ateş hortumu M5 sahneye göre (S1/S2 cadde, S3 kavşak)
+        g = m["geos"].get(geo) or {}
+        sc = (m.get("scenes") or {}).get(vehicle) if g.get("city") else None
+        t = t.replace("{ilerle_orta}", (sc or {}).get("ilerle_orta") or m["ilerle_orta_varsayilan"])
     return t.replace("{vehicle}", vehicle) if ("{vehicle}" in t and vehicle) else t
 
 
@@ -2564,3 +2570,72 @@ _tail_eski_22ara = tail
 def tail(mod: str, geo: str, beat: str = None, vehicle: str | None = None, camera: str = "K1") -> str:
     import core.acilis_kapisi as ak
     return ak.aksiyon_ekle(f"hat1:{mod}", _tail_eski_22ara(mod, geo, beat, vehicle, camera))
+
+
+# ── 22 Ara 2026 (2. tur) 🔥 ATEŞ HORTUMU İLERLEME (Bahadır) ──────────────────────────────────────────────────────────
+# Rapor: reports/ates_hortumu_ilerleme_2026-12-22.md. LA testi (hit kamerası, M3 + F3): huni şekli düzeldi ama hortum
+# 15 sn kavşağın arkasında yerinde durdu; 8. sn civarı kamera yakınlaştı. aef6aa9 açılışı yalnız NEREDE olduğunu
+# söylüyordu. Huni cümleleri (Yunanistan tarifi) ve aef6aa9'un diğer düzeltmeleri aynen; değişen:
+#   1.1 açılış: "is already one block from the camera" + "and advancing steadily straight {yön} toward the camera"
+#       (S1 "down the street", S2 "down the square", S3 "across the intersection").
+#   2.1 stil eki: huni sürekli ilerler, sonda çok daha yakın (huni stil cümlesinin hemen ardından, cümle aynen).
+#   2.2 orta havuzu: M5 sahneye göre (S1/S2 cadde, S3 kavşak); M1/M3/M4, F2/F3 aynen aktif.
+#   3.1 bütün yüksek kameralar (K1 hit, K2 karşı köşe, K4 balkon, K5 köşe çatı) ortak kamera cümlesi "no zoom, no
+#       cuts" + "the camera never moves closer, the framing stays the same from the first frame to the last".
+#   2.4 / 3.2 sığma: üç ekleme 420 birleşimin 29'unu 230'un üstüne çıkardı (en uzun 235, A21 Griffith + M5F3 + S3).
+#       Beat, kamera, coğrafya ELENMEDİ; huni ve simge cümlelerine dokunulmadı. Stil ekindeki iki TEKRAR çıktı:
+#       "one continuous shot," ("no cuts" aynı şeyi söylüyor) ve "the camera stays fixed," (yeni "the camera never
+#       moves closer, the framing stays the same from the first frame to the last" aynı kısıtı daha güçlü söylüyor).
+#       Sonuç: 420 birleşimin hepsi sığar (test).
+ATES_ACILIS_KONUM_22ARA2 = "is already one block from the camera on {geo}"
+ATES_ACILIS_ILERLE_22ARA2 = ("is already one block from the camera and advancing steadily straight {ilerle_acilis} "
+                             "toward the camera on {geo}")
+ATES_ILERLE_ACILIS_22ARA2 = {"S1": "down the street", "S2": "down the square", "S3": "across the intersection"}
+ATES_ILERLE_STIL_22ARA2 = ("The funnel keeps advancing toward the camera the whole time and ends much closer than it "
+                           "started.")
+ATES_ILERLE_ORTA_22ARA2 = {
+    "S1": "The funnel advances down the street toward the camera, swallowing parked cars as it comes.",
+    "S2": "The funnel advances down the street toward the camera, swallowing parked cars as it comes.",
+    "S3": "The funnel crosses the intersection toward the camera, swallowing the traffic lights and stopped cars.",
+}
+ATES_KAMERA_ESKI_22ARA2 = "no zoom, no cuts."
+ATES_TEKRAR_22ARA2 = (("slight hand shake, the camera stays fixed, an empty foreground;",
+                       "slight hand shake, an empty foreground;",
+                       "22 Ara (2. tur, 2.4): tekrar, yeni kamera cümlesi (never moves closer, framing stays) söylüyor"),
+                      ("one continuous shot, no zoom, no cuts.", "no zoom, no cuts.",
+                       "22 Ara (2. tur, 2.4): tekrar, 'no cuts' aynı şeyi söylüyor"))
+ATES_KAMERA_22ARA2 = ("no zoom, no cuts, the camera never moves closer, the framing stays the same from the first "
+                      "frame to the last.")
+
+
+def _apply_22ara_ilerleme() -> None:
+    a = MODES["ates"]
+    for key in ("replacements", "beats", "check"):
+        a[f"{key}_eski_22ara2"] = a[key] if key != "beats" else dict(a[key])
+    reps = list(a["replacements"])
+    old, new, why = reps[0]
+    assert old == ATES_ACILIS_ESKI_22ARA and new.count(ATES_ACILIS_KONUM_22ARA2) == 1, "22 Ara açılışı bekleniyor"
+    reps[0] = (old, new.replace(ATES_ACILIS_KONUM_22ARA2, ATES_ACILIS_ILERLE_22ARA2),
+               why + " · 22 Ara (2. tur, 1.1): ilk karede hem yakında hem kameraya doğru ilerliyor")
+    reps.append((ATES_STIL_22ARA, f"{ATES_STIL_22ARA} {ATES_ILERLE_STIL_22ARA2}",
+                 "22 Ara (2. tur, 2.1): huni video boyunca ilerler (huni stil cümlesi aynen)"))
+    reps.extend(ATES_TEKRAR_22ARA2)
+    reps.append((ATES_KAMERA_ESKI_22ARA2, ATES_KAMERA_22ARA2,
+                 "22 Ara (2. tur, 3.1): bütün yüksek kameralar yakınlaşmaz, kadraj sabit"))
+    a["replacements"] = tuple(reps)
+    for sid, sc in a["scenes"].items():
+        sc["ilerle_acilis"] = ATES_ILERLE_ACILIS_22ARA2[sid]
+        sc["ilerle_orta"] = ATES_ILERLE_ORTA_22ARA2[sid]
+    a["ilerle_orta_varsayilan"] = ATES_ILERLE_ORTA_22ARA2["S1"]
+    for fk, (ft, fa) in ATES_FINALS_22ARA.items():
+        why = ATES_PASIF_NEDEN_22ARA.get(fk)
+        kanit = "22 Ara (2. tur) talimatı (2.2): huni kameraya doğru ilerler"
+        a["beats"][f"M5{fk}"] = {"text": f"{{ilerle_orta}} 9-15s: {ft}", "active": fa, "orta": "M5", "final": fk,
+                                 "kanit": f"PASİF ({why}); {kanit}" if why else kanit, **({"pasif": why} if why else {})}
+    a["check"] = ("⚠️ Kontrol: ilk karede dev ateş hortumu zaten bulvar/meydan/kavşakta, kameradan bir sokak uzakta "
+                  "ve kameraya doğru ilerliyor mu, 15 sn boyunca yaklaşıp sonda çok daha yakında mı (yerinde durmuyor), "
+                  "huni dönen alevden mi, tepesi kesilmiyor mu, sekiz kişi ve arabalar kameraya doğru kaçıyor mu, orta "
+                  "ve final büyük an mı, kamera sabit ve hiç yakınlaşmıyor mu (zoom yok)?")
+
+
+_apply_22ara_ilerleme()

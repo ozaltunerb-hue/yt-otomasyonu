@@ -37,7 +37,7 @@ class TestAtesV5(unittest.TestCase):
         for key, p in h1.combos("ates"):
             self.assertNotIn(GREEK_FUNNEL, p)
             self.assertIn("a colossal spinning fire tornado, a twisting funnel several times taller than the houses "
-                          "and trees, is already one block from the camera on ", p)
+                          "and trees, is already one block from the camera and advancing steadily straight ", p)   # 22 Ara (2. tur)
             self.assertIn("A rotating funnel of flame with orbiting debris.", p)
             self.assertNotIn(FUNNEL_TAIL, p)
             self.assertNotIn(FUNNEL_EK, p)

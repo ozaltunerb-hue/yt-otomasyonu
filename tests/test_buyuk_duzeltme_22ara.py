@@ -61,7 +61,8 @@ class TestAtesHortumu(unittest.TestCase):
             self.assertNotIn("forest into", p)
             first = ak.first_sentence(p)
             self.assertIn("In the very first frame", first)
-            self.assertIn("is already one block from the camera on ", first)
+            # 22 Ara (2. tur): konumun hemen ardından ilerleme (test_ates_ilerleme_22ara2)
+            self.assertIn("is already one block from the camera and advancing steadily straight ", first)
             self.assertEqual(p.count("fire tornado"), 1, "huni tek cümlede tarif edilir")
 
     def test_scenes_place_only(self):
