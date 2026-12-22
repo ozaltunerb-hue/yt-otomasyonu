@@ -139,7 +139,10 @@ AKSIYON_MUAF = {
 # 22 Ara ölçümü: bu beş modda bugün sığan bütün birleşimler cümleyle de sığar (kayıp 0). Diğer aktif modlarda kayıp
 # vardı (ani sel 69/266, köprü 41/144, yer yarılması 704/1120, baraj 36/120, mahalle 94/339, heli 100/140, dalga24
 # 147/576, Hat 2 dolu 31/60, kül 10/13, bomba 14/18): cümle yok, "13.4 sığmadı" (rapor).
-AKSIYON_MODLAR = frozenset({"hat1:ates", "hat1:hortum", "hat1:cadde", "hat1:heyelan", "yeni:falez"})
+AKSIYON_MODLAR_ESKI_22ARA3 = frozenset({"hat1:ates", "hat1:hortum", "hat1:cadde", "hat1:heyelan", "yeni:falez"})
+# 22 Ara (4. tur): ateş hortumu HIT_ATES birebir, 13.4 cümlesi girmez
+AKSIYON_MUAF["hat1:ates"] = "22 Ara (4. tur): ateş hortumu HIT_ATES birebir, tek değişiklik şehir adı"
+AKSIYON_MODLAR = frozenset(AKSIYON_MODLAR_ESKI_22ARA3 - {"hat1:ates"})
 
 
 def aksiyon_ekle(view_key: str, tail_text: str) -> str:

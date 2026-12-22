@@ -30,7 +30,13 @@ FUNNEL_TAIL = "A rotating funnel of flame with orbiting debris, never a straight
 FUNNEL_EK = "The fire tornado is a visibly rotating funnel of bright flame, never a smoke column."
 
 
+
+ESKI_ATES_22ARA4 = ("22 Ara (4. tur): ateş hortumu HIT_ATES birebir; eski katman (*_eski_22ara3) üretimde yok, "
+                    "yeni kilit tests/test_ates_hit_birebir_22ara4.py")
+
+
 class TestAtesV5(unittest.TestCase):
+    @unittest.skip(ESKI_ATES_22ARA4)
     def test_funnel_verbatim_and_ek(self):
         # 22 Ara (madde 1): huni cümlesi Yunanistan promptundan birebir (ilk kare, bir sokak uzakta); "tears out of a
         # burning forest" ve şekil yasakları (straight plume, smoke column) çıktı. Eski sabitler yukarıda duruyor.

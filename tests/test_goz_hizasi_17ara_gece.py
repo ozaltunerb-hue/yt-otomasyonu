@@ -47,6 +47,11 @@ VIEWS = {v["key"]: v for v in ks.views()}
 ALL = {k: v["prompts"]() for k, v in VIEWS.items()}
 
 
+
+ESKI_ATES_22ARA4 = ("22 Ara (4. tur): ateş hortumu HIT_ATES birebir; eski katman (*_eski_22ara3) üretimde yok, "
+                    "yeni kilit tests/test_ates_hit_birebir_22ara4.py")
+
+
 class TestGozHizasiHavuz(unittest.TestCase):
     def test_pool_texts_verbatim(self):
         self.assertEqual(ks.EYE_CAMERAS["G1"], "Filmed from inside a gas station convenience store, through its front "
@@ -139,14 +144,17 @@ class TestGozHizasiHavuz(unittest.TestCase):
         self.assertTrue(seen & {"G4", "G5"})
 
     def test_reroll_keeps_menu_camera(self):
-        # 22 Ara: ateş hortumu yalnız yüksek kamera, G1 pasif; menü kamerası K4 ile sınanır
-        hist = [{"cografya": "A21", "beat": "M1F2", "arac": "S1", "kamera": "K4"}]
+        # 22 Ara (4. tur): ateş hortumu HIT_ATES birebir, tek kamera K1 (hit kamerası); K4 ve G1 yok
+        hist = [{"cografya": "A21", "beat": "HIT", "arac": None, "kamera": "K1"}]
         for i in range(10):
-            ax = h1.pick("ates", hist, random.Random(i), camera="K4")
-            self.assertEqual(ax["camera"], "K4")
+            ax = h1.pick("ates", hist, random.Random(i), camera="K1")
+            self.assertEqual(ax["camera"], "K1")
             self.assertTrue(ax["camera_menu"])
-        with self.assertRaises(es.StructureError):
-            h1.pick("ates", hist, random.Random(1), camera="G1")
+        for bad in ("K4", "G1"):
+            with self.assertRaises(es.StructureError):
+                h1._MEMORY["ates"].clear()
+                h1.build_scene("ates", [], random.Random(1), camera=bad)
+        h1._MEMORY["ates"].clear()
 
 
 class TestKameraMenusu(unittest.TestCase):
@@ -192,6 +200,7 @@ class TestKameraMenusu(unittest.TestCase):
         self.assertEqual(sum(len(r) for r in rows), 3)
 
 
+@unittest.skip(ESKI_ATES_22ARA4)
 class TestAtesHortumuSehirKenari(unittest.TestCase):
     def test_no_hillside_neighborhood_and_first_sentence(self):
         for _, p in ALL["hat1:ates"]:

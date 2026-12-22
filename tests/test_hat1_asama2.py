@@ -75,6 +75,8 @@ class TestCrowdNumbers(unittest.TestCase):
 
     def test_hat1_stories(self):
         for mod in h1.MODES:
+            if h1.MODES[mod].get("hit_birebir"):   # 22 Ara (4. tur): HIT_ATES birebir ("Neighbors" rakamsız, hit'teki gibi)
+                continue
             for key, _ in h1.combos(mod):
                 self.assertEqual(h1.crowd_issues(h1.story(mod, *key)), [], (mod, key))
 

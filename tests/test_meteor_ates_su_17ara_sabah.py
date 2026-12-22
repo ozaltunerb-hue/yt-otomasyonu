@@ -25,6 +25,10 @@ G7 = ("Filmed from inside a café on the hill above the shore, through its front
       "at the seafront.")
 
 
+ESKI_ATES_22ARA4 = ("22 Ara (4. tur): ateş hortumu HIT_ATES birebir; eski katman (*_eski_22ara3) üretimde yok, "
+                    "yeni kilit tests/test_ates_hit_birebir_22ara4.py")
+
+
 class TestMeteor(unittest.TestCase):
     def test_orta_and_empty_sea(self):
         ps = list(h1.combos("meteor"))
@@ -52,6 +56,7 @@ class TestMeteor(unittest.TestCase):
         self.assertNotIn("Christ the Redeemer", p)
 
 
+@unittest.skip(ESKI_ATES_22ARA4)
 class TestAtes(unittest.TestCase):
     def test_opening_and_style(self):
         # 22 Ara (madde 1): ilk karede huni zaten bir sokak uzakta; kötü şekil yasakları (mushroom cap) silindi

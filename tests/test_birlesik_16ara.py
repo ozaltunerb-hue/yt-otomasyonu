@@ -179,6 +179,10 @@ class TestLandmarks(unittest.TestCase):
             _reset()
             sc = h1.build_scene(mod, [], rng=random.Random(3))
             p = sc["prompt"]
+            if h1.MODES[mod].get("simge_kapali"):   # 22 Ara (4. tur): ateş hortumunda simge yok
+                self.assertNotIn("untouched", p, mod)
+                self.assertNotIn("close and large right behind", p, mod)
+                continue
             if h1.MODES[mod]["geos"][sc["structure"]["hat1"]["geo"]].get("erupts"):
                 continue   # simge patlayan volkanın kendisi: simge satırı yok
             if h1.MODES[mod]["geos"][sc["structure"]["hat1"]["geo"]].get("landmark_in_setting"):

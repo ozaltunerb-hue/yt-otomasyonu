@@ -1594,7 +1594,11 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
     base_cam = "K1" if eye else camera   # göz hizası: K1 ile kurulur, kamera cümlesi değişir
     sc = (m["scenes"].get(vehicle) if m.get("scenes") and g.get("city") else None)   # 17 Ara gece: sahne ekseni
     beat_text = beat_text_of(mod, beat, vehicle, geo)   # 22 Ara: {place} (ateş hortumu F3) yuvası
-    geo_text = sc["text"].format(city=g["city"], landmark=g["text"]) if sc else g["text"]
+    sc_text = sc["text"] if sc else None
+    if sc and m.get("simge_kapali") and g.get("landmark"):   # 22 Ara (4. tur): ateş hortumunda simge yok (yandan)
+        assert sc_text.count(", {landmark}") == 1, sc_text
+        sc_text = sc_text.replace(", {landmark}", "")
+    geo_text = sc_text.format(city=g["city"], landmark=g["text"]) if sc else g["text"]
     text = beat_for_camera(mod, template(mod).format(geo=geo_text, beat=beat_text, shops=g.get("shops", ""),
                                                      vehicles=g.get("vehicles", ""),   # 17 Ara toplu: kül v8
                                                      railing=(m.get("railings") or {}).get(base_cam, ""),   # 18 Ara
@@ -1681,6 +1685,7 @@ def ks_view(mod: str) -> dict:
                      "region": m["geos"][g]["region"], "line": landmark_line(mod, g),
                      "erupts": bool(m["geos"][g].get("erupts")),
                      "simge_istisna": m["geos"][g].get("simge_istisna"),   # 17 Ara toplu: bush
+                     "simge_kapali": m.get("simge_kapali"),   # 22 Ara (4. tur): ateş hortumu, simge kuralı kapalı
                      # 22 Ara (10): dolu hit'inde simge Setting cümlesinin içinde, ayrı satır yok (doğal simge gibi)
                      "simge_dogal": bool(m["geos"][g].get("landmark_in_setting"))} for g in geos(mod)},
         "pasif_geos": pasif_geos(mod),
@@ -1889,19 +1894,22 @@ def lines(tb: dict) -> str:
         f"Sürüm: {SURUM} · {SURUM_KS} (kamera çeşitliliği + simge yapı)",
         m["source"],
         f"Coğrafya: {tb['geo']} {g['name']} ({g['region']})" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
-        + f" «{g['text']}»" + landmark_note(g),
+        + (f" «{g['city']}» (prompt'ta 'Greece' yerine)" if m.get("hit_birebir") else f" «{g['text']}»")
+        + landmark_note(g, tb["mod"]),
         None if m["slot"] == "yok" else f"Beat yuvası ({m['slot']}): {tb['beat']} "
         f"«{_beat_shown(tb['mod'], beat_text_of(tb['mod'], tb['beat'], tb.get('vehicle'), tb['geo']), tb.get('camera', 'K1'))}» · "
         f"kanıt: {b['kanit']}",
         (f"Sahne: {tb['vehicle']} «{m['scenes'][tb['vehicle']]['ad']}» (son {m.get('vehicle_block', VEHICLE_BLOCK)} "
          "tekrar etmez)" if m.get("scenes") else vehicle_line(tb['mod'], tb['vehicle'])) if tb.get("vehicle") else None,
         f"Kamera: {tb.get('camera', 'K1')} {CAMERA_ROLES.get(tb.get('camera', 'K1'), '')}, "
-        f"{'göz hizası' if tb.get('camera', 'K1').startswith('G') else ('göğüs hizası (hit kamerası, talimat istisnası)' if m.get('camera_hit_istisna') else 'yüksek')} ve sabit "
+        f"{'göz hizası' if tb.get('camera', 'K1').startswith('G') else ('yüksek (HIT_ATES metnindeki hit kamerası, tek seçenek)' if m.get('hit_birebir') else ('göğüs hizası (hit kamerası, talimat istisnası)' if m.get('camera_hit_istisna') else 'yüksek'))} ve sabit "
         f"({NEVER_FOLLOWS}) «{camera_text(tb['mod'], tb.get('camera', 'K1'), tb['geo'])}» · "
         + ("menüden seçildi (re-roll korur)" if tb.get("camera_menu") else
            f"🎲 son {CAMERA_BLOCK} üretimin ve re-roll'un kamerası elendi") + ", paylaşılmış kamera+coğrafya elenir",
         f"Kelime: {len(text.split())} (en fazla {MAX_WORDS}) · karakter: {len(text)} (en fazla {MAX_CHARS})",
         tb.get("axes_line"),
+        (m["hit_birebir"] + ("" if tb.get("geo_menu") else " (coğrafya 🎲: re-roll yalnız şehir adını değiştirebilir)"))
+        if m.get("hit_birebir") else None,
         m["check"],
     ]
     return "\n".join(x for x in out if x and x.strip())
@@ -1910,6 +1918,10 @@ def lines(tb: dict) -> str:
 def confirm_desc(mod: str) -> str:
     m = MODES[mod]
     act = ", ".join(active_beats(mod))
+    if m.get("hit_birebir"):   # 22 Ara (4. tur): ateş hortumu HIT_ATES birebir
+        return (f"HAT 1: HIT_ATES metni birebir. Değişen yalnız 'Greece' yerine seçilen şehir adı. {m['source']}. "
+                f"Kamera hit'teki (yüksek, sabit), tek seçenek. {m['hit_birebir']}. Simge yapı yok. Kelime sayısı "
+                "✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
     if hat_label(mod) != "HAT 1":   # 22 Ara (3. tur): yandan geçiş (hat1 motoru, aef6aa9 tabanı)
         return (f"{hat_label(mod)} (hat1 motoru): {m['source']}. Orta + final havuzu: {act}. Yalnız yüksek kamera, "
                 "sabit, zoom yok. Coğrafya, sahne, beat ve kelime sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
@@ -2000,7 +2012,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
             "beats": f"{m['tag']}:{geo}:{beat}", "mod": f"hat1_{mod}", "surum": SURUM, "kategori": m["notion_event"],
             "cografya": geo, "cografya_menu": geo_menu, "beat": beat, "arac": vehicle, "kamera": camera,
             "sahne": vehicle if m.get("scenes") else None,
-            "simge": g.get("landmark"), "iskelet": f"{geo}|{beat}"}
+            "simge": None if m.get("simge_kapali") else g.get("landmark"), "iskelet": f"{geo}|{beat}"}
     axes_json = ah.axes_json(m["event"], axes, {"cografya": []})
     structure = {CONFIG_KEY: tb, "axes_json": axes_json, "axes_line": None,
                  "environment": f"Coğrafya: {geo} {g['name']} · {label}",
@@ -2038,7 +2050,8 @@ def issues(structure: dict, info: dict) -> list[str]:
     import core.kamera_simge as ks
     if tb.get("geo") not in geos(mod):
         out.append(f"coğrafya pasif ({tb.get('geo')})")
-    if not m["geos"][tb["geo"]].get("landmark") and not m["geos"][tb["geo"]].get("simge_istisna"):
+    if (not m["geos"][tb["geo"]].get("landmark") and not m["geos"][tb["geo"]].get("simge_istisna")
+            and not m.get("simge_kapali")):   # 22 Ara (4. tur): ateş hortumunda simge kuralı kapalı
         out.append(f"simge yapı yok ({tb.get('geo')})")
     out += ks.camera_issues(camera_text(mod, cam, tb["geo"]))
     if cam not in cameras(mod):   # 16 Ara (4b): pasif kamera gönderilmez
@@ -2063,7 +2076,10 @@ def issues(structure: dict, info: dict) -> list[str]:
             out.append(f"dondurulmuş cümle eksik: {s[:50]}")
     out += lint(mod, text)
     out += [f"beat: {x}" for x in beat_lint(mod, tb["beat"])]
-    out += crowd_issues(want_story)
+    if m.get("hit_birebir"):   # 22 Ara (4. tur): içerik kapısı yerine bayt kontrolü (hit'in "Neighbors" rakamsız)
+        out += birebir_issues(mod, tb["geo"], text)
+    else:
+        out += crowd_issues(want_story)
     out += story_bad(mod, want_story)
     if mod == "bomba":   # 16 Ara (3): ışık izi / alev / patlama kelimeleri (hikâye + stil eki)
         out += bomba_yasak(text)
@@ -2729,3 +2745,113 @@ def hat_label(mod: str) -> str:
 def hat2_menu_modes() -> list[str]:
     """🆕 Hat 2 menüsünde duran hat1 motorlu modlar (kategori menüsünde görünmez)."""
     return [k for k in active_modes() if MODES[k].get("hat2_menu")]
+
+
+# ── 22 Ara 2026 (4. tur) 🔥 ATEŞ HORTUMU: HIT_ATES BİREBİR GERİ YÜKLEME + SİMGE YAPI KALDIRMA (Bahadır) ──────────────
+# Rapor: reports/ates_hit_birebir_2026-12-22.md. Karar: hit videolarında hortum ormandan çıkıp mahalleye dalıyor ve
+# kameraya doğru ilerliyordu; 17 Ara'dan beri yapılan değişiklikler (durum açılışı, S1-S3 sahne havuzu, simge yapı,
+# kaldırılan olumsuzlar, fdc3149 ilerleme cümleleri, yandan geçiş) bunu bozdu. Artık:
+#   1. ⭐ Hit kopyası (ateş hortumu) HAT 1 promptu = HIT_ATES BİREBİR; tek değişiklik "a residential area of Greece"
+#      içindeki "Greece" yerine menüden seçilen coğrafyanın şehir adı ("city" alanı). Başka kelime yok.
+#   2. Bu modda prompta girmez: S1-S3 sahne havuzu, M/F beat havuzu ve rotasyonu, K2/K4/K5 kamera cümleleri ve kamera
+#      menüsünün eklediği metin, stil eki eklemeleri, 13.4 "Nonstop action…", fdc3149 cümleleri, M5, simge cümleleri.
+#      Eski hâller "*_eski_22ara3" anahtarlarında kayıtlı (silinmedi).
+#   3. Simge yapı kuralı (10 Ara) ateş hortumunun TÜM modlarında kapalı ("simge_kapali"); coğrafya menüsü aynen.
+#   4. 🔥 Ateş hortumu · Yandan geçiş · HAT 2 pasif (MODES_PASIF): menüde yok, h1x kodu geçersiz, kod duruyor.
+#   5. Kamera menüsü tek seçenek "📍 Hit kamerası (HIT_ATES metnindeki)"; 🎲 yok. Re-roll aynı metni üretir.
+#   6. Onay "⚠️ Kontrol" satırı hit metnine göre.
+#   7. Kapılar: hit metninin kendisi (rakamsız "Neighbors", yasak fiil "shoved", en az 6 kişi şartı) kapıya takılır;
+#      talimat birebir istediği için bu modda içerik kapılarının yerine BAYT kontrolü var (issues(): gönderilecek metin
+#      = HIT_ATES, "Greece" → şehir adı). "shoved" cümlesi yalnız birebir hâliyle KAPI_ISTISNALARI'nda.
+ATES_BIREBIR = "ates"
+ATES_BIREBIR_GEO_ESKI = "a residential area of Greece,"
+ATES_BIREBIR_GEO = "a residential area of {city},"
+ATES_BIREBIR_KAMERA = "on a rooftop terrace above a wooded residential area"   # HIT_ATES'teki (yuva değil, metinde aynen)
+ATES_BIREBIR_KAMERA_DUGME = "📍 Hit kamerası (HIT_ATES metnindeki)"
+ATES_BIREBIR_REROLL = "Hit birebir: re-roll metni değiştirmez"
+ATES_BIREBIR_ORTA = ("The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind "
+                     "it.")
+ATES_SIMGE_KAPALI = "22 Ara (4. tur): simge yapı kuralı ateş hortumunun bütün modlarında kapalı"
+YANDAN_PASIF = "22 Ara (4. tur): HIT_ATES birebir kararı, yandan geçiş menüden kalktı (kod duruyor)"
+ATES_BIREBIR_CHECK = ("⚠️ Kontrol (hit metnine göre): huni ilk saniyeden ormandan mahalleye dalıyor mu, 15 sn boyunca "
+                      "evlerin arasından kameraya doğru ilerliyor mu, huni dönen alev mi (düz sütun veya patlama değil), "
+                      "ateş duvarına dönmüyor mu, insanlar aşağıdaki sokakta tam hızda kaçıyor mu, kameranın yakınında "
+                      "kimse yok mu, kamera yüksek ve sabit mi, zoom yok mu?")
+# Bu modda prompta girmemesi gereken parçalar (test)
+ATES_BIREBIR_YASAK = (
+    "advancing steadily", "keeps advancing", "ends much closer than it started", "the camera never moves closer",
+    "close and large right behind", "stays clearly recognizable and untouched", "Nonstop action",
+    "In the very first frame", "is already one block from the camera", "Eight people and several cars",
+    "The funnel advances", "The funnel crosses", "never comes closer", "the framing stays the same",
+    "Real time, never slow motion",
+)
+
+
+def ates_birebir_prompt(city: str) -> str:
+    """Beklenen metin: HIT_ATES, yalnız "Greece" yerine şehir adı."""
+    assert HIT_ATES.count(ATES_BIREBIR_GEO_ESKI) == 1
+    return HIT_ATES.replace(ATES_BIREBIR_GEO_ESKI, ATES_BIREBIR_GEO.format(city=city))
+
+
+def _apply_22ara_birebir() -> None:
+    import copy
+    a = MODES[ATES_BIREBIR]
+    for key in ("replacements", "beats", "check", "cameras", "cameras_pasif", "mod_ek", "slot", "scenes", "vehicles",
+                "vehicle_block", "source", "no_close_line", "ilerle_orta_varsayilan"):
+        if key in a:
+            a[f"{key}_eski_22ara3"] = copy.deepcopy(a[key])
+    for key in ("scenes", "vehicle_block", "ilerle_orta_varsayilan"):
+        a.pop(key, None)
+    a.update({
+        "replacements": ((ATES_BIREBIR_GEO_ESKI, ATES_BIREBIR_GEO,
+                          "22 Ara (4. tur): tek değişiklik, 'Greece' yerine menüden seçilen coğrafyanın şehir adı"),),
+        "beats": {"HIT": {"text": "", "active": True,
+                          "kanit": "HIT_ATES birebir (26 Kas 10:15 UTC, 28 Kas paylaşımı, Yunanistan, 508.005)"}},
+        "cameras": {"K1": ATES_BIREBIR_KAMERA}, "cameras_pasif": {}, "vehicles": (),
+        "camera_hit_istisna": "22 Ara (4. tur): kamera HIT_ATES metnindeki (yüksek çatı terası), tek seçenek",
+        "camera_buttons": {"K1": ATES_BIREBIR_KAMERA_DUGME},
+        "mod_ek": "", "no_close_line": True, "slot": "yok", "labels": True,
+        "hit_birebir": ATES_BIREBIR_REROLL, "simge_kapali": ATES_SIMGE_KAPALI,
+        "source": ("Kaynak: HIT_ATES birebir (26 Kas 10:15 UTC üretimi, Notion 424d048d-625e-8148-9f2a-ff2c5846e29c, "
+                   "28 Kas paylaşımı, Yunanistan, 508.005); tek değişiklik 'Greece' → şehir adı"),
+        "check": ATES_BIREBIR_CHECK,
+    })
+    for g in a["geos"].values():
+        assert g.get("pasif") or g.get("city"), "aktif ateş hortumu coğrafyasında şehir adı (city) olmalı"
+    MODES[YANDAN_MOD]["simge_kapali"] = ATES_SIMGE_KAPALI
+    MODES_PASIF[YANDAN_MOD] = YANDAN_PASIF
+    KAPI_ISTISNALARI[ATES_BIREBIR] = (ATES_BIREBIR_ORTA,)
+    assert template(ATES_BIREBIR) == HIT_ATES.replace(ATES_BIREBIR_GEO_ESKI, ATES_BIREBIR_GEO)
+
+
+_apply_22ara_birebir()
+_landmark_line_22ara3 = landmark_line
+
+
+def landmark_line(mod: str, geo: str) -> str:
+    """22 Ara (4. tur): ateş hortumu modlarında simge cümlesi yok."""
+    if MODES[mod].get("simge_kapali"):
+        return ""
+    return _landmark_line_22ara3(mod, geo)
+
+
+_landmark_note_22ara3 = landmark_note
+
+
+def landmark_note(g: dict, mod: str | None = None) -> str:
+    if mod and MODES[mod].get("simge_kapali"):
+        return " · simge yapı: kapalı (22 Ara, ateş hortumu)"
+    return _landmark_note_22ara3(g)
+
+
+def camera_button(mod: str, camera: str) -> str:
+    """Kamera menüsü düğmesi (22 Ara 4. tur: hit birebir modunda modun kendi etiketi)."""
+    return (MODES[mod].get("camera_buttons") or {}).get(camera) or CAMERA_BUTTONS.get(camera, camera)
+
+
+def birebir_issues(mod: str, geo: str, text: str) -> list[str]:
+    """Hit birebir modunda bayt kontrolü: metin = hit, yalnız 'Greece' → şehir adı."""
+    if not MODES[mod].get("hit_birebir"):
+        return []
+    want = ates_birebir_prompt(MODES[mod]["geos"][geo]["city"])
+    return [] if text == want else ["hit birebir değil: metin HIT_ATES ('Greece' → şehir adı) ile bayt bayt aynı değil"]

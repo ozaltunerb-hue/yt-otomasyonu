@@ -92,8 +92,10 @@ TEMPLATE_SHA_PRE_18ARA = {"kul": "1653ad56331a50bb8e9d2392c9fd92a4ef66d5148d0ab3
 TEMPLATE_SHA_PRE_22ARA = {"ates": "48a78bcacc0b5c5173d92a307093193380aeb444ec2bc476cbf53b4c09379a7a",
                           "sel": "1647375dce210e71f65509161a1209f7be5578aa1c986bd256d74f4fcdd1719c",
                           "kul": "fa1e238820852203869b574afe834cf5841d5724acb60938bb38a3ffe119ece0"}
+# 22 Ara 2026 (4. tur): ateş hortumu HIT_ATES birebir (tek değişiklik "Greece" -> {city}). Önceki (2. tur, ilerleme):
+TEMPLATE_SHA_PRE_22ARA4 = {"ates": "73e13fe5b0f58eca1b0abfd3393100b44b3b4ca70d723d4df44db4cdf5c54f7a"}
 TEMPLATE_SHA = {
-    "ates": "73e13fe5b0f58eca1b0abfd3393100b44b3b4ca70d723d4df44db4cdf5c54f7a",   # 22 Ara (2. tur): ilerleme (22 Ara madde 1: 79faa6b4...)
+    "ates": "7e0fd5e2bff134c8be0c2eba4fcca01974e5299e2efd7c7ee2bac65233d3e9b0",   # 22 Ara (4. tur): HIT_ATES birebir
     "orman": "ba7268325741dabd29e25af2c60d83f70de94555683a13f2f6fbac63aaa9950e",
     "kul": "ead5f8aa0fe1e733ad3e3815b50ad01fd1f5969e2927b21fd56253187b28b4c1",   # 22 Ara (madde 8): odak binası
     "sel": "8ea509af49b02ec08532ce614782b58f76af64fd98d6053b16f2cbba569f82b7",   # 22 Ara (4a, 5)
@@ -222,7 +224,8 @@ class TestLimitsAndGates(unittest.TestCase):
 
     def test_inactive_reasons(self):
         """Kanıtlı ama pasif beat'ler kapıya takılanlar; kanıtsız pasifler Hat 2 adayı."""
-        self.assertFalse(h1.MODES["ates"]["beats"]["M_HIT"]["active"])
+        self.assertFalse(h1.MODES["ates"]["beats_eski_22ara3"]["M_HIT"]["active"])   # 22 Ara (4. tur): eski havuz kayıt
+        self.assertEqual(list(h1.MODES["ates"]["beats"]), ["HIT"])   # 22 Ara (4. tur): HIT_ATES birebir, havuz yok
         self.assertFalse(h1.MODES["hortum"]["beats"]["M_HIT"]["active"])
         for mod, m in h1.MODES.items():
             for b in h1.hat2_candidates(mod):
@@ -238,8 +241,11 @@ class TestLimitsAndGates(unittest.TestCase):
         want = {("orman", "F_HIT"): orman_fhit, ("sel", "F_HIT"): sel_fhit, ("sel", "F3"): sel_f3}
         heyelan_ek = ("The mudflow is thick, dark brown mud with rocks and logs, heavy and slow-rolling, never ocean-like "
                       "waves or white foam.")   # 10 Ara: Bahadır'ın birebir MOD_EK cümlesi ("slow-rolling" çamur sıfatı)
+        # 22 Ara (4. tur): HIT_ATES birebir, hit ortasının "shoved" cümlesi yalnız birebir hâliyle
+        ates_mhit = "The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind it."
+        self.assertIn(ates_mhit, h1.HIT_ATES)
         self.assertEqual(h1.KAPI_ISTISNALARI, {"orman": (orman_fhit,), "sel": (sel_fhit, sel_f3),
-                                               "heyelan": (heyelan_ek,)})
+                                               "heyelan": (heyelan_ek,), "ates": (ates_mhit,)})
         for (mod, b), text in want.items():
             v = h1.MODES[mod]["beats"][b]
             self.assertEqual(v["text"], text, (mod, b))            # metin birebir (dokunulmadı)
@@ -309,6 +315,10 @@ class TestGeography(unittest.TestCase):
             for gid in h1.geos(mod):
                 g = m["geos"][gid]
                 lm = g.get("landmark")
+                if m.get("simge_kapali"):   # 22 Ara (4. tur): ateş hortumunda simge kuralı kapalı
+                    self.assertEqual(h1.landmark_line(mod, gid), "")
+                    self.assertNotIn("untouched", h1.mod_ek(mod, gid))
+                    continue
                 if g.get("simge_istisna"):   # 17 Ara toplu: Australian bush town, simge gerekmez
                     self.assertFalse(lm, (mod, gid))
                     continue

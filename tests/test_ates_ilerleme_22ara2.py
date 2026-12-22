@@ -41,6 +41,12 @@ def _hepsi():
                         yield (g, b, v, k), h1.prompt(M, g, b, v, k)
 
 
+
+ESKI_ATES_22ARA4 = ("22 Ara (4. tur): ateş hortumu HIT_ATES birebir; eski katman (*_eski_22ara3) üretimde yok, "
+                    "yeni kilit tests/test_ates_hit_birebir_22ara4.py")
+
+
+@unittest.skip(ESKI_ATES_22ARA4)
 class TestAcilis(unittest.TestCase):
     def test_every_opening_advances_toward_camera(self):
         """1.1: her sahnede açılış hem konum hem hareket: kameradan bir sokak uzakta VE kameraya doğru ilerliyor."""
@@ -63,6 +69,7 @@ class TestAcilis(unittest.TestCase):
             self.assertIn("close and large right behind" if g != "A25" else "gum trees and tin-roofed houses", p)
 
 
+@unittest.skip(ESKI_ATES_22ARA4)
 class TestIlerleme(unittest.TestCase):
     def test_style_sentence(self):
         for _, p in _hepsi():
@@ -106,6 +113,7 @@ class TestIlerleme(unittest.TestCase):
         self.assertIn("M5", seen)
 
 
+@unittest.skip(ESKI_ATES_22ARA4)
 class TestKamera(unittest.TestCase):
     def test_never_moves_closer_on_every_high_camera(self):
         """3.1: hit kamerası, karşı köşe, balkon, köşe çatı: 'no zoom' + 'never moves closer' kamera cümlesinde."""
@@ -116,6 +124,7 @@ class TestKamera(unittest.TestCase):
             self.assertIn(h1.camera_text(M, k, g), cam)
 
 
+@unittest.skip(ESKI_ATES_22ARA4)
 class TestDegismeyen(unittest.TestCase):
     def test_funnel_sentences_identical_to_aef6aa9(self):
         """Huni cümleleri aef6aa9 hâliyle birebir; 22 Ara (2. tur) değişiklikleri geri alınınca şablon aef6aa9'un kendisi."""
@@ -132,6 +141,7 @@ class TestDegismeyen(unittest.TestCase):
         self.assertEqual(h1.MODES[M]["mod_ek"], "")
 
 
+@unittest.skip(ESKI_ATES_22ARA4)
 class TestSigma(unittest.TestCase):
     def test_nothing_over_230_nothing_dropped(self):
         """2.4 / 3.2: hiçbir birleşim 230'u aşmıyor; bütün coğrafya, beat ve kamera seçilebilir durumda."""

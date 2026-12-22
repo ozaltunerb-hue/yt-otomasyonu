@@ -30,7 +30,7 @@ EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum",
                  | {"yer_yarilmasi", "baraj", "ates_tahliye:mahalle", "ates_tahliye:heli", "dalga24"}
                  | {"hat1:meteor"}   # 17 Ara: + meteor Hat 1; - yeni:dolu, - kasırga (pasif, simge kuralı)
                  | {"hat1:dolu"}   # 22 Ara (madde 10): ⭐ dolu hit kopyası
-                 | {"hat1:ates_yandan"})   # 22 Ara (3. tur): 🔥 Ateş hortumu · Yandan geçiş · HAT 2
+                 )   # 22 Ara (3. tur) hat1:ates_yandan eklendi; 22 Ara (4. tur) pasif (HIT_ATES birebir kararı)
 # 17 Ara simge kuralı (Bahadır): talimattaki onaylı liste "en az 3 coğrafya, yarısı ABD" kuralının yerine geçer
 # (aktif coğrafya sayısı, ABD sayısı); her modda en az bir ABD
 # 17 Ara toplu (madde 5): ates/orman + Vancouver + bush, sel + Toronto/Köln/Hamburg/Londra, dalga + Sidney,
@@ -100,6 +100,10 @@ class TestViews(unittest.TestCase):
         for v in VIEWS:
             for gid, g in v["geos"].items():
                 line = v["mod_ek"](gid)
+                if g.get("simge_kapali"):   # 22 Ara (4. tur): ateş hortumunda simge kuralı kapalı, satır yok
+                    self.assertEqual(g["line"], "", (v["key"], gid))
+                    self.assertEqual(line, "", (v["key"], gid))
+                    continue
                 if g.get("simge_istisna"):   # 17 Ara toplu: simgesiz bush kasabası, satır yok
                     self.assertEqual(g["line"], "", (v["key"], gid))
                     continue
@@ -155,7 +159,10 @@ class TestHat1CloseLine(unittest.TestCase):
                 if mod == "kul":   # 18 Ara: v11 birebir, kalabalık kameranın altında "big in frame" (bütün kameralar)
                     self.assertNotIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
                     continue
-                if mod in ("ates", "ates_yandan"):   # 22 Ara (3. tur): yandan geçiş aynı; 17 Ara gece göz hizası, 17 Ara sabah tüm kameralar: insanlar kameranın yanından geçer
+                if mod == "ates":   # 22 Ara (4. tur): HIT_ATES birebir, ifade hit'in kendi kamera cümlesinde (bir kez)
+                    self.assertEqual(p.lower().count(ks.CLOSE_PHRASE), 1, (mod, key))
+                    continue
+                if mod == "ates_yandan":   # 22 Ara (3. tur): yandan geçiş aynı; 17 Ara gece göz hizası, 17 Ara sabah tüm kameralar: insanlar kameranın yanından geçer
                     self.assertNotIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))
                     continue
                 self.assertIn(ks.CLOSE_PHRASE, p.lower(), (mod, key))

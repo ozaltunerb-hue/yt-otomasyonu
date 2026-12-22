@@ -52,7 +52,10 @@ SEA_MODES = frozenset({"yeni:falez", "hat1:meteor"})
 # Rakamlı kişi şartından muaf modlar. 18 Ara (Bahadır): falez muafiyeti kalktı, tekne cümlesi rakamlı ("with about
 # eight people on each deck"), kapıdan normal geçer. Eski kayıt PEOPLE_EXEMPT_ESKI_18ARA.
 PEOPLE_EXEMPT_ESKI_18ARA = {"yeni:falez": "talimattaki birebir tekne cümlesi: beş teknenin güvertesinde insanlar (rakamsız)"}
-PEOPLE_EXEMPT: dict[str, str] = {}
+PEOPLE_EXEMPT: dict[str, str] = {
+    # 22 Ara (4. tur): HIT_ATES birebir ("Neighbors flee down the street below", rakamsız); kelime eklenmez
+    "hat1:ates": "22 Ara (4. tur): ateş hortumu HIT_ATES birebir, insanlar hit'teki gibi rakamsız",
+}
 
 
 class DoluSahneError(RuntimeError):

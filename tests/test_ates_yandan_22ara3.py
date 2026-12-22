@@ -58,6 +58,12 @@ def _w(p):
     return len(p.split())
 
 
+ESKI_ATES_22ARA4 = ("22 Ara (4. tur): ateş hortumu HIT_ATES birebir; eski katman (*_eski_22ara3) üretimde yok, "
+                    "yeni kilit tests/test_ates_hit_birebir_22ara4.py")
+YANDAN_PASIF_22ARA4 = ("22 Ara (4. tur): yandan geçiş pasif (menüde yok, üretilmez); simge cümlesi çıktı, "
+                       "kilit tests/test_ates_hit_birebir_22ara4.py")
+
+
 class TestHuni(unittest.TestCase):
     def test_funnel_sentences_byte_identical_to_aef6aa9(self):
         t = h1.template(M)
@@ -115,6 +121,7 @@ class TestKamera(unittest.TestCase):
             with self.assertRaises(Exception):
                 h1.build_scene(M, [], random.Random(1), camera=c)
 
+    @unittest.skip(YANDAN_PASIF_22ARA4)
     def test_random_camera_is_always_high(self):
         seen = set()
         for seed in range(60):
@@ -148,6 +155,7 @@ class TestBeat(unittest.TestCase):
             self.assertEqual(h1.beat_lint(M, b), [])
 
 
+@unittest.skip(YANDAN_PASIF_22ARA4)
 class TestSigma(unittest.TestCase):
     def test_unfit_combos_reported_and_never_selected(self):
         """Talimat 7: kısaltma yok. Sığmayan 18 birleşim kayıtlı, fits() onları seçmez, gerisi sığar."""
@@ -169,6 +177,7 @@ class TestSigma(unittest.TestCase):
         self.assertIn("Griffith Observatory", p)
 
 
+@unittest.skip(ESKI_ATES_22ARA4)
 class TestDegismeyen(unittest.TestCase):
     def test_hit_kopya_ates_template_unchanged(self):
         self.assertEqual(h1.frozen_hash("ates"), HIT_KOPYA_SABLON_SHA)
@@ -178,6 +187,7 @@ class TestDegismeyen(unittest.TestCase):
         self.assertNotIn("yandan_yer", h1.template("ates"))
 
 
+@unittest.skip(YANDAN_PASIF_22ARA4)
 class TestMenu(unittest.TestCase):
     def test_in_hat2_menu_not_in_category(self):
         texts = [b.text for row in bot.hat2_mode_keyboard().inline_keyboard for b in row]

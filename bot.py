@@ -1026,6 +1026,11 @@ def parse_hat1_cam(mod: str, kid: str) -> tuple[bool, str | None]:
 def hat1_camera_keyboard(mod: str, gid: str, last: str | None = None) -> InlineKeyboardMarkup:
     h1 = _h1()
     code = h1.MODES[mod]["code"]
+    if h1.MODES[mod].get("hit_birebir"):   # 22 Ara (4. tur): ateş hortumu HIT_ATES birebir, tek seçenek, 🎲 yok
+        rows = [[InlineKeyboardButton(h1.camera_button(mod, k), callback_data=f"{CALLBACK_PREFIX}h1k:{code}:{gid}:{k}")]
+                for k in h1.cameras(mod)]
+        rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}h1m:{code}")])
+        return InlineKeyboardMarkup(rows)
     rows = camera_group_rows(f"hat1:{mod}", h1.cameras(mod),
                              lambda k: h1.CAMERA_BUTTONS.get(k, k) + (f" {HAT1_CAM_LAST}" if k == last else ""),
                              lambda k: f"{CALLBACK_PREFIX}h1k:{code}:{gid}:{k}")
@@ -1037,6 +1042,8 @@ def hat1_camera_keyboard(mod: str, gid: str, last: str | None = None) -> InlineK
 def hat1_camera_text(mod: str, cam: str | None) -> str:
     h1 = _h1()
     import core.kamera_simge as ks
+    if h1.MODES[mod].get("hit_birebir"):   # 22 Ara (4. tur): tek kamera, metin hit'teki
+        return f"{h1.camera_button(mod, 'K1')} · {h1.MODES[mod]['hit_birebir']}"
     if cam:
         return (f"{ks.camera_group(f'hat1:{mod}', cam)} · {cam} {h1.CAMERA_BUTTONS.get(cam, cam)} "
                 "(menüden, re-roll'da korunur)")

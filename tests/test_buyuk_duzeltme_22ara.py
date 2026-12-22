@@ -38,6 +38,11 @@ def _all_views():
     return {v["key"]: v for v in ds.all_views()}
 
 
+ESKI_ATES_22ARA4 = ("22 Ara (4. tur): ateş hortumu HIT_ATES birebir; eski katman (*_eski_22ara3) üretimde yok, "
+                    "yeni kilit tests/test_ates_hit_birebir_22ara4.py")
+
+
+@unittest.skip(ESKI_ATES_22ARA4)
 class TestAtesHortumu(unittest.TestCase):
     def test_no_bad_shape_words(self):
         """1.4: kötü şekli anan yasak ifadeler (mushroom, smoke column, straight plume ...) promptta yok."""

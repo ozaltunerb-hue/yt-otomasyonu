@@ -59,6 +59,11 @@ def first_sentence(text: str) -> str:
     return ak.opening_of(text)
 
 
+
+ESKI_ATES_22ARA4 = ("22 Ara (4. tur): ateş hortumu HIT_ATES birebir; eski katman (*_eski_22ara3) üretimde yok, "
+                    "yeni kilit tests/test_ates_hit_birebir_22ara4.py")
+
+
 class TestSimgeKurali(unittest.TestCase):
     def test_no_banned_landmark_in_any_active_prompt(self):
         self.assertGreater(len(ALL), 1000)
@@ -155,6 +160,7 @@ class TestAtesHortumu(unittest.TestCase):
         for gid in ("A1", "A2", "A8", "A9"):
             self.assertIn(gid, h1.pasif_geos("ates"))
 
+    @unittest.skip(ESKI_ATES_22ARA4)
     def test_funnel_sentences_verbatim(self):
         for frag in self.FUNNEL:
             self.assertIn(frag, h1.HIT_ATES)
