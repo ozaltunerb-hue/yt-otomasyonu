@@ -373,3 +373,46 @@ EYE_MODES["hat1:kul"] = {**EYE_MODES["hat1:kul"], "cams": ["G2"]}
 EYE_SKIP["hat1:kul"] = ("18 Ara: v11 tabanında sahne kiliseli kasaba meydanı; benzinlik kamerası (G1) yalnız yol tipi "
                         "sahnede (dolu sahne d), G3-G5 bulutun tam içinde. Yalnız G2")
 EYE_PASIF_NEDEN["hat1:kul"] = {**EYE_PASIF_NEDEN["hat1:kul"], "G1": "18 Ara: v11 meydan sahnesi, benzinlik yol tipi değil"}
+
+
+# ── 22 Ara 2026 (Bahadır, büyük düzeltme) ─────────────────────────────────────────────────────────────────────────
+# Madde 2: 🌪️ hortum (Hat 1 hortum + cadde) ve 🔥 ateş hortumu kategorilerinde göz hizası kamera YOK; yalnız yüksek
+#   kameralar (Hit kamerası K1, Karşı köşe K2, Balkon K4, Köşe çatı K5). Menü de yalnız bunları gösterir.
+# Madde 3: G1 (benzinlik marketi) ve G4 (park etmiş araba, ön cam) BÜTÜN modlardan pasif (ikisi de denendi, yapay
+#   çıktı). Metinleri EYE_CAMERAS'ta durur (eski kayıtlar okunabilsin); hiçbir modun listesinde yok, seçilemez.
+#   Kayıtlı (/kayitli) Onay'larda bu iki kamera varsa yeniden gönderilmez (core/kayitli.py).
+# Eski listeler EYE_MODES_ESKI_22ARA altında.
+import copy as _copy
+
+EYE_MODES_ESKI_22ARA = _copy.deepcopy(EYE_MODES)
+HORTUM_KATEGORI_KEYS = ("hat1:ates", "hat1:hortum", "hat1:cadde")
+EYE_PASIF_22ARA = {"G1": "22 Ara (madde 3): benzinlik marketi kamerası bütün modlarda pasif (yapay çıktı)",
+                   "G4": "22 Ara (madde 3): park etmiş araba ön cam kamerası bütün modlarda pasif (yapay çıktı)"}
+HORTUM_GOZ_PASIF_22ARA = "22 Ara (madde 2): hortum ve ateş hortumu kategorilerinde yalnız yüksek kamera"
+for _k in HORTUM_KATEGORI_KEYS:
+    EYE_MODES[_k] = {**EYE_MODES[_k], "cams": []}
+    EYE_SKIP[_k] = HORTUM_GOZ_PASIF_22ARA
+for _k, _v in EYE_MODES.items():
+    _left = [c for c in _v.get("cams", ()) if c not in EYE_PASIF_22ARA]
+    if _left != list(_v.get("cams", ())):
+        EYE_MODES[_k] = {**_v, "cams": _left}
+        if len(_left) < 2:   # göz hizası ikiden aza düştü: gerekçe (test_every_active_mode_has_two_or_reason)
+            EYE_SKIP.setdefault(_k, "22 Ara (madde 3): G1/G4 pasif, kalan göz hizası kamerası "
+                                    + (", ".join(_left) if _left else "yok"))
+# 22 Ara (madde 4): köprünün yeni durum açılışı "right below the camera" ile biter; göz hizası kamerada (G2, dükkân
+# vitrini) kamera sokağın içinde, cümle sokağa uyarlanır (17 Ara gece fixes mekanizması, eski fix de duruyor)
+EYE_MODES["yeni:nehir_kopru"] = {**EYE_MODES["yeni:nehir_kopru"],
+                                 "fixes": list(EYE_MODES["yeni:nehir_kopru"].get("fixes", ())) + [
+                                     ("six people sprinting at full speed right below the camera.",
+                                      "six people sprinting at full speed along the riverside street.")]}
+# 22 Ara (madde 10): ⭐ dolu hit kopyası, kamera hit'teki arka kapı kamerası (tek, talimat istisnası)
+EYE_SKIP["hat1:dolu"] = "22 Ara (madde 10): dolu hit kopyası, yalnız hit'in arka kapı kamerası (göğüs hizası)"
+for _k, _old in EYE_MODES_ESKI_22ARA.items():
+    for _c in _old.get("cams", ()):
+        if _c not in EYE_MODES[_k]["cams"]:
+            EYE_PASIF_NEDEN.setdefault(_k, {})[_c] = (EYE_PASIF_22ARA.get(_c) or HORTUM_GOZ_PASIF_22ARA)
+
+
+def eye_pasif(camera: str | None) -> str | None:
+    """22 Ara: bütün modlarda pasif göz hizası kamera (G1/G4) gerekçesi; değilse None."""
+    return EYE_PASIF_22ARA.get(camera or "")

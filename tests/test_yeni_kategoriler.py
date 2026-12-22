@@ -178,7 +178,8 @@ del SPEC_V2["dolu"]["M1"], SPEC_V2["dolu"]["F3"]
 SPEC_V2["yagmur_bombasi"].update({
     "opening": "From the first frame a dark curtain of torrential rain drops out of a single storm cloud onto the lake beside the town and spreads sideways in a wide white wall where it hits the water; eight people on the waterfront run for the buildings.",
     "MOD_EK": "It is a rain downburst: no funnel, no tornado, nothing spinning. " + PATLAMA})
-PASIF_V2 = {"kum_firtinasi": ((), ("F2",)), "nehir_kopru": ((), ()), "dolu": (("M1",), ("F2", "F3")), "falez": ((), ()),
+# 22 Ara (madde 6): köprü M1 ve M2 pasif (metinleri mids_pasif'te, gerekçeli)
+PASIF_V2 = {"kum_firtinasi": ((), ("F2",)), "nehir_kopru": (("M1", "M2"), ()), "dolu": (("M1",), ("F2", "F3")), "falez": ((), ()),
             "yagmur_bombasi": (("M2",), ("F2",)), "lav_patlamasi": ((), ("F1",))}
 # 10 Ara 2026 (Bahadır), kamera çeşitliliği + simge yapı (core/kamera_simge.py): aktif kamera ve coğrafya metinleri
 # birebir. Alçak açılar (gas station / dashcam / dükkân camı / güvenlik kamerası) ve simgesiz coğrafyalar pasif
@@ -383,10 +384,13 @@ LONGEST_17ARA_GECE_ONCE = {"nehir_kopru": (229, 1352), "falez": (225, 1314)}
 # 17 Ara toplu: köprü + G12 Köln, açılışta park etmiş arabalar, M1 kısa; falez yeni açılış/tekneler + G8/G9
 # 18 Ara: köprüye G13 Pittsburgh (+29), falez tekne cümlesi rakamlı (+2 kelime, 4 birleşim sınırı aşar). Önceki:
 N_FIT_17ARA_TOPLU_ESKI = {"nehir_kopru": (148, 88), "falez": (128, 96)}
-N_FIT_17ARA_TOPLU = {"nehir_kopru": (177, 105), "falez": (124, 92)}   # (toplam, yüksek kamera)
+N_FIT_17ARA_TOPLU_ONCE_22ARA = {"nehir_kopru": (177, 105), "falez": (124, 92)}
+# 22 Ara: G1/G4 pasif (göz hizası), köprü M1/M2 pasif + M4 mavna/M5 tabliye, falez M2+F2 yasak çift
+N_FIT_17ARA_TOPLU = {"nehir_kopru": (144, 108), "falez": (72, 72)}   # (toplam, yüksek kamera)
 # 18 Ara: Pittsburgh (köprü 1383 karakter), falez rakamlı tekne cümlesi (230). Önceki 17 Ara gece:
 LONGEST_17ARA_GECE_ESKI = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
-LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
+LONGEST_17ARA_GECE_ONCE_22ARA = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
+LONGEST_17ARA_GECE = {"nehir_kopru": (228, 1380), "falez": (230, 1332)}   # 22 Ara (falez K1 "cliff face")
 
 
 def _dolu_aktif():
@@ -1004,8 +1008,10 @@ class TestBot(unittest.TestCase):
             self.assertIn("Hangi kamera?", call.args[0])
             self.assertEqual([x.callback_data for r in call.kwargs["reply_markup"].inline_keyboard for x in r],
                              # 17 Ara gece: iki grup, her grubun başında tıklanmayan başlık ("uret:hd")
+                             # 22 Ara: tek grup kalan menüde (falez, G1/G4 pasif) başlık yok
                              [cb for _, cams in km.groups(f"yeni:{mod}")
-                              for cb in ["uret:hd"] + [f"uret:ykk:{m['code']}:{g2}:{k}" for k in cams]]
+                              for cb in (["uret:hd"] if len(km.groups(f"yeni:{mod}")) > 1 else [])
+                              + [f"uret:ykk:{m['code']}:{g2}:{k}" for k in cams]]
                              + [f"uret:ykk:{m['code']}:{g2}:r", f"uret:ykm:{m['code']}"])
             upd = self._click(f"uret:ykk:{m['code']}:{g2}:r")
             call = upd.callback_query.edit_message_text.await_args

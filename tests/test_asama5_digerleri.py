@@ -32,10 +32,15 @@ FUNNEL_EK = "The fire tornado is a visibly rotating funnel of bright flame, neve
 
 class TestAtesV5(unittest.TestCase):
     def test_funnel_verbatim_and_ek(self):
+        # 22 Ara (madde 1): huni cümlesi Yunanistan promptundan birebir (ilk kare, bir sokak uzakta); "tears out of a
+        # burning forest" ve şekil yasakları (straight plume, smoke column) çıktı. Eski sabitler yukarıda duruyor.
         for key, p in h1.combos("ates"):
-            self.assertIn(GREEK_FUNNEL, p)
-            self.assertIn(FUNNEL_TAIL, p)
-            self.assertTrue(p.endswith(FUNNEL_EK) or FUNNEL_EK in p)
+            self.assertNotIn(GREEK_FUNNEL, p)
+            self.assertIn("a colossal spinning fire tornado, a twisting funnel several times taller than the houses "
+                          "and trees, is already one block from the camera on ", p)
+            self.assertIn("A rotating funnel of flame with orbiting debris.", p)
+            self.assertNotIn(FUNNEL_TAIL, p)
+            self.assertNotIn(FUNNEL_EK, p)
             self.assertEqual(h1.story_bad("ates", h1.story("ates", *key)), [])
             self.assertLessEqual(len(p.split()), 230)
 

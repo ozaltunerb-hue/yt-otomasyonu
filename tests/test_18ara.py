@@ -48,6 +48,10 @@ class TestKulV11(unittest.TestCase):
         for (g, b, v, k), p in _kul():
             if k != "K1":
                 continue
+            # 22 Ara (madde 8): odak binası coğrafyaya göre ("a white church" / "the church tower" yerine)
+            focus, focus_final = h1.KUL_FOCUS_22ARA[g]
+            p = p.replace(f"square with {focus} of", "square with a white church of").replace(
+                f"swallows {focus_final} and", "swallows the church tower and")
             m = GEO_SLOT_RX.search(p)
             self.assertTrue(m, g)
             back = p.replace(m.group(1), "a small town of white adobe houses, spread out with yards and trees between "
@@ -69,10 +73,12 @@ class TestKulV11(unittest.TestCase):
 
     def test_v11_middle_and_final(self):
         self.assertEqual(h1.active_beats("kul"), ["M_DIREK"])
-        for _, p in _kul():
+        for (g, *_), p in _kul():
             self.assertIn("4-9s: One falls; right in front of him a power pole crashes across the road in sparks, and he "
                           "scrambles up and runs on.", p)
-            self.assertIn("9-15s: The cloud swallows the church tower and slams into the houses around the square.", p)
+            # 22 Ara (madde 8): odak binası coğrafyaya göre
+            self.assertIn(f"9-15s: The cloud swallows {h1.KUL_FOCUS_22ARA[g][1]} and slams into the houses around the "
+                          "square.", p)
             self.assertNotIn(ks.CLOSE_PHRASE, ds.scene_text(p).lower())
 
     def test_cameras(self):

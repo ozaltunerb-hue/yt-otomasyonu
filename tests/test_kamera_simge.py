@@ -28,7 +28,8 @@ VIEWS = ks.views()
 EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum", "cadde", "heyelan", "dalga", "bomba")}
                  | {f"yeni:{m}" for m in ("nehir_kopru", "falez")}   # 16 Ara ek (2): kum pasif; (4): yağmur pasif
                  | {"yer_yarilmasi", "baraj", "ates_tahliye:mahalle", "ates_tahliye:heli", "dalga24"}
-                 | {"hat1:meteor"})   # 17 Ara: + meteor Hat 1; - yeni:dolu, - kasırga (pasif, simge kuralı)
+                 | {"hat1:meteor"}   # 17 Ara: + meteor Hat 1; - yeni:dolu, - kasırga (pasif, simge kuralı)
+                 | {"hat1:dolu"})   # 22 Ara (madde 10): ⭐ dolu hit kopyası
 # 17 Ara simge kuralı (Bahadır): talimattaki onaylı liste "en az 3 coğrafya, yarısı ABD" kuralının yerine geçer
 # (aktif coğrafya sayısı, ABD sayısı); her modda en az bir ABD
 # 17 Ara toplu (madde 5): ates/orman + Vancouver + bush, sel + Toronto/Köln/Hamburg/Londra, dalga + Sidney,
@@ -36,7 +37,8 @@ EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum",
 SIMGE_17ARA_SAYI = {"hat1:ates": (5, 1), "hat1:orman": (5, 1), "hat1:kul": (3, 2), "hat1:sel": (9, 4), "hat1:hortum": (4, 3),
                     "hat1:cadde": (3, 1), "hat1:heyelan": (2, 1), "hat1:dalga": (6, 3), "hat1:bomba": (3, 2),
                     "hat1:meteor": (4, 2), "yeni:nehir_kopru": (6, 3), "yeni:falez": (4, 2), "yer_yarilmasi": (5, 4),
-                    "baraj": (1, 1), "ates_tahliye:mahalle": (3, 1), "ates_tahliye:heli": (3, 1), "dalga24": (4, 2)}
+                    "baraj": (1, 1), "ates_tahliye:mahalle": (3, 1), "ates_tahliye:heli": (3, 1), "dalga24": (4, 2),
+                    "hat1:dolu": (4, 3)}   # 22 Ara (10): Dallas, Calgary, Chicago, Oklahoma City
 
 
 def _cam_of(result: dict) -> str:
@@ -51,6 +53,9 @@ class TestViews(unittest.TestCase):
     def test_three_cameras(self):
         # 16 Ara (4b): uzak/geniş K3 tipi kameralar pasif; her modda en az 2, Hat 1'de en az 4 (4c: 2 yakın kamera)
         for v in VIEWS:
+            if v.get("tek_kamera"):   # 22 Ara (10): dolu hit kopyası, kamera hit'teki gibi (talimat)
+                self.assertEqual(len(v["cameras"]), 1, v["key"])
+                continue
             self.assertGreaterEqual(len(v["cameras"]), 4 if v["key"].startswith("hat1:") else 2, v["key"])
 
     def test_camera_sentences_high_fixed(self):
@@ -202,6 +207,8 @@ class TestCameraRotation(unittest.TestCase):
     def test_hat1(self):
         import core.hat1 as h1
         for mod in h1.active_modes():
+            if h1.MODES[mod].get("camera_hit_istisna"):   # 22 Ara (10): tek kamera (hit'teki gibi), dönüşüm yok
+                continue
             self._run(f"hat1:{mod}", lambda r, m=mod: h1.build_scene(m, None, rng=r), h1._MEMORY[mod].clear)
 
     def test_yeni(self):

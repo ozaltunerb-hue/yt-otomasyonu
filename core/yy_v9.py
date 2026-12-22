@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import core.event_structure as es
 import core.hit_prompts as hp
+import re
 
 SURUM = "v9"
 MODE_LABEL = "Yer yarılması · kod hikâye (v9: rakamlı insanlar, kısa su borusu)"
@@ -494,3 +495,89 @@ def _add_eye() -> None:
 
 
 _add_eye()
+
+
+# ── 22 Ara 2026 BÜYÜK DÜZELTME (Bahadır) ────────────────────────────────────────────────────────────────────────────
+# MADDE 4d: açılışın ilk cümlesi talimattan BİREBİR ("zaten var olan durum"). Eski açılış (18 Ara Seattle Onay'ı,
+#   K1|S1|O_COKUS|F2) ~30 kelimelik sakin kuruluş sahnesiyle ("An intersection in Seattle, lined with ... stopped at the
+#   lights and drivers jumping out to run:") başlıyor, yarığı süreç fiilleriyle ("cuts across ... as it keeps widening")
+#   anlatıyordu: video 0. saniyede sakin başladı. Yeni açılış tek cümle; eski trafik cümlesi (TRAFFIC) ve "eight
+#   people" cümlesi (PEOPLE_NEW) yeni cümlede zaten var ("stopped traffic and drivers fleeing", "six people"), çıktılar.
+#   Şehir + karakter + simge açılıştan stil ekinin sonuna "Setting:" cümlesi olarak geçti (ilk cümle birebir kalsın).
+#   Düzen ekseni (S1 kavşak / S2 bulvar / S3 meydan) metinde artık yok (talimat "the avenue"); anahtar geçmiş için durur.
+#   Yön: talimat "running down the middle of the street" diyor; v7'nin zorunlu "from left to right" ve "jagged
+#   earthquake fissure" ifadeleri bu modda aranmaz (açılış artık onlardan değil talimattan).
+#   "a car already tipping nose-first into the crack": yasak fiil kapısının (tipping) talimattaki BİREBİR istisnası.
+# MADDE 7.1: sahneye "the fissure stays a few car-widths wide, never a giant crater" (yasak kelime kapısının "crater"
+#   kökü yalnız bu birebir ifade için istisna).
+# MADDE 7.2: O_COKUS göz hizası kameralarla zaten seçilmiyor (17 Ara toplu EYE_MID_EXCLUDE, skeletons); test eklendi.
+YY_ACILIS_22ARA = ("In the very first frame the avenue is already split by a long fissure running down the middle of "
+                   "the street, asphalt slabs tilting, a car already tipping nose-first into the crack, stopped traffic "
+                   "and drivers fleeing, six people sprinting toward the camera.")
+YY_TIPPING_22ARA = "a car already tipping nose-first into the crack"
+YY_KRATER_22ARA = "the fissure stays a few car-widths wide, never a giant crater"
+YY_KRATER_ESKI_22ARA = "The ground keeps shaking and the fissure keeps widening, never a calm moment."
+YY_KRATER_YENI_22ARA = ("The ground keeps shaking and the fissure keeps widening, never a calm moment; "
+                        f"{YY_KRATER_22ARA}.")
+YY_SETTING_22ARA = "Setting: an avenue in {city}, lined with {character}."
+YY_ARANMAZ_22ARA = ("jagged earthquake fissure", "from left to right")
+PEOPLE_NEW_ESKI_22ARA, TRAFFIC_ESKI_22ARA = PEOPLE_NEW, TRAFFIC
+PEOPLE_NEW = "six people sprinting toward the camera"   # issues(): zorunlu insan ifadesi (yeni açılışta)
+TRAFFIC = "stopped traffic and drivers fleeing"          # issues(): zorunlu trafik ifadesi (yeni açılışta)
+CONFIRM_DESC_ESKI_22ARA = CONFIRM_DESC
+CONFIRM_DESC = ("22 Ara: ilk karede cadde zaten ortasından uzun bir yarıkla bölünmüş, asfalt levhalar eğik, bir araba "
+                "burnunun üstüne yarığa devriliyor, trafik durmuş, sürücüler kaçıyor, altı kişi kameraya koşuyor; "
+                "yarık birkaç araba genişliğinde kalır, dev çukur yok. Orta: su borusu patlar / yakın taraftaki yol bir "
+                "kat çöker. Final: yaya üst geçidi / saat kulesi / apartman cephesi. Lav yok, ateş yok, patlama yok.")
+MODE_LABEL = "Yer yarılması · kod hikâye (v9 · 22 Ara: ilk karede zaten bölünmüş cadde)"
+_opening_eski_22ara, _tail_eski_22ara, _issues_eski_22ara = opening, tail, issues
+
+
+def opening(city: str, layout: str) -> str:
+    if city not in CITIES:
+        raise es.StructureError(f"{MODE_LABEL}: {city} aktif şehir değil")
+    if layout not in hp._YY7["layouts"]:
+        raise es.StructureError(f"{MODE_LABEL}: düzen yok ({layout})")
+    return YY_ACILIS_22ARA
+
+
+def tail(camera: str, light: str, city: str) -> str:
+    import core.kamera_simge as ks
+    t = _tail_eski_22ara(camera, light, city)
+    if ks.is_eye(camera):   # eski tail göz hizasında tail("K1") ile kurar: bu fonksiyon üzerinden, ek zaten içinde
+        return t
+    assert t.count(YY_KRATER_ESKI_22ARA) == 1, "yer yarılması stil eki: yarık cümlesi tek değil"
+    c = CITIES[city]
+    return (t.replace(YY_KRATER_ESKI_22ARA, YY_KRATER_YENI_22ARA) + " "
+            + YY_SETTING_22ARA.format(city=c["city"], character=c["character"]))
+
+
+def issues(structure: dict, info: dict) -> list[str]:
+    """22 Ara: eski denetim + talimattaki birebir istisnalar (yalnız kendi ifadeleri; başka yerde geçerse hata aynen)."""
+    text = info.get("prompt", "") or ""
+    low = text.lower()
+    out = []
+    for x in _issues_eski_22ara(structure, info):
+        if any(x == f'"{need}" eksik' for need in YY_ARANMAZ_22ARA):
+            continue
+        if (x == "bu kategoride olmayan ifade var: crater"
+                and low.count("crater") == low.count(YY_KRATER_22ARA.lower())):
+            continue
+        if (x.startswith("yasak fiil: ") and x[12:].lower() == "tipping"
+                and len(re.findall(r"\btipping\b", text, re.I)) == text.count(YY_TIPPING_22ARA)):
+            continue
+        out.append(x)
+    if YY_ACILIS_22ARA not in text:
+        out.append("22 Ara açılış cümlesi birebir değil")
+    if YY_KRATER_22ARA not in text:
+        out.append("22 Ara (7.1) yarık genişliği cümlesi eksik")
+    return out
+
+
+# MADDE 13.4: stil ekinin sonunda aksiyon cümlesi (core.acilis_kapisi.AKSIYON_134)
+_tail_134_eski = tail
+
+
+def tail(camera: str, light: str, city: str) -> str:
+    import core.acilis_kapisi as ak
+    return ak.aksiyon_ekle(MOD_KEY, _tail_134_eski(camera, light, city))

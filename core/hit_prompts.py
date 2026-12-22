@@ -10283,3 +10283,13 @@ _DZ2["geos"]["D12"]["place"] = ("Copacabana in Rio of white high-rises below the
                                 "seafront road")
 _DZ2["geos"]["D12"]["landmark_line"] = ("The Christ the Redeemer statue stays standing on the mountain peak high above "
                                         "the city, large and clearly recognizable, untouched.")
+
+
+# ── 22 Ara 2026 MADDE 13.4 (Bahadır): 🌊 dev dalga 24 Eylül modu (v2, HAT 1 değil) stil ekinin sonunda aksiyon cümlesi
+# (core.acilis_kapisi.AKSIYON_134). Dev dalga HAT 1 Madde 12 gereği muaf (core/hat1.py).
+_dalga24_v2_tail_134_eski = dalga24_v2_tail
+
+
+def dalga24_v2_tail(camera: str, light: str, geo: str | None = None) -> str:   # noqa: F811
+    import core.acilis_kapisi as ak
+    return ak.aksiyon_ekle("dalga24", _dalga24_v2_tail_134_eski(camera, light, geo))

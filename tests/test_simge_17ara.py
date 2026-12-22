@@ -123,11 +123,12 @@ class TestSimgeKurali(unittest.TestCase):
 
 
 class TestAtesHortumu(unittest.TestCase):
-    FUNNEL = ("A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, tears "
-              "out of a burning forest into ",
+    # 22 Ara (madde 1): huni cümlesi Yunanistan promptundan, "ormandan çıkar" ve şekil yasakları çıktı (eski 4'lü liste
+    # bu sınıfın 17 Ara hâli); stil satırı "A rotating funnel of flame with orbiting debris." olarak kaldı
+    FUNNEL = ("a twisting funnel several times taller than the houses and trees,",
               ", its wide base engulfing the houses.",
               "the tornado filling half the frame, top never cut off",
-              "A rotating funnel of flame with orbiting debris, never a straight plume or explosion.")
+              "A rotating funnel of flame with orbiting debris")
     # 17 Ara gece: şehir kenarı sürümü A21-A23 aktif; A11-A13 (aşağıdaki TEXTS) pasif, metinleri aynen duruyor
     TEXTS_17ARA_GECE = {
         "A21": "the Griffith Observatory close and large right behind",
@@ -165,6 +166,7 @@ class TestAtesHortumu(unittest.TestCase):
                 self.assertIn(frag, p, (g, k))
             text = self.TEXTS_17ARA_GECE.get(g) or h1.MODES["ates"]["geos"][g]["text"]   # 17 Ara toplu: A24/A25
             self.assertIn(f"{text}, its wide base engulfing the houses.", p)   # 17 Ara gece
+            self.assertIn("is already one block from the camera on", p)   # 22 Ara (madde 1)
 
     def test_all_geos_rotate_cameras(self):
         for g in h1.geos("ates"):
@@ -207,7 +209,7 @@ class TestHat2Dolu(unittest.TestCase):
 
     def test_limits_and_gate(self):
         rows = list(h2.combos())
-        self.assertEqual(len(rows), 90)   # 17 Ara toplu: + G5 Calgary
+        self.assertEqual(len(rows), 60)   # 17 Ara toplu: + G5 Calgary (90); 22 Ara: K3 (araba ön camı) pasif
         for g, k, a, b, p in rows:
             self.assertTrue(h2.fits(p), (g, k, a, b, len(p.split()), len(p)))
         sc = h2.build_scene("dolu_supercell", [], rng=random.Random(5), geo="G4")
@@ -231,24 +233,28 @@ class TestKopru(unittest.TestCase):
 
     def test_opening(self):
         m = yk.MODES["nehir_kopru"]
-        # 17 Ara toplu (dolu sahne b): açılışta park etmiş arabalar (kara sahnesinde araç)
-        self.assertEqual(m["opening"], f"{self.OPEN} {self.PEOPLE}".replace(
+        # 22 Ara (madde 4): açılış "zaten var olan durum" (talimat birebir) + park etmiş arabalar (dolu sahne);
+        # 17 Ara toplu hâli opening_eski_22ara'da
+        self.assertEqual(m["opening_eski_22ara"], f"{self.OPEN} {self.PEOPLE}".replace(
             "riverside street toward the camera", "riverside street and its parked cars toward the camera"))
+        self.assertEqual(m["opening"], yk.NEHIR_ACILIS_22ARA + " Cars parked along the street are already half under water.")
         rows = list(yk.combos("nehir_kopru", fit_only=True))
         self.assertTrue(rows)
         for key, p in rows:
             first = first_sentence(p.split("0-4s: ", 1)[1])
-            self.assertIn("slams into the bridge piers", first)
+            self.assertIn("the river is already over its banks", first)
             self.assertIsNone(BUILDUP.search(first))
 
     def test_mid_and_final_unchanged(self):
         m = yk.MODES["nehir_kopru"]
         self.assertEqual(m["finals"], {"F1": ("The middle span of the bridge sags, twists and breaks away into the river, "
                                               "and the brown current pours over the broken bridge.")})
-        # 17 Ara toplu (madde 6 sığma): M1 kısaldı, eski metin kayıtlı
+        # 17 Ara toplu (madde 6 sığma): M1 kısaldı, eski metin kayıtlı; 22 Ara (madde 6): M1 pasif, metni duruyor
         self.assertEqual(yk.NEHIR_M1_ESKI_17ARA_TOPLU, ("A huge floating tree trunk smashes into the bridge railing and "
                                                        "tears a whole section of it into the river."))
-        self.assertEqual(m["mids"]["M1"], yk.NEHIR_M1_17ARA_TOPLU)
+        self.assertNotIn("M1", m["mids"])
+        self.assertEqual(m["mids_pasif"]["M1"]["text"] if isinstance(m["mids_pasif"]["M1"], dict)
+                         else m["mids_pasif"]["M1"], yk.NEHIR_M1_17ARA_TOPLU)
 
     def test_every_geo_has_three_cameras(self):
         rows = list(yk.combos("nehir_kopru", fit_only=True))

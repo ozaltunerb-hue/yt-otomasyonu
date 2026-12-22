@@ -95,7 +95,9 @@ class TestThirdCamera(unittest.TestCase):
         expect = {"baraj": 3, "dalga24": 3, "yeni:yagmur_bombasi": 3, "ates_tahliye:mahalle": 4, "ates_tahliye:heli": 4}
         for v in ks.views():   # 17 Ara gece: göz hizası kameralar (G1-G5) sayılmaz, yüksekler aynen
             high = [k for k in v["cameras"] if not ks.is_eye(k)]
-            if v["key"].startswith("hat1:"):
+            if v.get("tek_kamera"):   # 22 Ara (10): dolu hit kopyası tek kamera (hit'teki gibi, talimat)
+                self.assertEqual(len(high), 1, v["key"])
+            elif v["key"].startswith("hat1:"):
                 self.assertEqual(len(high), 4, v["key"])
             elif v["key"] in expect:
                 self.assertEqual(len(high), expect[v["key"]], v["key"])

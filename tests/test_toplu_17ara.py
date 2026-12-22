@@ -142,7 +142,8 @@ class TestYerYarilmasi(unittest.TestCase):
         items = _views()["yer_yarilmasi"]
         self.assertGreater(len(items), 1000)
         for k, p in items:
-            self.assertIn("with cars and taxis stopped at the lights and drivers jumping out to run", p)
+            # 22 Ara (4d): trafik yeni açılış cümlesinde ("stopped traffic and drivers fleeing")
+            self.assertIn("stopped traffic and drivers fleeing", p)
             self.assertNotIn(bus, p)
             self.assertNotIn(tram, p)
             self.assertNotIn(corner, p)
@@ -179,7 +180,7 @@ class TestFalez(unittest.TestCase):
         for _, p in _views()["yeni:falez"]:
             self.assertNotIn("twelve tourist boats", p.lower())
             self.assertNotIn("each carrying eight people", p)
-            self.assertIn("already breaking off", p)
+            self.assertIn("already breaking away", p)   # 22 Ara (4c): ilk cümle talimattan birebir
             self.assertIn("five different boats", p.lower())
             self.assertIn("never spiky", p)
             self.assertNotIn("no giant splashes", p)

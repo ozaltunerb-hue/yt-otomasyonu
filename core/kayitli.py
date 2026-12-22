@@ -381,12 +381,28 @@ def label(rec: dict) -> str:
     """Liste düğmesi: Notion başlığı (Mod · Coğrafya · GG.AA SS:DD) + kaynak + kullanıldı; yerel yedekte 📁."""
     base = rec.get("title") or title_of(rec)
     kaynak = rec.get("kaynak") or KAYNAK.get(rec.get("reason") or "", "")
-    parts = [base, kaynak, "✓ kullanıldı" if rec.get("used") else "", "📁 yerel" if is_local(rec.get("id")) else ""]
+    parts = ["⛔" if pasif_kamera(rec) else "", base, kaynak, "✓ kullanıldı" if rec.get("used") else "",
+             "📁 yerel" if is_local(rec.get("id")) else ""]   # 22 Ara (madde 3.2): pasif kamera ⛔
     return " · ".join(x for x in parts if x)[:60]
 
 
 # ── /kayitli ile seçilen prompt'un üretim sahnesi: hikâye + stil eki + prompt AYNEN (yeniden kurulum yok) ──────────
 DOMAIN = "kayitli_prompt"
+
+
+def pasif_kamera(rec: dict | None) -> str | None:
+    """22 Ara 2026 (madde 3.2): kayıtlı Onay'ın kamerası bütün modlarda pasif olan G1 (benzinlik marketi) ya da G4
+    (park etmiş araba, ön cam) ise gerekçe; değilse None. Kamera alanı boş eski kayıtlarda prompt metnine bakılır."""
+    import core.kamera_simge as ks
+    rec = rec or {}
+    cam = (rec.get("kamera") or "").strip()
+    if ks.eye_pasif(cam):
+        return f"{cam}: {ks.eye_pasif(cam)}"
+    text = rec.get("prompt") or ""
+    for k in ks.EYE_PASIF_22ARA:
+        if ks.EYE_CAMERAS[k] in text:
+            return f"{k}: {ks.eye_pasif(k)}"
+    return None
 
 
 def build_scene(rid: str) -> dict:
@@ -395,6 +411,9 @@ def build_scene(rid: str) -> dict:
     rec = get(rid)
     if not rec:
         raise es.StructureError(f"kayıtlı prompt yok ({rid})")
+    why = pasif_kamera(rec)
+    if why:   # 22 Ara (madde 3.2): pasif kamerayla kaydedilmiş Onay yeniden gönderilmez
+        raise es.StructureError(f"kayıtlı prompt gönderilemez, kamera pasif ({why})")
     story, suffix, prompt = rec.get("story") or "", rec.get("style_suffix") or "", rec["prompt"]
     if not story or f"{story} {suffix}".strip() != prompt:   # eski/elle kayıt: tamamı hikâye, ek boş
         story, suffix = prompt, ""
@@ -425,4 +444,7 @@ def issues(structure: dict, info: dict) -> list[str]:
         return [f"kayıtlı prompt bulunamadı ({tb.get('id')})"]
     if info.get("prompt") != rec["prompt"] or info.get("prompt") != tb.get("prompt"):
         return ["prompt kayıttakiyle birebir aynı değil"]
+    why = pasif_kamera(rec)
+    if why:   # 22 Ara (madde 3.2)
+        return [f"kamera pasif ({why})"]
     return []

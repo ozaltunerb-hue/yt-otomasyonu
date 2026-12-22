@@ -1782,3 +1782,73 @@ def issues(structure: dict, info: dict) -> list[str]:
 
 
 _DOLU_SAHNE_MODLARI.update(active_modes())   # 17 Ara toplu: yükleme anındaki aktif modlar (bkz. tanım)
+
+
+# ── 22 Ara 2026 BÜYÜK DÜZELTME (Bahadır) ────────────────────────────────────────────────────────────────────────────
+# MADDE 4: açılış "gelen çarpma" değil "zaten var olan durum" (Seedance çarpma anında ilk 2-4 saniyeyi sakin başlatıyor).
+#   4b 🌉 KÖPRÜ: ilk cümle talimattan BİREBİR. Eski ikinci cümle ("Six people sprint at full speed right below the
+#      camera away from the river.") çıktı: yeni cümle altı kişiyi zaten söylüyor. Dolu sahne (b) kara sahnesinde araç
+#      ister, yeni cümlede araç yok: tek kısa durum cümlesi eklendi (NEHIR_ARAC_22ARA; eskiden açılıştaki "and its
+#      parked cars" aynı işi görüyordu).
+#   4c 🪨 FALEZ: yalnız ilk cümle talimattan BİREBİR (eski ilk cümlenin ", a solid mass of rock, dust pouring from the
+#      crack" kısmı da çıktı); tekne cümlesi aynen.
+# MADDE 6 🌉 KÖPRÜ: PASİF M2 (su caddeye taşar, arabalar yüzmeye başlar: "start to" yavaşlatan) ve M1 (gövde korkuluğu
+#   kırar: zayıf). EKLE M4 (mavna ayağa çarpar, köprü sarsılır) ve M5 (su köprü tabliyesini aşar, arabaları sürükler),
+#   metinler talimattan BİREBİR. F1 aynen.
+# MADDE 9 🪨 FALEZ: M2+F2 çifti tamamen pasif (yasak çift). 9.2: K1 kamerasındaki "canyon wall" (deniz falezlerinde
+#   yanlış) nötr "cliff face" oldu (göl coğrafyası Lake Powell'da da doğru).
+NEHIR_ACILIS_22ARA = ("In the very first frame the river is already over its banks, brown floodwater foaming against the "
+                      "bridge piers and pouring across the riverside street, six people sprinting at full speed right "
+                      "below the camera.")
+NEHIR_ARAC_22ARA = "Cars parked along the street are already half under water."
+NEHIR_PASIF_22ARA = {"M1": "22 Ara (6): zayıf an (gövde korkuluğu kırar), pasif",
+                     "M2": "22 Ara (6): yavaşlatan ifade ('start to float away'), pasif"}
+NEHIR_YENI_22ARA = {
+    "M4": "A loose river barge, torn from its moorings, slams sideways into a bridge pier and the whole span shudders.",
+    "M5": "The floodwater rises over the bridge deck, sweeping cars along the bridge.",
+}
+FALEZ_ILK_ESKI_22ARA = ("In the very first frame a huge slab of the cliff is already breaking off and falling toward the "
+                        "water, a solid mass of rock, dust pouring from the crack.")
+FALEZ_ILK_22ARA = "In the very first frame a huge slab of the cliff is already breaking away and falling toward the water."
+FALEZ_K1_22ARA = ("looking at the canyon wall and the boats", "looking at the cliff face and the boats")
+FALEZ_YASAK_22ARA = (("M2", "F2"),)
+
+
+def _apply_22ara(out: dict) -> dict:
+    import core.acilis_kapisi as ak
+    assert ak.CONTACT_ISTISNA_22ARA[:2] == (NEHIR_ACILIS_22ARA, FALEZ_ILK_22ARA)   # temas kuralı istisnası birebir
+    n = out["nehir_kopru"]
+    for key in ("opening", "mids", "confirm_desc", "check"):
+        n[f"{key}_eski_22ara"] = n[key]
+    n["opening"] = f"{NEHIR_ACILIS_22ARA} {NEHIR_ARAC_22ARA}"
+    n["mids_pasif"] = {**n.get("mids_pasif", {}), **{k: {"text": n["mids"][k], "neden": v}
+                                                     for k, v in NEHIR_PASIF_22ARA.items()}}
+    n["mids"] = {**{k: v for k, v in n["mids"].items() if k not in NEHIR_PASIF_22ARA}, **NEHIR_YENI_22ARA}
+    first, rest = n["confirm_desc"].split(" Ortada", 1) if " Ortada" in n["confirm_desc"] else (n["confirm_desc"], "")
+    n["confirm_desc"] = ("İlk karede nehir çoktan taşmış, kahverengi sel suyu köprü ayaklarında köpürüyor ve kıyı "
+                         "caddesine dökülüyor, altı kişi kameranın hemen altında tam hızda koşuyor; park etmiş arabalar "
+                         "yarıya kadar suda. Ortada: ev temeli çöker / başıboş mavna köprü ayağına çarpar / su köprü "
+                         "tabliyesini aşıp arabaları sürükler. Final: köprünün orta açıklığı çöker.")
+    n["check"] = ("⚠️ Kontrol: ilk karede nehir zaten taşmış mı (sakin başlangıç yok), altı kişi kameranın altında "
+                  "koşuyor mu, orta büyük an mı (mavna / tabliye / ev), final köprü açıklığı çöküyor mu, kamera sabit mi?")
+    f = out["falez"]
+    for key in ("opening", "cameras", "check"):
+        f[f"{key}_eski_22ara"] = f[key]
+    assert f["opening"].count(FALEZ_ILK_ESKI_22ARA) == 1
+    f["opening"] = f["opening"].replace(FALEZ_ILK_ESKI_22ARA, FALEZ_ILK_22ARA)
+    assert f["cameras"]["K1"].count(FALEZ_K1_22ARA[0]) == 1
+    f["cameras"] = {**f["cameras"], "K1": f["cameras"]["K1"].replace(*FALEZ_K1_22ARA)}
+    f["yasak_ciftler"] = tuple(f.get("yasak_ciftler") or ()) + FALEZ_YASAK_22ARA
+    return out
+
+
+MODES = _apply_22ara(MODES)
+
+
+# MADDE 13.4: stil ekinin sonunda aksiyon cümlesi (core.acilis_kapisi.AKSIYON_134)
+_tail_eski_22ara = tail
+
+
+def tail(mod: str, camera: str, light: str, geo: str) -> str:
+    import core.acilis_kapisi as ak
+    return ak.aksiyon_ekle(f"yeni:{mod}", _tail_eski_22ara(mod, camera, light, geo))

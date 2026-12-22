@@ -575,6 +575,11 @@ async def _execute_pipeline(
                 info["hit_lines"] = structure["hat2"]["lines"]
             if structure and structure.get("kayitli"):   # 16 Ara: /kayitli onay satırları
                 info["hit_lines"] = structure["kayitli"]["lines"]
+            if structure and info.get("hit_lines"):   # 22 Ara (madde 4.2): açılışta "already" olmadan çarpma fiili
+                from core.acilis_kapisi import opening_warning_line
+                _warn = opening_warning_line(info.get("prompt", ""))
+                if _warn and _warn not in info["hit_lines"]:
+                    info["hit_lines"] = f"{info['hit_lines']}\n{_warn}"
             meta.update({"final_prompt": info["prompt"], "story": info.get("story", ""),
                          "style_suffix": info.get("style_suffix", ""), "preflight": info.get("preflight") or {}})
             await asyncio.to_thread(tracker.record_final_prompt, info["prompt"], selection, commit)

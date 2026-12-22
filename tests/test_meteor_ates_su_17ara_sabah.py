@@ -11,6 +11,7 @@
 import random
 import unittest
 
+import core.event_structure as es
 import core.baraj_v5 as b5
 import core.hat1 as h1
 import core.hit_prompts as hp
@@ -53,48 +54,47 @@ class TestMeteor(unittest.TestCase):
 
 class TestAtes(unittest.TestCase):
     def test_opening_and_style(self):
+        # 22 Ara (madde 1): ilk karede huni zaten bir sokak uzakta; kötü şekil yasakları (mushroom cap) silindi
         for _, p in h1.combos("ates"):
             first = p.split(". ")[0]
-            self.assertIn("only one block away", first)
-            self.assertIn("The funnel's top merges into the dark smoke cloud, never a mushroom-shaped cap.", p)
+            self.assertIn("is already one block from the camera", first)
+            self.assertNotIn("mushroom", p)
             self.assertNotIn("No mushroom clouds.", p)
 
     def test_funnel_sentences_untouched(self):
-        p = h1.prompt("ates", "A22", "M2F1", "S1", "K2")
-        for s in ("A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, "
-                  "tears out of a burning forest into",
+        # 22 Ara (madde 1): M2/F1 pasif (aktif M3F2); huni cümleleri Yunanistan promptundan, ormandan çıkış ve
+        # "never a straight plume / smoke column" yasakları çıktı
+        p = h1.prompt("ates", "A22", "M3F2", "S1", "K2")
+        for s in ("a colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees,",
                   "its wide base engulfing the houses.",
-                  "A rotating funnel of flame with orbiting debris, never a straight plume or explosion.",
-                  "The fire tornado is a visibly rotating funnel of bright flame, never a smoke column.",
+                  "A rotating funnel of flame with orbiting debris.",
                   "Eight people and several cars flee at full speed toward and past the camera.",
                   "The Acropolis stays clearly recognizable and untouched."):
             self.assertIn(s, p)
 
     def test_g1_never_with_s2(self):
         keys = [k for k, _ in h1.combos("ates")]
-        self.assertEqual(len(keys), 570)   # 17 Ara toplu: + A24 Vancouver, A25 bush (G1 yalnız S3)
-        self.assertFalse([k for k in keys if k[3] == "G1" and k[2] == "S2"])
-        # 17 Ara toplu (dolu sahne d): benzinlik kamerası meydan sahnesinde (S1) de yok, yalnız yol sahnesi S3
-        self.assertFalse([k for k in keys if k[3] == "G1" and k[2] == "S1"])
-        self.assertTrue([k for k in keys if k[3] == "G1" and k[2] == "S3"])
-        self.assertFalse(h1.fits("ates", "A21", "M1F1", "S2", "G1"))
+        # 22 Ara: 5 coğrafya x 5 beat x 3 sahne x 4 yüksek kamera; göz hizası (G1 dahil) hortum modlarında yok
+        # (17 Ara toplu: 570, G1 yalnız S3)
+        self.assertEqual(len(keys), 300)
+        self.assertFalse([k for k in keys if k[3] == "G1"])
+        self.assertFalse(h1.fits("ates", "A21", "M1F2", "S2", "G1"))
 
     def test_pick_g1_never_s2(self):
         for i in range(120):
             ax = h1.pick("ates", [], random.Random(i))
             self.assertFalse(ax["camera"] == "G1" and ax["vehicle"] == "S2", ax)
-        hist = [{"cografya": "A21", "beat": "M1F1", "arac": "S1", "kamera": "G1"},
-                {"cografya": "A22", "beat": "M2F2", "arac": "S3", "kamera": "K1"}]
-        for i in range(60):   # re-roll: menü kamerası G1 korunur, S2 elenir (son 2 sahne S1/S3 olsa bile)
-            ax = h1.pick("ates", hist, random.Random(i), camera="G1")
-            self.assertEqual(ax["camera"], "G1")
-            self.assertNotEqual(ax["vehicle"], "S2")
+        # 22 Ara: G1 pasif, menüden de seçilemez
+        hist = [{"cografya": "A21", "beat": "M1F2", "arac": "S1", "kamera": "K4"}]
+        with self.assertRaises(es.StructureError):
+            h1.pick("ates", hist, random.Random(1), camera="G1")
 
     def test_issue_gate(self):
-        tb = {"mod": "ates", "surum": h1.SURUM, "geo": "A21", "beat": "M1F1", "vehicle": "S2", "camera": "G1"}
-        st, tl = h1.story("ates", "A21", "M1F1", "S2", "G1"), h1.tail("ates", "A21", "M1F1", "S2", "G1")
+        # 22 Ara: G1 pasif; G1 kayıtlı bir Onay kapıdan geçmez
+        tb = {"mod": "ates", "surum": h1.SURUM, "geo": "A21", "beat": "M1F2", "vehicle": "S2", "camera": "G1"}
+        st, tl = h1.story("ates", "A21", "M1F2", "S2", "K1"), h1.tail("ates", "A21", "M1F2", "S2", "K1")
         out = h1.issues({h1.CONFIG_KEY: tb}, {"story": st, "style_suffix": tl, "prompt": f"{st} {tl}"})
-        self.assertTrue(any("sahneyle uyumsuz" in x for x in out), out)
+        self.assertTrue(any("kamera yok (G1)" in x for x in out), out)
 
     def test_build_scene_never_g1_s2(self):
         r = random.Random(3)

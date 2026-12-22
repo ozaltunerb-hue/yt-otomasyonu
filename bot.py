@@ -1183,6 +1183,9 @@ def hat2_mode_keyboard() -> InlineKeyboardMarkup:
     import core.hat2 as h2
     rows = [[InlineKeyboardButton(h2.MODES[k]["button"], callback_data=f"{CALLBACK_PREFIX}h2m:{h2.MODES[k]['code']}")]
             for k in h2.active_modes()]
+    if "dolu" in _h1().active_modes():   # 22 Ara (madde 10): Hat 2 dolu hit'inin HAT 1 dondurulmuş kopyası
+        rows.append([InlineKeyboardButton(_h1().MODES["dolu"]["button"] + " · HAT 1",
+                                          callback_data=f"{CALLBACK_PREFIX}h1m:{_h1().MODES['dolu']['code']}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}back")])
     return InlineKeyboardMarkup(rows)
 

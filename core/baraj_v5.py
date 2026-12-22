@@ -452,3 +452,12 @@ def required(camera: str, geo: str | None = None) -> tuple:   # noqa: F811
                                                     "the camera stays fixed " + CAMERAS["K1"]["fixed"],
                                                     "corner of the " + CAMERAS["K1"]["frame"], *EYE_NOT_REQUIRED}
     return tuple(x for x in k1 if x not in cam_only) + (ks.eye_text(MOD_KEY, camera), ks.EYE_COMMON)
+
+
+# 22 Ara 2026 MADDE 13.4: stil ekinin sonunda aksiyon cümlesi (core.acilis_kapisi.AKSIYON_134)
+_tail_134_eski = tail
+
+
+def tail(camera: str, light: str, geo: str) -> str:
+    import core.acilis_kapisi as ak
+    return ak.aksiyon_ekle(MOD_KEY, _tail_134_eski(camera, light, geo))

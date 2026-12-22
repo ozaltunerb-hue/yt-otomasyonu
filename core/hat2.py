@@ -465,3 +465,28 @@ GEOS["G5"] = {"name": "Calgary", "button": "🇨🇦 Calgary · Calgary Tower", 
               "landmark": "Calgary Tower", "desc": "a tall tower with a red observation deck",
               "shelter": "a building lobby", "ref": "the Calgary Tower"}
 assert all(fits(p) for *_, p in combos()), "Hat 2 dolu: Calgary ile sığmayan birleşim var"
+
+
+# 22 Ara 2026 (madde 3, Bahadır onayı): K3 "park etmiş arabanın sürücü koltuğundan ön camdan" G4 (park etmiş araba ön
+# cam) ile aynı açı; G4 gibi pasif. Metni CAMERAS_PASIF'te durur (eski kayıtlar okunabilsin), menüde ve seçimde yok.
+CAMERAS_PASIF = {"K3": {"text": CAMERAS.pop("K3"),
+                        "neden": "22 Ara (madde 3): park etmiş araba ön cam açısı (G4 ile aynı), bütün modlarda pasif"}}
+
+# 22 Ara 2026 MADDE 13.4: stil ekinin sonunda aksiyon cümlesi (core.acilis_kapisi.AKSIYON_134)
+_tail_134_eski = tail
+
+
+def tail(mod: str, camera: str, geo: str) -> str:
+    import core.acilis_kapisi as ak
+    return ak.aksiyon_ekle(f"hat2:{mod}", _tail_134_eski(mod, camera, geo))
+
+
+# 22 Ara 2026 MADDE 13.3: üç ortanın sonundaki "behind, the funnel keeps tearing roofs apart" açılıştaki "tearing roofs
+# apart"ı tekrar ediyor (tekrar eden ifade). Eski ortalar MIDS_ESKI_22ARA'da (pasif); tekrar eden kısım yerine yeni bir
+# yıkım anı ("behind, the funnel topples a row of power poles"). Ortaların ön planı (cam, otobüs durağı, tavan) aynen.
+TORNADO_BG_ESKI_22ARA = "behind, the funnel keeps tearing roofs apart."
+TORNADO_BG_22ARA = "behind, the funnel topples a row of power poles."
+MIDS_ESKI_22ARA = dict(MIDS)
+for _k in MIDS:
+    assert MIDS[_k].count(TORNADO_BG_ESKI_22ARA) == 1, _k
+MIDS = {k: v.replace(TORNADO_BG_ESKI_22ARA, TORNADO_BG_22ARA) for k, v in MIDS.items()}

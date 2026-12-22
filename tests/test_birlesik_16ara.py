@@ -96,6 +96,8 @@ class TestCameraRotation40(unittest.TestCase):
 
     def test_no_repeat_all_modes(self):
         for v in ks.views():
+            if v.get("tek_kamera"):   # 22 Ara (10): dolu hit kopyası tek kamera (hit'teki gibi, talimat)
+                continue
             with self.subTest(mod=v["key"]):
                 _reset()
                 flags, ev, dom = _flags(v["key"])
@@ -114,6 +116,8 @@ class TestCameraRotation40(unittest.TestCase):
     def test_reroll_eliminates_cancelled_camera(self):
         """Re-roll: iptal edilen Onay geçmişe sayılmaz (records boş) ama o anki kamera elenir."""
         for mod in h1.active_modes():
+            if h1.MODES[mod].get("camera_hit_istisna"):   # 22 Ara (10): dolu hit kopyası tek kamera (hit'teki gibi, talimat)
+                continue
             for s in SEEDS:
                 _reset()
                 a = h1.build_scene(mod, [], rng=random.Random(s))["structure"]["hat1"]["camera"]
@@ -122,6 +126,8 @@ class TestCameraRotation40(unittest.TestCase):
 
     def test_menu_camera_kept_on_reroll(self):
         for mod in h1.active_modes():
+            if h1.MODES[mod].get("camera_hit_istisna"):   # 22 Ara (10): dolu hit kopyası tek kamera (hit'teki gibi, talimat)
+                continue
             _reset()
             for s in range(1, 6):
                 tb = h1.build_scene(mod, [], rng=random.Random(s), camera="K4")["structure"]["hat1"]
@@ -141,6 +147,9 @@ class TestCameras(unittest.TestCase):
     def test_k3_pasif_k4_k5_active(self):
         for mod in h1.active_modes():
             cams = h1.cameras(mod)
+            if h1.MODES[mod].get("camera_hit_istisna"):   # 22 Ara (10): dolu hit kopyası tek kamera (hit'teki gibi, talimat)
+                self.assertEqual(cams, ["K1"])
+                continue
             self.assertNotIn("K3", cams, mod)
             self.assertIn("K4", cams, mod)
             self.assertIn("K5", cams, mod)
@@ -154,7 +163,7 @@ class TestCameras(unittest.TestCase):
 
     def test_every_view_has_two_cameras_per_geo(self):
         for v in ks.views():
-            self.assertGreaterEqual(len(v["cameras"]), 2, v["key"])
+            self.assertGreaterEqual(len(v["cameras"]), 1 if v.get("tek_kamera") else 2, v["key"])   # 22 Ara (10): dolu hit kopyası tek kamera (hit'teki gibi, talimat)
 
 
 class TestLandmarks(unittest.TestCase):
@@ -172,6 +181,9 @@ class TestLandmarks(unittest.TestCase):
             p = sc["prompt"]
             if h1.MODES[mod]["geos"][sc["structure"]["hat1"]["geo"]].get("erupts"):
                 continue   # simge patlayan volkanın kendisi: simge satırı yok
+            if h1.MODES[mod]["geos"][sc["structure"]["hat1"]["geo"]].get("landmark_in_setting"):
+                self.assertIn("standing close and large right behind the street", p)   # 22 Ara (10): dolu hit'i
+                continue
             own = h1.MODES[mod]["geos"][sc["structure"]["hat1"]["geo"]].get("landmark_line")
             if own:   # 17 Ara: setting'de "close and large right behind" + kısa satır / Rio istisna satırı
                 self.assertIn(own.format(landmark=h1.MODES[mod]["geos"][sc["structure"]["hat1"]["geo"]]["landmark"]),

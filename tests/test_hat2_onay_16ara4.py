@@ -224,7 +224,7 @@ class TestHat2DoluFlow(_Base):
         self.assertIn("open rear door", p)
         self.assertIn("at chest height", p)
         import core.kamera_menu as km
-        self.assertEqual(km.cameras("hat2:dolu_supercell"), ["K1", "K2", "K3"])
+        self.assertEqual(km.cameras("hat2:dolu_supercell"), ["K1", "K2"])   # 22 Ara (Bahadır): K3 araba ön cam kamerası pasif (CAMERAS_PASIF)
 
 
 # ── 2) Onay kapısı (tek nokta: KieClient._create_task) ────────────────────────────────────────────────────────────

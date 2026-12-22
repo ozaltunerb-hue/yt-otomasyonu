@@ -35,10 +35,14 @@ import core.yeni_kategoriler as yk   # noqa: E402
 import core.yy_v9 as y9   # noqa: E402
 
 BUILDUP = re.compile(r"(?<![\w-])(?:rises|builds|approaches|forms|begins|starts|gathers|slowly)(?![\w-])", re.I)
-FUNNEL = ("A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, tears "
-          "out of a burning forest into", "its wide base engulfing the houses.",
-          "A rotating funnel of flame with orbiting debris, never a straight plume or explosion.",
-          "The fire tornado is a visibly rotating funnel of bright flame, never a smoke column.")
+# 22 Ara (madde 1): huni cümlesi Yunanistan promptundan birebir, "ormandan çıkar" ve şekil yasakları çıktı.
+# Eski (17 Ara gece) liste FUNNEL_ESKI_22ARA.
+FUNNEL_ESKI_22ARA = ("A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, "
+                     "tears out of a burning forest into", "its wide base engulfing the houses.",
+                     "A rotating funnel of flame with orbiting debris, never a straight plume or explosion.",
+                     "The fire tornado is a visibly rotating funnel of bright flame, never a smoke column.")
+FUNNEL = ("a colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees,",
+          "its wide base engulfing the houses.", "A rotating funnel of flame with orbiting debris.")
 VIEWS = {v["key"]: v for v in ks.views()}
 ALL = {k: v["prompts"]() for k, v in VIEWS.items()}
 
@@ -61,6 +65,8 @@ class TestGozHizasiHavuz(unittest.TestCase):
             if len(eye) < 2:
                 self.assertIn(key, ks.EYE_SKIP, key)
                 self.assertTrue(ks.EYE_SKIP[key].strip(), key)
+            if VIEWS.get(key, {}).get("tek_kamera"):   # 22 Ara (10): dolu hit kopyası tek kamera
+                continue
             if key != "hat2:dolu_supercell":
                 self.assertGreaterEqual(len(high), 2, key)   # yüksekler kalır
 
@@ -81,7 +87,7 @@ class TestGozHizasiHavuz(unittest.TestCase):
                 self.assertNotIn("Handheld", p, key)
                 self.assertTrue(any(s in p for s in ks.eye_texts()), key)   # 17 Ara sabah: baraj vadi metni
                 self.assertEqual(ks.camera_issues(p), [], key)
-        self.assertGreater(n, 1000)
+        self.assertGreater(n, 500)   # 22 Ara: G1/G4 her yerde, göz hizası hortum modlarında pasif (1000'den az)
 
     def test_eye_skip_modes_have_no_eye_camera(self):
         # 17 Ara sabah: su modları yalnız yüksek zemindeki G6/G7'yi aldı; sokak seviyesi G1-G5 hâlâ yok
@@ -93,7 +99,8 @@ class TestGozHizasiHavuz(unittest.TestCase):
         p = h1.prompt("bomba", "B1", h1.active_beats("bomba")[0], None, "G2")
         self.assertNotIn("right below the terrace", p)
         self.assertIn("right in front of the camera", p)
-        sc = yk.prompt("nehir_kopru", "G1", "M1", "F1", "L1", "G9")
+        # 22 Ara (6): köprü M1 pasif, aktif orta M3
+        sc = yk.prompt("nehir_kopru", "G2", "M3", "F1", "L1", "G9")   # 22 Ara: G1 kamerası pasif, G2 ile
         self.assertNotIn("right below the camera", sc)
         p = at.prompt("heli", "G5", "M1", "F2", "L1", "G10")
         self.assertIn("Six residents run along the street.", p)
@@ -119,7 +126,7 @@ class TestGozHizasiHavuz(unittest.TestCase):
                 self.assertIn(ks.EYE_CAMERAS[cam], sc["prompt"])
 
     def test_random_picks_both_groups(self):
-        for mod in ("ates", "kul", "sel"):
+        for mod in ("orman", "kul", "sel"):   # 22 Ara (2): ateş hortumunda göz hizası yok, orman var
             seen = set()
             ks._LAST_ONAY_CAM.pop(f"hat1:{mod}", None)   # 18 Ara: kül tek göz hizası (G2); önceki testin re-roll kamerası elenmesin
             for i in range(80):
@@ -132,11 +139,14 @@ class TestGozHizasiHavuz(unittest.TestCase):
         self.assertTrue(seen & {"G4", "G5"})
 
     def test_reroll_keeps_menu_camera(self):
-        hist = [{"cografya": "A21", "beat": "M1F1", "arac": "S1", "kamera": "G1"}]
+        # 22 Ara: ateş hortumu yalnız yüksek kamera, G1 pasif; menü kamerası K4 ile sınanır
+        hist = [{"cografya": "A21", "beat": "M1F2", "arac": "S1", "kamera": "K4"}]
         for i in range(10):
-            ax = h1.pick("ates", hist, random.Random(i), camera="G1")
-            self.assertEqual(ax["camera"], "G1")
+            ax = h1.pick("ates", hist, random.Random(i), camera="K4")
+            self.assertEqual(ax["camera"], "K4")
             self.assertTrue(ax["camera_menu"])
+        with self.assertRaises(es.StructureError):
+            h1.pick("ates", hist, random.Random(1), camera="G1")
 
 
 class TestKameraMenusu(unittest.TestCase):
@@ -146,22 +156,29 @@ class TestKameraMenusu(unittest.TestCase):
             names = [g for g, _ in gs]
             self.assertTrue(set(names) <= {ks.GROUP_HIGH, ks.GROUP_EYE}, key)
             self.assertEqual(sum(len(c) for _, c in gs), len(km.cameras(key)), key)
-            self.assertIn(ks.GROUP_EYE, names, key)
+            if key not in ks.EYE_SKIP or ks.eye_cams(key):   # 22 Ara (3): falez göz hizası G1/G4 idi, pasif
+                self.assertIn(ks.GROUP_EYE, names, key)
+        # 22 Ara (3): G1 ve G4 pasif
         self.assertEqual(km.groups("yer_yarilmasi"), [(ks.GROUP_HIGH, ["K1", "K2", "K4"]),
-                                                      (ks.GROUP_EYE, ["G1", "G2", "G4"])])
-        self.assertEqual(km.button("yer_yarilmasi", "G1"), "Benzinlik marketi")
+                                                      (ks.GROUP_EYE, ["G2"])])
+        self.assertEqual(km.groups("yeni:falez"), [(ks.GROUP_HIGH, ["K1", "K2", "K4"])])
 
     def test_bot_keyboards_have_two_headers(self):
         try:
             import bot
         except Exception as e:   # noqa: BLE001
             self.skipTest(f"bot yüklenemedi: {e}")
-        kb = bot.hat1_camera_keyboard("ates", "A21")
+        # 22 Ara (2): ateş hortumunda göz hizası yok, menüde de yok; iki başlık orman menüsünde sınanır
+        kb0 = bot.hat1_camera_keyboard("ates", "A21")
+        texts0 = [b.text for row in kb0.inline_keyboard for b in row]
+        self.assertNotIn(f"{ks.GROUP_EYE} ▾", texts0)
+        g = h1.fitting_geos("orman")[0]
+        kb = bot.hat1_camera_keyboard("orman", g)
         texts = [b.text for row in kb.inline_keyboard for b in row]
         self.assertIn(f"{ks.GROUP_HIGH} ▾", texts)
         self.assertIn(f"{ks.GROUP_EYE} ▾", texts)
         self.assertLess(texts.index(f"{ks.GROUP_HIGH} ▾"), texts.index("Hit kamerası"))
-        self.assertLess(texts.index(f"{ks.GROUP_EYE} ▾"), texts.index("Benzinlik marketi"))
+        self.assertNotIn("Benzinlik marketi", texts)   # 22 Ara (3): G1 pasif
         self.assertIn(bot.RANDOM_LABEL, texts)
         heads = [b for row in kb.inline_keyboard for b in row if b.text.endswith(" ▾")]
         self.assertTrue(all(b.callback_data.endswith(bot.CAMERA_GROUP_HEADER) for b in heads))
@@ -180,12 +197,13 @@ class TestAtesHortumuSehirKenari(unittest.TestCase):
         for _, p in ALL["hat1:ates"]:
             self.assertNotIn("hillside neighborhood", p)
             first = re.split(r"(?<=[.!?])\s+", ak.opening_of(p))[0]
-            self.assertIn("already moving down", first)
+            # 22 Ara (madde 1): ilk karede huni zaten bir sokak uzakta ("already moving down" eski)
+            self.assertIn("is already one block from the camera", first)
             self.assertIsNone(BUILDUP.search(first), first)
 
     def test_funnel_sentences_verbatim_with_hit(self):
-        for s in FUNNEL[:3]:
-            self.assertIn(s.split(" into")[0] if s.endswith("into") else s, h1.HIT_ATES)
+        for s in FUNNEL[:2]:   # 22 Ara: huni cümleleri Yunanistan promptunda (h1.HIT_ATES) birebir
+            self.assertIn(s.rstrip(",").lower(), h1.HIT_ATES.lower())
         for _, p in ALL["hat1:ates"]:
             for s in FUNNEL:
                 self.assertIn(s, p)
@@ -197,18 +215,19 @@ class TestAtesHortumuSehirKenari(unittest.TestCase):
         self.assertEqual(h1.geos("ates"), ["A21", "A22", "A23", "A24", "A25"])
         self.assertEqual({a["geos"][g]["landmark"] for g in h1.geos("ates")},
                          {"Griffith Observatory", "Acropolis", "25 de Abril Bridge", "downtown Vancouver skyline", None})
-        self.assertEqual(len(h1.active_beats("ates")), 6)
+        self.assertEqual(len(h1.active_beats("ates")), 5)   # 22 Ara (madde 1): M1F2, M3F2, M3F3, M4F2, M4F3
         for g in h1.geos("ates"):
             if a["geos"][g].get("simge_istisna"):
                 continue
             self.assertIn("close and large right behind", a["geos"][g]["text"])
-        self.assertEqual(h1.cameras("ates"), ["K1", "K2", "K4", "K5", "G1", "G2", "G4"])
+        self.assertEqual(h1.cameras("ates"), ["K1", "K2", "K4", "K5"])   # 22 Ara (2): göz hizası yok
 
     def test_people_and_no_explosion(self):
         for _, p in ALL["hat1:ates"]:
             self.assertIn("Eight people and several cars flee at full speed toward and past the camera.", p)
-            # 17 Ara sabah: "No mushroom clouds." huni tepesi cümlesiyle birleşti (aynı yasak)
-            self.assertIn("never a mushroom-shaped cap.", p)
+            # 22 Ara (madde 1): kötü şekil yasakları (mushroom, smoke column, straight plume) silindi
+            for bad in ("mushroom", "smoke column", "straight plume"):
+                self.assertNotIn(bad, p)
             story = h1._split("ates", p)[0]
             self.assertEqual(h1.story_bad("ates", story), [])
             self.assertEqual(h1.lint("ates", p), [])
@@ -226,7 +245,7 @@ class TestAtesHortumuSehirKenari(unittest.TestCase):
     def test_all_combos_fit_and_gate(self):
         allc = [(k, p) for k, p in h1.combos("ates", active_only=False)
                 if k[0] in h1.geos("ates") and k[1] in h1.active_beats("ates")]
-        self.assertEqual(len(allc), 5 * 6 * 3 * 7)   # 17 Ara toplu: 5 coğrafya
+        self.assertEqual(len(allc), 5 * 5 * 3 * 4)   # 22 Ara: 5 beat, 4 yüksek kamera (17 Ara toplu: 5*6*3*7)
         for _, p in allc:
             self.assertLessEqual(len(p.split()), 230)
             self.assertLessEqual(len(p), 1400)
@@ -253,7 +272,7 @@ class TestFalez(unittest.TestCase):
             self.assertEqual(m["geos"][g]["su"], "deniz")
             self.assertNotIn("lake", p.lower())
             # 17 Ara toplu: yeni açılış (Bahadır birebir) "toward the water"; M1 kısa hâli "plunges in"
-            self.assertIn("already breaking off and falling toward the water", p)
+            self.assertIn("already breaking away and falling toward the water", p)   # 22 Ara (4a) birebir
             if a == "M1":
                 self.assertIn("The slab plunges in", p)
 

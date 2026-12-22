@@ -64,3 +64,86 @@ def level(view_key: str) -> str:
     if view_key.startswith("hat1:") or view_key in ESKI_HIT_KALIBI:
         return UYARI
     return HATA
+
+
+# ── 22 Ara 2026 (Bahadır, madde 4): açılış "gelen çarpma" değil "zaten var olan durum" ─────────────────────────────
+# Seedance açılışta bir çarpma anı (dalga çarpar, yer yarılır, kaya kopar, su caddeye girer) yazılınca ilk 2-4 saniyeyi
+# sakin kareyle başlatıyor; ilk karede zaten var olan durum yazılınca video ilk kareden aksiyonlu başlıyor.
+# 4.2: bütün aktif modlarda ilk cümlede bu fiiller "already" yapısı olmadan geçerse UYARI (Onay'da satır + rapor).
+# Kapı değil: hit açılışı (dev dalga, orman, hortum Hat 1) değiştirilmez, yalnız listelenir.
+IMPACT_WARN_RX = re.compile(
+    r"\b(?:surg(?:e|es|ing) into|slam(?:s|med|ming)? into|crash(?:es|ed|ing)? into|ris(?:e|es|ing)|"
+    r"approach(?:es|ing)?|begin(?:s|ning)?|form(?:s|ing)?|break(?:s|ing)? off|split(?:s|ting)? open|"
+    r"open(?:s|ing)? up|emerg(?:e|es|ing))\b", re.IGNORECASE)
+STATE_RX = re.compile(r"\balready\b", re.IGNORECASE)
+WARN_LINE = "⚠️ Açılış uyarısı (madde 4.2): ilk cümlede çarpma fiili, 'already' yok: {verbs}"
+
+
+def first_sentence(prompt: str) -> str:
+    """Açılışın ilk cümlesi (zaman etiketi atlanır)."""
+    op = opening_of(prompt or "")
+    return re.split(r"(?<=[.!?])\s+", op.strip(), maxsplit=1)[0]
+
+
+def opening_kind(prompt: str) -> str:
+    """4.3: "durum" (ilk cümlede "already" yapısı) ya da "çarpma"."""
+    return "durum" if STATE_RX.search(first_sentence(prompt)) else "çarpma"
+
+
+def opening_warnings(prompt: str) -> list[str]:
+    """4.2: ilk cümlede çarpma/kurulum fiilleri "already" olmadan geçiyorsa fiil listesi (boş = sorun yok)."""
+    s = first_sentence(prompt)
+    if STATE_RX.search(s):
+        return []
+    return [m.group(0) for m in IMPACT_WARN_RX.finditer(s)]
+
+
+def opening_warning_line(prompt: str) -> str | None:
+    w = opening_warnings(prompt)
+    return WARN_LINE.format(verbs=", ".join(dict.fromkeys(x.lower() for x in w))) if w else None
+
+
+# 4.1: 🆕 Yeni temas kuralı (16 Ara (2) madde 6) talimattaki iki BİREBİR durum açılışında aranmaz (köprü "already over
+# its banks", falez "already breaking away": temasın kendisini değil süren durumu anlatıyorlar, talimat bunları açıkça
+# istedi). Genel "already" muafiyeti YOK: "already hammering" gibi temassız eski açılışlar kapıya aynen takılır.
+CONTACT_ISTISNA_22ARA = (
+    "In the very first frame the river is already over its banks, brown floodwater foaming against the bridge piers "
+    "and pouring across the riverside street, six people sprinting at full speed right below the camera.",
+    "In the very first frame a huge slab of the cliff is already breaking away and falling toward the water.",
+    # köprü G2 (göz hizası) uyarlaması, core/kamera_simge.py fixes
+    "In the very first frame the river is already over its banks, brown floodwater foaming against the bridge piers "
+    "and pouring across the riverside street, six people sprinting at full speed along the riverside street.",
+)
+_contact_issues_16ara2 = contact_issues
+
+
+def contact_issues(opening: str) -> list[str]:
+    if first_sentence(opening or "") in CONTACT_ISTISNA_22ARA:
+        return []
+    return _contact_issues_16ara2(opening)
+
+
+# ── 22 Ara 2026 MADDE 13.4: stil ekinin sonunda aksiyon cümlesi ───────────────────────────────────────────────────
+# Talimattaki uzun cümle (AKSIYON_134_UZUN, 18 kelime) birçok modu 230 kelimenin üstüne çıkarıyordu; Bahadır kararı
+# (22 Ara): kısa hâli (8 kelime) kullanılır ve YALNIZ hiçbir birleşimi kaybettirmeyen modlara eklenir (o modda bugün
+# sığan her birleşim cümleyle de sığar). Sığmayan modda cümle yok, kamera/beat/coğrafya elenmez; raporda "13.4
+# sığmadı". Muaf (talimatın kendi öncelikleri): AKSIYON_MUAF. Liste testle doğrulanır (tests/test_buyuk_duzeltme_22ara).
+AKSIYON_134_UZUN = ("The action is already under way in the very first frame and never pauses until the last second.")
+AKSIYON_134 = "Nonstop action from the first frame to the last."
+AKSIYON_MUAF = {
+    "hat1:dalga": "Madde 12: dev dalga HAT 1 değişmez (yalnız Madde 13 otomatik kontrolü)",
+    "hat1:orman": "Madde 12: orman HAT 1 değişmez (yalnız Madde 13 otomatik kontrolü)",
+    "hat1:meteor": "Madde 12: meteor rafta, değişiklik yok",
+    "hat1:dolu": "Madde 10: dolu hit kopyasında değişen yalnız coğrafya + simge (hit 230 kelime)",
+}
+# 22 Ara ölçümü: bu beş modda bugün sığan bütün birleşimler cümleyle de sığar (kayıp 0). Diğer aktif modlarda kayıp
+# vardı (ani sel 69/266, köprü 41/144, yer yarılması 704/1120, baraj 36/120, mahalle 94/339, heli 100/140, dalga24
+# 147/576, Hat 2 dolu 31/60, kül 10/13, bomba 14/18): cümle yok, "13.4 sığmadı" (rapor).
+AKSIYON_MODLAR = frozenset({"hat1:ates", "hat1:hortum", "hat1:cadde", "hat1:heyelan", "yeni:falez"})
+
+
+def aksiyon_ekle(view_key: str, tail_text: str) -> str:
+    """Stil ekine 13.4 cümlesi (yalnız AKSIYON_MODLAR; zaten varsa aynen)."""
+    if view_key not in AKSIYON_MODLAR or AKSIYON_134 in (tail_text or ""):
+        return tail_text
+    return f"{tail_text} {AKSIYON_134}"

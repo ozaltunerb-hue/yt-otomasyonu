@@ -50,11 +50,11 @@ class TestCombos(unittest.TestCase):
                     info = {"prompt": p, "story": sc["story"], "style_suffix": sc["style_suffix"]}
                     self.assertEqual(submit_issues(sc["structure"], info), [])
                     seen.add((g, k))
-        self.assertEqual(len(seen), 15)   # 17 Ara toplu: + G5 Calgary
+        self.assertEqual(len(seen), 10)   # 17 Ara toplu: + G5 Calgary; 22 Ara (Bahadır): K3 araba ön cam kamerası pasif (CAMERAS_PASIF)
 
     def test_all_72_fit(self):
         rows = list(h2.combos())
-        self.assertEqual(len(rows), 5 * 3 * 3 * 2)   # 17 Ara toplu: + G5 Calgary
+        self.assertEqual(len(rows), 5 * 2 * 3 * 2)   # 17 Ara toplu: + G5 Calgary; 22 Ara (Bahadır): K3 araba ön cam kamerası pasif (CAMERAS_PASIF)
         for g, k, a, b, p in rows:
             self.assertTrue(h2.fits(p), (g, k, a, b, len(p.split()), len(p)))
 
@@ -98,9 +98,14 @@ class TestCombos(unittest.TestCase):
             self.assertIn("at chest height, steady", cam)
         self.assertTrue(h2.CAMERAS["K1"].startswith("Filmed from the open rear door of a car parked right behind the "
                                                     "pickup, at chest height, steady"))
-        self.assertIn("hailstones hit the windshield in front of the lens", h2.CAMERAS["K3"])
+        # 22 Ara (Bahadır): K3 araba ön cam kamerası pasif (CAMERAS_PASIF)
+        self.assertNotIn("K3", h2.CAMERAS)
+        self.assertIn("hailstones hit the windshield in front of the lens", h2.CAMERAS_PASIF["K3"]["text"])
         for mid in h2.MIDS.values():
-            self.assertIn("the funnel keeps tearing roofs apart", mid)   # huni yerde, yıkıyor (17 Ara: "the funnel")
+            # 22 Ara (13.3): "keeps tearing roofs apart" tekrar eden/yavaşlatan ifadeydi, yerine yeni olay
+            self.assertIn("the funnel topples a row of power poles", mid)
+        for mid in h2.MIDS_ESKI_22ARA.values():
+            self.assertIn("the funnel keeps tearing roofs apart", mid)
         for g, k, a, b, p in h2.combos():
             # 17 Ara: "at full speed" stil ekinde zaten var (tekrar birleşti); "the funnel"
             self.assertIn("Six people sprint past the camera across the street toward", p)
@@ -178,9 +183,11 @@ class TestRepeat(unittest.TestCase):
         self.assertNotEqual((a["mid"], a["final"]), (b["mid"], b["final"]))
 
     def test_last_camera(self):
-        sc = h2.build_scene(MOD, rng=random.Random(1), camera="K3")
-        self.assertEqual(km.last_camera("hat2:dolu_supercell", None), "K3")
-        self.assertEqual(km.last_camera("hat2:dolu_supercell", [_rec(sc)]), "K3")
+        sc = h2.build_scene(MOD, rng=random.Random(1), camera="K2")   # 22 Ara (Bahadır): K3 araba ön cam kamerası pasif (CAMERAS_PASIF)
+        self.assertEqual(km.last_camera("hat2:dolu_supercell", None), "K2")
+        self.assertEqual(km.last_camera("hat2:dolu_supercell", [_rec(sc)]), "K2")
+        with self.assertRaises(Exception):
+            h2.build_scene(MOD, rng=random.Random(1), camera="K3")
 
 
 class TestBotFlow(unittest.TestCase):
@@ -210,22 +217,22 @@ class TestBotFlow(unittest.TestCase):
             btn = self._buttons(q)
             self.assertEqual(btn[0][0], "Arka kapı (göğüs hizası)")   # K1 ilk seçenek
             self.assertIn("Dükkân saçağı ✓ son", [t for t, _ in btn])
-            self.assertIn("Araba içi", [t for t, _ in btn])
+            self.assertNotIn("Araba içi", [t for t, _ in btn])   # 22 Ara: K3 (araba ön camı) pasif, menüde yok
             self.assertTrue(btn[0][1].endswith("h2k:h2d:G4:K1"))
             self.assertIn("Rio de Janeiro", q.edit_message_text.call_args.args[0])
-            asyncio.run(bot._on_hat2(q, MagicMock(), "h2k", ["h2d", "G4", "K3"], bot.default_cfg()))
+            asyncio.run(bot._on_hat2(q, MagicMock(), "h2k", ["h2d", "G4", "K2"], bot.default_cfg()))
             text = q.edit_message_text.call_args.args[0]
             self.assertIn("Christ the Redeemer", text)
-            self.assertIn("Araba içi (menüden", text)
-            self.assertTrue(self._buttons(q)[0][1].endswith("h2ok:h2d:G4:K3"))
-            for bad in (("h2g", ["h2d", "G9"]), ("h2k", ["h2d", "G1", "K7"]), ("h2ok", ["h2d", "G1", "K1", "x"]),
+            self.assertIn("Dükkân saçağı (menüden", text)
+            self.assertTrue(self._buttons(q)[0][1].endswith("h2ok:h2d:G4:K2"))
+            for bad in (("h2g", ["h2d", "G9"]), ("h2k", ["h2d", "G1", "K7"]), ("h2k", ["h2d", "G1", "K3"]), ("h2ok", ["h2d", "G1", "K1", "x"]),
                         ("h2m", ["h2d", "G1"])):
                 asyncio.run(bot._on_hat2(q, MagicMock(), bad[0], bad[1], bot.default_cfg()))
                 self.assertIn("Geçersiz", q.edit_message_text.call_args.args[0], bad)
 
     def test_produce_args(self):
         from unittest.mock import patch
-        for args, want in ((["h2d", "G2", "K3"], ("G2", "K3")), (["h2d", bot.RANDOM_ID, bot.RANDOM_ID], (None, None)),
+        for args, want in ((["h2d", "G2", "K2"], ("G2", "K2")),   # 22 Ara (Bahadır): K3 araba ön cam kamerası pasif (CAMERAS_PASIF) (["h2d", bot.RANDOM_ID, bot.RANDOM_ID], (None, None)),
                            (["h2d", "K1"], (None, "K1")), (["h2d"], (None, None))):   # son ikisi eski düğmeler
             q = self._q()
             with patch.object(bot, "produce", AsyncMock()) as prod, \

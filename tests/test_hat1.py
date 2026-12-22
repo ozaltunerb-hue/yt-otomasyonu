@@ -38,6 +38,8 @@ HIT_SHA = {
     "bomba": "11ec08eb57a37b4ee2571fe2cb53b63d49ba41dd22bd26c6de6bf8fb064f0321",
     # 17 Ara: ☄️ meteor Hat 1 (Notion 408d048d hit prompt'u birebir, 0720c52)
     "meteor": "2bd3ce97cc0554e02ecdc296d01133e811d94c2c17fb64b3ca22002bb0f4b649",
+    # 22 Ara (madde 10): ⭐ dolu hit kopyası, 16 Ara 16:07 UTC Dallas Hat 2 üretimi (Notion 438d048d-...-eafaf581306c)
+    "dolu": "8478fb3ad4f76e6600fff507e5e47b7c0fccfb9df75a30d7cc1473b6d2f32a9f",
 }
 # 10 Ara 2026 (kamera çeşitliliği): hit kamera ifadesi {camera} yuvasına (K1 = hit'in kendi ifadesi), ates/orman/sel/
 # cadde/dalga yakın insan ifadesi, heyelan çamur cümlesi. Hit metni (HIT_SHA) aynı. Önceki şablon hash'leri:
@@ -83,11 +85,16 @@ TEMPLATE_SHA_PRE_17ARA_TOPLU = {
 }
 # 18 Ara 2026: kül tabanı v11 Ekvador. Önceki (v8):
 TEMPLATE_SHA_PRE_18ARA = {"kul": "1653ad56331a50bb8e9d2392c9fd92a4ef66d5148d0ab332e69bc76b2f2e320c"}
+# 22 Ara 2026 büyük düzeltme: ateş hortumu (huni cümlesi Yunanistan'dan, ormandan çıkış ve şekil yasakları çıktı),
+# ani sel (açılış "already flooded" + araç yuvası), kül (odak binası yuvası). Önceki:
+TEMPLATE_SHA_PRE_22ARA = {"ates": "48a78bcacc0b5c5173d92a307093193380aeb444ec2bc476cbf53b4c09379a7a",
+                          "sel": "1647375dce210e71f65509161a1209f7be5578aa1c986bd256d74f4fcdd1719c",
+                          "kul": "fa1e238820852203869b574afe834cf5841d5724acb60938bb38a3ffe119ece0"}
 TEMPLATE_SHA = {
-    "ates": "48a78bcacc0b5c5173d92a307093193380aeb444ec2bc476cbf53b4c09379a7a",   # 17 Ara sabah: only one block away + yakın insan tekrarı (17 Ara gece f603e575)
+    "ates": "79faa6b42a55b1b6f3813b9dd8c3329ab45c58ce7952925320ec8e10972eade5",   # 22 Ara (madde 1)
     "orman": "ba7268325741dabd29e25af2c60d83f70de94555683a13f2f6fbac63aaa9950e",
-    "kul": "fa1e238820852203869b574afe834cf5841d5724acb60938bb38a3ffe119ece0",   # 18 Ara: v11 tabanı (önceki TEMPLATE_SHA_PRE_18ARA)
-    "sel": "1647375dce210e71f65509161a1209f7be5578aa1c986bd256d74f4fcdd1719c",
+    "kul": "ead5f8aa0fe1e733ad3e3815b50ad01fd1f5969e2927b21fd56253187b28b4c1",   # 22 Ara (madde 8): odak binası
+    "sel": "8ea509af49b02ec08532ce614782b58f76af64fd98d6053b16f2cbba569f82b7",   # 22 Ara (4a, 5)
     "hortum": "af74168a83d58bc223cd315944921561c49611c8619a46f66b0268fcd9a43c1a",
     "cadde": "305b4340344cdb371d7cfb2344bdaed837e3b7a4d84a738eb06fa45d67a14a46",
     "yy": "c00a8b6ce50691cfa8edf45a91935d0f72592f4dfd46b99973203a54f2593447",
@@ -95,6 +102,7 @@ TEMPLATE_SHA = {
     "dalga": "f49e5ec9dfd0127748e6a502a2eb8a0d97c907332c04febdd818eacd70fbec2c",
     "bomba": "d85b023acd5d6cf4cc58d44fc299874900e210bf01cb6929c5499e270c41858d",
     "meteor": "d1750ba820019df812d00441250b8ee5fe554debd463273ca0ae211bd824db22",   # 17 Ara
+    "dolu": "e4ed3e1d27f5256d6327d1b61d44a50a0617213978d0a2edafd3a3cd0c30d7a5",   # 22 Ara (madde 10)
 }
 # 17 Ara simge kuralı (Bahadır): ateş hortumu LA/Atina/Lizbon (ABD yarıdan az), heyelan LA + Rio (2), meteor Rio/Sidney/
 # LA/Lizbon (Okyanusya). Bu modlarda "en az 3 coğrafya, yarısı ABD" kuralı yerine talimattaki liste geçer.
@@ -125,6 +133,10 @@ class TestFreeze(unittest.TestCase):
     def test_template_is_hit_plus_slots(self):
         for mod, m in h1.MODES.items():
             t = h1.template(mod)
+            if m.get("slot") == "yok":   # 22 Ara (10): dolu hit kopyası, beat ve kamera yuvası yok (hit birebir)
+                self.assertNotIn("{beat}", t)
+                self.assertNotIn("{camera}", t)
+                continue
             self.assertEqual(t.count("{beat}"), 1, mod)
             # 10 Ara: kamera yuvası; orman'da coğrafya yuvası kamera cümlesinin içinde
             self.assertEqual(t.count("{camera}"), 1, mod)
@@ -151,6 +163,8 @@ class TestFreeze(unittest.TestCase):
 
     def test_hit_beat_is_in_pool(self):
         for mod, m in h1.MODES.items():
+            if m.get("slot") == "yok":   # 22 Ara (10): dolu hit kopyası, beat yuvası yok
+                continue
             # 17 Ara gece: ateşte yuva artık orta+final; hit ortasının havuzda kaldığı eski değişiklik setinden bakılır
             reps = m["replacements_17ara"] if mod == "ates" else m["replacements"]
             beat_old = [old for old, new, _ in reps if new == "{beat}"][0]
@@ -299,6 +313,10 @@ class TestGeography(unittest.TestCase):
                     self.assertNotIn("stays", h1.landmark_line(mod, gid))
                     self.assertNotIn(lm, ek)
                     self.assertIn(lm, g["text"])
+                elif g.get("landmark_in_setting"):   # 22 Ara (10): dolu hit'inin simge cümlesi Setting'in kendisi
+                    self.assertEqual(h1.landmark_line(mod, gid), "")
+                    self.assertIn(lm, g["text"])
+                    self.assertIn("standing close and large right behind the street", g["text"])
                 elif g.get("landmark_line"):   # 10 Ara (2): Washington, Rainier birebir satır
                     self.assertIn(g["landmark_line"], ek)
                     self.assertIn("untouched", g["landmark_line"])
@@ -308,7 +326,8 @@ class TestGeography(unittest.TestCase):
                 for b in m["beats"].values():
                     self.assertNotIn(lm.lower(), b["text"].lower(), (mod, lm))
                 for b in h1.active_beats(mod, gid):
-                    p = h1.prompt(mod, gid, b, (h1.vehicles(mod) or (None,))[0], "K1")
+                    # 22 Ara (5): ani selde araç havuzu coğrafyaya göre
+                    p = h1.prompt(mod, gid, b, (h1.vehicles(mod, gid) or (None,))[0], "K1")
                     # 10 Ara: simge yalnız setting metninde ve MOD_EK satırında (arka planda), başka yerde yok
                     self.assertIn(g["text"], p, (mod, gid))
                     self.assertNotIn(lm, p.replace(g["text"], "").replace(ek, ""), (mod, gid))

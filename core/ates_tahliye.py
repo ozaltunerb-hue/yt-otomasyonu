@@ -721,3 +721,14 @@ def _add_eye() -> None:
 
 
 _add_eye()
+
+
+# 22 Ara 2026 MADDE 13.4: stil ekinin sonunda aksiyon cümlesi (core.acilis_kapisi.AKSIYON_134; göz hizası K1 ile
+# kurulduğu için cümle zaten içindeyse tekrar eklenmez)
+_kind_tail_134_eski = kind_tail
+
+
+def kind_tail(kind: str, camera: str, light: str, geo: str, surum: str | None = None) -> str:
+    import core.acilis_kapisi as ak
+    out = _kind_tail_134_eski(kind, camera, light, geo, surum)
+    return ak.aksiyon_ekle(f"ates_tahliye:{kind}", out) if surum in (None, texts(kind)["surum"]) else out
