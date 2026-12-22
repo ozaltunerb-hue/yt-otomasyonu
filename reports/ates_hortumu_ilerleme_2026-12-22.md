@@ -120,4 +120,9 @@ günlükte yeni kayıt yok. Çalışan üretim yok, bot boşta.
 
 ## Commit, push, deploy
 
-DEPLOY_YER_TUTUCU
+- Commit: `fdc3149` "22 Ara (2. tur): ateş hortumu ilerleme + kamera yakınlaşmaz", push `master:main` (d454b71..fdc3149). Push'tan hemen önce (10:26 UTC) Railway yeniden kontrol edildi: hâlâ boşta.
+- GitHub CI: run 51033937867 **success** (10:34:58 UTC).
+- Railway deploy: `ca589b8f` **SUCCESS** (fdc3149). Bot 10:34:34 UTC'de açıldı ("DeepMyster Telegram botu başlıyor", mod TEST), açılış ve teslim kurtarması boş.
+- 10:34:39'da tek seferlik Telegram "Conflict (terminated by other getUpdates request)": eski kopya kapanırken iki kopya birkaç saniye çakıştı. 10:37'deki kontrolde tekrar etmedi, eski deploy REMOVED.
+
+Telegram testi bekliyor: ilk karede huni yakında ve kameraya doğru ilerliyor mu, 15 sn boyunca yaklaşıp sonda çok daha yakında mı, kamera hiç yakınlaşmıyor mu.
