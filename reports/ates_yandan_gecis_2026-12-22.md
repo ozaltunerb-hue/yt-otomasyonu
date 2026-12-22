@@ -166,7 +166,13 @@ beklentiler kırmızıydı; güncellemeden sonra bu dört parça yeniden koşuld
 
 ## Commit, push, deploy
 
-(Push sonrası eklenecek.)
+- Commit: `3cd3244` "22 Ara (3. tur): yeni mod 🔥 Ateş hortumu · Yandan geçiş · HAT 2", push `master:main`
+  (468f8ca..3cd3244). Push'tan hemen önce (11:27 UTC) Railway yeniden kontrol edildi: hâlâ boşta.
+- GitHub CI: run 51045738877 **success**.
+- Railway deploy: `b805c5fa` **SUCCESS** (3cd3244). Bot 11:34:36 UTC'de açıldı ("DeepMyster Telegram botu başlıyor",
+  mod TEST), açılış ve teslim kurtarması boş.
+- 11:34:41'de tek seferlik Telegram "Conflict": eski kopya kapanırken iki kopya birkaç saniye çakıştı (her deploy'da
+  normal). 11:35:56 kontrolünde tekrar etmedi.
 
 Telegram testi bekliyor: ilk karede huni solda mı, 15 sn boyunca soldan sağa geçiyor mu, kameraya hep aynı mesafede
 mi (büyüyüp ateş duvarına dönmüyor), kamera zoom yapmıyor mu.
