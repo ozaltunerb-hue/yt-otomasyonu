@@ -121,6 +121,10 @@ class TestMergedRepeats(unittest.TestCase):
             if mod == "falez":   # 17 Ara toplu: "no giant splashes" -> gerçek su, sivri değil (Bahadır)
                 self.assertTrue(m["mod_ek"].endswith("No explosions, no fireballs; " + yk.FALEZ_STIL_YENI + "."))
                 continue
+            if mod == "nehir_kopru":   # 23 Ara (4. tur): "no giant splashes" dev dalgayı küçültüyordu, çıktı
+                self.assertTrue(m["mod_ek"].endswith(" No explosions, no fireballs."))
+                self.assertTrue(m["mod_ek_eski_23ara"].endswith(yk.PATLAMA_YASAGI_V8))
+                continue
             self.assertTrue(m["mod_ek"].endswith(yk.PATLAMA_YASAGI_V8))
             self.assertNotIn("same height and position", m["mod_ek"])
         self.assertIn("the camera stays fixed at the same height and position throughout, never pans, turns or follows",
@@ -164,9 +168,9 @@ class TestNehirKopru(unittest.TestCase):
         self.assertEqual(list(m["finals"]), ["F1"])
         self.assertIn("middle span of the bridge sags, twists and breaks away into the river", m["finals"]["F1"])
         self.assertIn("F2", m["finals_pasif"])
-        self.assertEqual(m["mids"]["M3"], "The foundation of a riverside house gives way and the current carries the "
+        self.assertEqual(m["mids_eski_23ara"]["M3"], "The foundation of a riverside house gives way and the current carries the "
                                           "house downstream.")
-        self.assertGreaterEqual(len(m["mids"]), 3)
+        self.assertEqual(list(m["mids"]), ["M6"])   # 23 Ara (4. tur): tek akış
         self.assertIn("The water spills sideways, never shooting up in a tall column.", m["mod_ek"])
         for s in SEEDS:
             _reset()

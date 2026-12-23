@@ -121,8 +121,9 @@ class TestStLouisAndDallas(unittest.TestCase):
         # 17 Ara toplu: + G12 Köln, açılışa park etmiş arabalar, M1 kısa (sığan yüksek kamera 88, toplam 148)
         # 18 Ara: + G13 Pittsburgh (yüksek 105, toplam 177)
         # 22 Ara: yeni açılış (zaten taşmış nehir) + M1/M2 pasif, M4/M5; G1 pasif (madde 3): yüksek 108 (hepsi), toplam 144
-        self.assertEqual(len([k for k, _ in yk.combos("nehir_kopru", fit_only=True) if not k[0].startswith("G")]), 108)
-        self.assertEqual(len(list(yk.combos("nehir_kopru", fit_only=True))), 144)
+        self.assertEqual(len([k for k, _ in yk.combos("nehir_kopru", fit_only=True) if not k[0].startswith("G")]), 18)
+        # 23 Ara (4. tur): tek akış (48 birleşim); yağmur ışığı yüksek kameralarda sığmıyor: yüksek 18, toplam 30
+        self.assertEqual(len(list(yk.combos("nehir_kopru", fit_only=True))), 30)
 
     def test_hat2_dallas(self):
         # 16 Ara (5): v2'de Dallas G1 (menüden), Reunion Tower tarifi aynen; v1 kalıbı MODES_V1'de kayıtlı

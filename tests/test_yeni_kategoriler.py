@@ -386,11 +386,16 @@ LONGEST_17ARA_GECE_ONCE = {"nehir_kopru": (229, 1352), "falez": (225, 1314)}
 N_FIT_17ARA_TOPLU_ESKI = {"nehir_kopru": (148, 88), "falez": (128, 96)}
 N_FIT_17ARA_TOPLU_ONCE_22ARA = {"nehir_kopru": (177, 105), "falez": (124, 92)}
 # 22 Ara: G1/G4 pasif (göz hizası), köprü M1/M2 pasif + M4 mavna/M5 tabliye, falez M2+F2 yasak çift
-N_FIT_17ARA_TOPLU = {"nehir_kopru": (144, 108), "falez": (72, 72)}   # (toplam, yüksek kamera)
+N_FIT_17ARA_TOPLU = {"nehir_kopru": (30, 18),   # 23 Ara (4. tur): tek akış, L1 yüksekte sığmıyor (önceki 144, 108)
+                      "falez": (72, 72)}   # (toplam, yüksek kamera)
 # 18 Ara: Pittsburgh (köprü 1383 karakter), falez rakamlı tekne cümlesi (230). Önceki 17 Ara gece:
 LONGEST_17ARA_GECE_ESKI = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
 LONGEST_17ARA_GECE_ONCE_22ARA = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
-LONGEST_17ARA_GECE = {"nehir_kopru": (228, 1380), "falez": (230, 1332)}   # 22 Ara (falez K1 "cliff face")
+LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1367),   # 23 Ara (4. tur), önceki (228, 1380)
+                       "falez": (230, 1332)}   # 22 Ara (falez K1 "cliff face")
+
+
+KOPRU_SU_FIILLERI = ("rolls down the river from the left edge", "crashes into the bridge")   # talimattan birebir
 
 
 def _dolu_aktif():
@@ -507,6 +512,8 @@ class TestTexts(unittest.TestCase):
                                             "rolls", "tossed", "crashes into", "swerves into"))
         for mod in yk.active_modes():   # 16 Ara: lav pasif
             for key, text in yk.sentences(mod):
+                for phrase in KOPRU_SU_FIILLERI if mod == "nehir_kopru" else ():   # 23 Ara (4. tur): su, araç değil
+                    text = text.replace(phrase, " ")
                 for v in yk.VEHICLE_VERBS:
                     self.assertIsNone(re.search(rf"\b{v}\b", text, re.IGNORECASE), (mod, key, v))
 
@@ -642,13 +649,15 @@ class TestSelection(_Quiet):
                 ncam = min(3, len(m["cameras"]))   # kural "son 2 üretimin kamerası" (17 Ara gece: 3'ten fazla kamera)
                 for i, tb in enumerate(picks):
                     self.assertEqual(tb["iskelet"], f"{tb['camera']}|{tb['mid']}|{tb['final']}")
-                    self.assertNotIn(tb["iskelet"], [p["iskelet"] for p in picks[max(0, i - 5):i]], (mod, seed, i))
+                    if not m.get("tek_akis"):   # 23 Ara (4. tur): köprüde iskelet = kamera (4 tane)
+                        self.assertNotIn(tb["iskelet"], [p["iskelet"] for p in picks[max(0, i - 5):i]], (mod, seed, i))
                     self.assertNotIn(tb["camera"], [p["camera"] for p in picks[max(0, i - (ncam - 1)):i]],
                                      (mod, seed, i))
                     gb = min(2, len(m["geos"]) - 1)   # 17 Ara: falez 2 coğrafya -> son 1 (dönüşümlü)
                     self.assertNotIn(tb["geo"], [p["geo"] for p in picks[max(0, i - gb):i]], (mod, seed, i))
                     if i:
-                        self.assertNotEqual(tb["light"], picks[i - 1]["light"], (mod, seed, i))
+                        if not m.get("tek_akis"):   # köprüde yüksek kameraların tek sığan ışığı L2
+                            self.assertNotEqual(tb["light"], picks[i - 1]["light"], (mod, seed, i))
                         self.assertNotEqual(tb["camera"], picks[i - 1]["camera"], (mod, seed, i))
                 self.assertEqual({p["camera"] for p in picks}, set(m["cameras"]))
 
@@ -677,7 +686,7 @@ class TestSelection(_Quiet):
                 prev_live = [p for p in seq]
                 if prev_live:
                     self.assertNotEqual(tb["camera"], prev_live[-1]["camera"], mod)
-                    if not (prev and prev[1] == "❌ İptal"):
+                    if not (prev and prev[1] == "❌ İptal") and not yk.MODES[mod].get("tek_akis"):
                         # 9 Ara v2: iptalden sonraki re-roll'da önce önceki Onay M/F kuralı (TestV2), son 5 onun içinde
                         self.assertNotIn(tb["iskelet"], [p["iskelet"] for p in prev_live[-5:]], mod)
                 if st != "❌ İptal":
@@ -708,7 +717,8 @@ class TestSelection(_Quiet):
             a = yk.build_scene(mod, None, rng=r)["structure"]["yeni_kategori"]
             b = yk.build_scene(mod, None, rng=r)["structure"]["yeni_kategori"]
             self.assertNotEqual(a["camera"], b["camera"])
-            self.assertNotEqual(a["light"], b["light"])
+            if not yk.MODES[mod].get("tek_akis"):   # 23 Ara (4. tur): köprüde ışık kameraya bağlı
+                self.assertNotEqual(a["light"], b["light"])
             self.assertIn("Önceki üretim iskeleti: bilinmiyor", b["lines"])
 
     def test_confirm_lines(self):
@@ -790,9 +800,11 @@ class TestV2(_Quiet):
     def test_passives_kept_with_v1_text(self):
         for mod, (mp, fp) in PASIF_V2.items():
             m = yk.MODES[mod]
+            if mod == "nehir_kopru":   # 23 Ara (4. tur): tek akış, M3-M5 de pasif
+                mp = (*mp, "M3", "M4", "M5")
             self.assertEqual(tuple(m["mids_pasif"]), mp, mod)
             if mod == "nehir_kopru":   # 16 Ara (2): F2 (ev) ortaya M3 olarak geçti, final yalnız köprü (F1)
-                self.assertEqual(m["finals_pasif"]["F2"], m["mids"]["M3"])
+                self.assertEqual(m["finals_pasif"]["F2"], m["mids_pasif"]["M3"]["text"])
                 self.assertEqual(tuple(m["finals_pasif"]), ("F2",))
                 continue
             self.assertEqual(tuple(m["finals_pasif"]), fp, mod)
@@ -819,6 +831,8 @@ class TestV2(_Quiet):
                 if mod == "yagmur_bombasi":   # 16 Ara (3): rüzgâr "blast"ı, Bahadır'ın birebir iki ifadesi
                     for phrase in yk.YAGMUR_BLAST_ISTISNA:
                         t = t.replace(phrase, " ")
+                for phrase in KOPRU_SU_FIILLERI if mod == "nehir_kopru" else ():
+                    t = t.replace(phrase, " ")
                 self.assertIsNone(BOOM.search(t), (mod, k, t))
                 for v in FORBIDDEN_VERBS:
                     self.assertIsNone(re.search(rf"\b{v}\b", t, re.IGNORECASE), (mod, k, v))
@@ -889,6 +903,8 @@ class TestV2(_Quiet):
         """Onay -> ❌ İptal -> yeniden üret: alternatif varsa önceki Onay'ın M'si ve F'si seçilmez; iptal geçmişe
         sayılmaz. Tamamlanan üretimden sonra kural devreye girmez (normal rotasyon)."""
         for mod in yk.active_modes():   # 16 Ara: lav pasif
+            if yk.MODES[mod].get("tek_akis"):   # 23 Ara (4. tur): köprüde tek M/F, re-roll kamerayı değiştirir
+                continue
             for seed in range(8):
                 yk._LAST_ONAY.clear()
                 r = random.Random(seed)

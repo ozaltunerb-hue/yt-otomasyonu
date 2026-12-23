@@ -235,6 +235,7 @@ class TestDigerleriDegismedi(unittest.TestCase):
             want = json.load(f)["views"]
         for key in ("hat1:sel", "hat1_full:sel"):   # 23 Ara: ani sel bilerek değişti (test_sel_birebir_23ara kilitli)
             want.pop(key)
+        want.pop("yeni:nehir_kopru")   # 23 Ara (4. tur): köprü bilerek değişti, kilidi test_kopru_su_duvari_23ara.py
         now = {}
         for v in ds.all_views():
             ps = v["prompts"]()
@@ -242,10 +243,11 @@ class TestDigerleriDegismedi(unittest.TestCase):
         for mod in h1.MODES:
             rows = [f"{key!r}|{p}" for key, p in h1.combos(mod, active_only=False)]
             now["hat1_full:" + mod] = {"n": len(rows), "sha": _sha_rows(rows)}
-        self.assertEqual(len(want), 27)
+        self.assertEqual(len(want), 26)
         for key, val in want.items():
             self.assertEqual(now.get(key), val, key)
-        fire = {"hat1:ates", "hat1_full:ates", "hat1_full:ates_yandan", "hat1:sel", "hat1_full:sel"}
+        fire = {"hat1:ates", "hat1_full:ates", "hat1_full:ates_yandan", "hat1:sel", "hat1_full:sel",
+                "yeni:nehir_kopru"}
         self.assertEqual(set(now) - set(want), fire)
 
 

@@ -169,6 +169,7 @@ class TestAyni(unittest.TestCase):
             want = json.load(f)
         now = json.loads(json.dumps(snapshot()))
         self.assertIn("hat1_full:sel", want["prompts"])
+        want["prompts"].pop("yeni:nehir_kopru"), now["prompts"].pop("yeni:nehir_kopru")   # 23 Ara (4. tur): köprü bilerek değişti, kilidi test_kopru_su_duvari_23ara.py
         for part in want:
             self.assertEqual(now[part], want[part], part)
 

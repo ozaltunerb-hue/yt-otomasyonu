@@ -243,12 +243,12 @@ class TestKopru(unittest.TestCase):
         # 17 Ara toplu hâli opening_eski_22ara'da
         self.assertEqual(m["opening_eski_22ara"], f"{self.OPEN} {self.PEOPLE}".replace(
             "riverside street toward the camera", "riverside street and its parked cars toward the camera"))
-        self.assertEqual(m["opening"], yk.NEHIR_ACILIS_22ARA + " Cars parked along the street are already half under water.")
+        self.assertEqual(m["opening_eski_23ara"], yk.NEHIR_ACILIS_22ARA + " Cars parked along the street are already half under water.")
         rows = list(yk.combos("nehir_kopru", fit_only=True))
         self.assertTrue(rows)
         for key, p in rows:
             first = first_sentence(p.split("0-4s: ", 1)[1])
-            self.assertIn("the river is already over its banks", first)
+            self.assertIn("A towering wall of brown floodwater", first)   # 23 Ara (4. tur)
             self.assertIsNone(BUILDUP.search(first))
 
     def test_mid_and_final_unchanged(self):
@@ -341,7 +341,7 @@ class TestChangedModesChecks(unittest.TestCase):
                 continue
             text = p.split("0-4s: ", 1)[-1]
             self.assertIsNone(BUILDUP.search(first_sentence(text)), key)
-            masked = p
+            masked = p.replace("No explosions, no fireballs.", " ")   # 23 Ara (4. tur): köprünün yeni yasak satırı
             for n in NEGATIONS:
                 masked = masked.replace(n, " ")
             self.assertIsNone(BOOM.search(masked), (key, BOOM.search(masked) and BOOM.search(masked).group(0)))

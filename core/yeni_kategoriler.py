@@ -1485,7 +1485,10 @@ def term_hits(text: str, mod: str) -> list[str]:
     for phrase in ALLOWED_PHRASES:
         low = low.replace(phrase, " ")
     out = [k for k, rx in pwg._BANNED_RE.items() if rx.search(low)]
-    out += [v for v in VEHICLE_VERBS if re.search(rf"\b{v}\b", text or "", re.IGNORECASE)]
+    fiil = text or ""
+    for phrase in MODES[mod].get("izinli_ifadeler", ()):   # 23 Ara (4. tur): köprü, suyun birebir fiilleri (araç değil)
+        fiil = fiil.replace(phrase, " ")
+    out += [v for v in VEHICLE_VERBS if re.search(rf"\b{v}\b", fiil, re.IGNORECASE)]
     if MODES[mod].get("forbid_rain") and RAIN_ROOT.search(text or ""):
         out.append("rain")
     if re.search(r"\ba crowd\b", text or "", re.IGNORECASE):
@@ -1528,7 +1531,7 @@ def reroll_avoid(mod: str, hist: list[dict]) -> dict | None:
     """Bu süreçteki son Onay canlı geçmişin son kaydı değilse (iptal edildi, geçmişe sayılmadı) onun M/F'si; değilse
     None. Süreç hafızası yolunda son Onay zaten geçmişin son kaydıdır (kural devreye girmez)."""
     prev = _LAST_ONAY.get(mod)
-    if not prev:
+    if not prev or MODES[mod].get("tek_akis"):   # 23 Ara (4. tur): köprüde tek orta + tek final, elenecek seçenek yok
         return None
     if hist and (hist[-1] or {}).get("iskelet") == prev["iskelet"]:
         return None
@@ -1548,6 +1551,17 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
     if geo is None:
         geo = hp._div_pick(list(m["geos"]), seen["cografya"], GEO_BLOCK, rng)
     light = hp._div_pick(list(m["lights"]), seen["isik"], LIGHT_BLOCK, rng)
+    tek_akis, camera_menu = bool(m.get("tek_akis")), camera is not None
+    if tek_akis and not camera_menu:
+        # 23 Ara (4. tur): önce kamera (dönüşümlü), sonra ona sığan ışık. Yağmur ışığı yüksek kameralarda sınıra
+        # sığmıyor; ışık önce seçilseydi her yağmur üretimi aynı kameraya düşerdi.
+        ok_k = [k for k in m["cameras"] if any(fits(mod, *s.split("|"), li, geo) for li in m["lights"]
+                                               for s in skeletons(mod) if s.split("|")[0] == k)]
+        shared_k = ks.shared_cam_geo([{"kamera": (h.get("iskelet") or "").split("|")[0], "cografya": h.get("cografya"),
+                                       "shared": h.get("shared")} for h in full_hist])
+        ok_k = [k for k in ok_k if (k, geo) not in shared_k] or ok_k
+        camera = (rng or __import__("random")).choice(ks.camera_pool(
+            ok_k, [{"kamera": s.split("|")[0]} for s in seen["iskelet"]], geo, set(), mod_key=f"yeni:{mod}"))
     # 10 Ara: sığan iskeletler (bu coğrafya + ışık); (kamera, coğrafya) paylaşılmış birleşimi kalıcı elenir
     fit_sks = [s for s in skeletons(mod) if fits(mod, *s.split("|"), light, geo)]
     if not fit_sks:   # 16 Ara: yedek ışıkta da son ışık önce elenir (dönüşüm bozulmasın)
@@ -1598,10 +1612,14 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
     sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, rng)
     banned = hp.shared_pairs(full_hist)
     if (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez (aynı kamera havuzu önce)
-        sk, geo = hp.avoid_shared(sk, geo, pool if any((s, geo) not in banned for s in pool) else skeletons(mod),
+        # 23 Ara (4. tur): tek akışta menüden seçilen kamera başka kamerayla değişmez
+        sk, geo = hp.avoid_shared(sk, geo, pool if (tek_akis and camera_menu) or any((s, geo) not in banned for s in pool)
+                                  else skeletons(mod),
                                   list(m["geos"]), banned, seen["iskelet"], seen["cografya"], SKELETON_BLOCK,
                                   GEO_BLOCK, rng, geo_fixed=geo_fixed)
     k, a, b = sk.split("|")
+    if tek_akis and not fits(mod, k, a, b, light, geo):   # paylaşım elemesi kamerayı değiştirdiyse ışık yine sığsın
+        light = next((li for li in m["lights"] if fits(mod, k, a, b, li, geo)), light)
     return {"camera": k, "mid": a, "final": b, "geo": geo, "light": light, "iskelet": sk}
 
 
@@ -1622,8 +1640,10 @@ def lines(tb: dict) -> str:
            if m['geos'][tb['geo']].get("erupts")
            else f" · simge yapı: {m['geos'][tb['geo']].get('landmark')} (yakın ve büyük, dokunulmaz)"),
         f"Işık: {tb['light']} «{m['lights'][tb['light']]}»",
-        f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; K art arda aynı gelmez; coğrafya son "
-        f"{GEO_BLOCK} (yalnız rastgele), ışık son {LIGHT_BLOCK})",
+        (f"İskelet: {tb['iskelet']} (tek akış: orta ve final sabit; değişen kamera, coğrafya ve ışık)"
+         if m.get("tek_akis") else
+         f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; K art arda aynı gelmez; coğrafya son "
+         f"{GEO_BLOCK} (yalnız rastgele), ışık son {LIGHT_BLOCK})"),
         f"Kelime: {len(text.split())} (en fazla {MAX_WORDS}) · karakter: {len(text)} (en fazla {MAX_CHARS})",
         tb.get("axes_line"),
     ]
@@ -1668,7 +1688,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     text = prompt(mod, camera, mid, final, light, geo)
     op_t, mid_t, fin_t = (adapt(mod, x, geo, camera) for x in (m["opening"], m["mids"][mid], m["finals"][final]))
     plain = " ".join([op_t, mid_t, fin_t])
-    repeat = (f"iskelet son {SKELETON_BLOCK} · K dönüşümlü · coğrafya son {GEO_BLOCK}"
+    repeat = (("tek akış" if m.get("tek_akis") else f"iskelet son {SKELETON_BLOCK}") + f" · K dönüşümlü · coğrafya son {GEO_BLOCK}"
               + (" (menü seçimi, elenmedi)" if geo_menu else "") + f" · ışık son {LIGHT_BLOCK} "
               f"(geçmiş: {history_source}, iptaller sayılmaz)"
               + (f" · re-roll: önceki Onay {avoid['mid']}/{avoid['final']} elendi" if avoid else ""))
@@ -1739,6 +1759,8 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append("stil eki kalıp değil")
     if info.get("story") != want_story:
         out.append("hikâye kalıpla yeniden kurulanla birebir aynı değil")
+    if m.get("hikaye_birebir") and info.get("story") != m["hikaye_birebir"]:   # 23 Ara (4. tur): köprü
+        out.append("0-15 sn metni talimat metniyle bayt bayt aynı değil")
     if info.get("prompt") != want:
         out.append("prompt kalıpla yeniden kurulanla birebir aynı değil")
     text = info.get("prompt", "") or ""
@@ -1852,3 +1874,48 @@ _tail_eski_22ara = tail
 def tail(mod: str, camera: str, light: str, geo: str) -> str:
     import core.acilis_kapisi as ak
     return ak.aksiyon_ekle(f"yeni:{mod}", _tail_eski_22ara(mod, camera, light, geo))
+
+
+# ── 23 Ara 2026 (4. tur) 🌉 KÖPRÜ: DEV SU DUVARI → KÖPRÜ ÇÖKÜŞÜ (Bahadır) ─────────────────────────────────────────────
+# 19 Ara Köln testi: ilk 3 saniye nehir sakin, su caddeye 6. saniyede geliyor. Ani selde işe yarayan formül: su iki
+# yerden, biri kameranın dibinde. Açılış, orta ve final talimattan BİREBİR, tek akış (çeşitlilik coğrafya + kamera +
+# ışık). Stil ekinden yalnız ", no giant splashes" çıktı. Coğrafya, simge, kamera, ışık metinleri aynen. Sınıra sığmayan
+# birleşim (yağmur ışığı L1 + yüksek kameralar) kısaltılmaz, seçilmez. Rapor: reports/kopru_su_duvari_2026-12-23.md
+NEHIR_ACILIS_23ARA = ("A towering wall of brown floodwater, higher than the bridge deck, rolls down the river from the "
+                      "left edge of the frame and crashes into the bridge, while brown water is already pouring over the "
+                      "riverside wall onto the street right below the camera. Six people sprint along that street toward "
+                      "the camera.")
+NEHIR_ORTA_23ARA = ("Water surges over the bridge deck and the whole span shudders and cracks as a loose river barge slams "
+                    "into a pier.")
+NEHIR_FINAL_23ARA = ("The middle span of the bridge sags, twists and breaks away into the river, and the brown current "
+                     "pours over the broken bridge.")
+NEHIR_PATLAMA_23ARA = "No explosions, no fireballs."
+NEHIR_PASIF_23ARA = "23 Ara (4. tur): tek akış (su duvarı, tabliye + mavna, çöküş), pasif"
+
+
+def _apply_23ara_kopru(out: dict) -> dict:
+    n = out["nehir_kopru"]
+    for key in ("opening", "mids", "mod_ek", "patlama_satiri", "confirm_desc", "check"):
+        n[f"{key}_eski_23ara"] = n[key]
+    assert n["finals"] == {"F1": NEHIR_FINAL_23ARA} and n["mod_ek"].count(n["patlama_satiri"]) == 1
+    n["opening"] = NEHIR_ACILIS_23ARA
+    n["mids_pasif"] = {**n["mids_pasif"], **{k: {"text": v, "neden": NEHIR_PASIF_23ARA} for k, v in n["mids"].items()}}
+    n["mids"] = {"M6": NEHIR_ORTA_23ARA}
+    n["mod_ek"] = n["mod_ek"].replace(n["patlama_satiri"], NEHIR_PATLAMA_23ARA)
+    n["patlama_satiri"] = NEHIR_PATLAMA_23ARA
+    n["tek_akis"] = True
+    a, b, c = es.SLICE_LABELS
+    n["hikaye_birebir"] = f"{a}: {NEHIR_ACILIS_23ARA} {b}: {NEHIR_ORTA_23ARA} {c}: {NEHIR_FINAL_23ARA}"
+    n["izinli_ifadeler"] = ("rolls down the river from the left edge", "crashes into the bridge")
+    n["acilis_uyarisi_kapali"] = "23 Ara (4. tur): açılış talimattan birebir, su aynı anda kameranın altında"
+    n["confirm_desc"] = ("İlk karede köprü tabliyesinden yüksek kahverengi su duvarı soldan gelip köprüye çarpar, aynı anda "
+                         "su kıyı duvarını aşıp kameranın hemen altındaki caddeye dökülür; altı kişi kameraya doğru "
+                         "koşar. Ortada su tabliyeyi aşar, mavna ayağa çarpar, açıklık sarsılıp çatlar. Finalde köprünün "
+                         "orta açıklığı çöker. Tek akış; değişen coğrafya, kamera ve ışık.")
+    n["check"] = ("⚠️ Kontrol: 0. saniyede kameranın altındaki caddeye su taşıyor mu, soldan güverteden yüksek su duvarı "
+                  "gelip köprüye çarpıyor mu, altı kişi kameraya doğru koşuyor mu, 4-9 sn su güverteyi aşıyor ve mavna "
+                  "çarpıyor mu, finalde orta açıklık çöküyor mu")
+    return out
+
+
+MODES = _apply_23ara_kopru(MODES)

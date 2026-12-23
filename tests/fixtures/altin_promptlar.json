@@ -1,0 +1,96 @@
+{
+ "ornekler": {
+  "ates": {
+   "A21": {
+    "ad": "Los Angeles · Griffith",
+    "kamera": "K1",
+    "arac": null,
+    "prompt": "0-4s: A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, tears out of a burning forest into a residential area of Los Angeles, its wide base engulfing the houses. Neighbors flee down the street below as cars speed away past them. 4-9s: The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind it. 9-15s: A wooden garage beside a house across the street bursts apart, burning boards spiraling up. Handheld footage filmed on a rooftop terrace above a wooded residential area, high vantage, the tornado filling half the frame, top never cut off, people and cars fleeing below; slight hand shake, the camera stays fixed, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. Civilians in everyday clothes, no hazmat suits, never CGI. A rotating funnel of flame with orbiting debris, never a straight plume or explosion. Everything moves in real time, never in slow motion, people run at full speed. No readable signs, text or flags."
+   },
+   "A22": {
+    "ad": "Atina · Akropolis",
+    "kamera": "K1",
+    "arac": null,
+    "prompt": "0-4s: A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, tears out of a burning forest into a residential area of Athens, its wide base engulfing the houses. Neighbors flee down the street below as cars speed away past them. 4-9s: The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind it. 9-15s: A wooden garage beside a house across the street bursts apart, burning boards spiraling up. Handheld footage filmed on a rooftop terrace above a wooded residential area, high vantage, the tornado filling half the frame, top never cut off, people and cars fleeing below; slight hand shake, the camera stays fixed, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. Civilians in everyday clothes, no hazmat suits, never CGI. A rotating funnel of flame with orbiting debris, never a straight plume or explosion. Everything moves in real time, never in slow motion, people run at full speed. No readable signs, text or flags."
+   },
+   "A23": {
+    "ad": "Lizbon · 25 de Abril",
+    "kamera": "K1",
+    "arac": null,
+    "prompt": "0-4s: A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, tears out of a burning forest into a residential area of Lisbon, its wide base engulfing the houses. Neighbors flee down the street below as cars speed away past them. 4-9s: The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind it. 9-15s: A wooden garage beside a house across the street bursts apart, burning boards spiraling up. Handheld footage filmed on a rooftop terrace above a wooded residential area, high vantage, the tornado filling half the frame, top never cut off, people and cars fleeing below; slight hand shake, the camera stays fixed, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. Civilians in everyday clothes, no hazmat suits, never CGI. A rotating funnel of flame with orbiting debris, never a straight plume or explosion. Everything moves in real time, never in slow motion, people run at full speed. No readable signs, text or flags."
+   },
+   "A24": {
+    "ad": "Vancouver · BC",
+    "kamera": "K1",
+    "arac": null,
+    "prompt": "0-4s: A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, tears out of a burning forest into a residential area of Vancouver, its wide base engulfing the houses. Neighbors flee down the street below as cars speed away past them. 4-9s: The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind it. 9-15s: A wooden garage beside a house across the street bursts apart, burning boards spiraling up. Handheld footage filmed on a rooftop terrace above a wooded residential area, high vantage, the tornado filling half the frame, top never cut off, people and cars fleeing below; slight hand shake, the camera stays fixed, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. Civilians in everyday clothes, no hazmat suits, never CGI. A rotating funnel of flame with orbiting debris, never a straight plume or explosion. Everything moves in real time, never in slow motion, people run at full speed. No readable signs, text or flags."
+   },
+   "A25": {
+    "ad": "Avustralya çalılık kasabası",
+    "kamera": "K1",
+    "arac": null,
+    "prompt": "0-4s: A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, tears out of a burning forest into a residential area of an Australian bush town, its wide base engulfing the houses. Neighbors flee down the street below as cars speed away past them. 4-9s: The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind it. 9-15s: A wooden garage beside a house across the street bursts apart, burning boards spiraling up. Handheld footage filmed on a rooftop terrace above a wooded residential area, high vantage, the tornado filling half the frame, top never cut off, people and cars fleeing below; slight hand shake, the camera stays fixed, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. Civilians in everyday clothes, no hazmat suits, never CGI. A rotating funnel of flame with orbiting debris, never a straight plume or explosion. Everything moves in real time, never in slow motion, people run at full speed. No readable signs, text or flags."
+   }
+  },
+  "sel": {
+   "S3": {
+    "ad": "Chicago",
+    "kamera": "K1",
+    "arac": "silver minibus",
+    "prompt": "0-4s: A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second wall of water surges in from the far end of the street at the same time. Five people immediately flee from the overpowering surge. 4-9s: Water rises past the car windows. The silver minibus is lifted, spins around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. The surge lifts the parked cars and carries them down the street, crashing into each other. Handheld footage filmed on a flat rooftop above a dense downtown street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the camera never pans, turns or follows, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. Setting: a Chicago district of brick buildings under elevated train tracks, wide asphalt roads, the Willis Tower on the skyline, in driving rain and wind, no readable signs, text or flags. The Willis Tower stands close and large right behind the action, filling a large part of the background, clearly recognizable, standing and untouched."
+   },
+   "S4": {
+    "ad": "New York",
+    "kamera": "K1",
+    "arac": "yellow taxi van",
+    "prompt": "0-4s: A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second wall of water surges in from the far end of the street at the same time. Five people immediately flee from the overpowering surge. 4-9s: Water rises past the car windows. The yellow taxi van is lifted, spins around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. The surge lifts the parked cars and carries them down the street, crashing into each other. Handheld footage filmed on a flat rooftop above a dense downtown street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the camera never pans, turns or follows, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. Setting: a New York district of brownstone houses and yellow cabs, wide asphalt roads, the Empire State Building on the skyline, in driving rain and wind, no readable signs, text or flags. The Empire State Building stands close and large right behind the action, filling a large part of the background, clearly recognizable, standing and untouched."
+   },
+   "S9": {
+    "ad": "Seattle",
+    "kamera": "K1",
+    "arac": "silver minibus",
+    "prompt": "0-4s: A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second wall of water surges in from the far end of the street at the same time. Five people immediately flee from the overpowering surge. 4-9s: Water rises past the car windows. The silver minibus is lifted, spins around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. The surge lifts the parked cars and carries them down the street, crashing into each other. Handheld footage filmed on a flat rooftop above a dense downtown street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the camera never pans, turns or follows, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. Setting: a Seattle district of brick buildings, wide asphalt roads, the Space Needle right behind, in driving rain and wind, no readable signs, text or flags. The Space Needle stands close and large right behind the action, filling a large part of the background, clearly recognizable, standing and untouched."
+   },
+   "S11": {
+    "ad": "Dallas",
+    "kamera": "K1",
+    "arac": "silver minibus",
+    "prompt": "0-4s: A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second wall of water surges in from the far end of the street at the same time. Five people immediately flee from the overpowering surge. 4-9s: Water rises past the car windows. The silver minibus is lifted, spins around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. The surge lifts the parked cars and carries them down the street, crashing into each other. Handheld footage filmed on a flat rooftop above a dense downtown street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the camera never pans, turns or follows, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. Setting: a Dallas district of low brick buildings, wide asphalt roads, Reunion Tower right behind, in driving rain and wind, no readable signs, text or flags. The Reunion Tower stands close and large right behind the action, filling a large part of the background, clearly recognizable, standing and untouched."
+   },
+   "S12": {
+    "ad": "Rio",
+    "kamera": "K1",
+    "arac": "silver minibus",
+    "prompt": "0-4s: A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second wall of water surges in from the far end of the street at the same time. Five people immediately flee from the overpowering surge. 4-9s: Water rises past the car windows. The silver minibus is lifted, spins around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. The surge lifts the parked cars and carries them down the street, crashing into each other. Handheld footage filmed on a flat rooftop above a dense downtown street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the camera never pans, turns or follows, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. Setting: a Rio de Janeiro district of white apartment blocks, wide asphalt roads, below the Christ the Redeemer statue, in driving rain and wind, no readable signs, text or flags. The Christ the Redeemer statue stays standing on the mountain peak high above the city, large and clearly recognizable, untouched."
+   },
+   "S13": {
+    "ad": "Toronto · CN Tower",
+    "kamera": "K1",
+    "arac": "red pickup truck",
+    "prompt": "0-4s: A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second wall of water surges in from the far end of the street at the same time. Five people immediately flee from the overpowering surge. 4-9s: Water rises past the car windows. The red pickup truck is lifted, spins around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. The surge lifts the parked cars and carries them down the street, crashing into each other. Handheld footage filmed on a flat rooftop above a dense downtown street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the camera never pans, turns or follows, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. Setting: a Toronto district of brick buildings and streetcar tracks, wide asphalt roads, the CN Tower right behind, in driving rain and wind, no readable signs, text or flags. The CN Tower stands close and large right behind the action, filling a large part of the background, clearly recognizable, standing and untouched."
+   },
+   "S14": {
+    "ad": "Köln · Katedral",
+    "kamera": "K1",
+    "arac": "white parcel van",
+    "prompt": "0-4s: A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second wall of water surges in from the far end of the street at the same time. Five people immediately flee from the overpowering surge. 4-9s: Water rises past the car windows. The white parcel van is lifted, spins around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. The surge lifts the parked cars and carries them down the street, crashing into each other. Handheld footage filmed on a flat rooftop above a dense downtown street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the camera never pans, turns or follows, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. Setting: a Cologne district of old stone buildings by the Rhine, wide asphalt roads, Cologne Cathedral right behind, in driving rain and wind, no readable signs, text or flags. The Cologne Cathedral stands close and large right behind the action, filling a large part of the background, clearly recognizable, standing and untouched."
+   },
+   "S15": {
+    "ad": "Hamburg · Elbphilharmonie",
+    "kamera": "K1",
+    "arac": "white parcel van",
+    "prompt": "0-4s: A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second wall of water surges in from the far end of the street at the same time. Five people immediately flee from the overpowering surge. 4-9s: Water rises past the car windows. The white parcel van is lifted, spins around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. The surge lifts the parked cars and carries them down the street, crashing into each other. Handheld footage filmed on a flat rooftop above a dense downtown street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the camera never pans, turns or follows, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. Setting: a Hamburg harbor district of brick warehouses, wide asphalt roads, the Elbphilharmonie right behind, in driving rain and wind, no readable signs, text or flags. The Elbphilharmonie stands close and large right behind the action, filling a large part of the background, clearly recognizable, standing and untouched."
+   },
+   "S16": {
+    "ad": "Londra · Tower Bridge",
+    "kamera": "K1",
+    "arac": "white delivery van",
+    "prompt": "0-4s: A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second wall of water surges in from the far end of the street at the same time. Five people immediately flee from the overpowering surge. 4-9s: Water rises past the car windows. The white delivery van is lifted, spins around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. The surge lifts the parked cars and carries them down the street, crashing into each other. Handheld footage filmed on a flat rooftop above a dense downtown street, high vantage; slight hand shake, the camera stays fixed, tilting only slightly, never descending, the camera never pans, turns or follows, an empty foreground; one continuous shot, no zoom, no cuts, no person or face close to the camera. All people are ordinary civilians in everyday clothes, no hazmat suits, natural light, never CGI. Everything moves in real time, never in slow motion, people run at full speed. Setting: a London district of brick terraces by the Thames, wide asphalt roads, Tower Bridge right behind, in driving rain and wind, no readable signs, text or flags. The Tower Bridge stands close and large right behind the action, filling a large part of the background, clearly recognizable, standing and untouched."
+   }
+  }
+ },
+ "hepsi_sha": {
+  "ates": "357b05659dd30170559a62e7d1666a971ee37297a7c7dca83125d79296af549b",
+  "sel": "590c6e404d91ac337aafa1403fbbbf1145b77a1d98349bff1955d1bb13233d6b"
+ }
+}

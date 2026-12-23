@@ -184,7 +184,7 @@ class TestKameralar(unittest.TestCase):
 class TestAcilislar(unittest.TestCase):
     NEW = {
         # 23 Ara: ani sel çıktı, açılışı hit metnine birebir döndü (tests/test_sel_birebir_23ara.py)
-        "yeni:nehir_kopru": yk.NEHIR_ACILIS_22ARA,
+        # 23 Ara (4. tur): köprü çıktı, açılış dev su duvarı (tests/test_kopru_su_duvari_23ara.py)
         "yeni:falez": yk.FALEZ_ILK_22ARA,
         "yer_yarilmasi": y9.YY_ACILIS_22ARA,
     }
@@ -289,9 +289,9 @@ class TestKopruFalezYy(unittest.TestCase):
         self.assertNotIn("M2", n["mids"])
         self.assertIn("M1", n["mids_pasif"])
         self.assertIn("M2", n["mids_pasif"])
-        self.assertEqual(n["mids"]["M4"], ("A loose river barge, torn from its moorings, slams sideways into a bridge pier "
+        self.assertEqual(n["mids_eski_23ara"]["M4"], ("A loose river barge, torn from its moorings, slams sideways into a bridge pier "
                                            "and the whole span shudders."))
-        self.assertEqual(n["mids"]["M5"], "The floodwater rises over the bridge deck, sweeping cars along the bridge.")
+        self.assertEqual(n["mids_eski_23ara"]["M5"], "The floodwater rises over the bridge deck, sweeping cars along the bridge.")
         self.assertEqual(n["finals"]["F1"], ("The middle span of the bridge sags, twists and breaks away into the river, "
                                              "and the brown current pours over the broken bridge."))
         for sk in yk.skeletons("nehir_kopru"):

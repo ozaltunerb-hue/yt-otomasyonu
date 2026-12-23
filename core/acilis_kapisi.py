@@ -110,6 +110,11 @@ def onay_warning_line(prompt: str, structure: dict | None) -> str | None:
         import core.hat1 as h1
         if (h1.MODES.get(mod) or {}).get("acilis_uyarisi_kapali"):
             return None
+    ymod = ((structure or {}).get("yeni_kategori") or {}).get("mod")
+    if ymod:   # 23 Ara (4. tur): köprü, açılış talimattan birebir ("crashes into the bridge")
+        import core.yeni_kategoriler as yk
+        if (yk.MODES.get(ymod) or {}).get("acilis_uyarisi_kapali"):
+            return None
     return opening_warning_line(prompt)
 
 

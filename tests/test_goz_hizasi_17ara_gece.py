@@ -104,9 +104,8 @@ class TestGozHizasiHavuz(unittest.TestCase):
         p = h1.prompt("bomba", "B1", h1.active_beats("bomba")[0], None, "G2")
         self.assertNotIn("right below the terrace", p)
         self.assertIn("right in front of the camera", p)
-        # 22 Ara (6): köprü M1 pasif, aktif orta M3
-        sc = yk.prompt("nehir_kopru", "G2", "M3", "F1", "L1", "G9")   # 22 Ara: G1 kamerası pasif, G2 ile
-        self.assertNotIn("right below the camera", sc)
+        # 23 Ara (4. tur): köprüde 0-15 sn metni bütün kameralarda talimattan birebir, göz hizası uyarlaması uygulanmaz
+        self.assertIn("right below the camera", yk.prompt("nehir_kopru", "G2", "M6", "F1", "L1", "G9"))
         p = at.prompt("heli", "G5", "M1", "F2", "L1", "G10")
         self.assertIn("Six residents run along the street.", p)
         self.assertNotIn("run below", p)
