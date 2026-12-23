@@ -75,5 +75,6 @@ kalıcı kilit 4. Köprünün eski metnini bekleyen eski testler yeni karara gö
 
 ## Commit ve deploy
 
-Push öncesi Railway kontrolü: canlı `6568216f` (340c295) SUCCESS, devam eden deploy yok. CI ve deploy sonucu push'tan
-sonra eklenir.
+- Push öncesi Railway kontrolü: canlı `6568216f` (340c295) SUCCESS, devam eden deploy yok.
+- Kod commit'i **`05b05a5`**, push `master:main`. CI (GitHub Actions, run 51321122221): **success**.
+- Railway deploy **`4d405ca0`: SUCCESS**.
