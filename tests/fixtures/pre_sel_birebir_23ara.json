@@ -1,0 +1,161 @@
+{
+ "kaynak": "472ef74 (değişiklik öncesi)",
+ "views": {
+  "hat1:ates": {
+   "n": 5,
+   "sha": "357b05659dd30170559a62e7d1666a971ee37297a7c7dca83125d79296af549b"
+  },
+  "hat1:orman": {
+   "n": 60,
+   "sha": "5a272a5df58eb601cf7614c41bfa01594bd8edb229a3dfd40a9d04ec0d113050"
+  },
+  "hat1:kul": {
+   "n": 15,
+   "sha": "df0ac794a54e35a20216ae1a1b009f8c404737831a25a0ca612b270090a97cd0"
+  },
+  "hat1:hortum": {
+   "n": 32,
+   "sha": "82167a8d6f2c99aa4f7bb26b816a842ee9638469ea2f9214ed3c0f5ced770b07"
+  },
+  "hat1:cadde": {
+   "n": 24,
+   "sha": "53e1d91ec371c788f8a9b9987f94a2f58646c0aef18f5b918808bde5a905b2ff"
+  },
+  "hat1:heyelan": {
+   "n": 40,
+   "sha": "a48ae7d92bdab29f0051bcc992c09d72c7f62fa51dd3ffa86b6ad03183454109"
+  },
+  "hat1:dalga": {
+   "n": 36,
+   "sha": "4383f8fefddbae3f29577adca4a717690d1728bdc72ca0d3254d203bb410f21f"
+  },
+  "hat1:bomba": {
+   "n": 18,
+   "sha": "5ec9e1dad1c1d3c4397bbd2aae6882073abc3a399d7d41942c59142329aa68ec"
+  },
+  "hat1:meteor": {
+   "n": 24,
+   "sha": "e44d4adbb88e10c23c2cf661d1ce6977c5c3e706e2886cd7a42305fb4e9c16f3"
+  },
+  "hat1:dolu": {
+   "n": 4,
+   "sha": "33f0bb28cfd24c5214d46044e7c55cae659f4540ec65692e91a27329d0bc63b0"
+  },
+  "yeni:nehir_kopru": {
+   "n": 144,
+   "sha": "786890e74772fafb47dd7c591324e19f1f006cde4f7c7babde6c0766e433850e"
+  },
+  "yeni:falez": {
+   "n": 72,
+   "sha": "18047335587ee22cd1eef0775ac54d79c9b964c6319bee1add851e5e64633870"
+  },
+  "yer_yarilmasi": {
+   "n": 1120,
+   "sha": "8303a5252a430fcc1bf6d15a6a5377c5bce2632955bd23c0e30fbd734fc38dbc"
+  },
+  "baraj": {
+   "n": 120,
+   "sha": "79a6f452a4293a41817038ce799e82c3b6c90c6ab60d5a07d5f63f0be0d91687"
+  },
+  "ates_tahliye:mahalle": {
+   "n": 339,
+   "sha": "e862f723047cc52fa40e5f5095b6eac3e35823235bff1c97c687edbbc40596e3"
+  },
+  "ates_tahliye:heli": {
+   "n": 140,
+   "sha": "464029c5af22fc7baeeefd708bba7ffe1e9be491f85f545ca14d89a0b39f6d6f"
+  },
+  "dalga24": {
+   "n": 576,
+   "sha": "c2b208c9b43af7027b0089f59cd1f03155f54aa8ce156604a027ca8c69d972f9"
+  },
+  "hat2:dolu_supercell": {
+   "n": 60,
+   "sha": "e01aed7fd03d4756acbb906d9c0947fa51cdb7c0bb98ff657e0bd3dc03de546b"
+  },
+  "hat1_full:ates": {
+   "n": 18,
+   "sha": "4950f28edc9bf2f3121bd32bdabfa65869c35030a69a05c425a08a4b7fccc85b"
+  },
+  "hat1_full:orman": {
+   "n": 180,
+   "sha": "39a8ff92ab0a5833084959633f56eb46ea7c5769f072947286a9bcab9d9b0c3f"
+  },
+  "hat1_full:kul": {
+   "n": 80,
+   "sha": "1444a5139b19f1c584d17653711ff4a1f74c96bcaf54b806813600671344d3ab"
+  },
+  "hat1_full:hortum": {
+   "n": 144,
+   "sha": "c3b65cbe96dc6916e8aca1fbc7cf68da0051879a42568b441ceb81b7f60ca7ff"
+  },
+  "hat1_full:cadde": {
+   "n": 64,
+   "sha": "4b1053216e998710bd93258cd8909e98736c16c22459818e5b50a9a69ba6255d"
+  },
+  "hat1_full:yy": {
+   "n": 108,
+   "sha": "e17b0964c41e9610d8188ede6d3b6acb7dbd4ed84002348ea73567406c9d92f0"
+  },
+  "hat1_full:heyelan": {
+   "n": 180,
+   "sha": "a685b69b24ac7f40e8a152894cdb3f3eb3cae3ad8ff1d91ae6b2820cb3426f95"
+  },
+  "hat1_full:dalga": {
+   "n": 288,
+   "sha": "25827ac3007e1c36f4971d37ba3d9a16c77652a8bb4b6defb22c146295cbd099"
+  },
+  "hat1_full:bomba": {
+   "n": 48,
+   "sha": "1dbb556e385bdbdcea3b9864c56fc4597dcf16f3e86897f794de0ac7d15f5f73"
+  },
+  "hat1_full:meteor": {
+   "n": 60,
+   "sha": "4e520b981659a4a4707560e7793c1c44347731b597c59a65ea28bdc5832044a3"
+  },
+  "hat1_full:dolu": {
+   "n": 4,
+   "sha": "33f0bb28cfd24c5214d46044e7c55cae659f4540ec65692e91a27329d0bc63b0"
+  },
+  "hat1_full:ates_yandan": {
+   "n": 3240,
+   "sha": "766a35ab899b9d3299a4ee8a305ca51d14bfc3772a06ced530a72250f8d1d23f"
+  }
+ },
+ "sel_tail": {
+  "n": 80,
+  "sha": "7a6751d0e549198862aebaeb5fcb6ae01bea5c8aec1eb2ff5d45a1ca573de910"
+ },
+ "sel_menu": {
+  "geos": [
+   "S3",
+   "S4",
+   "S9",
+   "S11",
+   "S12",
+   "S13",
+   "S14",
+   "S15",
+   "S16"
+  ],
+  "fitting": [
+   "S3",
+   "S4",
+   "S9",
+   "S11",
+   "S12",
+   "S13",
+   "S14",
+   "S15",
+   "S16"
+  ],
+  "cameras": [
+   "K1",
+   "K2",
+   "K4",
+   "K5",
+   "G2"
+  ]
+ },
+ "hit_ates_sha": "813017e2a81db9969e4fe16e4eeb8875c26282ce81da92b1ad9eb29731eb10f2"
+}

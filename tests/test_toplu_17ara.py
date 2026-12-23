@@ -75,7 +75,7 @@ class TestKapiHerModda(unittest.TestCase):
     def test_people_count_rule(self):
         self.assertEqual(ds.people_count("Five people watch while six others run."), 11)
         txt = "In the very first frame a car slams into a wall. Three people run at full speed past parked cars."
-        self.assertTrue(any("(a)" in x for x in ds.issues(txt, "hat1:sel")))
+        self.assertTrue(any("(a)" in x for x in ds.issues(txt, "hat1:orman")))   # 23 Ara: sel muaf (hit birebir)
 
     def test_vehicle_and_floating_rules(self):
         txt = ("In the very first frame the flood slams into the street. Eight people sprint at full speed toward "

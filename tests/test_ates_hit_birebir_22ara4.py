@@ -233,6 +233,8 @@ class TestDigerleriDegismedi(unittest.TestCase):
         bütün birleşimleri, değişiklik öncesi (78a2c7c) özetleriyle bayt bayt aynı."""
         with open(FIXTURE, encoding="utf-8") as f:
             want = json.load(f)["views"]
+        for key in ("hat1:sel", "hat1_full:sel"):   # 23 Ara: ani sel bilerek değişti (test_sel_birebir_23ara kilitli)
+            want.pop(key)
         now = {}
         for v in ds.all_views():
             ps = v["prompts"]()
@@ -240,10 +242,10 @@ class TestDigerleriDegismedi(unittest.TestCase):
         for mod in h1.MODES:
             rows = [f"{key!r}|{p}" for key, p in h1.combos(mod, active_only=False)]
             now["hat1_full:" + mod] = {"n": len(rows), "sha": _sha_rows(rows)}
-        self.assertEqual(len(want), 29)
+        self.assertEqual(len(want), 27)
         for key, val in want.items():
             self.assertEqual(now.get(key), val, key)
-        fire = {"hat1:ates", "hat1_full:ates", "hat1_full:ates_yandan"}
+        fire = {"hat1:ates", "hat1_full:ates", "hat1_full:ates_yandan", "hat1:sel", "hat1_full:sel"}
         self.assertEqual(set(now) - set(want), fire)
 
 

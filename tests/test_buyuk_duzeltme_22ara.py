@@ -183,7 +183,7 @@ class TestKameralar(unittest.TestCase):
 
 class TestAcilislar(unittest.TestCase):
     NEW = {
-        "hat1:sel": h1.SEL_ACILIS_22ARA,
+        # 23 Ara: ani sel çıktı, açılışı hit metnine birebir döndü (tests/test_sel_birebir_23ara.py)
         "yeni:nehir_kopru": yk.NEHIR_ACILIS_22ARA,
         "yeni:falez": yk.FALEZ_ILK_22ARA,
         "yer_yarilmasi": y9.YY_ACILIS_22ARA,
@@ -222,10 +222,11 @@ class TestAcilislar(unittest.TestCase):
             for _, p in views[key]["prompts"]():
                 self.assertEqual(ds.issues(p, key), [], key)
 
-    def test_sel_old_people_sentence_gone(self):
+    def test_sel_22ara_opening_reverted(self):
+        """23 Ara (Bahadır): "already flooded" açılışı kalktı, su duvarı caddeye giriyor (hit)."""
         for _, p in h1.combos("sel"):
-            self.assertNotIn("immediately flee", p)
-            self.assertNotIn("surges into the street", p)
+            self.assertNotIn(h1.SEL_ACILIS_22ARA, p)
+            self.assertIn("surges into the street. Five people immediately flee", p)
             self.assertIn("Water rises past the car windows.", p)   # su davranışı aynen
 
     def test_warning_line(self):

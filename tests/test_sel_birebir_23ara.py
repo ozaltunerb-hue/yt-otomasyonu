@@ -1,0 +1,145 @@
+"""23 Ara 2026 🌊 Ani sel: 0-15 sn hit metnine birebir geri dönüş (Bahadır). GPT / Kie / Notion çağrısı yok.
+
+⭐ Hit kopyası (ani sel) HAT 1 açılış + orta + final = HIT_SEL'in 0-15 sn'si, tek fark araç ifadesi. Coğrafya, simge,
+kamera, stil eki ve diğer bütün modlar (ateş hortumu dahil) bayt bayt aynı."""
+import hashlib
+import json
+import os
+import random
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import bot   # noqa: E402,F401  (event_structure döngüsünü doğru sırayla yükler)
+import core.dolu_sahne as ds   # noqa: E402
+import core.hat1 as h1   # noqa: E402
+
+M = "sel"
+FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "pre_sel_birebir_23ara.json")
+# Notion 428d048d-625e-81f7-9582-e02e9f728173 (30 Kas 09:54 UTC), "Konu" alanı = prompt'un 0-15 sn'si; koddan bağımsız
+HIT_0_15 = ("0-4s: A waist-high wall of brown muddy floodwater surges into the street. Five people immediately flee from "
+            "the overpowering surge. 4-9s: Water rises past the car windows. The green delivery van is lifted, spins "
+            "around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. "
+            "The surge lifts the parked cars and carries them down the street, crashing into each other.")
+
+
+def _sha_rows(rows):
+    return hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()
+
+
+def _fixture():
+    with open(FIXTURE, encoding="utf-8") as f:
+        return json.load(f)
+
+
+class _Temiz(unittest.TestCase):
+    def setUp(self):
+        self._clear()
+        self.addCleanup(self._clear)
+
+    @staticmethod
+    def _clear():
+        h1._MEMORY[M].clear()
+        h1._LAST_ONAY_BEAT.pop(M, None)
+
+
+class TestHitBirebir(_Temiz):
+    def test_story_is_hit_for_every_geo_vehicle_camera(self):
+        self.assertTrue(h1.HIT_SEL.startswith(HIT_0_15 + " Handheld footage filmed"))
+        gorulen = set()
+        for (g, b, v, k), p in h1.combos(M):
+            hikaye = h1.story(M, g, b, v, k)
+            self.assertTrue(p.startswith(hikaye + " "))
+            self.assertEqual(hikaye.count(f"The {v} is lifted"), 1)
+            self.assertEqual(hikaye.replace(f"The {v}", "The green delivery van"), HIT_0_15, (g, b, v, k))
+            gorulen.add((g, v, k))
+        # hiçbir coğrafya / araç / kamera sığma yüzünden düşmez
+        self.assertEqual(gorulen, {(g, v, k) for g in h1.geos(M) for v in h1.vehicles(M, g) for k in h1.cameras(M)})
+        self.assertEqual(len(gorulen), 90)
+
+    def test_build_scene(self):
+        for seed in range(30):
+            sc = h1.build_scene(M, [], random.Random(seed))
+            tb = sc["structure"]["hat1"]
+            self.assertEqual(sc["story"].replace(f"The {tb['vehicle']}", "The green delivery van"), HIT_0_15)
+            self.assertEqual(tb["beat"], "F_HIT")
+
+    def test_only_hit_final_active(self):
+        self.assertEqual(h1.active_beats(M), ["F_HIT"])
+        for b in ("F2", "F3"):
+            self.assertIn("PASİF", h1.MODES[M]["beats"][b]["kanit"])
+
+    def test_byte_gate_blocks_changes(self):
+        sc = h1.build_scene(M, [], random.Random(3), geo="S13", camera="K1")
+        st = sc["structure"]
+        ok = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
+        self.assertEqual(h1.issues(st, ok), [])
+        for old, new in (("Five people", "Six people"), ("surges into", "surges  into"), ("waist-high", "knee-high"),
+                         ("The red pickup truck", "The green delivery van")):
+            bad = sc["prompt"].replace(old, new)
+            self.assertNotEqual(bad, sc["prompt"])
+            self.assertTrue([x for x in h1.issues(st, {**ok, "prompt": bad}) if "hit birebir değil" in x], old)
+
+    def test_byte_gate_catches_template_drift(self):
+        """Şablonun kendisi bozulsa da (metin şablonla tutarlı olsa bile) üretim durur."""
+        s = h1.MODES[M]
+        eski = s["replacements"]
+        s["replacements"] = eski + (("Five people", "Six people", "deneme"),)
+        try:
+            with self.assertRaisesRegex(Exception, "hit birebir değil"):
+                h1.build_scene(M, [], random.Random(1))
+        finally:
+            s["replacements"] = eski
+
+    def test_onay_lines(self):
+        lines = h1.build_scene(M, [], random.Random(5), geo="S13")["structure"]["hat1"]["lines"]
+        kontrol = [x for x in lines.split("\n") if x.startswith("⚠️ Hit karşılaştırması")]
+        self.assertEqual(len(kontrol), 1)
+        self.assertIn("seçilen araç dönüp", kontrol[0])
+        self.assertIn("beş kişi kaçıyor mu", kontrol[0])
+        self.assertNotIn("yeşil van", lines)
+
+
+class TestAracDongusu(_Temiz):
+    def test_vehicle_not_repeated_in_last_two(self):
+        """Üç araçlı coğrafyalarda aynı araç son 2 üretimde gelmez (beat havuzu tek olsa da)."""
+        for g in ("S3", "S9", "S11", "S12"):
+            self._clear()
+            seen = [h1.build_scene(M, None, random.Random(s), geo=g)["structure"]["hat1"]["vehicle"] for s in range(12)]
+            for i in range(1, len(seen)):
+                self.assertNotIn(seen[i], seen[max(0, i - 2):i], (g, seen))
+
+
+class TestDigerleriDegismedi(unittest.TestCase):
+    def test_other_modes_byte_identical(self):
+        want = _fixture()["views"]
+        now = {}
+        for v in ds.all_views():
+            if v["key"] != f"hat1:{M}":
+                ps = v["prompts"]()
+                now[v["key"]] = {"n": len(ps), "sha": _sha_rows([f"{k!r}|{p}" for k, p in ps])}
+        for mod in h1.MODES:
+            if mod != M:
+                rows = [f"{key!r}|{p}" for key, p in h1.combos(mod, active_only=False)]
+                now["hat1_full:" + mod] = {"n": len(rows), "sha": _sha_rows(rows)}
+        self.assertEqual(len(want), 30)
+        self.assertEqual(now, want)
+
+    def test_fire_tornado_locked(self):
+        self.assertEqual(hashlib.sha256(h1.HIT_ATES.encode("utf-8")).hexdigest(), _fixture()["hit_ates_sha"])
+        for g in h1.geos("ates"):
+            self.assertEqual(h1.prompt("ates", g, "HIT", None, "K1"),
+                             h1.HIT_ATES.replace("Greece", h1.MODES["ates"]["geos"][g]["city"]))
+
+    def test_sel_geo_landmark_camera_style_unchanged(self):
+        """Talimat 6: 0-15 sn dışındaki her şey (kamera, stil eki, coğrafya, simge) ve menüler aynı."""
+        want = _fixture()
+        tails = [f"{g}|{k}|{h1.tail(M, g, 'F_HIT', None, k)}" for g in h1.geos(M, include_pasif=True)
+                 for k in h1.cameras(M)]
+        self.assertEqual({"n": len(tails), "sha": _sha_rows(tails)}, want["sel_tail"])
+        self.assertEqual({"geos": h1.geos(M), "fitting": h1.fitting_geos(M), "cameras": h1.cameras(M)},
+                         want["sel_menu"])
+
+
+if __name__ == "__main__":
+    unittest.main()

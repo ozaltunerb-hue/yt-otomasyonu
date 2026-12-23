@@ -1922,6 +1922,9 @@ def confirm_desc(mod: str) -> str:
         return (f"HAT 1: HIT_ATES metni birebir. Değişen yalnız 'Greece' yerine seçilen şehir adı. {m['source']}. "
                 f"Kamera hit'teki (yüksek, sabit), tek seçenek. {m['hit_birebir']}. Simge yapı yok. Kelime sayısı "
                 "✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
+    if m.get("hikaye_birebir"):   # 23 Ara: ani sel
+        return (f"HAT 1: {m['hikaye_birebir']}. {m['source']}. Coğrafya ve kamera seçilir. Coğrafya, araç ve kelime "
+                "sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
     if hat_label(mod) != "HAT 1":   # 22 Ara (3. tur): yandan geçiş (hat1 motoru, aef6aa9 tabanı)
         return (f"{hat_label(mod)} (hat1 motoru): {m['source']}. Orta + final havuzu: {act}. Yalnız yüksek kamera, "
                 "sabit, zoom yok. Coğrafya, sahne, beat ve kelime sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
@@ -2080,6 +2083,8 @@ def issues(structure: dict, info: dict) -> list[str]:
         out += birebir_issues(mod, tb["geo"], text)
     else:
         out += crowd_issues(want_story)
+    # 23 Ara: ani sel, gönderilecek metnin kendi 0-15 sn'si (şablon değil) hit ile karşılaştırılır
+    out += sel_birebir_issues(mod, tb.get("vehicle"), text[:-len(want_tail) - 1])
     out += story_bad(mod, want_story)
     if mod == "bomba":   # 16 Ara (3): ışık izi / alev / patlama kelimeleri (hikâye + stil eki)
         out += bomba_yasak(text)
@@ -2855,3 +2860,45 @@ def birebir_issues(mod: str, geo: str, text: str) -> list[str]:
         return []
     want = ates_birebir_prompt(MODES[mod]["geos"][geo]["city"])
     return [] if text == want else ["hit birebir değil: metin HIT_ATES ('Greece' → şehir adı) ile bayt bayt aynı değil"]
+
+
+# ── 23 Ara 2026 🌊 ANİ SEL: 0-15 sn HİT METNİNE BİREBİR GERİ DÖNÜŞ (Bahadır) ─────────────────────────────────────────
+# Rapor: reports/ani_sel_acilis_2026-12-23.md. Karar: hit'te su bel hizasında duvar gibi caddeye GİRİYOR, sonra camları
+# aşıyor, sonra kat hizasında ikinci dalga geliyor; 22 Ara (4a) "already flooded waist-high" açılışı bu kademeyi bozdu.
+#   1. Açılış + orta + final = HIT_SEL'in 0-15 sn'si birebir ("Five people" dahil). Tek fark "The green delivery van"
+#      yerine araç ekseni (22 Ara madde 5, mekanizma aynen).
+#   2. F2/F3 finalleri pasif (hit finali değil); metinleri kayıtta durur.
+#   3. En az 6 kişi kapısı bu modda muaf (dolu_sahne.PEOPLE_EXEMPT); yerine BAYT kontrolü (sel_birebir_issues, issues()).
+#   Coğrafya, simge, kamera ve stil eki aynen.
+SEL_BIREBIR = "sel"
+SEL_HIT_ARAC = "The green delivery van"
+SEL_HIT_HIKAYE = HIT_SEL[:HIT_SEL.index(" Handheld footage filmed")]
+SEL_FINAL_PASIF = "23 Ara: 0-15 sn hit metni birebir, hit finali değil"
+
+
+def _apply_23ara_sel() -> None:
+    import copy
+    s = MODES[SEL_BIREBIR]
+    for key in ("replacements", "beats", "check"):
+        s[f"{key}_eski_23ara"] = copy.deepcopy(s[key])
+    acilis = [r for r in s["replacements"] if r[1] == SEL_ACILIS_22ARA]
+    assert len(acilis) == 1, "22 Ara açılış değişimi bir kez olmalı"
+    s["replacements"] = tuple(r for r in s["replacements"] if r is not acilis[0])
+    for b in ("F2", "F3"):
+        v = s["beats"][b]
+        v.update(active=False, pasif=SEL_FINAL_PASIF, kanit=f"PASİF ({SEL_FINAL_PASIF}); eski kanıt: {v['kanit']}")
+    assert s["check"].count("yeşil van") == 1 and "beş kişi" in s["check"]   # hit metni: "Five people"
+    s["check"] = s["check"].replace("yeşil van", "seçilen araç")
+    s["hikaye_birebir"] = "0-15 sn hit metni birebir, değişen yalnız araç"
+
+
+_apply_23ara_sel()
+
+
+def sel_birebir_issues(mod: str, vehicle: str | None, story_text: str) -> list[str]:
+    """Ani sel bayt kontrolü: 0-15 sn metni = hit, yalnız "The green delivery van" → seçilen araç."""
+    if not MODES[mod].get("hikaye_birebir"):
+        return []
+    want = SEL_HIT_HIKAYE.replace(SEL_HIT_ARAC, f"The {vehicle}")
+    return [] if story_text == want else ["hit birebir değil: 0-15 sn metni HIT_SEL (yeşil van → seçilen araç) ile "
+                                          "bayt bayt aynı değil"]

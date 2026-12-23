@@ -55,6 +55,8 @@ PEOPLE_EXEMPT_ESKI_18ARA = {"yeni:falez": "talimattaki birebir tekne cümlesi: b
 PEOPLE_EXEMPT: dict[str, str] = {
     # 22 Ara (4. tur): HIT_ATES birebir ("Neighbors flee down the street below", rakamsız); kelime eklenmez
     "hat1:ates": "22 Ara (4. tur): ateş hortumu HIT_ATES birebir, insanlar hit'teki gibi rakamsız",
+    # 23 Ara: ani sel 0-15 sn HIT_SEL birebir ("Five people"); yerine bayt kontrolü (hat1.sel_birebir_issues)
+    "hat1:sel": "23 Ara: ani sel 0-15 sn hit metni birebir, hit'teki gibi beş kişi",
 }
 
 
