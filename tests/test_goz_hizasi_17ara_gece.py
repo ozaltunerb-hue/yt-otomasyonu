@@ -104,8 +104,6 @@ class TestGozHizasiHavuz(unittest.TestCase):
         p = h1.prompt("bomba", "B1", h1.active_beats("bomba")[0], None, "G2")
         self.assertNotIn("right below the terrace", p)
         self.assertIn("right in front of the camera", p)
-        # 23 Ara (4. tur): köprüde 0-15 sn metni bütün kameralarda talimattan birebir, göz hizası uyarlaması uygulanmaz
-        self.assertIn("right below the camera", yk.prompt("nehir_kopru", "G2", "M6", "F1", "L1", "G9"))
         p = at.prompt("heli", "G5", "M1", "F2", "L1", "G10")
         self.assertIn("Six residents run along the street.", p)
         self.assertNotIn("run below", p)
@@ -122,6 +120,8 @@ class TestGozHizasiHavuz(unittest.TestCase):
                     self.assertIn(ks.EYE_CAMERAS[cam], sc["prompt"])
                     self.assertIn("göz hizası", sc["structure"]["hat1"]["lines"])
         for mod in yk.active_modes():
+            if mod == "nehir_kopru":   # 23 Ara (5. tur): köprüde göz hizası seçilemez (tests/test_kopru_v3_23ara.py)
+                continue
             for cam in ks.eye_cams(f"yeni:{mod}"):
                 for g in yk.MODES[mod]["geos"]:
                     sc = yk.build_scene(mod, None, r, geo=g, camera=cam)
@@ -165,7 +165,9 @@ class TestKameraMenusu(unittest.TestCase):
             names = [g for g, _ in gs]
             self.assertTrue(set(names) <= {ks.GROUP_HIGH, ks.GROUP_EYE}, key)
             self.assertEqual(sum(len(c) for _, c in gs), len(km.cameras(key)), key)
-            if key not in ks.EYE_SKIP or ks.eye_cams(key):   # 22 Ara (3): falez göz hizası G1/G4 idi, pasif
+            if key == "yeni:nehir_kopru":   # 23 Ara (5. tur): köprüde yalnız yüksek kameralar
+                self.assertEqual(names, [ks.GROUP_HIGH])
+            elif key not in ks.EYE_SKIP or ks.eye_cams(key):   # 22 Ara (3): falez göz hizası G1/G4 idi, pasif
                 self.assertIn(ks.GROUP_EYE, names, key)
         # 22 Ara (3): G1 ve G4 pasif
         self.assertEqual(km.groups("yer_yarilmasi"), [(ks.GROUP_HIGH, ["K1", "K2", "K4"]),
@@ -193,8 +195,8 @@ class TestKameraMenusu(unittest.TestCase):
         self.assertTrue(all(b.callback_data.endswith(bot.CAMERA_GROUP_HEADER) for b in heads))
         kb2 = bot.mod_camera_keyboard("yeni:nehir_kopru", "ykk:x:G9", "yke")
         texts2 = [b.text for row in kb2.inline_keyboard for b in row]
-        self.assertIn(f"{ks.GROUP_EYE} ▾", texts2)
-        self.assertIn("Dükkân vitrini", texts2)
+        self.assertNotIn(f"{ks.GROUP_EYE} ▾", texts2)   # 23 Ara (5. tur): köprüde yalnız yüksek kameralar
+        self.assertNotIn("Dükkân vitrini", texts2)
         # tek gruplu mod (Hat 2: üç kamera da göz hizası): başlık satırı yok
         rows = bot.camera_group_rows("hat2:dolu_supercell", ["K1", "K2", "K3"], str, lambda k: f"x:{k}")
         self.assertFalse([b for r in rows for b in r if b.text.endswith(" ▾")])

@@ -235,7 +235,7 @@ class TestDigerleriDegismedi(unittest.TestCase):
             want = json.load(f)["views"]
         for key in ("hat1:sel", "hat1_full:sel"):   # 23 Ara: ani sel bilerek değişti (test_sel_birebir_23ara kilitli)
             want.pop(key)
-        want.pop("yeni:nehir_kopru")   # 23 Ara (4. tur): köprü bilerek değişti, kilidi test_kopru_su_duvari_23ara.py
+        want.pop("yeni:nehir_kopru")   # 23 Ara (4. tur): köprü bilerek değişti, kilidi test_kopru_v3_23ara.py
         now = {}
         for v in ds.all_views():
             ps = v["prompts"]()

@@ -386,16 +386,16 @@ LONGEST_17ARA_GECE_ONCE = {"nehir_kopru": (229, 1352), "falez": (225, 1314)}
 N_FIT_17ARA_TOPLU_ESKI = {"nehir_kopru": (148, 88), "falez": (128, 96)}
 N_FIT_17ARA_TOPLU_ONCE_22ARA = {"nehir_kopru": (177, 105), "falez": (124, 92)}
 # 22 Ara: G1/G4 pasif (göz hizası), köprü M1/M2 pasif + M4 mavna/M5 tabliye, falez M2+F2 yasak çift
-N_FIT_17ARA_TOPLU = {"nehir_kopru": (30, 18),   # 23 Ara (4. tur): tek akış, L1 yüksekte sığmıyor (önceki 144, 108)
+N_FIT_17ARA_TOPLU = {"nehir_kopru": (18, 18),   # 23 Ara (5. tur): v3, yalnız yüksek kamera + L2 (4. tur 30, 18)
                       "falez": (72, 72)}   # (toplam, yüksek kamera)
 # 18 Ara: Pittsburgh (köprü 1383 karakter), falez rakamlı tekne cümlesi (230). Önceki 17 Ara gece:
 LONGEST_17ARA_GECE_ESKI = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
 LONGEST_17ARA_GECE_ONCE_22ARA = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
-LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1367),   # 23 Ara (4. tur), önceki (228, 1380)
+LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1366),   # 23 Ara (5. tur), önceki (230, 1367)
                        "falez": (230, 1332)}   # 22 Ara (falez K1 "cliff face")
 
 
-KOPRU_SU_FIILLERI = ("rolls down the river from the left edge", "crashes into the bridge")   # talimattan birebir
+KOPRU_SU_FIILLERI = ()   # 23 Ara (5. tur): v3 metninde istisna gerekmiyor
 
 
 def _dolu_aktif():
@@ -522,7 +522,7 @@ class TestTexts(unittest.TestCase):
             for key, text in yk.sentences(mod):
                 self.assertNotIn("a crowd", text.lower(), (mod, key))
                 self.assertIsNone(re.search(r"\d+\s+(?:people|tourist|boats)", text), (mod, key))
-        counts = {"kum_firtinasi": "ten people", "nehir_kopru": "six people", "dolu": "six people",   # 17 Ara köprü
+        counts = {"kum_firtinasi": "ten people", "nehir_kopru": "a dozen people", "dolu": "six people",   # 17 Ara köprü
                   "falez": "five different boats", "lav_patlamasi": "eight people",   # 17 Ara toplu: falez
                   "yagmur_bombasi": "eight people"}
         for mod, phrase in counts.items():
@@ -534,7 +534,7 @@ class TestTexts(unittest.TestCase):
         for mod in yk.active_modes():   # 16 Ara: lav pasif
             op = yk.MODES[mod]["opening"].lower()
             if "people" in op:
-                self.assertTrue(any(re.search(rf"\b{w}\b", op) for w in NUMBER_WORDS), mod)
+                self.assertTrue(any(re.search(rf"\b{w}\b", op) for w in (*NUMBER_WORDS, "dozen")), mod)   # köprü v3: "a dozen people"
 
     def test_no_asia_in_settings(self):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
@@ -801,11 +801,11 @@ class TestV2(_Quiet):
         for mod, (mp, fp) in PASIF_V2.items():
             m = yk.MODES[mod]
             if mod == "nehir_kopru":   # 23 Ara (4. tur): tek akış, M3-M5 de pasif
-                mp = (*mp, "M3", "M4", "M5")
+                mp = (*mp, "M3", "M4", "M5", "M6")   # 5. tur: M6 (mavna) da
             self.assertEqual(tuple(m["mids_pasif"]), mp, mod)
             if mod == "nehir_kopru":   # 16 Ara (2): F2 (ev) ortaya M3 olarak geçti, final yalnız köprü (F1)
                 self.assertEqual(m["finals_pasif"]["F2"], m["mids_pasif"]["M3"]["text"])
-                self.assertEqual(tuple(m["finals_pasif"]), ("F2",))
+                self.assertEqual(tuple(m["finals_pasif"]), ("F2", "F1"))   # 23 Ara (5. tur): F1 de pasif
                 continue
             self.assertEqual(tuple(m["finals_pasif"]), fp, mod)
             old = {**SPEC[mod], **_PRE6[mod]}   # Aşama 6: dolu F3 v2 metniyle pasif
@@ -862,7 +862,7 @@ class TestV2(_Quiet):
     def test_openings_numbered_people(self):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
             op = m["opening"].lower()
-            self.assertTrue(re.search(rf"\b(?:{'|'.join(NUMBER_WORDS)})\b[^;.]*\bpeople\b", op), mod)
+            self.assertTrue(re.search(rf"\b(?:{'|'.join((*NUMBER_WORDS, 'dozen'))})\b[^;.]*\bpeople\b", op), mod)
 
     def test_yagmur_people_in_every_mid(self):
         m = yk.MODES["yagmur_bombasi"]

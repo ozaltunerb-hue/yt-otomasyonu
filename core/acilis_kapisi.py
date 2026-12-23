@@ -128,6 +128,9 @@ CONTACT_ISTISNA_22ARA = (
     # köprü G2 (göz hizası) uyarlaması, core/kamera_simge.py fixes
     "In the very first frame the river is already over its banks, brown floodwater foaming against the bridge piers "
     "and pouring across the riverside street, six people sprinting at full speed along the riverside street.",
+    # 23 Ara (5. tur) köprü v3: çarpma ortada (4-9 sn), açılışta su soldan geliyor ve cadde zaten su altında (Bahadır)
+    "A towering wall of brown floodwater, higher than the bridge deck, sweeps along the river's whole width from the left "
+    "toward the bridge, while cars and a bus still cross it.",
 )
 _contact_issues_16ara2 = contact_issues
 

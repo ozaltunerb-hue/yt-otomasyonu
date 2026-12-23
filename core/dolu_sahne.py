@@ -57,11 +57,13 @@ PEOPLE_EXEMPT: dict[str, str] = {
     "hat1:ates": "22 Ara (4. tur): ateş hortumu HIT_ATES birebir, insanlar hit'teki gibi rakamsız",
     # 23 Ara: ani sel 0-15 sn HIT_SEL birebir ("Five people"); yerine bayt kontrolü (hat1.sel_birebir_issues)
     "hat1:sel": "23 Ara: ani sel 0-15 sn hit metni birebir, hit'teki gibi beş kişi",
+    # 23 Ara (5. tur): köprü v3 "a dozen people" diyor (12 kişi, sayaç "dozen"ı saymaz); yerine bayt kontrolü
+    "yeni:nehir_kopru": "23 Ara: köprü v3 0-15 sn metni talimattan, 'a dozen people'",
 }
-# 23 Ara (4. tur, Bahadır): 0-15 sn metni talimattan birebir ve rakamlı ("Six people sprint") ama "at full speed" ve araç
-# ifadesi yok; kelime eklenmez. Bu modda yalnız bu iki şart aranmaz, yerine bayt kontrolü (yeni_kategoriler.issues)
-HIZ_ARAC_MUAF: dict[str, str] = {
-    "yeni:nehir_kopru": "23 Ara: köprü 0-15 sn metni talimattan birebir (sahne nehir, mavna ve köprü; araç yok)",
+# 23 Ara (Bahadır): köprünün 0-15 sn metni talimattan, "at full speed" yok; kelime eklenmez. Bu modda yalnız bu şart
+# aranmaz, yerine bayt kontrolü (yeni_kategoriler.issues). Araç şartı 5. turdan beri normal aranır (köprüde trafik var)
+HIZ_MUAF: dict[str, str] = {
+    "yeni:nehir_kopru": "23 Ara: köprü 0-15 sn metni talimattan (sprint, 'at full speed' yok)",
 }
 
 
@@ -122,12 +124,12 @@ def issues(text: str, view_key: str) -> list[str]:
     n = people_count(text)
     if n < MIN_PEOPLE and view_key not in PEOPLE_EXEMPT:
         out.append(f"dolu sahne (a): {n} kişi (en az {MIN_PEOPLE}, rakamla)")
-    if view_key not in HIZ_ARAC_MUAF and not SPEED_RX.search(text):
+    if view_key not in HIZ_MUAF and not SPEED_RX.search(text):
         out.append("dolu sahne (a): 'run/sprint/flee at full speed' yok")
     for m in SMALL_RX.finditer(text):
         out.append(f"dolu sahne (a): küçültücü ifade: {m.group(0)}")
     scene = scene_text(text)
-    if view_key not in SEA_MODES and view_key not in HIZ_ARAC_MUAF and not VEHICLE_RX.search(NEGATED_RX.sub(" ", scene)):
+    if view_key not in SEA_MODES and not VEHICLE_RX.search(NEGATED_RX.sub(" ", scene)):
         out.append("dolu sahne (b): kara sahnesinde araç ifadesi yok")
     for sent in re.split(r"(?<=[.;])\s+", NEGATED_RX.sub(" ", scene)):   # deniz/göl yüzeyinde yüzen kara aracı
         if WATER_SURFACE_RX.search(sent):

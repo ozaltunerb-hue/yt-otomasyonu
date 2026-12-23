@@ -165,17 +165,17 @@ class TestNehirKopru(unittest.TestCase):
 
     def test_final_always_bridge_collapse(self):
         m = yk.MODES["nehir_kopru"]
-        self.assertEqual(list(m["finals"]), ["F1"])
-        self.assertIn("middle span of the bridge sags, twists and breaks away into the river", m["finals"]["F1"])
+        self.assertEqual(list(m["finals"]), ["F3"])   # 23 Ara (5. tur): v3, araçlar suya düşer
+        self.assertIn("middle span of the bridge sags, twists and breaks away", m["finals"]["F3"])
         self.assertIn("F2", m["finals_pasif"])
         self.assertEqual(m["mids_eski_23ara"]["M3"], "The foundation of a riverside house gives way and the current carries the "
                                           "house downstream.")
-        self.assertEqual(list(m["mids"]), ["M6"])   # 23 Ara (4. tur): tek akış
+        self.assertEqual(list(m["mids"]), ["M7"])   # 23 Ara (5. tur): tek akış
         self.assertIn("The water spills sideways, never shooting up in a tall column.", m["mod_ek"])
         for s in SEEDS:
             _reset()
             tb = yk.build_scene("nehir_kopru", [], rng=random.Random(s))["structure"]["yeni_kategori"]
-            self.assertEqual(tb["final"], "F1")
+            self.assertEqual(tb["final"], "F3")
 
     def test_k4_still_selectable(self):
         self.assertIn("K4", yk.MODES["nehir_kopru"]["cameras"])

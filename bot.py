@@ -1139,7 +1139,8 @@ def mod_camera_text(key: str, cam: str | None) -> str:
     import core.kamera_simge as ks
     if cam:
         return f"{ks.camera_group(key, cam)} · {cam} {km.button(key, cam)} (menüden, re-roll'da korunur)"
-    return "🎲 Rastgele, iki gruptan (son 2 üretimin ve re-roll'un kamerası elenir)"
+    grup = "" if key == "yeni:nehir_kopru" else ", iki gruptan"   # 23 Ara (5. tur): köprüde yalnız yüksek kameralar
+    return f"🎲 Rastgele{grup} (son 2 üretimin ve re-roll'un kamerası elenir)"
 
 
 async def mod_last_camera(key: str) -> str | None:

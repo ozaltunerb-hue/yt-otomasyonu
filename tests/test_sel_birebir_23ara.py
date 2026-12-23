@@ -170,7 +170,7 @@ class TestDigerleriDegismedi(unittest.TestCase):
                 rows = [f"{key!r}|{p}" for key, p in h1.combos(mod, active_only=False)]
                 now["hat1_full:" + mod] = {"n": len(rows), "sha": _sha_rows(rows)}
         self.assertEqual(len(want), 30)
-        want.pop("yeni:nehir_kopru"), now.pop("yeni:nehir_kopru")   # 23 Ara (4. tur): köprü bilerek değişti, kilidi test_kopru_su_duvari_23ara.py
+        want.pop("yeni:nehir_kopru"), now.pop("yeni:nehir_kopru")   # 23 Ara (4. tur): köprü bilerek değişti, kilidi test_kopru_v3_23ara.py
         self.assertEqual(now, want)
 
     def test_fire_tornado_locked(self):

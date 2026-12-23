@@ -1640,7 +1640,7 @@ def lines(tb: dict) -> str:
            if m['geos'][tb['geo']].get("erupts")
            else f" · simge yapı: {m['geos'][tb['geo']].get('landmark')} (yakın ve büyük, dokunulmaz)"),
         f"Işık: {tb['light']} «{m['lights'][tb['light']]}»",
-        (f"İskelet: {tb['iskelet']} (tek akış: orta ve final sabit; değişen kamera, coğrafya ve ışık)"
+        (f"İskelet: {tb['iskelet']} (tek akış: orta ve final sabit; değişen kamera ve coğrafya)"
          if m.get("tek_akis") else
          f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; K art arda aynı gelmez; coğrafya son "
          f"{GEO_BLOCK} (yalnız rastgele), ışık son {LIGHT_BLOCK})"),
@@ -1919,3 +1919,51 @@ def _apply_23ara_kopru(out: dict) -> dict:
 
 
 MODES = _apply_23ara_kopru(MODES)
+
+
+# ── 23 Ara 2026 (5. tur) 🌉 KÖPRÜ v3: MAVNA ÇIKTI, KÖPRÜDE TRAFİK, ARAÇLAR SUYA DÜŞÜYOR (Bahadır) ──────────────────
+# 23 Ara Köln testi (05b05a5): mavna güvertede giden gemi olarak çizildi, köprüde araç yok, aşağıda 4 kişi, su duvarı
+# nehir boyunca akmıyor. Orta ve final talimattan BİREBİR. Açılışın talimattaki hali yüksek kameralarda hiç sığmıyordu
+# (232-240 kelime); Bahadır'ın onayladığı üç kısaltmayla 228-230: "the river's whole width", "still cross it",
+# "already pours". Göz hizası (G2) pasif: açılış "right below the camera" diyor. Yağmur ışığı (L1) hiçbir yüksek
+# kamerada sığmıyor, seçilmez. Stil eki, coğrafya, simge, ışık, yüksek kameralar aynen. Rapor: reports/kopru_v3_2026-12-23.md
+NEHIR_ACILIS_V3 = ("A towering wall of brown floodwater, higher than the bridge deck, sweeps along the river's whole width "
+                   "from the left toward the bridge, while cars and a bus still cross it. Brown water already pours over "
+                   "the riverside wall onto the street right below the camera, and a dozen people sprint along that street "
+                   "toward the camera.")
+NEHIR_ORTA_V3 = ("The wall of water slams into the bridge and pours over the deck, pushing the cars sideways against the "
+                 "railings.")
+NEHIR_FINAL_V3 = ("The middle span of the bridge sags, twists and breaks away, and the cars on it fall into the brown "
+                  "river.")
+NEHIR_PASIF_V3 = "23 Ara (5. tur): köprü v3 (mavna yok, köprüde trafik, araçlar suya düşer), pasif"
+NEHIR_GOZ_PASIF_V3 = "23 Ara (5. tur): açılış 'right below the camera' diyor, göz hizası kamerayla çelişiyor"
+
+
+def _apply_23ara_kopru_v3(out: dict) -> dict:
+    import core.kamera_simge as ks
+    n = out["nehir_kopru"]
+    for key in ("opening", "mids", "finals", "hikaye_birebir", "confirm_desc", "check"):
+        n[f"{key}_eski_23ara_v2"] = n[key]
+    n["opening"] = NEHIR_ACILIS_V3
+    for grup, yeni in (("mids", {"M7": NEHIR_ORTA_V3}), ("finals", {"F3": NEHIR_FINAL_V3})):
+        assert not set(yeni) & (set(n[grup]) | set(n[f"{grup}_pasif"]))
+        n[f"{grup}_pasif"] = {**n[f"{grup}_pasif"], **{k: {"text": v, "neden": NEHIR_PASIF_V3} for k, v in n[grup].items()}}
+        n[grup] = yeni
+    goz = [k for k in n["cameras"] if ks.is_eye(k)]
+    n["cameras_pasif"] = {**n["cameras_pasif"], **{k: {"text": n["cameras"][k], "neden": NEHIR_GOZ_PASIF_V3} for k in goz}}
+    n["cameras"] = {k: v for k, v in n["cameras"].items() if k not in goz}
+    a, b, c = es.SLICE_LABELS
+    n["hikaye_birebir"] = f"{a}: {NEHIR_ACILIS_V3} {b}: {NEHIR_ORTA_V3} {c}: {NEHIR_FINAL_V3}"
+    n["izinli_ifadeler"] = ()   # yeni metinde araç fiili yasağına takılan ifade yok
+    n["confirm_desc"] = ("İlk karede güverteden yüksek kahverengi su duvarı nehrin bütün genişliğinde soldan köprüye doğru "
+                         "gelir, köprüden arabalar ve bir otobüs geçiyor; aynı anda su kıyı duvarını aşıp kameranın hemen "
+                         "altındaki caddeye dökülür, on iki kişi kameraya doğru koşar. Ortada su köprüye çarpar, güverteyi "
+                         "aşar ve arabaları korkuluklara iter. Finalde orta açıklık kopar, üstündeki arabalar nehre düşer. "
+                         "Tek akış; değişen coğrafya ve kamera.")
+    n["check"] = ("⚠️ Kontrol: 0. sn'de kameranın altındaki caddeye su taşıyor mu, su duvarı nehrin bütün genişliğinde "
+                  "soldan akıyor mu, köprüde araçlar ve otobüs var mı, aşağıda kalabalık kameraya koşuyor mu, 4-9 sn su "
+                  "güverteyi aşıp araçları itiyor mu, finalde orta açıklık kopup araçlar suya düşüyor mu")
+    return out
+
+
+MODES = _apply_23ara_kopru_v3(MODES)

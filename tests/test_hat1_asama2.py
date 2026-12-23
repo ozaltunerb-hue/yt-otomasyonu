@@ -85,6 +85,8 @@ class TestCrowdNumbers(unittest.TestCase):
             for s in (m["opening"], *m["mids"].values(), *m["finals"].values()):
                 if mod == "falez" and s == m["opening"]:   # 17 Ara toplu: Bahadır'ın birebir tekne cümlesi ("with
                     continue                               # people on their decks"), rakamsız; açık karar raporda
+                if mod == "nehir_kopru":   # 23 Ara (5. tur): "a dozen people" sayılı (12)
+                    s = s.replace("a dozen people", "twelve people")
                 self.assertEqual(h1.crowd_issues(s), [], (mod, s))
 
 

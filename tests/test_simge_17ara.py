@@ -253,7 +253,7 @@ class TestKopru(unittest.TestCase):
 
     def test_mid_and_final_unchanged(self):
         m = yk.MODES["nehir_kopru"]
-        self.assertEqual(m["finals"], {"F1": ("The middle span of the bridge sags, twists and breaks away into the river, "
+        self.assertEqual(m["finals_eski_23ara_v2"], {"F1": ("The middle span of the bridge sags, twists and breaks away into the river, "
                                               "and the brown current pours over the broken bridge.")})
         # 17 Ara toplu (madde 6 sığma): M1 kısaldı, eski metin kayıtlı; 22 Ara (madde 6): M1 pasif, metni duruyor
         self.assertEqual(yk.NEHIR_M1_ESKI_17ARA_TOPLU, ("A huge floating tree trunk smashes into the bridge railing and "
