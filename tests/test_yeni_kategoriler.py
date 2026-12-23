@@ -386,16 +386,16 @@ LONGEST_17ARA_GECE_ONCE = {"nehir_kopru": (229, 1352), "falez": (225, 1314)}
 N_FIT_17ARA_TOPLU_ESKI = {"nehir_kopru": (148, 88), "falez": (128, 96)}
 N_FIT_17ARA_TOPLU_ONCE_22ARA = {"nehir_kopru": (177, 105), "falez": (124, 92)}
 # 22 Ara: G1/G4 pasif (göz hizası), köprü M1/M2 pasif + M4 mavna/M5 tabliye, falez M2+F2 yasak çift
-N_FIT_17ARA_TOPLU = {"nehir_kopru": (18, 18),   # 23 Ara (5. tur): v3, yalnız yüksek kamera + L2 (4. tur 30, 18)
+N_FIT_17ARA_TOPLU = {"nehir_kopru": (6, 6),   # 23 Ara (6. tur): v4 açılışı +2 kelime (5. tur 18, 18)
                       "falez": (72, 72)}   # (toplam, yüksek kamera)
 # 18 Ara: Pittsburgh (köprü 1383 karakter), falez rakamlı tekne cümlesi (230). Önceki 17 Ara gece:
 LONGEST_17ARA_GECE_ESKI = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
 LONGEST_17ARA_GECE_ONCE_22ARA = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
-LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1366),   # 23 Ara (5. tur), önceki (230, 1367)
+LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1368),   # 23 Ara (6. tur), önceki (230, 1366)
                        "falez": (230, 1332)}   # 22 Ara (falez K1 "cliff face")
 
 
-KOPRU_SU_FIILLERI = ()   # 23 Ara (5. tur): v3 metninde istisna gerekmiyor
+KOPRU_SU_FIILLERI = ("a towering surge rolls in from the left",)   # 23 Ara (6. tur): su, araç değil
 
 
 def _dolu_aktif():
@@ -497,8 +497,8 @@ class TestTexts(unittest.TestCase):
             self.assertEqual((n, sum(1 for key, _ in yk.combos(mod, fit_only=True) if not key[0].startswith("G"))),
                              N_FIT_17ARA_TOPLU[mod], mod)
             self.assertLessEqual(n, len(yk.skeletons(mod)) * len(m["lights"]) * len(m["geos"]))
-            for k in m["cameras"]:   # her kamera × coğrafya en az bir sığan birleşim
-                for g in m["geos"]:
+            for g in yk.menu_geos(mod):   # menüdeki her coğrafya × kamera en az bir sığan birleşim
+                for k in yk.menu_cameras(mod, g):
                     self.assertTrue(any(key[0] == k and key[4] == g for key, _ in yk.combos(mod, fit_only=True)),
                                     (mod, k, g))
         # 9 Ara v2: en uzun lav 226/1357, nehir 229/1325; 10 Ara: kamera + simge yapı
@@ -646,20 +646,20 @@ class TestSelection(_Quiet):
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
             for seed in (1, 2, 3):
                 picks = [tb for tb, _ in self._run(mod, 30, seed)]
-                ncam = min(3, len(m["cameras"]))   # kural "son 2 üretimin kamerası" (17 Ara gece: 3'ten fazla kamera)
+                ncam = min(3, len(yk.menu_cameras(mod)))   # kural "son 2 üretimin kamerası" (17 Ara gece: 3'ten fazla kamera)
                 for i, tb in enumerate(picks):
                     self.assertEqual(tb["iskelet"], f"{tb['camera']}|{tb['mid']}|{tb['final']}")
                     if not m.get("tek_akis"):   # 23 Ara (4. tur): köprüde iskelet = kamera (4 tane)
                         self.assertNotIn(tb["iskelet"], [p["iskelet"] for p in picks[max(0, i - 5):i]], (mod, seed, i))
                     self.assertNotIn(tb["camera"], [p["camera"] for p in picks[max(0, i - (ncam - 1)):i]],
                                      (mod, seed, i))
-                    gb = min(2, len(m["geos"]) - 1)   # 17 Ara: falez 2 coğrafya -> son 1 (dönüşümlü)
+                    gb = min(2, len(yk.menu_geos(mod)) - 1)   # 17 Ara: falez 2 coğrafya -> son 1 (dönüşümlü)
                     self.assertNotIn(tb["geo"], [p["geo"] for p in picks[max(0, i - gb):i]], (mod, seed, i))
                     if i:
                         if not m.get("tek_akis"):   # köprüde yüksek kameraların tek sığan ışığı L2
                             self.assertNotEqual(tb["light"], picks[i - 1]["light"], (mod, seed, i))
                         self.assertNotEqual(tb["camera"], picks[i - 1]["camera"], (mod, seed, i))
-                self.assertEqual({p["camera"] for p in picks}, set(m["cameras"]))
+                self.assertEqual({p["camera"] for p in picks}, set(yk.menu_cameras(mod)))
 
     def test_cancelled_not_counted(self):
         for mod in yk.active_modes():   # 16 Ara: lav pasif
@@ -948,7 +948,7 @@ class TestPipeline(_Quiet):
         import core.creative_pipeline as cp
         import core.prompt_generator as pg
         for mod, m in ((k, yk.MODES[k]) for k in yk.active_modes()):   # 16 Ara: lav pasif
-            for geo in (None, list(m["geos"])[-1]):
+            for geo in (None, yk.menu_geos(mod)[-1]):
                 cfg = {"domain": yk.DOMAIN, "event": m["event"], "yeni_kategori": mod, "used_combos": [],
                        "recent_topics": [], **({"yeni_kategori_geo": geo} if geo else {})}
                 with patch.object(pg, "_call_gpt", AsyncMock(side_effect=AssertionError("GPT çağrıldı"))), \
@@ -1014,10 +1014,10 @@ class TestBot(unittest.TestCase):
             call = upd.callback_query.edit_message_text.await_args
             rows = call.kwargs["reply_markup"].inline_keyboard
             cbs = [x.callback_data for r in rows for x in r]
-            self.assertEqual(cbs, [f"uret:ykg:{m['code']}:{g}" for g in m["geos"]]
+            self.assertEqual(cbs, [f"uret:ykg:{m['code']}:{g}" for g in yk.menu_geos(mod)]
                              + [f"uret:ykg:{m['code']}:r", "uret:yk"])
             self.assertIn("🎲 Rastgele", [x.text for r in rows for x in r])
-            g2 = list(m["geos"])[1]   # 10 Ara: aktif (simgeli) coğrafya
+            g2 = yk.menu_geos(mod)[1]   # 10 Ara: aktif (simgeli) coğrafya
             with patch.object(self.bot, "mod_last_camera", AsyncMock(return_value=None)):   # 16 Ara (2): kamera menüsü
                 upd = self._click(f"uret:ykg:{m['code']}:{g2}")
             call = upd.callback_query.edit_message_text.await_args
@@ -1046,7 +1046,7 @@ class TestBot(unittest.TestCase):
 
     def test_produce_kwargs(self):
         b = self.bot
-        for data, geo in (("uret:ykok:nk:r", None), ("uret:ykok:nk:G9", "G9")):   # 16 Ara (3): St. Louis pasif
+        for data, geo in (("uret:ykok:nk:r", None), ("uret:ykok:nk:G12", "G12")):   # 23 Ara (6. tur): Chicago menüde yok
             runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
             with patch.object(b.pipeline, "run_pipeline", runner), patch.object(b, "_production_lock",
                                                                                 asyncio.Lock()):

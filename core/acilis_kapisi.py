@@ -131,6 +131,9 @@ CONTACT_ISTISNA_22ARA = (
     # 23 Ara (5. tur) köprü v3: çarpma ortada (4-9 sn), açılışta su soldan geliyor ve cadde zaten su altında (Bahadır)
     "A towering wall of brown floodwater, higher than the bridge deck, sweeps along the river's whole width from the left "
     "toward the bridge, while cars and a bus still cross it.",
+    # 23 Ara (6. tur) köprü v4 (talimattan birebir): nehir zaten güverte seviyesinde, dalga köprünün üstünden aşıyor
+    "The swollen brown river already reaches the bridge deck, and a towering surge rolls in from the left and crashes over "
+    "the bridge, where only cars and a bus are crossing, no pedestrians.",
 )
 _contact_issues_16ara2 = contact_issues
 

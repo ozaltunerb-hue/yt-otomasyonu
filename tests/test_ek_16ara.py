@@ -133,10 +133,18 @@ class TestThirdCamera(unittest.TestCase):
                     records.append(rec)
                 self.assertEqual(n_reroll, 360)
                 rep = [i for i in range(1, len(seq)) if seq[i] == seq[i - 1]]
-                self.assertEqual(rep, [], f"{key}: art arda aynı kamera {len(rep)} kez")
+                if key == "yeni:nehir_kopru":
+                    # 23 Ara (6. tur): menüde 2 kamera kaldı; re-roll kamerası ile son üretimin kamerası birlikte
+                    # elenemez, ks.camera_pool'daki yazılı kural geçerli: son ÜRETİMİN kamerası hiç tekrar etmez
+                    n = REROLLS + 1
+                    for i, cam in enumerate(seq[n:], start=n):
+                        self.assertNotEqual(cam, done[i // n - 1], (key, i))
+                else:
+                    self.assertEqual(rep, [], f"{key}: art arda aynı kamera {len(rep)} kez")
                 rep_done = [i for i in range(1, len(done)) if done[i] == done[i - 1]]
                 self.assertEqual(rep_done, [], f"{key}: tamamlanan üretimlerde art arda aynı kamera")
-                self.assertEqual(set(seq), set(next(v for v in ks.views() if v["key"] == key)["cameras"]))
+                self.assertEqual(set(seq), set(yk.menu_cameras(key[5:])) if key == "yeni:nehir_kopru" else
+                                 set(next(v for v in ks.views() if v["key"] == key)["cameras"]))
 
 
 class FakeNotion:

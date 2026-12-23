@@ -177,9 +177,10 @@ class TestNehirKopru(unittest.TestCase):
             tb = yk.build_scene("nehir_kopru", [], rng=random.Random(s))["structure"]["yeni_kategori"]
             self.assertEqual(tb["final"], "F3")
 
-    def test_k4_still_selectable(self):
+    def test_k4_kept_but_hidden(self):
+        """23 Ara (6. tur): v4 açılışıyla karşı kıyı hiçbir coğrafyada 230 kelimeye sığmıyor; metni duruyor, menüde yok."""
         self.assertIn("K4", yk.MODES["nehir_kopru"]["cameras"])
-        self.assertIn("K4", km.cameras("yeni:nehir_kopru"))
+        self.assertNotIn("K4", km.cameras("yeni:nehir_kopru"))
 
 
 class TestContactOpening(unittest.TestCase):
@@ -211,7 +212,7 @@ class TestContactOpening(unittest.TestCase):
 class TestCameraMenu(unittest.TestCase):
     @patch("core.hit_prompts.KASIRGA_MENU_AKTIF", True)   # 17 Ara: kasırga pasif; eski akış kodda duruyor, sınanır
     def test_keyboards(self):
-        want = {"yeni:nehir_kopru": ["Nehir kenarı üst kat", "Karşı kıyı", "Köprü yanı çatı"],
+        want = {"yeni:nehir_kopru": ["Nehir kenarı üst kat", "Köprü yanı çatı"],   # 23 Ara (6. tur): karşı kıyı sığmıyor
                 "kasirga": ["Karşı balkon", "Karşı köşe balkon", "Yan balkon"],
                 "yer_yarilmasi": ["Köşe çatı (sağa)", "Köşe çatı (sola)", "Yarık yanı çatı"]}
         self.assertEqual(set(km.keys()), {"yeni:nehir_kopru", "yeni:falez",   # 16 Ara (4): yağmur pasif
@@ -241,7 +242,7 @@ class TestCameraMenu(unittest.TestCase):
 
     def test_menu_camera_kept_on_reroll(self):
         for mod in yk.active_modes():
-            for k in yk.MODES[mod]["cameras"]:
+            for k in yk.menu_cameras(mod):
                 _reset()
                 axes = set()
                 for s in range(1, 9):   # re-roll: iptal edilen Onay geçmişe sayılmaz, kamera korunur
@@ -275,15 +276,15 @@ class TestCameraMenu(unittest.TestCase):
         from unittest.mock import AsyncMock, MagicMock, patch
         q = MagicMock()
         q.edit_message_text = AsyncMock()
-        with patch.object(bot, "mod_last_camera", AsyncMock(return_value="K4")):
-            # 16 Ara (3): St. Louis (G5) pasif; Chicago (G9)
-            asyncio.run(bot._on_yeni(q, MagicMock(), "ykg", ["nk", "G9"], bot.default_cfg()))
+        with patch.object(bot, "mod_last_camera", AsyncMock(return_value="K5")):
+            # 23 Ara (6. tur): Köln (G12); Chicago (G9) sınıra sığmıyor, menüde yok
+            asyncio.run(bot._on_yeni(q, MagicMock(), "ykg", ["nk", "G12"], bot.default_cfg()))
             kb = q.edit_message_text.call_args.kwargs["reply_markup"]
-            self.assertIn("Karşı kıyı ✓ son", [b.text for row in kb.inline_keyboard for b in row])
-            asyncio.run(bot._on_yeni(q, MagicMock(), "ykk", ["nk", "G9", "K5"], bot.default_cfg()))
+            self.assertIn("Köprü yanı çatı ✓ son", [b.text for row in kb.inline_keyboard for b in row])
+            asyncio.run(bot._on_yeni(q, MagicMock(), "ykk", ["nk", "G12", "K5"], bot.default_cfg()))
             self.assertIn("Köprü yanı çatı (menüden", q.edit_message_text.call_args.args[0])
             kb = q.edit_message_text.call_args.kwargs["reply_markup"]
-            self.assertTrue(kb.inline_keyboard[0][0].callback_data.endswith("ykok:nk:G9:K5"))
+            self.assertTrue(kb.inline_keyboard[0][0].callback_data.endswith("ykok:nk:G12:K5"))
             asyncio.run(bot._on_kasirga(q, MagicMock(), "ksg", ["G7"], bot.default_cfg()))
             asyncio.run(bot._on_kasirga(q, MagicMock(), "ksk", ["G7", "K3"], bot.default_cfg()))
             self.assertIn("Geçersiz", q.edit_message_text.call_args.args[0])   # pasif kamera

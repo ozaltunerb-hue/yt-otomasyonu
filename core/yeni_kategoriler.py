@@ -1449,6 +1449,25 @@ def fits(mod: str, camera: str, mid: str, final: str, light: str, geo: str) -> b
     return _fits_text(prompt(mod, camera, mid, final, light, geo))
 
 
+def camera_menu_ok(mod: str, geo: str, camera: str) -> bool:
+    """23 Ara (6. tur): "menu_sigan" olan modda (yalnız köprü) kamera bu coğrafyada en az bir ışık/orta/finalle sınıra
+    sığıyor mu. Diğer modlarda her zaman True."""
+    return not MODES[mod].get("menu_sigan") or any(
+        fits(mod, *s.split("|"), li, geo) for s in skeletons(mod) if s.split("|")[0] == camera for li in MODES[mod]["lights"])
+
+
+def menu_geos(mod: str, camera: str | None = None) -> list[str]:
+    """Menüde görünen ve 🎲'nin seçebildiği coğrafyalar: en az bir kamerası (camera verilirse o kamera) sığanlar."""
+    cams = [camera] if camera else MODES[mod]["cameras"]
+    return [g for g in MODES[mod]["geos"] if any(camera_menu_ok(mod, g, k) for k in cams)]
+
+
+def menu_cameras(mod: str, geo: str | None = None) -> list[str]:
+    """Menüde görünen kameralar; geo None (🎲 coğrafya): en az bir coğrafyada sığanlar."""
+    gs = [geo] if geo else MODES[mod]["geos"]
+    return [k for k in MODES[mod]["cameras"] if any(camera_menu_ok(mod, g, k) for g in gs)]
+
+
 def ks_view(mod: str) -> dict:
     """core/kamera_simge.views() görünümü."""
     m = MODES[mod]
@@ -1549,7 +1568,7 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
     import core.kamera_simge as ks
     geo_fixed = geo is not None
     if geo is None:
-        geo = hp._div_pick(list(m["geos"]), seen["cografya"], GEO_BLOCK, rng)
+        geo = hp._div_pick(menu_geos(mod, camera), seen["cografya"], GEO_BLOCK, rng)
     light = hp._div_pick(list(m["lights"]), seen["isik"], LIGHT_BLOCK, rng)
     tek_akis, camera_menu = bool(m.get("tek_akis")), camera is not None
     if tek_akis and not camera_menu:
@@ -1614,8 +1633,8 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
     if (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez (aynı kamera havuzu önce)
         # 23 Ara (4. tur): tek akışta menüden seçilen kamera başka kamerayla değişmez
         sk, geo = hp.avoid_shared(sk, geo, pool if (tek_akis and camera_menu) or any((s, geo) not in banned for s in pool)
-                                  else skeletons(mod),
-                                  list(m["geos"]), banned, seen["iskelet"], seen["cografya"], SKELETON_BLOCK,
+                                  else [s for s in skeletons(mod) if s.split("|")[0] in menu_cameras(mod)],
+                                  menu_geos(mod, camera if camera_menu else None), banned, seen["iskelet"], seen["cografya"], SKELETON_BLOCK,
                                   GEO_BLOCK, rng, geo_fixed=geo_fixed)
     k, a, b = sk.split("|")
     if tek_akis and not fits(mod, k, a, b, light, geo):   # paylaşım elemesi kamerayı değiştirdiyse ışık yine sığsın
@@ -1669,6 +1688,8 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
         raise es.StructureError(f"{m['button']}: coğrafya yok ({geo})")
     if camera is not None and camera not in m["cameras"]:
         raise es.StructureError(f"{m['button']}: kamera yok ya da pasif ({camera})")
+    if (geo and geo not in menu_geos(mod)) or (camera and camera not in menu_cameras(mod, geo)):   # 23 Ara (6. tur)
+        raise es.StructureError(f"{m['button']}: bu birleşim {MAX_WORDS} kelime sınırına sığmıyor ({geo}, {camera})")
     event = m["event"]
     r = rng or random
     hist = history(records, mod)
@@ -1967,3 +1988,34 @@ def _apply_23ara_kopru_v3(out: dict) -> dict:
 
 
 MODES = _apply_23ara_kopru_v3(MODES)
+
+
+# ── 23 Ara 2026 (6. tur) 🌉 KÖPRÜ v4: NEHİR BAŞTAN GÜVERTE SEVİYESİNDE, KÖPRÜDE YAYA YOK (Bahadır) ──────────────────
+# 23 Ara 15:55 Köln testi (90cc338): su duvarı güvertenin altında kaldı, Seedance köprüye yaya ekledi. Yalnız 0-4 sn İLK
+# cümlesi değişti (talimattan BİREBİR, +2 kelime); kalan her şey v3 ile aynı. Sığmayan coğrafya + kamera çiftleri
+# kısaltılmaz: menüde görünmez, 🎲 seçmez ("menu_sigan"). Rapor: reports/kopru_v4_2026-12-23.md
+NEHIR_ILK_V4 = ("The swollen brown river already reaches the bridge deck, and a towering surge rolls in from the left and "
+                "crashes over the bridge, where only cars and a bus are crossing, no pedestrians.")
+
+
+def _apply_23ara_kopru_v4(out: dict) -> dict:
+    n = out["nehir_kopru"]
+    for key in ("opening", "hikaye_birebir", "izinli_ifadeler", "confirm_desc", "check"):
+        n[f"{key}_eski_23ara_v3"] = n[key]
+    ilk_v3 = n["opening"].split(". ", 1)[0] + "."
+    assert n["hikaye_birebir"].count(ilk_v3) == 1
+    n["opening"] = n["opening"].replace(ilk_v3, NEHIR_ILK_V4)
+    n["hikaye_birebir"] = n["hikaye_birebir"].replace(ilk_v3, NEHIR_ILK_V4)
+    n["izinli_ifadeler"] = ("a towering surge rolls in from the left",)   # suyun fiili, araç değil
+    n["menu_sigan"] = "23 Ara (6. tur): yalnız sınıra sığan coğrafya + kamera çiftleri seçilebilir"
+    desc_v3 = ("İlk karede güverteden yüksek kahverengi su duvarı nehrin bütün genişliğinde soldan köprüye doğru gelir, "
+               "köprüden arabalar ve bir otobüs geçiyor;")
+    assert n["confirm_desc"].count(desc_v3) == 1
+    n["confirm_desc"] = n["confirm_desc"].replace(desc_v3, (
+        "İlk karede kabarmış nehir zaten güverte seviyesinde; soldan gelen dev dalga köprünün üstünden aşar, köprüden "
+        "yalnız arabalar ve bir otobüs geçiyor, yaya yok;"))
+    n["check"] += ", nehir ilk karede güverte seviyesinde mi, dalga güvertenin üstünden aşıyor mu, köprüde yaya yok mu"
+    return out
+
+
+MODES = _apply_23ara_kopru_v4(MODES)

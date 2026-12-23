@@ -124,7 +124,8 @@ class TestCografya18Ara(unittest.TestCase):
         self.assertEqual(yk.region_counts("nehir_kopru")["ABD"], 3)
         items = [x for v in ds.all_views() if v["key"] == "yeni:nehir_kopru" for x in v["prompts"]()
                  if "G13" in str(x[0])]
-        self.assertTrue(items)
+        self.assertEqual(items, [])   # 23 Ara (6. tur): v4 açılışıyla Pittsburgh sınıra sığmıyor, metni duruyor
+        items = [x for x in yk.combos("nehir_kopru") if x[0][4] == "G13"]
         for k, p in items:
             self.assertIn("The downtown Pittsburgh skyline stands close and large", p)
             self.assertEqual(ds.issues(p, "yeni:nehir_kopru"), [], k)

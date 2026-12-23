@@ -248,7 +248,7 @@ class TestKopru(unittest.TestCase):
         self.assertTrue(rows)
         for key, p in rows:
             first = first_sentence(p.split("0-4s: ", 1)[1])
-            self.assertIn("A towering wall of brown floodwater", first)   # 23 Ara (4. tur)
+            self.assertIn("The swollen brown river already reaches the bridge deck", first)   # 23 Ara (6. tur)
             self.assertIsNone(BUILDUP.search(first))
 
     def test_mid_and_final_unchanged(self):
@@ -262,11 +262,12 @@ class TestKopru(unittest.TestCase):
         self.assertEqual(m["mids_pasif"]["M1"]["text"] if isinstance(m["mids_pasif"]["M1"], dict)
                          else m["mids_pasif"]["M1"], yk.NEHIR_M1_17ARA_TOPLU)
 
-    def test_every_geo_has_three_cameras(self):
+    def test_fitting_cameras_per_geo(self):
+        """23 Ara (6. tur): v4 açılışı 2 kelime uzun; ABD şehirleri ve karşı kıyı sığmıyor (Bahadır: gizlenir)."""
         rows = list(yk.combos("nehir_kopru", fit_only=True))
         for g in yk.MODES["nehir_kopru"]["geos"]:
             cams = {k for (k, a, b, li, gg), _ in rows if gg == g}
-            self.assertEqual(cams, set(yk.MODES["nehir_kopru"]["cameras"]), g)
+            self.assertEqual(cams, {"K1", "K5"} if g in ("G7", "G11", "G12") else set(), g)
 
     def test_washington_dc_paris(self):
         geos = yk.MODES["nehir_kopru"]["geos"]

@@ -33,11 +33,11 @@ def _kasirga_aktif() -> bool:
     return hp.KASIRGA_MENU_AKTIF   # 17 Ara: kasırga pasif (simge kuralı)
 
 
-def cameras(key: str) -> list[str]:
-    """Modun aktif kameraları (menü sırası)."""
+def cameras(key: str, geo: str | None = None) -> list[str]:
+    """Modun aktif kameraları (menü sırası). geo: yalnız köprüde etkili (23 Ara 6. tur: sınıra sığmayan çift gizli)."""
     if key.startswith("yeni:"):
         import core.yeni_kategoriler as yk
-        return list(yk.MODES[key[5:]]["cameras"])
+        return yk.menu_cameras(key[5:], geo)
     if key.startswith("hat2:"):   # 16 Ara (5): K1-K3 (göğüs hizası istisnası); K1 (test edildi) ilk seçenek
         import core.hat2 as h2
         return h2.cameras(key[5:])
@@ -63,11 +63,11 @@ def groups(key: str) -> list[tuple[str, list[str]]]:
     return [(g, ks_) for g, ks_ in out if ks_]
 
 
-def parse(key: str, kid: str, random_id: str = "r") -> tuple[bool, str | None]:
+def parse(key: str, kid: str, random_id: str = "r", geo: str | None = None) -> tuple[bool, str | None]:
     """Kısa kod → (geçerli mi, kamera). random_id = 🎲 Rastgele (None)."""
     if kid == random_id:
         return True, None
-    if kid in cameras(key):
+    if kid in cameras(key, geo):
         return True, kid
     return False, None
 

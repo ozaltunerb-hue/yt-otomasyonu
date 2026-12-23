@@ -1,9 +1,8 @@
-"""23 Ara 2026 (5. tur) 🌉 Nehir taşkını ve köprü v3 (Bahadır): mavna yok, köprüde trafik, araçlar suya düşüyor.
+"""23 Ara 2026 (6. tur) 🌉 Nehir taşkını ve köprü v4 (Bahadır): nehir baştan güverte seviyesinde, köprüde yaya yok.
 GPT / Kie / Notion çağrısı yok.
 
-0-15 sn metni talimattan (açılışta Bahadır'ın onayladığı üç kısaltma), tek akış, yalnız yüksek kameralar. Coğrafya, simge,
+v3'ten (90cc338) tek fark 0-4 sn ilk cümlesi. Sığmayan coğrafya + kamera çiftleri menüde ve 🎲'de yok. Coğrafya, simge,
 kamera, ışık, stil eki ve diğer bütün modlar bayt bayt aynı."""
-import collections
 import json
 import os
 import random
@@ -22,29 +21,26 @@ import test_sel_menu_23ara as tsm   # noqa: E402
 
 M = "nehir_kopru"
 KEY = f"yeni:{M}"
-FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "pre_kopru_v3_23ara.json")
-# Talimat metni (koddan bağımsız) + Bahadır'ın onayladığı üç kısaltma (birebir hali 232-240 kelime, sınır 230)
-TALIMAT_ACILIS = ("A towering wall of brown floodwater, higher than the bridge deck, sweeps along the whole width of the river "
-                  "from the left toward the bridge, while cars and a bus still cross the bridge. Brown water is already "
-                  "pouring over the riverside wall onto the street right below the camera, and a dozen people sprint along "
-                  "that street toward the camera.")
-KISALTMA = (("the whole width of the river", "the river's whole width"), ("still cross the bridge", "still cross it"),
-            ("is already pouring", "already pours"))
+FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "pre_kopru_v4_23ara.json")
+# Talimat metni (koddan bağımsız): yalnız 0-4 sn ilk cümlesi yeni, ikinci cümle, orta ve final v3 ile birebir
+ILK = ("The swollen brown river already reaches the bridge deck, and a towering surge rolls in from the left and crashes "
+       "over the bridge, where only cars and a bus are crossing, no pedestrians.")
+ILK_V3 = ("A towering wall of brown floodwater, higher than the bridge deck, sweeps along the river's whole width from the "
+          "left toward the bridge, while cars and a bus still cross it.")
+IKINCI = ("Brown water already pours over the riverside wall onto the street right below the camera, and a dozen people "
+          "sprint along that street toward the camera.")
 ORTA = "The wall of water slams into the bridge and pours over the deck, pushing the cars sideways against the railings."
 FINAL = "The middle span of the bridge sags, twists and breaks away, and the cars on it fall into the brown river."
-CAMS = ["K1", "K4", "K5"]
+CAMS = ["K1", "K5"]            # nehir kenarı üst kat, köprü yanı çatı
+GEOS = ["G7", "G11", "G12"]    # Pisa, Paris, Köln
 
 
-def _acilis():
-    out = TALIMAT_ACILIS
-    for old, new in KISALTMA:
-        assert out.count(old) == 1, old
-        out = out.replace(old, new)
-    return out
-
-
-ACILIS = _acilis()
+ACILIS = f"{ILK} {IKINCI}"
 HIKAYE = f"0-4s: {ACILIS} 4-9s: {ORTA} 9-15s: {FINAL}"
+
+
+def _kb(markup):
+    return [f"{b.text}|{b.callback_data}" for row in markup.inline_keyboard for b in row]
 
 
 def _clear(mod):
@@ -54,7 +50,7 @@ def _clear(mod):
 
 
 def snapshot() -> dict:
-    """Değişiklikten önce (05b05a5) fixture'a yazıldı: köprü dışındaki her şey + köprünün sabit kalan parçaları."""
+    """Değişiklikten önce (90cc338) fixture'a yazıldı: köprü dışındaki her şey + köprünün sabit kalan parçaları."""
     out = tsm.snapshot()
     out["prompts"].pop(KEY)
     out["menus"].pop("mod:" + KEY)
@@ -87,6 +83,14 @@ class TestMetin(_Temiz):
             self.assertEqual(yk.story(M, a, b, g, k), HIKAYE)
             n += 1
         self.assertEqual(n, 3 * 2 * 6)
+
+    def test_only_first_sentence_changed(self):
+        """Yeni prompt, ilk cümle geri konunca v3 promptunun bayt bayt aynısı."""
+        v3 = yk.MODES[M]["hikaye_birebir_eski_23ara_v3"]
+        self.assertEqual(v3, f"0-4s: {ILK_V3} {IKINCI} 4-9s: {ORTA} 9-15s: {FINAL}")
+        for (k, _, _, li, g), p in yk.combos(M):
+            self.assertEqual(p.count(ILK), 1)
+            self.assertEqual(p.replace(ILK, ILK_V3), f"{v3} {yk.tail(M, k, li, g)}")
 
     def test_no_barge(self):
         for _, p in yk.combos(M):
@@ -122,7 +126,9 @@ class TestMetin(_Temiz):
     def test_exemptions_only_here(self):
         self.assertEqual(list(ds.HIZ_MUAF), [KEY])
         self.assertEqual([k for k, m in yk.MODES.items() if m.get("tek_akis")], [M])
-        self.assertEqual([k for k, m in yk.MODES.items() if m.get("izinli_ifadeler")], [])
+        self.assertEqual([k for k, m in yk.MODES.items() if m.get("izinli_ifadeler")], [M])
+        self.assertEqual([k for k, m in yk.MODES.items() if m.get("menu_sigan")], [M])
+        self.assertIn("rolls", yk.term_hits("The car rolls down the street.", M))   # yalnız suyun birebir ifadesi muaf
         p = yk.prompt(M, "K1", "M7", "F3", "L2", "G12")
         self.assertEqual(ds.issues(p, KEY), [])
         aracsiz = p.replace("cars", "boats").replace("a bus", "a boat")   # araç şartı köprüde artık normal aranır
@@ -137,7 +143,9 @@ class TestMetin(_Temiz):
         self.assertIn("tek akış", text)
         self.assertIn("⚠️ Kontrol: 0. sn'de kameranın altındaki caddeye su taşıyor mu, su duvarı nehrin bütün genişliğinde "
                       "soldan akıyor mu, köprüde araçlar ve otobüs var mı, aşağıda kalabalık kameraya koşuyor mu, 4-9 sn su "
-                      "güverteyi aşıp araçları itiyor mu, finalde orta açıklık kopup araçlar suya düşüyor mu", text)
+                      "güverteyi aşıp araçları itiyor mu, finalde orta açıklık kopup araçlar suya düşüyor mu, nehir ilk karede "
+                      "güverte seviyesinde mi, dalga güvertenin üstünden aşıyor mu, köprüde yaya yok mu", text)
+        self.assertIn("yaya yok", yk.MODES[M]["confirm_desc"])
 
     def test_other_modes_keep_opening_warning(self):
         """4.2 satırı ("crashes into") yalnız köprüde kapalı, diğer modlarda aynen."""
@@ -148,55 +156,83 @@ class TestMetin(_Temiz):
 
 
 class TestSecim(_Temiz):
-    def test_eye_cameras_not_selectable(self):
-        self.assertEqual(km.cameras(KEY), CAMS)
-        self.assertIn("G2", yk.MODES[M]["cameras_pasif"])   # kod silinmedi
-        kb = [f"{b.text}|{b.callback_data}" for r in bot.mod_camera_keyboard(KEY, "x", "y").inline_keyboard for b in r]
-        self.assertEqual(len(kb), 3 + 2)   # üç kamera, 🎲, 🔙; grup başlığı yok
-        self.assertFalse([x for x in kb if "vitrin" in x or "Göz" in x or "▾" in x])
+    def test_menu(self):
+        """Yalnız sığan çiftler: Pisa, Paris, Köln × nehir kenarı üst kat, köprü yanı çatı. Eski düğmeler de geçmez."""
+        kb = _kb(bot.yeni_geo_keyboard(M))
+        self.assertEqual([x.rsplit(":", 1)[1] for x in kb[:-1]], [*GEOS, "r"])
+        for g in yk.MODES[M]["geos"]:
+            self.assertEqual(bot.parse_yeni_geo(M, g), (True, g) if g in GEOS else (False, None))
+            self.assertEqual(yk.menu_cameras(M, g), CAMS if g in GEOS else [])
+        for g in [None, *GEOS]:
+            self.assertEqual(km.cameras(KEY, g), CAMS)
+            kb = _kb(bot.mod_camera_keyboard(KEY, "x", "y", geo=g))
+            self.assertEqual([x.split("|")[0] for x in kb],
+                             ["Nehir kenarı üst kat", "Köprü yanı çatı", bot.RANDOM_LABEL, "🔙 Geri"])
+            for k in ("K4", *ks.EYE_CAMERAS):
+                self.assertEqual(km.parse(KEY, k, geo=g), (False, None))
+                with self.assertRaises(Exception):
+                    yk.build_scene(M, [], random.Random(1), geo=g, camera=k)
+        for g in set(yk.MODES[M]["geos"]) - set(GEOS):
+            with self.assertRaisesRegex(Exception, "sığmıyor"):
+                yk.build_scene(M, [], random.Random(1), geo=g)
+        self.assertNotIn("K4", bot.yeni_confirm_text(M, geo="G12"))
+        self.assertIn("K4", yk.MODES[M]["cameras"])   # kod silinmedi
         self.assertNotIn("iki grup", bot.mod_camera_text(KEY, None))
         self.assertIn("iki gruptan", bot.mod_camera_text("yer_yarilmasi", None))   # diğer modlarda aynen
-        for k in ks.EYE_CAMERAS:
-            self.assertEqual(km.parse(KEY, k), (False, None))   # eski Telegram düğmesi de geçmez
-            with self.assertRaises(Exception):
-                yk.build_scene(M, [], random.Random(1), camera=k)
+
+    def test_other_modes_not_filtered(self):
+        for mod in yk.active_modes():
+            if mod != M:
+                self.assertEqual(yk.menu_geos(mod), list(yk.MODES[mod]["geos"]))
+                for g in [None, *yk.MODES[mod]["geos"]]:
+                    self.assertEqual(yk.menu_cameras(mod, g), list(yk.MODES[mod]["cameras"]))
 
     def test_unfit_combos(self):
-        """Sığmayan: yağmur ışığı (L1), bütün kamera ve coğrafyalarda. Bulutlu ışıkta 18 birleşimin hepsi sığar."""
-        hepsi = {k for k, _ in yk.combos(M)}
+        hepsi = dict(yk.combos(M))
         sigan = {k for k, _ in yk.combos(M, fit_only=True)}
-        self.assertEqual(sigan, {(k, "M7", "F3", "L2", g) for k in CAMS for g in yk.MODES[M]["geos"]})
-        self.assertEqual({x[3] for x in hepsi - sigan}, {"L1"})
+        self.assertEqual(sigan, {(k, "M7", "F3", "L2", g) for k in CAMS for g in GEOS})
+        for key, p in hepsi.items():
+            self.assertEqual(len(p.split()) > 230 or len(p) > 1400, key not in sigan, key)
+        self.assertEqual(len(yk.prompt(M, "K5", "M7", "F3", "L2", "G12").split()), 230)   # Köln + köprü yanı çatı
 
     def test_every_menu_pair_fits(self):
-        for g in [None, *yk.MODES[M]["geos"]]:
+        for g in [None, *GEOS]:
             for k in [None, *CAMS]:
                 _clear(M)
-                for seed in range(6):
+                for seed in range(12):
                     sc = yk.build_scene(M, None, random.Random(seed), geo=g, camera=k)
                     self.assertLessEqual(len(sc["prompt"].split()), 230)
                     self.assertLessEqual(len(sc["prompt"]), 1400)
                     tb = sc["structure"]["yeni_kategori"]
-                    self.assertIn(tb["geo"], [g] if g else yk.MODES[M]["geos"])
+                    self.assertIn(tb["geo"], [g] if g else GEOS)
                     self.assertIn(tb["camera"], [k] if k else CAMS)
 
-    def test_random_rotates_cameras(self):
-        """🎲: göz hizası hiç gelmez, üç yüksek kamera dengeli, son 2'de tekrar yok."""
-        cams = [yk.build_scene(M, None, random.Random(s))["structure"]["yeni_kategori"]["camera"] for s in range(80)]
-        self.assertEqual(set(collections.Counter(cams)), set(CAMS))
-        for i in range(2, len(cams)):
-            self.assertNotIn(cams[i], cams[i - 2:i])
+    def test_random_rotates(self):
+        """🎲: iki kamera sırayla (art arda aynı kamera yok), coğrafya son 2'de tekrar etmez."""
+        tbs = [yk.build_scene(M, None, random.Random(s))["structure"]["yeni_kategori"] for s in range(60)]
+        cams, geos = [x["camera"] for x in tbs], [x["geo"] for x in tbs]
+        self.assertEqual((set(cams), set(geos)), (set(CAMS), set(GEOS)))
+        for i in range(2, len(tbs)):
+            self.assertNotEqual(cams[i], cams[i - 1])
+            self.assertNotIn(geos[i], geos[i - 2:i])
 
-    def test_old_history(self):
-        """Eski kayıtlar (M6|F1, dükkân vitrini, yağmur) seçimi bozmaz; paylaşılmış kamera + şehir 🎲'de gelmez."""
-        hist = [{"iskelet": f"{k}|M6|F1", "cografya": "G12", "isik": "L1", "shared": True} for k in ("G2", "K1", "K4")]
+    def test_old_and_shared_history(self):
+        """Eski kayıtlar (mavna, dükkân vitrini, karşı kıyı, ABD şehirleri) ve paylaşımlar seçimi bozmaz."""
+        eski = [{"iskelet": f"{k}|{a}", "cografya": g, "isik": "L1", "shared": True}
+                for k, a in (("G2", "M6|F1"), ("K1", "M6|F1"), ("K4", "M7|F3")) for g in ("G12", "G9", "G13")]
         for seed in range(20):
-            self.assertEqual(yk.pick(M, hist, random.Random(seed), "G12")["camera"], "K5")
-            ax = yk.pick(M, hist, random.Random(seed), "G12", None, "K1")   # menüden seçilen kamera korunur
+            self.assertEqual(yk.pick(M, eski, random.Random(seed), "G12")["camera"], "K5")
+            ax = yk.pick(M, eski, random.Random(seed), "G12", None, "K1")   # menüden seçilen kamera korunur
             self.assertEqual((ax["camera"], ax["geo"]), ("K1", "G12"))
-            for h in (hist, hist + [{"iskelet": "K5|M7|F3", "cografya": "G12", "isik": "L2", "shared": True}]):
-                ax = yk.pick(M, h, random.Random(seed))
-                self.assertTrue(yk.fits(M, ax["camera"], ax["mid"], ax["final"], ax["light"], ax["geo"]))
+        hist = list(eski)
+        for k in CAMS:   # altı birleşim teker teker paylaşılır; hepsi bitince de seçim sığan bir çift olur
+            for g in GEOS:
+                for seed in range(20):
+                    ax = yk.pick(M, hist, random.Random(seed))
+                    self.assertIn((ax["camera"], ax["geo"], ax["light"]), {(a, b, "L2") for a in CAMS for b in GEOS})
+                hist.append({"iskelet": f"{k}|M7|F3", "cografya": g, "isik": "L2", "shared": True})
+        ax = yk.pick(M, hist, random.Random(1))
+        self.assertTrue(yk.fits(M, ax["camera"], ax["mid"], ax["final"], ax["light"], ax["geo"]))
 
 
 class TestAyni(unittest.TestCase):

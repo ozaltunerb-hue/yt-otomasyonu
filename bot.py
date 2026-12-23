@@ -1125,9 +1125,10 @@ async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> N
 # ── 16 Ara 2026 (2) (Bahadır): Hat 1 kamera menüsünün aynısı 🆕 Yeni modları, 🆕 Hat 2, kasırga ve yer yarılması
 # için (core/kamera_menu.py). Coğrafyadan sonra aktif kameralar kısa Türkçe adla + 🎲 Rastgele + 🔙 Geri; son kamerada
 # "✓ son". ✅ Üret düğmesi kamerayı taşır: re-roll'da korunur, diğer eksenler değişir; 🎲 Rastgele'de 4a kuralı.
-def mod_camera_keyboard(key: str, next_cb: str, back_cb: str, last: str | None = None) -> InlineKeyboardMarkup:
+def mod_camera_keyboard(key: str, next_cb: str, back_cb: str, last: str | None = None,
+                        geo: str | None = None) -> InlineKeyboardMarkup:
     import core.kamera_menu as km
-    rows = camera_group_rows(key, km.cameras(key), lambda k: km.button(key, k) + (f" {km.LAST}" if k == last else ""),
+    rows = camera_group_rows(key, km.cameras(key, geo), lambda k: km.button(key, k) + (f" {km.LAST}" if k == last else ""),
                              lambda k: f"{CALLBACK_PREFIX}{next_cb}:{k}")
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}{next_cb}:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}{back_cb}")])
@@ -1302,7 +1303,7 @@ def parse_yeni_geo(mod: str, gid: str) -> tuple[bool, str | None]:
     """Kısa kod → (geçerli mi, G). 'r' = 🎲 Rastgele (None)."""
     if gid == RANDOM_ID:
         return True, None
-    if gid in _yk().MODES[mod]["geos"]:
+    if gid in _yk().menu_geos(mod):   # 23 Ara (6. tur): köprüde yalnız sığan coğrafyalar; diğer modlarda aynı liste
         return True, gid
     return False, None
 
@@ -1312,7 +1313,7 @@ def yeni_geo_keyboard(mod: str) -> InlineKeyboardMarkup:
     yk = _yk()
     m = yk.MODES[mod]
     buttons = [InlineKeyboardButton(g["button"], callback_data=f"{CALLBACK_PREFIX}ykg:{m['code']}:{gid}")
-               for gid, g in m["geos"].items()]
+               for gid, g in m["geos"].items() if gid in yk.menu_geos(mod)]
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}ykg:{m['code']}:{RANDOM_ID}")])
     rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}yk")])
@@ -1336,7 +1337,7 @@ def yeni_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None)
     yk = _yk()
     m = yk.MODES[mod]
     cfg = cfg or default_cfg()
-    cams = " / ".join(f"{k} {yk.camera_label(mod, k)}" for k in m["cameras"])
+    cams = " / ".join(f"{k} {yk.camera_label(mod, k)}" for k in yk.menu_cameras(mod, geo))
     return (f"Kategori: {YENI_CATEGORY_BUTTON}\n"
             f"Olay: {m['button']}\n"
             f"Coğrafya: {yeni_geo_text(mod, geo)}\n"
@@ -1374,7 +1375,7 @@ async def _on_yeni(query, context, action: str, args: list[str], cfg: dict) -> N
     import core.kamera_menu as km
     key = f"yeni:{mod}"
     ok, geo = parse_yeni_geo(mod, args[1]) if len(args) in (2, 3) else (False, None)
-    ok_cam, cam = km.parse(key, args[2], RANDOM_ID) if len(args) == 3 else (True, None)
+    ok_cam, cam = km.parse(key, args[2], RANDOM_ID, geo) if len(args) == 3 else (True, None)
     if (not ok or not ok_cam or (action == "ykg" and len(args) != 2) or (action == "ykk" and len(args) != 3)):
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
@@ -1382,7 +1383,7 @@ async def _on_yeni(query, context, action: str, args: list[str], cfg: dict) -> N
         last = await mod_last_camera(key)
         await query.edit_message_text(f"{m['button']}\nCoğrafya: {yeni_geo_text(mod, geo)}\nHangi kamera?",
                                       reply_markup=mod_camera_keyboard(key, f"ykk:{m['code']}:{args[1]}",
-                                                                       f"ykm:{m['code']}", last))
+                                                                       f"ykm:{m['code']}", last, geo))
         return
     if action == "ykk":
         await query.edit_message_text(yeni_confirm_text(mod, cfg, geo) + f"\nKamera: {mod_camera_text(key, cam)}",
