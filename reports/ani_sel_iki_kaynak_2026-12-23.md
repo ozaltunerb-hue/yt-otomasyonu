@@ -71,4 +71,6 @@ kilitleri). 2 yeni test; mevcut ani sel testleri yeni referans metne göre günc
 
 ## Commit ve deploy
 
-Push sonrası eklenecek.
+- Push öncesi Railway kontrolü: canlı `082a6384` (77e7951) SUCCESS, devam eden deploy yok.
+- Kod commit'i **`2016001`**, push `master:main`. CI (GitHub Actions, run 51301394277): **success**.
+- Railway deploy **`db6f73e8`: SUCCESS**.
