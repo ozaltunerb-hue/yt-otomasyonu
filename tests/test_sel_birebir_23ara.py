@@ -1,7 +1,9 @@
 """23 Ara 2026 🌊 Ani sel: 0-15 sn hit metnine birebir geri dönüş (Bahadır). GPT / Kie / Notion çağrısı yok.
 
 ⭐ Hit kopyası (ani sel) HAT 1 açılış + orta + final = HIT_SEL'in 0-15 sn'si, tek fark araç ifadesi. Coğrafya, simge,
-kamera, stil eki ve diğer bütün modlar (ateş hortumu dahil) bayt bayt aynı."""
+kamera, stil eki ve diğer bütün modlar (ateş hortumu dahil) bayt bayt aynı.
+
+23 Ara (2. tur): yalnız ilk cümle değişti (su kameranın altından ve aynı anda caddenin ucundan); referans = REFERANS."""
 import hashlib
 import json
 import os
@@ -11,6 +13,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bot   # noqa: E402,F401  (event_structure döngüsünü doğru sırayla yükler)
+import core.acilis_kapisi as ak   # noqa: E402
 import core.dolu_sahne as ds   # noqa: E402
 import core.hat1 as h1   # noqa: E402
 
@@ -21,6 +24,16 @@ HIT_0_15 = ("0-4s: A waist-high wall of brown muddy floodwater surges into the s
             "the overpowering surge. 4-9s: Water rises past the car windows. The green delivery van is lifted, spins "
             "around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. "
             "The surge lifts the parked cars and carries them down the street, crashing into each other.")
+
+ILK_HIT = "A waist-high wall of brown muddy floodwater surges into the street."
+# 23 Ara (2. tur) talimatından birebir; koddan bağımsız
+ILK_YENI = ("A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second "
+            "wall of water surges in from the far end of the street at the same time.")
+REFERANS = HIT_0_15.replace(ILK_HIT, ILK_YENI)
+# Yeni cümleyle 230 kelime / 1400 karaktere sığmayan (coğrafya, kamera): bütün araçlarıyla / bazı araçlarıyla
+SIGMAYAN = {("S3", "K2"), ("S3", "K5"), ("S4", "K2"), ("S4", "K4"), ("S4", "K5"), ("S12", "K2"), ("S13", "K2"),
+            ("S13", "K5"), ("S14", "K2"), ("S14", "K5"), ("S16", "K2")}
+SIGMAYAN_ARAC = {(g, "K2", v) for g in ("S9", "S11") for v in ("white box truck", "red pickup truck")}
 
 
 def _sha_rows(rows):
@@ -46,22 +59,38 @@ class _Temiz(unittest.TestCase):
 class TestHitBirebir(_Temiz):
     def test_story_is_hit_for_every_geo_vehicle_camera(self):
         self.assertTrue(h1.HIT_SEL.startswith(HIT_0_15 + " Handheld footage filmed"))
+        self.assertEqual(HIT_0_15.count(ILK_HIT), 1)
         gorulen = set()
-        for (g, b, v, k), p in h1.combos(M):
+        # sığma süzgeci yok: her coğrafya x araç x kamera (sığmayanlar dahil) aynı metni kurar
+        for g, v, k in [(g, v, k) for g in h1.geos(M) for v in h1.vehicles(M, g) for k in h1.cameras(M)]:
+            b, p = "F_HIT", h1.prompt(M, g, "F_HIT", v, k)
             hikaye = h1.story(M, g, b, v, k)
             self.assertTrue(p.startswith(hikaye + " "))
             self.assertEqual(hikaye.count(f"The {v} is lifted"), 1)
-            self.assertEqual(hikaye.replace(f"The {v}", "The green delivery van"), HIT_0_15, (g, b, v, k))
+            self.assertEqual(hikaye.replace(f"The {v}", "The green delivery van"), REFERANS, (g, b, v, k))
+            self.assertEqual(hikaye.replace(ILK_YENI, ILK_HIT).replace(f"The {v}", "The green delivery van"), HIT_0_15)
             gorulen.add((g, v, k))
-        # hiçbir coğrafya / araç / kamera sığma yüzünden düşmez
-        self.assertEqual(gorulen, {(g, v, k) for g in h1.geos(M) for v in h1.vehicles(M, g) for k in h1.cameras(M)})
         self.assertEqual(len(gorulen), 90)
+
+    def test_fitting_combos(self):
+        """Sığmayan birleşim kısaltılmaz, seçilmez; her coğrafya en az iki kamerayla üretilebilir."""
+        hepsi = {(g, v, k) for g in h1.geos(M) for v in h1.vehicles(M, g) for k in h1.cameras(M)}
+        sunulan = {(g, v, k): p for (g, _, v, k), p in h1.combos(M)}
+        self.assertEqual(hepsi - set(sunulan),
+                         {(g, v, k) for g, v, k in hepsi if (g, k) in SIGMAYAN or (g, k, v) in SIGMAYAN_ARAC})
+        self.assertEqual(len(sunulan), 66)
+        self.assertEqual(h1.fitting_geos(M), h1.geos(M))
+        for g in h1.geos(M):
+            self.assertGreaterEqual(len({k for g2, _, k in sunulan if g2 == g}), 2, g)
+        for p in sunulan.values():
+            self.assertLessEqual(len(p.split()), 230)
+            self.assertLessEqual(len(p), 1400)
 
     def test_build_scene(self):
         for seed in range(30):
             sc = h1.build_scene(M, [], random.Random(seed))
             tb = sc["structure"]["hat1"]
-            self.assertEqual(sc["story"].replace(f"The {tb['vehicle']}", "The green delivery van"), HIT_0_15)
+            self.assertEqual(sc["story"].replace(f"The {tb['vehicle']}", "The green delivery van"), REFERANS)
             self.assertEqual(tb["beat"], "F_HIT")
 
     def test_only_hit_final_active(self):
@@ -74,7 +103,7 @@ class TestHitBirebir(_Temiz):
         st = sc["structure"]
         ok = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
         self.assertEqual(h1.issues(st, ok), [])
-        for old, new in (("Five people", "Six people"), ("surges into", "surges  into"), ("waist-high", "knee-high"),
+        for old, new in (("Five people", "Six people"), ("bursts into", "surges into"), (ILK_YENI, ILK_HIT), ("surges in from", "surges  in from"), ("waist-high", "knee-high"),
                          ("The red pickup truck", "The green delivery van")):
             bad = sc["prompt"].replace(old, new)
             self.assertNotEqual(bad, sc["prompt"])
@@ -97,7 +126,23 @@ class TestHitBirebir(_Temiz):
         self.assertEqual(len(kontrol), 1)
         self.assertIn("seçilen araç dönüp", kontrol[0])
         self.assertIn("beş kişi kaçıyor mu", kontrol[0])
+        self.assertIn("su 0. saniyede kameranın hemen altından giriyor mu, aynı anda caddenin ucundan ikinci su duvarı "
+                      "geliyor mu", kontrol[0])
         self.assertNotIn("yeşil van", lines)
+
+    def test_opening_warning_hidden_only_here(self):
+        """Madde 4.2 satırı yalnız bu modda gösterilmez; diğer modlarda aynen."""
+        p = "0-4s: A wave slams into the street. 4-9s: x"
+        self.assertIsNone(ak.onay_warning_line(p, h1.build_scene(M, [], random.Random(2))["structure"]))
+        beklenen = ak.opening_warning_line(p)
+        self.assertIn("slams into", beklenen)
+        for st in [None, {}, {"hat2": {"mod": "dolu"}}] + [{"hat1": {"mod": m}} for m in h1.MODES if m != M]:
+            self.assertEqual(ak.onay_warning_line(p, st), beklenen, st)
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "main.py"),
+                  encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn('onay_warning_line(info.get("prompt", ""), structure)', src)
+        self.assertNotIn("opening_warning_line", src)
 
 
 class TestAracDongusu(_Temiz):

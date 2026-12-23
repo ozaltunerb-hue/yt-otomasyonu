@@ -226,7 +226,8 @@ class TestAcilislar(unittest.TestCase):
         """23 Ara (Bahadır): "already flooded" açılışı kalktı, su duvarı caddeye giriyor (hit)."""
         for _, p in h1.combos("sel"):
             self.assertNotIn(h1.SEL_ACILIS_22ARA, p)
-            self.assertIn("surges into the street. Five people immediately flee", p)
+            self.assertIn("bursts into the street right below the camera, while a second wall of water surges in from the "
+                          "far end of the street at the same time. Five people immediately flee", p)   # 23 Ara (2. tur)
             self.assertIn("Water rises past the car windows.", p)   # su davranışı aynen
 
     def test_warning_line(self):

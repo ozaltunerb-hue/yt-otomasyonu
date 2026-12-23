@@ -2895,10 +2895,37 @@ def _apply_23ara_sel() -> None:
 _apply_23ara_sel()
 
 
+# 23 Ara (2. tur, Bahadır): açılışın YALNIZ ilk cümlesi değişti. Chicago testinde su yalnız caddenin uzak ucundan ve 4.
+# saniyede geldi; hit videosunda (kare kare) su 0. saniyede kameranın yanında, aynı anda uzak uçtan ikinci duvar geliyor.
+# Referans metin = hit metni + yalnız bu ilk cümle. Rapor: reports/ani_sel_iki_kaynak_2026-12-23.md. Sınıra sığmayan
+# coğrafya + araç + kamera birleşimi kısaltılmaz, mevcut sığma kuralı (fits) onu seçmez.
+SEL_ILK_CUMLE_HIT = "A waist-high wall of brown muddy floodwater surges into the street."
+SEL_ILK_CUMLE = ("A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a "
+                 "second wall of water surges in from the far end of the street at the same time.")
+SEL_REFERANS_HIKAYE = SEL_HIT_HIKAYE.replace(SEL_ILK_CUMLE_HIT, SEL_ILK_CUMLE)
+SEL_CHECK_EK = ("su 0. saniyede kameranın hemen altından giriyor mu, aynı anda caddenin ucundan ikinci su duvarı "
+                "geliyor mu")
+
+
+def _apply_23ara_sel_iki_kaynak() -> None:
+    s = MODES[SEL_BIREBIR]
+    assert HIT_SEL.count(SEL_ILK_CUMLE_HIT) == 1
+    s["replacements"] = ((SEL_ILK_CUMLE_HIT, SEL_ILK_CUMLE,
+                          "23 Ara (2. tur): su 0. saniyede kameranın altından ve aynı anda caddenin ucundan gelir"),
+                         *s["replacements"])
+    assert s["check"].endswith(" sabit mi?")
+    s["check"] = f"{s['check'][:-1]}, {SEL_CHECK_EK}?"
+    s["hikaye_birebir"] = "0-15 sn hit metni birebir, değişen yalnız ilk cümle (su iki yerden) ve araç"
+    s["acilis_uyarisi_kapali"] = "23 Ara (2. tur): madde 4.2 uyarısı bu modda yanlış alarm (hit metninin kendi fiili)"
+
+
+_apply_23ara_sel_iki_kaynak()
+
+
 def sel_birebir_issues(mod: str, vehicle: str | None, story_text: str) -> list[str]:
-    """Ani sel bayt kontrolü: 0-15 sn metni = hit, yalnız "The green delivery van" → seçilen araç."""
+    """Ani sel bayt kontrolü: 0-15 sn metni = hit + yeni ilk cümle, yalnız "The green delivery van" → seçilen araç."""
     if not MODES[mod].get("hikaye_birebir"):
         return []
-    want = SEL_HIT_HIKAYE.replace(SEL_HIT_ARAC, f"The {vehicle}")
-    return [] if story_text == want else ["hit birebir değil: 0-15 sn metni HIT_SEL (yeşil van → seçilen araç) ile "
-                                          "bayt bayt aynı değil"]
+    want = SEL_REFERANS_HIKAYE.replace(SEL_HIT_ARAC, f"The {vehicle}")
+    return [] if story_text == want else ["hit birebir değil: 0-15 sn metni referans metinle (HIT_SEL + yeni ilk cümle, "
+                                          "yeşil van → seçilen araç) bayt bayt aynı değil"]

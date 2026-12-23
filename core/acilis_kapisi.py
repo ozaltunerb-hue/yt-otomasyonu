@@ -103,6 +103,16 @@ def opening_warning_line(prompt: str) -> str | None:
     return WARN_LINE.format(verbs=", ".join(dict.fromkeys(x.lower() for x in w))) if w else None
 
 
+def onay_warning_line(prompt: str, structure: dict | None) -> str | None:
+    """Onay'daki 4.2 satırı. 23 Ara (2. tur): ani sel Hat 1'de (hit birebir) gösterilmez, diğer modlarda aynen."""
+    mod = ((structure or {}).get("hat1") or {}).get("mod")
+    if mod:
+        import core.hat1 as h1
+        if (h1.MODES.get(mod) or {}).get("acilis_uyarisi_kapali"):
+            return None
+    return opening_warning_line(prompt)
+
+
 # 4.1: 🆕 Yeni temas kuralı (16 Ara (2) madde 6) talimattaki iki BİREBİR durum açılışında aranmaz (köprü "already over
 # its banks", falez "already breaking away": temasın kendisini değil süren durumu anlatıyorlar, talimat bunları açıkça
 # istedi). Genel "already" muafiyeti YOK: "already hammering" gibi temassız eski açılışlar kapıya aynen takılır.

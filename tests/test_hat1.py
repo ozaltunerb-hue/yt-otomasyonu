@@ -96,11 +96,13 @@ TEMPLATE_SHA_PRE_22ARA = {"ates": "48a78bcacc0b5c5173d92a307093193380aeb444ec2bc
 TEMPLATE_SHA_PRE_22ARA4 = {"ates": "73e13fe5b0f58eca1b0abfd3393100b44b3b4ca70d723d4df44db4cdf5c54f7a"}
 # 23 Ara 2026: ani sel açılışı hit metnine geri döndü. Önceki (22 Ara "already flooded"):
 TEMPLATE_SHA_PRE_23ARA = {"sel": "8ea509af49b02ec08532ce614782b58f76af64fd98d6053b16f2cbba569f82b7"}
+# 23 Ara (2. tur): yalnız ilk cümle (su iki yerden). Önceki (0-15 sn hit birebir + araç):
+TEMPLATE_SHA_PRE_23ARA2 = {"sel": "2c98fe21d3fc2c7c4292612355c7e2bb604e879c040f9eb5c23acf49fdf41564"}
 TEMPLATE_SHA = {
     "ates": "7e0fd5e2bff134c8be0c2eba4fcca01974e5299e2efd7c7ee2bac65233d3e9b0",   # 22 Ara (4. tur): HIT_ATES birebir
     "orman": "ba7268325741dabd29e25af2c60d83f70de94555683a13f2f6fbac63aaa9950e",
     "kul": "ead5f8aa0fe1e733ad3e3815b50ad01fd1f5969e2927b21fd56253187b28b4c1",   # 22 Ara (madde 8): odak binası
-    "sel": "2c98fe21d3fc2c7c4292612355c7e2bb604e879c040f9eb5c23acf49fdf41564",   # 23 Ara: 0-15 sn hit birebir + araç
+    "sel": "437d8ea3af89d4126ceba6eb732e8d2b7c96e63a045468829a53032dad0b35ac",   # 23 Ara (2. tur): ilk cümle, su iki yerden
     "hortum": "af74168a83d58bc223cd315944921561c49611c8619a46f66b0268fcd9a43c1a",
     "cadde": "305b4340344cdb371d7cfb2344bdaed837e3b7a4d84a738eb06fa45d67a14a46",
     "yy": "c00a8b6ce50691cfa8edf45a91935d0f72592f4dfd46b99973203a54f2593447",

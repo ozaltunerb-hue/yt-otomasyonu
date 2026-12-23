@@ -576,8 +576,8 @@ async def _execute_pipeline(
             if structure and structure.get("kayitli"):   # 16 Ara: /kayitli onay satırları
                 info["hit_lines"] = structure["kayitli"]["lines"]
             if structure and info.get("hit_lines"):   # 22 Ara (madde 4.2): açılışta "already" olmadan çarpma fiili
-                from core.acilis_kapisi import opening_warning_line
-                _warn = opening_warning_line(info.get("prompt", ""))
+                from core.acilis_kapisi import onay_warning_line
+                _warn = onay_warning_line(info.get("prompt", ""), structure)
                 if _warn and _warn not in info["hit_lines"]:
                     info["hit_lines"] = f"{info['hit_lines']}\n{_warn}"
             meta.update({"final_prompt": info["prompt"], "story": info.get("story", ""),
