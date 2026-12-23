@@ -65,3 +65,9 @@ Coğrafya, simge, kamera ve stil ekine dokunulmadı (coğrafya × kamera 80 metn
 kalan eski ateş hortumu kilitleri). Yeni dosya `tests/test_sel_birebir_23ara.py` (10 test). 22 Ara açılışını ve
 F2/F3'ü kilitleyen eski testler bu karara göre güncellendi (`test_hat1`, `test_buyuk_duzeltme_22ara`,
 `test_toplu_17ara`, `test_ates_hit_birebir_22ara4`).
+
+## Commit ve deploy
+
+- Push öncesi Railway kontrolü: canlı `f3a80c1c` (472ef74) SUCCESS, devam eden deploy yok.
+- Kod commit'i **`3195b28`**, push `master:main`. CI (GitHub Actions "tests", run 51292510745): **success**.
+- Railway deploy **`81f645a6`: SUCCESS** (08:59 UTC oluştu).
