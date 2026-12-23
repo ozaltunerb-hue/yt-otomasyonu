@@ -1642,6 +1642,31 @@ def prompt(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: st
 
 def fits(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: str = "K1") -> bool:
     """Sığma koruması (10 Ara): simge yapı + kamera konumu eklenince ≤230 kelime ve ≤1400 karakter."""
+    if not camera_menu_ok(mod, geo, camera):   # 23 Ara (3. tur): ani selde menüde olmayan kamera seçilemez
+        return False
+    return _fits_text(mod, geo, beat, vehicle, camera)
+
+
+def camera_menu_ok(mod: str, geo: str, camera: str) -> bool:
+    """23 Ara (3. tur, Bahadır): "menu_kamera_suzgeci" olan modda (yalnız ani sel) kamera bu coğrafyada seçilebilir mi:
+    yüksek kamera + coğrafyanın BÜTÜN araçlarıyla sınıra sığıyor. Diğer modlarda her zaman True."""
+    if not MODES[mod].get("menu_kamera_suzgeci"):
+        return True
+    import core.kamera_simge as ks
+    return not ks.is_eye(camera) and all(_fits_text(mod, geo, b, v, camera) for b in active_beats(mod, geo)
+                                         for v in (vehicles(mod, geo) or (None,)))
+
+
+def menu_cameras(mod: str, geo: str | None = None) -> list[str]:
+    """Telegram menüsünde görünen ve seçilebilen kameralar. geo None (🎲 coğrafya): en az bir coğrafyada seçilebilenler
+    (pick o kameraya uyan coğrafyayı seçer). Süzgeçsiz modlarda cameras(mod) ile aynı."""
+    if not MODES[mod].get("menu_kamera_suzgeci"):
+        return cameras(mod)
+    gs = [geo] if geo else geos(mod)
+    return [k for k in cameras(mod) if any(camera_menu_ok(mod, g, k) for g in gs)]
+
+
+def _fits_text(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: str = "K1") -> bool:
     if not camera_scene_ok(mod, vehicle, camera):   # 17 Ara sabah: ateş hortumu G1 + S2 meydan yok
         return False
     p = prompt(mod, geo, beat, vehicle, camera)
@@ -1790,15 +1815,17 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
     geo_fixed = geo is not None
     # 16 Ara (4a): kamera birincil eksen; önce son 2 + re-roll elenmiş kameralar, coğrafya/beat/araç bunlara sığacak
     # şekilde seçilir (dar coğrafyada elemenin gevşememesi için). Menü kamerası verilirse yalnız o.
-    cams = [camera] if camera else (ks.camera_pool(cameras(mod), hist, None, set(), mod_key=f"hat1:{mod}")
-                                    or cameras(mod))
+    all_cams = menu_cameras(mod, geo)   # 23 Ara (3. tur): ani selde yalnız menüdeki kameralar; diğer modlarda cameras(mod)
+    suzgec = bool(MODES[mod].get("menu_kamera_suzgeci"))
+    cams = [camera] if camera else (ks.camera_pool(all_cams, hist, None, set(), mod_key=f"hat1:{mod}") or all_cams)
 
     def vehs(g):
         return list(vehicles(mod, g)) or [None]
 
     def open_combos(g):   # 17 Ara sabah: menü kamerasıyla uyumsuz sahne (G1 + S2) aday değil
         return [(b, v) for b in active_beats(mod, g) for v in vehs(g) if (g, b, v) not in banned
-                and (not camera or camera_scene_ok(mod, v, camera))]
+                and (not camera or camera_scene_ok(mod, v, camera))
+                and (not suzgec or any(fits(mod, g, b, v, k) for k in cams))]
 
     def cam_ok(g):
         return [g2 for g2 in [g] if any(fits(mod, g, b, v, k) for b in active_beats(mod, g) for v in vehs(g)
@@ -1832,8 +1859,8 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
         return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera, "camera_menu": True}
     # 16 Ara: sığan kameralar; reddedilen çift, paylaşılmış (kamera, coğrafya), son 2 + re-roll kamerası elenir
     fit_cams = ([k for k in cams if fits(mod, geo, beat, vehicle, k)]
-                or [k for k in cameras(mod) if fits(mod, geo, beat, vehicle, k)]
-                or [k for k in cameras(mod) if camera_scene_ok(mod, vehicle, k)] or cameras(mod))
+                or [k for k in all_cams if fits(mod, geo, beat, vehicle, k)]
+                or [k for k in all_cams if camera_scene_ok(mod, vehicle, k)] or all_cams)
     cam_pool = ks.camera_pool(fit_cams, hist, geo, ks.shared_cam_geo(full_hist), mod_key=f"hat1:{mod}")
     camera = (rng or __import__("random")).choice(cam_pool)
     return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera, "camera_menu": False}
@@ -1959,8 +1986,9 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     if hist is None:
         hist = list(_MEMORY[mod])
     geo_menu = geo is not None
-    if camera is not None and camera not in cameras(mod):
-        raise es.StructureError(f"{m['button']}: kamera yok ya da pasif ({camera})")
+    if camera is not None and camera not in menu_cameras(mod, geo):
+        raise es.StructureError(f"{m['button']}: kamera yok ya da pasif ({camera})"
+                                + (f", coğrafya {geo or '🎲'}" if m.get("menu_kamera_suzgeci") else ""))
     ax = pick(mod, hist, r, geo, camera)
     import core.kamera_simge as ks
     ks.remember_onay(f"hat1:{mod}", ax["camera"])   # 16 Ara (4a): re-roll bu kamerayı eler
@@ -2929,3 +2957,9 @@ def sel_birebir_issues(mod: str, vehicle: str | None, story_text: str) -> list[s
     want = SEL_REFERANS_HIKAYE.replace(SEL_HIT_ARAC, f"The {vehicle}")
     return [] if story_text == want else ["hit birebir değil: 0-15 sn metni referans metinle (HIT_SEL + yeni ilk cümle, "
                                           "yeşil van → seçilen araç) bayt bayt aynı değil"]
+
+
+# 23 Ara (3. tur, Bahadır): yalnız KAMERA MENÜSÜ. Göz hizası kamera (G2) açılıştaki "right below the camera" ile çelişiyor;
+# sınıra sığmayan coğrafya + kamera çifti menüde görünmez, 🎲 de seçmez (camera_menu_ok). Kamera metinleri kayıtta durur,
+# prompt metinleri değişmez. Rapor: reports/ani_sel_menu_2026-12-23.md
+MODES[SEL_BIREBIR]["menu_kamera_suzgeci"] = "23 Ara (3. tur): yalnız yüksek ve bütün araçlarla sınıra sığan kameralar"

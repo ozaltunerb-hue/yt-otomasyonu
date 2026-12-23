@@ -1015,10 +1015,10 @@ def camera_group_rows(view_key: str, cams: list[str], label, callback) -> list[l
     return rows
 
 
-def parse_hat1_cam(mod: str, kid: str) -> tuple[bool, str | None]:
+def parse_hat1_cam(mod: str, kid: str, geo: str | None = None) -> tuple[bool, str | None]:
     if kid == RANDOM_ID:
         return True, None
-    if kid in _h1().cameras(mod):
+    if kid in _h1().menu_cameras(mod, geo):   # 23 Ara (3. tur): ani selde coğrafyaya göre; diğer modlarda aynı liste
         return True, kid
     return False, None
 
@@ -1031,7 +1031,7 @@ def hat1_camera_keyboard(mod: str, gid: str, last: str | None = None) -> InlineK
                 for k in h1.cameras(mod)]
         rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}h1m:{code}")])
         return InlineKeyboardMarkup(rows)
-    rows = camera_group_rows(f"hat1:{mod}", h1.cameras(mod),
+    rows = camera_group_rows(f"hat1:{mod}", h1.menu_cameras(mod, None if gid == RANDOM_ID else gid),
                              lambda k: h1.CAMERA_BUTTONS.get(k, k) + (f" {HAT1_CAM_LAST}" if k == last else ""),
                              lambda k: f"{CALLBACK_PREFIX}h1k:{code}:{gid}:{k}")
     rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}h1k:{code}:{gid}:{RANDOM_ID}")])
@@ -1047,7 +1047,8 @@ def hat1_camera_text(mod: str, cam: str | None) -> str:
     if cam:
         return (f"{ks.camera_group(f'hat1:{mod}', cam)} · {cam} {h1.CAMERA_BUTTONS.get(cam, cam)} "
                 "(menüden, re-roll'da korunur)")
-    return (f"🎲 Rastgele, iki gruptan (son {h1.CAMERA_BLOCK} üretimin ve re-roll'un kamerası elenir)")
+    grup = "" if h1.MODES[mod].get("menu_kamera_suzgeci") else ", iki gruptan"   # 23 Ara (3. tur): ani sel yalnız yüksek
+    return (f"🎲 Rastgele{grup} (son {h1.CAMERA_BLOCK} üretimin ve re-roll'un kamerası elenir)")
 
 
 async def hat1_last_camera(mod: str) -> str | None:
@@ -1094,7 +1095,7 @@ async def _on_hat1(query, context, action: str, args: list[str], cfg: dict) -> N
         await query.edit_message_text(f"{m['button']} · {h1.hat_label(mod)}\nHangi coğrafya?", reply_markup=hat1_geo_keyboard(mod))
         return
     ok, geo = parse_hat1_geo(mod, args[1]) if len(args) in (2, 3) else (False, None)
-    ok_cam, cam = parse_hat1_cam(mod, args[2]) if len(args) == 3 else (True, None)
+    ok_cam, cam = parse_hat1_cam(mod, args[2], geo) if len(args) == 3 else (True, None)
     if not ok or not ok_cam or (action == "h1k" and len(args) != 3) or (action == "h1g" and len(args) != 2):
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return

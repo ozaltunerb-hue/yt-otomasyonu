@@ -114,6 +114,8 @@ class TestGozHizasiHavuz(unittest.TestCase):
     def test_every_eye_camera_builds_in_every_geo(self):
         r = random.Random(7)
         for mod in h1.active_modes():
+            if mod == "sel":   # 23 Ara (3. tur): ani selde göz hizası seçilemez (tests/test_sel_menu_23ara.py)
+                continue
             for cam in ks.eye_cams(f"hat1:{mod}"):
                 for g in h1.fitting_geos(mod):
                     sc = h1.build_scene(mod, None, r, geo=g, camera=cam)
@@ -131,7 +133,7 @@ class TestGozHizasiHavuz(unittest.TestCase):
                 self.assertIn(ks.EYE_CAMERAS[cam], sc["prompt"])
 
     def test_random_picks_both_groups(self):
-        for mod in ("orman", "kul", "sel"):   # 22 Ara (2): ateş hortumunda göz hizası yok, orman var
+        for mod in ("orman", "kul"):   # 23 Ara (3. tur): ani sel yalnız yüksek kamera; 22 Ara (2): ateş hortumunda göz hizası yok, orman var
             seen = set()
             ks._LAST_ONAY_CAM.pop(f"hat1:{mod}", None)   # 18 Ara: kül tek göz hizası (G2); önceki testin re-roll kamerası elenmesin
             for i in range(80):
@@ -307,6 +309,8 @@ class TestSinir(unittest.TestCase):
 
     def test_eye_cams_fit_every_geo(self):
         for mod in h1.active_modes():
+            if mod == "sel":   # 23 Ara (3. tur): ani selde göz hizası seçilemez
+                continue
             for cam in ks.eye_cams(f"hat1:{mod}"):
                 for g in h1.fitting_geos(mod):
                     self.assertTrue(any(h1.fits(mod, g, b, v, cam) for b in h1.active_beats(mod, g)

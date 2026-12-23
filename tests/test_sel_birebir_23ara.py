@@ -73,15 +73,17 @@ class TestHitBirebir(_Temiz):
         self.assertEqual(len(gorulen), 90)
 
     def test_fitting_combos(self):
-        """Sığmayan birleşim kısaltılmaz, seçilmez; her coğrafya en az iki kamerayla üretilebilir."""
+        """Sığmayan birleşim kısaltılmaz, seçilmez. 23 Ara (3. tur): göz hizası G2 ve herhangi bir araçla sığmayan kamera da
+        seçilmez (menü: test_sel_menu_23ara.py); New York'ta yalnız hit kamerası kalır."""
         hepsi = {(g, v, k) for g in h1.geos(M) for v in h1.vehicles(M, g) for k in h1.cameras(M)}
         sunulan = {(g, v, k): p for (g, _, v, k), p in h1.combos(M)}
         self.assertEqual(hepsi - set(sunulan),
-                         {(g, v, k) for g, v, k in hepsi if (g, k) in SIGMAYAN or (g, k, v) in SIGMAYAN_ARAC})
-        self.assertEqual(len(sunulan), 66)
+                         {(g, v, k) for g, v, k in hepsi if k == "G2" or (g, k) in SIGMAYAN
+                          or any((g, k, v2) in SIGMAYAN_ARAC for v2 in h1.vehicles(M, g))})
+        self.assertEqual(len(sunulan), 46)
         self.assertEqual(h1.fitting_geos(M), h1.geos(M))
         for g in h1.geos(M):
-            self.assertGreaterEqual(len({k for g2, _, k in sunulan if g2 == g}), 2, g)
+            self.assertGreaterEqual(len({k for g2, _, k in sunulan if g2 == g}), 1 if g == "S4" else 2, g)
         for p in sunulan.values():
             self.assertLessEqual(len(p.split()), 230)
             self.assertLessEqual(len(p), 1400)
