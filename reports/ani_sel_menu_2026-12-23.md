@@ -49,5 +49,7 @@ Parantez içindeki sayı, o coğrafyanın en uzun aracıyla kelime sayısı (sı
 
 ## Commit ve deploy
 
-Push öncesi Railway kontrolü: canlı `db6f73e8` (2016001) SUCCESS, devam eden deploy yok. CI ve deploy sonucu push'tan sonra
-eklenir.
+- Push öncesi Railway kontrolü: canlı `db6f73e8` (2016001) SUCCESS, devam eden deploy yok.
+- Kod commit'i **`340c295`**, push `master:main` (bekleyen `e750816` rapor commit'i de gitti). CI (GitHub Actions, run
+  51316238499): **success**.
+- Railway deploy **`6568216f`: SUCCESS**.
