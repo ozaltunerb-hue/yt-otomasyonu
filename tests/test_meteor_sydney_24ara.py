@@ -11,7 +11,7 @@ import core.hat1 as h1
 ILK = ("In the very first frame a huge blazing meteor is already streaking low over the harbour, trailing fire and "
        "smoke; twelve people on the promenade already run.")
 CARPMA = "It strikes the sea; a towering water column erupts."
-TRAFIK = "A giant wave slams ashore; cars, taxis and a bus jam the coastal road."
+TRAFIK = "A giant wave slams ashore onto the coastal road packed with cars and taxis."
 FINAL = ("The falling water column crashes onto the promenade as a white, foaming flood, smashing the beach kiosks; the "
          "people and traffic flee away from the water, toward the camera.")
 BOS_SU = "The harbour water stays open and empty."
@@ -57,6 +57,17 @@ class TestSydney(unittest.TestCase):
             self.assertIn("people run at full speed", p)
             self.assertIn("never in slow motion", p)
             self.assertIn("The Sydney Opera House stays clearly recognizable and untouched.", p)
+
+    def test_no_bus_anywhere(self):
+        """24 Ara (2): ortada istenen otobüs, ilk karedeki bir arabayı otobüse dönüştürdü. Sığmayan kameralar dahil."""
+        ps = {k[3]: p for k, p in h1.combos("meteor", active_only=False) if k[0] == "M2"}
+        for cam in h1.cameras("meteor"):
+            ps.setdefault(cam, h1.prompt("meteor", "M2", "M_DALGA", None, cam))
+        self.assertGreaterEqual(len(ps), 6)
+        for cam, p in ps.items():
+            self.assertNotRegex(p.lower(), r"\b(mini|school)?bus(es)?\b", cam)
+            self.assertIn(TRAFIK, p, cam)
+        self.assertNotIn("otobüs", h1.MODES["meteor"]["geos"]["M2"]["check_ozel"])
 
     def test_beat_passes_word_gates(self):
         for s in (ILK, CARPMA, TRAFIK, FINAL):

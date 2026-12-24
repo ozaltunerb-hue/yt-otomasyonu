@@ -2990,7 +2990,9 @@ MODES[SEL_BIREBIR]["menu_kamera_suzgeci"] = "23 Ara (3. tur): yalnız yüksek ve
 SYDNEY_ILK_CUMLE = ("In the very first frame a huge blazing meteor is already streaking low over the harbour, trailing "
                     "fire and smoke; twelve people on the promenade already run.")
 SYDNEY_CARPMA = "It strikes the sea; a towering water column erupts."
-SYDNEY_TRAFIK = "A giant wave slams ashore; cars, taxis and a bus jam the coastal road."
+# 24 Ara (2): ilk karede olmayan otobüs ortada istenince Seedance bir arabayı otobüse çevirdi; orta ve final bölümü
+# yeni araç türü ya da kişi istemez.
+SYDNEY_TRAFIK = "A giant wave slams ashore onto the coastal road packed with cars and taxis."
 SYDNEY_FINAL_ESKI = "smashing the beach kiosks."
 SYDNEY_FINAL = ("smashing the beach kiosks; the people and traffic flee away from the water, toward the camera.")
 SYDNEY_BOS_SU = "The harbour water stays open and empty."
@@ -3010,7 +3012,7 @@ def _apply_24ara_sydney() -> None:
         "kamera_sigma": True,
         "check_ozel": ("⚠️ Sydney karşılaştırması: ilk karede meteor zaten limanın üstünde ve insanlar koşuyor mu, hemen "
                        "ardından denize çarpıp dev su sütunu yükseliyor mu, liman suyu boş mu (araba, tekne yok), "
-                       "arabalar, taksiler ve otobüs yalnız sahil yolunda mı, finalde insanlar ve trafik hâlâ kadrajda "
+                       "arabalar ve taksiler yalnız sahil yolunda mı, finalde insanlar ve trafik hâlâ kadrajda "
                        "ve kameraya doğru mu kaçıyor, Opera Binası büyük ve sağlam mı, kamera sabit mi?"),
     })
 
