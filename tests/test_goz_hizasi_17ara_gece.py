@@ -115,6 +115,9 @@ class TestGozHizasiHavuz(unittest.TestCase):
                 continue
             for cam in ks.eye_cams(f"hat1:{mod}"):
                 for g in h1.fitting_geos(mod):
+                    if cam not in h1.menu_cameras(mod, g):   # 24 Ara: yalnız Sydney + G6 (sığmıyor, gizli)
+                        self.assertEqual((mod, g, cam), ("meteor", "M2", "G6"))
+                        continue
                     sc = h1.build_scene(mod, None, r, geo=g, camera=cam)
                     self.assertEqual(sc["structure"]["hat1"]["camera"], cam)
                     self.assertIn(ks.EYE_CAMERAS[cam], sc["prompt"])
@@ -314,6 +317,9 @@ class TestSinir(unittest.TestCase):
                 continue
             for cam in ks.eye_cams(f"hat1:{mod}"):
                 for g in h1.fitting_geos(mod):
+                    if (mod, g, cam) == ("meteor", "M2", "G6"):   # 24 Ara: Sydney G6 232 kelime, menüde gizli
+                        self.assertNotIn(cam, h1.menu_cameras(mod, g))
+                        continue
                     self.assertTrue(any(h1.fits(mod, g, b, v, cam) for b in h1.active_beats(mod, g)
                                         for v in (h1.vehicles(mod, g) or (None,))), (mod, cam, g))
 

@@ -171,6 +171,10 @@ class TestAyni(unittest.TestCase):
         self.assertIn("hat1_full:sel", want["prompts"])
         want["prompts"].pop("yeni:nehir_kopru"), now["prompts"].pop("yeni:nehir_kopru")   # 23 Ara (4. tur): köprü bilerek değişti, kilidi test_kopru_v4_23ara.py
         want["menus"].pop("mod:yeni:nehir_kopru"), now["menus"].pop("mod:yeni:nehir_kopru")   # 23 Ara (5. tur): köprüde göz hizası çıktı
+        for d in (want, now):   # 24 Ara: meteor Sydney bilerek değişti (Bahadır onayı), kilidi test_meteor_sydney_24ara.py
+            for part, key in (("prompts", "hat1:meteor"), ("prompts", "hat1_full:meteor"), ("menus", "kamera:meteor"),
+                              ("runs", "meteor")):
+                d[part].pop(key)
         for part in want:
             self.assertEqual(now[part], want[part], part)
 

@@ -33,8 +33,10 @@ class TestMeteor(unittest.TestCase):
     def test_orta_and_empty_sea(self):
         ps = list(h1.combos("meteor"))
         self.assertTrue(ps)
-        for _, p in ps:
+        for key, p in ps:
             self.assertNotIn("carrying the parked cars", p)
+            if key[0] == "M2":   # 24 Ara: Sydney metni bilerek değişti, kilidi test_meteor_sydney_24ara.py
+                continue
             self.assertIn("A giant wave slams onto the shore and floods the coastal road.", p)
             self.assertIn("The sea is empty open water, no cars, boats or objects floating in it.", p)
 
@@ -170,6 +172,9 @@ class TestSuGozHizasi(unittest.TestCase):
         for mod in ("meteor", "dalga"):
             for cam in ("G6", "G7"):
                 for g in h1.fitting_geos(mod):
+                    if cam not in h1.menu_cameras(mod, g):   # 24 Ara: yalnız Sydney + G6 (sığmıyor, gizli)
+                        self.assertEqual((mod, g, cam), ("meteor", "M2", "G6"))
+                        continue
                     sc = h1.build_scene(mod, None, r, geo=g, camera=cam)
                     self.assertEqual(sc["structure"]["hat1"]["camera"], cam)
                     self.assertIn(ks.EYE_CAMERAS[cam], sc["prompt"])
@@ -206,6 +211,9 @@ class TestSigma(unittest.TestCase):
                     for v in (h1.vehicles(mod, g) or (None,)):
                         for k in h1.cameras(mod):
                             if not h1.camera_scene_ok(mod, v, k):
+                                continue
+                            if (mod, g) == ("meteor", "M2") and k in ("K4", "G6"):   # 24 Ara: sığmıyor, seçilmez
+                                self.assertFalse(h1.fits(mod, g, b, v, k))
                                 continue
                             p = h1.prompt(mod, g, b, v, k)
                             self.assertLessEqual(len(p.split()), 230, (mod, g, b, v, k))

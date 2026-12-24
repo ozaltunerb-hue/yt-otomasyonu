@@ -168,7 +168,7 @@ class TestFreeze(unittest.TestCase):
                 for s in h1.expected_frozen(mod, *key):
                     self.assertIn(s, p, (mod, key))
                 if not key[3].startswith("G"):
-                    for s in fs:
+                    for s in h1.frozen_sentences(mod, key[0]):   # 24 Ara: Sydney'in kendi cümleleri
                         self.assertIn(h1.beat_for_camera(mod, s, key[3]), p, mod)
 
     def test_hit_beat_is_in_pool(self):

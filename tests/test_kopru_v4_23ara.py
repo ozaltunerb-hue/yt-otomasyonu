@@ -245,6 +245,10 @@ class TestAyni(unittest.TestCase):
         now = json.loads(json.dumps(snapshot()))
         self.assertIn("hat1:ates", want["prompts"])
         self.assertIn("hat1_full:sel", want["prompts"])
+        for d in (want, now):   # 24 Ara: meteor Sydney bilerek değişti (Bahadır onayı), kilidi test_meteor_sydney_24ara.py
+            for part, key in (("prompts", "hat1:meteor"), ("prompts", "hat1_full:meteor"), ("menus", "kamera:meteor"),
+                              ("runs", "meteor")):
+                d[part].pop(key)
         for part in want:
             self.assertEqual(now[part], want[part], part)
 

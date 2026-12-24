@@ -1420,9 +1420,19 @@ def template(mod: str) -> str:
     return t
 
 
-def frozen_sentences(mod: str) -> list[str]:
+def geo_template(mod: str, geo: str | None = None) -> str:
+    """Mod şablonu; 24 Ara: "sablon_ozel" olan coğrafyada (yalnız meteor Sydney) o coğrafyanın kendi cümleleri."""
+    t = template(mod)
+    for old, new, _ in (MODES[mod]["geos"].get(geo) or {}).get("sablon_ozel", ()):
+        if t.count(old) != 1:
+            raise es.StructureError(f"Hat 1 {mod} {geo}: coğrafyaya özel parça şablonda tek değil: {old[:40]}")
+        t = t.replace(old, new)
+    return t
+
+
+def frozen_sentences(mod: str, geo: str | None = None) -> list[str]:
     """Şablonun yuvasız (dondurulmuş) parçaları: yuva içeren parçalar hariç, cümle/zaman etiketiyle bölünmüş."""
-    parts = re.split(r"(?<=[.;:])\s+", template(mod))
+    parts = re.split(r"(?<=[.;:])\s+", geo_template(mod, geo))
     return [p for p in parts if "{" not in p]
 
 
@@ -1519,7 +1529,8 @@ def close_line(mod: str) -> str:
 def mod_ek(mod: str, geo: str) -> str:
     """MOD_EK: modun sabit eki + yakın insan yasağı (hit'te yoksa) + simge yapı cümlesi."""
     m = MODES[mod]
-    parts = [m.get("mod_ek") or "", close_line(mod), landmark_line(mod, geo)]
+    ek = m["geos"][geo].get("mod_ek_ozel", m.get("mod_ek"))   # 24 Ara: meteor Sydney
+    parts = [ek or "", close_line(mod), landmark_line(mod, geo)]
     return " ".join(p for p in parts if p)
 
 
@@ -1565,7 +1576,7 @@ def expected_frozen(mod: str, geo: str, beat: str, vehicle: str | None, cam: str
         except (es.StructureError, AttributeError):
             eye_sent = ""
     out = []
-    for s in frozen_sentences(mod):
+    for s in frozen_sentences(mod, geo):
         if eye_sent and s in eye_sent:
             continue
         s = beat_for_camera(mod, s, cam)   # 16 Ara (3): kameraya uyan konum ifadesi
@@ -1599,7 +1610,7 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
         assert sc_text.count(", {landmark}") == 1, sc_text
         sc_text = sc_text.replace(", {landmark}", "")
     geo_text = sc_text.format(city=g["city"], landmark=g["text"]) if sc else g["text"]
-    text = beat_for_camera(mod, template(mod).format(geo=geo_text, beat=beat_text, shops=g.get("shops", ""),
+    text = beat_for_camera(mod, geo_template(mod, geo).format(geo=geo_text, beat=beat_text, shops=g.get("shops", ""),
                                                      vehicles=g.get("vehicles", ""),   # 17 Ara toplu: kül v8
                                                      railing=(m.get("railings") or {}).get(base_cam, ""),   # 18 Ara
                                                      place=sc["place"] if sc else "street",
@@ -1661,6 +1672,9 @@ def menu_cameras(mod: str, geo: str | None = None) -> list[str]:
     """Telegram menüsünde görünen ve seçilebilen kameralar. geo None (🎲 coğrafya): en az bir coğrafyada seçilebilenler
     (pick o kameraya uyan coğrafyayı seçer). Süzgeçsiz modlarda cameras(mod) ile aynı."""
     if not MODES[mod].get("menu_kamera_suzgeci"):
+        if geo and MODES[mod]["geos"][geo].get("kamera_sigma"):   # 24 Ara: meteor Sydney, sığmayan kamera gizli
+            return [k for k in cameras(mod) if all(_fits_text(mod, geo, b, v, k) for b in active_beats(mod, geo)
+                                                   for v in (vehicles(mod, geo) or (None,)))]
         return cameras(mod)
     gs = [geo] if geo else geos(mod)
     return [k for k in cameras(mod) if any(camera_menu_ok(mod, g, k) for g in gs)]
@@ -1882,7 +1896,7 @@ def reroll_beats(mod: str, pool: list[str]) -> list[str]:
 def beat_text_of(mod: str, beat: str, vehicle: str | None = None, geo: str | None = None) -> str:
     """Beat metni: {vehicle} (heyelan araç ekseni) ve {place} (22 Ara: ateş hortumu sahnesi, ör. "boulevard")."""
     m = MODES[mod]
-    t = m["beats"][beat]["text"]
+    t = ((m["geos"].get(geo) or {}).get("beat_ozel") or {}).get(beat) or m["beats"][beat]["text"]   # 24 Ara: Sydney
     if "{place}" in t:
         g = m["geos"].get(geo) or {}
         sc = (m.get("scenes") or {}).get(vehicle) if g.get("city") else None
@@ -1925,7 +1939,7 @@ def lines(tb: dict) -> str:
         + landmark_note(g, tb["mod"]),
         None if m["slot"] == "yok" else f"Beat yuvası ({m['slot']}): {tb['beat']} "
         f"«{_beat_shown(tb['mod'], beat_text_of(tb['mod'], tb['beat'], tb.get('vehicle'), tb['geo']), tb.get('camera', 'K1'))}» · "
-        f"kanıt: {b['kanit']}",
+        f"kanıt: {(g.get('kanit_ozel') or {}).get(tb['beat']) or b['kanit']}",
         (f"Sahne: {tb['vehicle']} «{m['scenes'][tb['vehicle']]['ad']}» (son {m.get('vehicle_block', VEHICLE_BLOCK)} "
          "tekrar etmez)" if m.get("scenes") else vehicle_line(tb['mod'], tb['vehicle'])) if tb.get("vehicle") else None,
         f"Kamera: {tb.get('camera', 'K1')} {CAMERA_ROLES.get(tb.get('camera', 'K1'), '')}, "
@@ -1937,7 +1951,7 @@ def lines(tb: dict) -> str:
         tb.get("axes_line"),
         (m["hit_birebir"] + ("" if tb.get("geo_menu") else " (coğrafya 🎲: re-roll yalnız şehir adını değiştirebilir)"))
         if m.get("hit_birebir") else None,
-        m["check"],
+        g.get("check_ozel") or m["check"],
     ]
     return "\n".join(x for x in out if x and x.strip())
 
@@ -2963,3 +2977,42 @@ def sel_birebir_issues(mod: str, vehicle: str | None, story_text: str) -> list[s
 # sınıra sığmayan coğrafya + kamera çifti menüde görünmez, 🎲 de seçmez (camera_menu_ok). Kamera metinleri kayıtta durur,
 # prompt metinleri değişmez. Rapor: reports/ani_sel_menu_2026-12-23.md
 MODES[SEL_BIREBIR]["menu_kamera_suzgeci"] = "23 Ara (3. tur): yalnız yüksek ve bütün araçlarla sınıra sığan kameralar"
+
+
+# ── 24 Ara 2026 ☄️ METEOR · yalnız SYDNEY (M2) (Bahadır) ────────────────────────────────────────────────────────────
+# Rapor: reports/meteor_sydney_2026-12-24.md. Taban: 17 Ara 01:15 UTC ilk Sydney üretimi (Notion 439d048d-625e-81e8-
+# 99e6-fb804c6c48c5, 90353ff). Diğer meteor coğrafyaları bayt bayt aynı kalır, bu yüzden değişiklikler coğrafya kaydında:
+#   1. İlk karede meteor ZATEN gökte ve insanlar koşuyor (17 Ara "gökte iz bırakarak gelme yok" kuralı Sydney'de
+#      Bahadır'ın talimatıyla kalktı); çarpma ve su sütunu hemen ardından, 0-4 sn içinde.
+#   2. Trafik yalnız yolda (ortada), insanlar ve araçlar finalde de kadrajda, sudan uzağa kameraya doğru.
+#   3. Deniz: METEOR_DENIZ_BOS (nesne adı sayan olumsuz cümle) yerine olumlu "stays open and empty".
+#   Sığma: hit cümlesi silinmedi. K4 (231) ve G6 (232) sınırı aşar: menüde yok, 🎲 seçmez.
+SYDNEY_ILK_CUMLE = ("In the very first frame a huge blazing meteor is already streaking low over the harbour, trailing "
+                    "fire and smoke; twelve people on the promenade already run.")
+SYDNEY_CARPMA = "It strikes the sea; a towering water column erupts."
+SYDNEY_TRAFIK = "A giant wave slams ashore; cars, taxis and a bus jam the coastal road."
+SYDNEY_FINAL_ESKI = "smashing the beach kiosks."
+SYDNEY_FINAL = ("smashing the beach kiosks; the people and traffic flee away from the water, toward the camera.")
+SYDNEY_BOS_SU = "The harbour water stays open and empty."
+
+
+def _apply_24ara_sydney() -> None:
+    m = MODES["meteor"]
+    m["geos"]["M2"].update({
+        "sablon_ozel": (
+            (f"{METEOR_ACILIS_17ARA} {_RAKAM_17ARA['meteor'][1]}", f"{SYDNEY_ILK_CUMLE} {SYDNEY_CARPMA}",
+             "24 Ara (3): ilk karede zaten süren durum (meteor gökte, on iki kişi koşuyor), ardından çarpma"),
+            (SYDNEY_FINAL_ESKI, SYDNEY_FINAL, "24 Ara (4): insanlar ve trafik sona kadar kadrajda, kameraya doğru"),
+        ),
+        "beat_ozel": {"M_DALGA": SYDNEY_TRAFIK},
+        "kanit_ozel": {"M_DALGA": "24 Ara Bahadır talimatı: sahil yolunda yoğun trafik (yalnız Sydney)"},
+        "mod_ek_ozel": SYDNEY_BOS_SU,
+        "kamera_sigma": True,
+        "check_ozel": ("⚠️ Sydney karşılaştırması: ilk karede meteor zaten limanın üstünde ve insanlar koşuyor mu, hemen "
+                       "ardından denize çarpıp dev su sütunu yükseliyor mu, liman suyu boş mu (araba, tekne yok), "
+                       "arabalar, taksiler ve otobüs yalnız sahil yolunda mı, finalde insanlar ve trafik hâlâ kadrajda "
+                       "ve kameraya doğru mu kaçıyor, Opera Binası büyük ve sağlam mı, kamera sabit mi?"),
+    })
+
+
+_apply_24ara_sydney()

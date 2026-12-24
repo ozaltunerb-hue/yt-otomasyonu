@@ -303,8 +303,10 @@ class TestMeteorHat1(unittest.TestCase):
 
     def test_first_sentence(self):
         rows = list(h1.combos("meteor"))
-        self.assertEqual(len(rows), 24)   # 17 Ara sabah: 4 coğrafya × 6 kamera (G6/G7), hepsi sığar (17 Ara 16)
+        self.assertEqual(len(rows), 22)   # 24 Ara: Sydney K4/G6 sığmıyor (17 Ara sabah 24)
         for key, p in rows:
+            if key[0] == "M2":   # 24 Ara: Sydney açılışı bilerek değişti, kilidi test_meteor_sydney_24ara.py
+                continue
             first = first_sentence(p.split("0-4s: ", 1)[1])
             self.assertEqual(first, "In the very first frame a blazing meteor strikes the sea just off the coast, a huge "
                                     "column of water bursting into the sky.")
@@ -327,8 +329,8 @@ class TestMeteorHat1(unittest.TestCase):
                          "the high terrace of a seafront villa, looking out over the promenade and the open sea")
 
     def test_build_scene_and_menu(self):
-        sc = h1.build_scene("meteor", [], rng=random.Random(2), geo="M2", camera="K4")
-        self.assertEqual(sc["structure"]["hat1"]["camera"], "K4")
+        sc = h1.build_scene("meteor", [], rng=random.Random(2), geo="M2", camera="K5")   # 24 Ara: K4 gizli
+        self.assertEqual(sc["structure"]["hat1"]["camera"], "K5")
         self.assertIn("Sydney Opera House", sc["prompt"])
         import bot
         self.assertIn("meteor", bot.hat1_modes_for("meteor_disasters"))
