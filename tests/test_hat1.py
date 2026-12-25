@@ -116,7 +116,7 @@ TEMPLATE_SHA = {
 }
 # 17 Ara simge kuralı (Bahadır): ateş hortumu LA/Atina/Lizbon (ABD yarıdan az), heyelan LA + Rio (2), meteor Rio/Sidney/
 # LA/Lizbon (Okyanusya). Bu modlarda "en az 3 coğrafya, yarısı ABD" kuralı yerine talimattaki liste geçer.
-SIMGE_17ARA_ISTISNA = {"ates": 5, "ates_yandan": 5, "orman": 5, "cadde": 3, "heyelan": 2, "meteor": 4}   # 17 Ara toplu: ates/orman + Vancouver + bush
+SIMGE_17ARA_ISTISNA = {"ates": 5, "ates_yandan": 5, "orman": 5, "cadde": 3, "heyelan": 3, "meteor": 4}   # 17 Ara toplu: ates/orman + Vancouver + bush
 FOLLOW_PHRASES = ("always in frame", "pans to follow", "eye level", "turns slightly to follow", "camera follows")
 ASIA = ("Japan", "Japanese", "Indonesia", "Javanese", "Vietnam", "China", "Chinese", "Korea", "India", "Philippin",
         "Thai", "East Asian")

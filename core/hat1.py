@@ -1673,8 +1673,9 @@ def menu_cameras(mod: str, geo: str | None = None) -> list[str]:
     (pick o kameraya uyan coğrafyayı seçer). Süzgeçsiz modlarda cameras(mod) ile aynı."""
     if not MODES[mod].get("menu_kamera_suzgeci"):
         if geo and MODES[mod]["geos"][geo].get("kamera_sigma"):   # 24 Ara: meteor Sydney, sığmayan kamera gizli
-            return [k for k in cameras(mod) if all(_fits_text(mod, geo, b, v, k) for b in active_beats(mod, geo)
-                                                   for v in (vehicles(mod, geo) or (None,)))]
+            son = MODES[mod]["geos"][geo].get("kamera_son", ())   # 25 Ara: Amalfi'de K1 listenin sonunda
+            return sorted((k for k in cameras(mod) if all(_fits_text(mod, geo, b, v, k) for b in active_beats(mod, geo)
+                                                          for v in (vehicles(mod, geo) or (None,)))), key=lambda k: k in son)
         return cameras(mod)
     gs = [geo] if geo else geos(mod)
     return [k for k in cameras(mod) if any(camera_menu_ok(mod, g, k) for g in gs)]
@@ -1876,6 +1877,8 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
                 or [k for k in all_cams if fits(mod, geo, beat, vehicle, k)]
                 or [k for k in all_cams if camera_scene_ok(mod, vehicle, k)] or all_cams)
     cam_pool = ks.camera_pool(fit_cams, hist, geo, ks.shared_cam_geo(full_hist), mod_key=f"hat1:{mod}")
+    son = MODES[mod]["geos"][geo].get("kamera_son", ())   # 25 Ara: Amalfi'de 🎲 K1'i (Rio kamerası) yalnız başka aday yoksa seçer
+    cam_pool = [k for k in cam_pool if k not in son] or cam_pool
     camera = (rng or __import__("random")).choice(cam_pool)
     return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera, "camera_menu": False}
 
@@ -3018,3 +3021,17 @@ def _apply_24ara_sydney() -> None:
 
 
 _apply_24ara_sydney()
+
+
+# ── 25 Ara 2026 ⛰️ HEYELAN · AMALFİ / POSITANO (L10) (Bahadır) ─────────────────────────────────────────────────────
+# Rapor: reports/heyelan_amalfi_2026-12-25.md. Şablon, beat, araç ekseni ve stil eki aynen; yalnız coğrafya ve simge
+# cümlesi yeni. Kilise "untouched"; evler yalnız "clearly recognizable", çünkü hit cümlesinde çamur evlere çarpıyor.
+# K1 (Rio'nun 15 Ara paylaşımındaki kamera) menüde en sonda, 🎲 yalnız başka aday kalmazsa seçer ("kamera_son").
+AMALFI_COGRAFYA = ("drenched Positano on the Amalfi Coast, Italy, pastel-coloured houses stacked up the steep cliffside "
+                   "above the sea, the domed church with its majolica-tiled dome near the beach, narrow winding coastal "
+                   "road with traffic")
+AMALFI_SIMGE_SATIRI = ("Positano's pastel cliffside houses and the domed church stay clearly recognizable, the church "
+                       "untouched.")
+MODES["heyelan"]["geos"]["L10"] = _geo(
+    "Amalfi Kıyısı · Positano", "Avrupa", "🇮🇹 Amalfi (Positano)", AMALFI_COGRAFYA, landmark="domed church",
+    landmark_line=AMALFI_SIMGE_SATIRI, kamera_sigma=True, kamera_son=("K1",))

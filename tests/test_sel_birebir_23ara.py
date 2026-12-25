@@ -173,6 +173,8 @@ class TestDigerleriDegismedi(unittest.TestCase):
         want.pop("yeni:nehir_kopru"), now.pop("yeni:nehir_kopru")   # 23 Ara (4. tur): köprü bilerek değişti, kilidi test_kopru_v4_23ara.py
         for key in ("hat1:meteor", "hat1_full:meteor"):   # 24 Ara: meteor Sydney bilerek değişti (Bahadır onayı), kilidi test_meteor_sydney_24ara.py
             want.pop(key), now.pop(key)
+        for key in ("hat1:heyelan", "hat1_full:heyelan"):   # 25 Ara: heyelana Amalfi (L10) eklendi (Bahadır onayı), kilidi test_heyelan_amalfi_25ara.py
+            want.pop(key), now.pop(key)
         self.assertEqual(now, want)
 
     def test_fire_tornado_locked(self):

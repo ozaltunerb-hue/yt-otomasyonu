@@ -175,6 +175,11 @@ class TestAyni(unittest.TestCase):
             for part, key in (("prompts", "hat1:meteor"), ("prompts", "hat1_full:meteor"), ("menus", "kamera:meteor"),
                               ("runs", "meteor")):
                 d[part].pop(key)
+        for d in (want, now):   # 25 Ara: heyelana Amalfi (L10) eklendi (Bahadır onayı), kilidi test_heyelan_amalfi_25ara.py
+            for part, key in (("prompts", "hat1:heyelan"), ("prompts", "hat1_full:heyelan"), ("runs", "heyelan")):
+                d[part].pop(key)
+        now["menus"]["geo:heyelan"].remove("🇮🇹 Amalfi (Positano)|uret:h1g:h1l:L10")   # 25 Ara: yalnız yeni düğme; menünün kalanı kilitli
+        now["menus"]["kamera:heyelan"].pop("L10")
         for part in want:
             self.assertEqual(now[part], want[part], part)
 

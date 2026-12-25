@@ -36,7 +36,7 @@ EXPECTED_KEYS = ({f"hat1:{m}" for m in ("ates", "orman", "kul", "sel", "hortum",
 # 17 Ara toplu (madde 5): ates/orman + Vancouver + bush, sel + Toronto/Köln/Hamburg/Londra, dalga + Sidney,
 # nehir + Köln, falez + Twelve Apostles/Lake Powell
 SIMGE_17ARA_SAYI = {"hat1:ates": (5, 1), "hat1:ates_yandan": (5, 1), "hat1:orman": (5, 1), "hat1:kul": (3, 2), "hat1:sel": (9, 4), "hat1:hortum": (4, 3),
-                    "hat1:cadde": (3, 1), "hat1:heyelan": (2, 1), "hat1:dalga": (6, 3), "hat1:bomba": (3, 2),
+                    "hat1:cadde": (3, 1), "hat1:heyelan": (3, 1), "hat1:dalga": (6, 3), "hat1:bomba": (3, 2),
                     "hat1:meteor": (4, 2), "yeni:nehir_kopru": (6, 3), "yeni:falez": (4, 2), "yer_yarilmasi": (5, 4),
                     "baraj": (1, 1), "ates_tahliye:mahalle": (3, 1), "ates_tahliye:heli": (3, 1), "dalga24": (4, 2),
                     "hat1:dolu": (4, 3)}   # 22 Ara (10): Dallas, Calgary, Chicago, Oklahoma City
