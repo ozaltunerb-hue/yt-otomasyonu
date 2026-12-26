@@ -1,8 +1,10 @@
-"""25 Ara 2026 (Bahadır): ⛰️ heyelan Hat 1 + Amalfi Kıyısı / Positano (L10). Bayt kontrolü: coğrafya ve simge cümlesi
-prompt'ta birebir, geri kalan her şey Rio (L9) promptuyla aynı; diğer heyelan coğrafyaları değişmedi; K1 öncelikli değil."""
+"""25 Ara 2026 (Bahadır): ⛰️ heyelan Hat 1 + Amalfi Kıyısı / Positano (L10). 26 Ara: metin 11 Ara Rio promptunun birebir
+kopyası oldu, tam metin kilidi tests/test_amalfi_birebir_kilidi.py. Burada: menü, 🎲, araç, kapı muafiyetinin sınırı ve
+diğer heyelan coğrafyalarının (L1-L9) kilidi."""
 import hashlib
 import random
 import unittest
+from unittest.mock import patch
 
 import bot
 import core.acilis_kapisi as ak
@@ -10,23 +12,9 @@ import core.dolu_sahne as ds
 import core.hat1 as h1
 
 M, G = "heyelan", "L10"
-COGRAFYA = ("drenched Positano on the Amalfi Coast, Italy, pastel-coloured houses stacked up the steep cliffside above the "
-            "sea, the domed church with its majolica-tiled dome near the beach, narrow winding coastal road with traffic")
-SIMGE = "Positano's pastel cliffside houses and the domed church stay clearly recognizable, the church untouched."
-KAMERALAR = ["K2", "K4", "K5", "G2", "K1"]
-# L1-L9'un bütün birleşimleri (pasifler dahil), değişiklik öncesi ef1b875 özeti
+KAMERALAR = ["K1", "K2"]
+# L1-L9'un bütün birleşimleri (pasifler dahil), Amalfi'den önceki ef1b875 özeti
 DIGER_SHA = (180, "28cca798e2e2fdb14a7380344ff30638d287b192a34781a4054bfb8f08297525")
-TAM_K2 = (
-    f"A massive brown torrent bursts through {COGRAFYA}, instantly transforming the main street into a churning river. "
-    "Seven villagers, caught unaware, sprint desperately towards higher ground as the wall of mud, logs, and rocks slams "
-    "into houses, ripping through fences and sweeping away a parked city bus, chaos still unfolding. Handheld footage "
-    "shot by a person standing on the balcony of a house on the opposite corner of the village square, at the same "
-    "height, high vantage, normal lens; slight hand shake, the camera never pans, turns or follows; no zoom, no cuts. "
-    "Bystanders wear civilian clothes, never hi-vis PPE on civilians; emergency responders wear service uniforms. Raw "
-    "natural light matching the weather, never glossy or CGI; no white hazmat suits. Real time, never slow motion, people "
-    "run at full speed. No readable signs, text or flags. The mudflow is thick, dark brown mud with rocks and logs, heavy "
-    "and slow-rolling, never ocean-like waves or white foam. No person or face close to the camera. "
-    f"{SIMGE} Nonstop action from the first frame to the last.")
 
 
 class TestAmalfi(unittest.TestCase):
@@ -34,62 +22,63 @@ class TestAmalfi(unittest.TestCase):
         h1._MEMORY[M].clear()
         self.addCleanup(h1._MEMORY[M].clear)
 
-    def test_full_text_k2(self):
-        self.assertEqual(h1.prompt(M, G, "F_HIT", "city bus", "K2"), TAM_K2)
-
-    def test_only_geo_and_landmark_differ_from_rio(self):
-        rio = h1.MODES[M]["geos"]["L9"]
-        n = 0
-        for (g, b, v, k), p in h1.combos(M):
-            if g != G:
-                continue
-            n += 1
-            self.assertEqual((p.count(COGRAFYA), p.count(SIMGE)), (1, 1), k)
-            self.assertEqual(p.replace(COGRAFYA, rio["text"]).replace(SIMGE, rio["landmark_line"]),
-                             h1.prompt(M, "L9", b, v, k), (v, k))
+    def test_combos(self):
+        got = {k: p for k, p in h1.combos(M) if k[0] == G}
+        self.assertEqual(set(got), {(G, "F_HIT", "city bus", k) for k in KAMERALAR})   # araç rotasyonu kapalı
+        for k, p in got.items():
             self.assertLessEqual(len(p.split()), 230, k)
             self.assertLessEqual(len(p), 1400, k)
             self.assertEqual(ak.opening_warnings(p), [], k)
             self.assertEqual(ds.issues(p, "hat1:heyelan"), [], k)
-            self.assertNotIn("school bus", p)
-        self.assertEqual(n, len(KAMERALAR) * 4)
 
     def test_menu(self):
         self.assertIn(G, h1.fitting_geos(M))
         self.assertEqual(h1.menu_cameras(M, G), KAMERALAR)
         cbs = [b.callback_data for r in bot.hat1_camera_keyboard(M, G).inline_keyboard for b in r]
-        got = [c for c in cbs if c.startswith("uret:h1k:h1l:L10:")]
-        self.assertEqual(got, [f"uret:h1k:h1l:L10:{k}" for k in ("K2", "K4", "K5", "K1", "G2", "r")])
-        self.assertTrue(all(len(c.encode()) <= 64 for c in cbs))
+        self.assertEqual([c for c in cbs if c.startswith("uret:h1k:h1l:L10:")],
+                         [f"uret:h1k:h1l:L10:{k}" for k in ("K1", "K2", "r")])
+        for k in ("K4", "K5", "G2"):
+            self.assertEqual(bot.parse_hat1_cam(M, k, G), (False, None))
+            with self.assertRaises(h1.es.StructureError):
+                h1.build_scene(M, [], geo=G, camera=k)
 
-    def test_random_prefers_other_than_rio_camera(self):
+    def test_random(self):
         got = set()
         for i in range(80):
             sc = h1.build_scene(M, [], rng=random.Random(i), geo=G)
-            got.add(sc["structure"]["hat1"]["camera"])
+            tb = sc["structure"]["hat1"]
+            got.add((tb["camera"], tb["vehicle"]))
             self.assertEqual(h1.issues(sc["structure"], sc), [])
-        self.assertEqual(got, set(KAMERALAR) - {"K1"})
-        tb = h1.build_scene(M, [], rng=random.Random(1), geo=G, camera="K1")["structure"]["hat1"]
-        self.assertEqual(tb["camera"], "K1")   # menüden elle seçilebilir
-        geos = {h1.build_scene(M, [], rng=random.Random(i))["structure"]["hat1"]["geo"] for i in range(60)}
-        self.assertIn(G, geos)
+        self.assertEqual(got, {("K1", "city bus"), ("K2", "city bus")})
+        for k in [None, *h1.menu_cameras(M)]:   # 🎲 coğrafya: Amalfi yalnız K1/K2 ile gelir
+            seen = [h1.build_scene(M, [], rng=random.Random(i), camera=k)["structure"]["hat1"] for i in range(60)]
+            self.assertTrue(all(t["camera"] in KAMERALAR for t in seen if t["geo"] == G), k)
+            self.assertEqual(any(t["geo"] == G for t in seen), k in (None, *KAMERALAR), k)
 
-    def test_unfit_camera_would_be_hidden(self):
-        """Sığmayan kamera menüden ve 🎲'dan düşer (bugün beşi de sığıyor; kural etkin mi)."""
-        from unittest.mock import patch
-        real = h1._fits_text
-        with patch.object(h1, "_fits_text", lambda m, g, b, v=None, k="K1": k != "K5" and real(m, g, b, v, k)):
-            self.assertEqual(h1.menu_cameras(M, G), ["K2", "K4", "G2", "K1"])
-            got = {h1.build_scene(M, [], rng=random.Random(i), geo=G)["structure"]["hat1"]["camera"] for i in range(40)}
-            self.assertNotIn("K5", got)
+    def test_issues_catches_changed_text_and_closed_camera(self):
+        sc = h1.build_scene(M, [], rng=random.Random(1), geo=G, camera="K1")
+        with patch.dict(h1.MODES[M]["geos"][G], {"text": h1.AMALFI_COGRAFYA.replace("steep", "tall")}):
+            sc2 = {**sc, "story": h1.story(M, G, "F_HIT", "city bus"), "prompt": h1.prompt(M, G, "F_HIT", "city bus")}
+            self.assertTrue(any("hit birebir değil" in x for x in h1.issues(sc["structure"], sc2)))
+        st = {**sc["structure"], "hat1": {**sc["structure"]["hat1"], "camera": "K4"}}
+        self.assertTrue(any("kamera bu coğrafyada kapalı" in x for x in h1.issues(st, sc)))
+
+    def test_gate_exemption_only_for_exact_text(self):
+        """Dolu sahne kapısı yalnız bayt bayt Amalfi metninde muaf; tek harf fark ya da başka coğrafyada aynen çalışır."""
+        p = h1.prompt(M, G, "F_HIT", "city bus", "K1")
+        for bad in (p.replace("steep", "tall"), h1.HIT_RIO_11ARA):
+            probs = ds.issues(bad, "hat1:heyelan")
+            self.assertTrue(any("full speed" in x for x in probs))
+            self.assertTrue(any("middle or far" in x for x in probs))
+        self.assertTrue(ds.issues(p, "hat1:orman"))
 
     def test_other_geos_unchanged(self):
         rows = sorted("heyelan|" + "|".join(map(str, k)) + f"|{p}" for k, p in h1.combos(M, active_only=False) if k[0] != G)
         self.assertEqual((len(rows), hashlib.sha256("\n".join(rows).encode()).hexdigest()), DIGER_SHA)
         for g in ("L8", "L9"):
             self.assertEqual(h1.menu_cameras(M, g), h1.cameras(M))
-        self.assertEqual([(m, g) for m in h1.MODES for g, v in h1.MODES[m]["geos"].items() if v.get("kamera_son")],
-                         [(M, G)])
+        for key in ("kamera_menu", "close_ozel", "aksiyon_yok", "birebir_ozel", "kaynak_ozel"):
+            self.assertEqual([(m, g) for m in h1.MODES for g, v in h1.MODES[m]["geos"].items() if v.get(key)], [(M, G)])
 
 
 if __name__ == "__main__":

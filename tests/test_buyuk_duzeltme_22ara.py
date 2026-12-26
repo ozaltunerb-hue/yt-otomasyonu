@@ -406,6 +406,11 @@ class TestMadde13(unittest.TestCase):
         views = _all_views()
         for key, v in views.items():
             ps = [p for _, p in v["prompts"]()]
+            if key == "hat1:heyelan":   # 26 Ara (Bahadır): Amalfi (L10) 11 Ara hit'i birebir, cümle yok; diğerlerinde var
+                import core.hat1 as h1
+                amalfi = [p for k, p in v["prompts"]() if k[0] == "L10"]
+                self.assertTrue(amalfi and all(h1.amalfi_birebir(p) for p in amalfi))
+                ps = [p for p in ps if p not in amalfi]
             if key in ak.AKSIYON_MODLAR:
                 self.assertTrue(ps)
                 for p in ps:

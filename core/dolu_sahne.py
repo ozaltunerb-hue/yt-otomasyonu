@@ -116,6 +116,15 @@ def is_eye_prompt(text: str) -> bool:
     return "at chest height" in (text or "")
 
 
+def _birebir_metin(text: str, view_key: str) -> bool:
+    """26 Ara (Bahadır): heyelan Amalfi = 11 Ara Rio hit promptu birebir. Hit'te "at full speed" yok, "middle or far
+    distance" var; bu iki şart yalnız bayt bayt o metinde aranmaz. Heyelanın diğer coğrafyalarında kapı aynen."""
+    if view_key != "hat1:heyelan":
+        return False
+    import core.hat1 as h1
+    return h1.amalfi_birebir(text)
+
+
 def issues(text: str, view_key: str) -> list[str]:
     """Boş = geçer. view_key: views() anahtarı ("hat1:kul", "yer_yarilmasi", "hat2:dolu_supercell" ...)."""
     import core.acilis_kapisi as ak
@@ -124,9 +133,10 @@ def issues(text: str, view_key: str) -> list[str]:
     n = people_count(text)
     if n < MIN_PEOPLE and view_key not in PEOPLE_EXEMPT:
         out.append(f"dolu sahne (a): {n} kişi (en az {MIN_PEOPLE}, rakamla)")
-    if view_key not in HIZ_MUAF and not SPEED_RX.search(text):
+    birebir = _birebir_metin(text, view_key)
+    if view_key not in HIZ_MUAF and not birebir and not SPEED_RX.search(text):
         out.append("dolu sahne (a): 'run/sprint/flee at full speed' yok")
-    for m in SMALL_RX.finditer(text):
+    for m in () if birebir else SMALL_RX.finditer(text):
         out.append(f"dolu sahne (a): küçültücü ifade: {m.group(0)}")
     scene = scene_text(text)
     if view_key not in SEA_MODES and not VEHICLE_RX.search(NEGATED_RX.sub(" ", scene)):

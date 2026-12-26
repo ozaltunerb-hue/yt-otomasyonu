@@ -67,7 +67,10 @@ class TestKapiHerModda(unittest.TestCase):
 
     def test_no_shrinking_phrase_in_any_offered_prompt(self):
         for key, items in _views().items():
-            for _, p in items:
+            for k, p in items:
+                if key == "hat1:heyelan" and k[0] == "L10":   # 26 Ara (Bahadır): Amalfi 11 Ara hit'i birebir, bayt kilitli
+                    self.assertTrue(h1.amalfi_birebir(p), k)
+                    continue
                 low = ds.scene_text(p).lower()
                 for ifade in KUCULTUCU:
                     self.assertNotIn(ifade, low, key)

@@ -1530,7 +1530,7 @@ def mod_ek(mod: str, geo: str) -> str:
     """MOD_EK: modun sabit eki + yakın insan yasağı (hit'te yoksa) + simge yapı cümlesi."""
     m = MODES[mod]
     ek = m["geos"][geo].get("mod_ek_ozel", m.get("mod_ek"))   # 24 Ara: meteor Sydney
-    parts = [ek or "", close_line(mod), landmark_line(mod, geo)]
+    parts = [ek or "", m["geos"][geo].get("close_ozel") or close_line(mod), landmark_line(mod, geo)]   # 26 Ara: Amalfi
     return " ".join(p for p in parts if p)
 
 
@@ -1661,6 +1661,9 @@ def fits(mod: str, geo: str, beat: str, vehicle: str | None = None, camera: str 
 def camera_menu_ok(mod: str, geo: str, camera: str) -> bool:
     """23 Ara (3. tur, Bahadır): "menu_kamera_suzgeci" olan modda (yalnız ani sel) kamera bu coğrafyada seçilebilir mi:
     yüksek kamera + coğrafyanın BÜTÜN araçlarıyla sınıra sığıyor. Diğer modlarda her zaman True."""
+    menu = MODES[mod]["geos"][geo].get("kamera_menu")   # 26 Ara: Amalfi'de yalnız K1 ve K2
+    if menu and camera not in menu:
+        return False
     if not MODES[mod].get("menu_kamera_suzgeci"):
         return True
     import core.kamera_simge as ks
@@ -1673,9 +1676,9 @@ def menu_cameras(mod: str, geo: str | None = None) -> list[str]:
     (pick o kameraya uyan coğrafyayı seçer). Süzgeçsiz modlarda cameras(mod) ile aynı."""
     if not MODES[mod].get("menu_kamera_suzgeci"):
         if geo and MODES[mod]["geos"][geo].get("kamera_sigma"):   # 24 Ara: meteor Sydney, sığmayan kamera gizli
-            son = MODES[mod]["geos"][geo].get("kamera_son", ())   # 25 Ara: Amalfi'de K1 listenin sonunda
-            return sorted((k for k in cameras(mod) if all(_fits_text(mod, geo, b, v, k) for b in active_beats(mod, geo)
-                                                          for v in (vehicles(mod, geo) or (None,)))), key=lambda k: k in son)
+            return [k for k in cameras(mod) if camera_menu_ok(mod, geo, k)
+                    and all(_fits_text(mod, geo, b, v, k) for b in active_beats(mod, geo)
+                            for v in (vehicles(mod, geo) or (None,)))]
         return cameras(mod)
     gs = [geo] if geo else geos(mod)
     return [k for k in cameras(mod) if any(camera_menu_ok(mod, g, k) for g in gs)]
@@ -1877,8 +1880,6 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
                 or [k for k in all_cams if fits(mod, geo, beat, vehicle, k)]
                 or [k for k in all_cams if camera_scene_ok(mod, vehicle, k)] or all_cams)
     cam_pool = ks.camera_pool(fit_cams, hist, geo, ks.shared_cam_geo(full_hist), mod_key=f"hat1:{mod}")
-    son = MODES[mod]["geos"][geo].get("kamera_son", ())   # 25 Ara: Amalfi'de 🎲 K1'i (Rio kamerası) yalnız başka aday yoksa seçer
-    cam_pool = [k for k in cam_pool if k not in son] or cam_pool
     camera = (rng or __import__("random")).choice(cam_pool)
     return {"geo": geo, "beat": beat, "vehicle": vehicle, "camera": camera, "camera_menu": False}
 
@@ -1936,7 +1937,7 @@ def lines(tb: dict) -> str:
         f"Mod: {m['button']} · {hat_label(tb['mod'])}" + (" (hit birebir, dondurulmuş)" if hat_label(tb['mod']) == "HAT 1"
                                                             else " (hat1 motoru, aef6aa9 tabanı)"),
         f"Sürüm: {SURUM} · {SURUM_KS} (kamera çeşitliliği + simge yapı)",
-        m["source"],
+        g.get("kaynak_ozel") or m["source"],
         f"Coğrafya: {tb['geo']} {g['name']} ({g['region']})" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
         + (f" «{g['city']}» (prompt'ta 'Greece' yerine)" if m.get("hit_birebir") else f" «{g['text']}»")
         + landmark_note(g, tb["mod"]),
@@ -2104,6 +2105,8 @@ def issues(structure: dict, info: dict) -> list[str]:
     out += ks.camera_issues(camera_text(mod, cam, tb["geo"]))
     if cam not in cameras(mod):   # 16 Ara (4b): pasif kamera gönderilmez
         out.append(f"kamera pasif ({cam})")
+    elif m["geos"][tb["geo"]].get("kamera_menu") and not camera_menu_ok(mod, tb["geo"], cam):   # 26 Ara: Amalfi
+        out.append(f"kamera bu coğrafyada kapalı ({cam}, {tb['geo']})")
     if cam in ks.rejected(f"hat1:{mod}", tb.get("geo")):   # 4d
         out.append(f"reddedilen kamera+coğrafya ({cam}, {tb.get('geo')})")
     if not camera_scene_ok(mod, tb.get("vehicle"), cam):   # 17 Ara sabah: ateş hortumu G1 benzinlik + S2 meydan yok
@@ -2130,6 +2133,9 @@ def issues(structure: dict, info: dict) -> list[str]:
         out += crowd_issues(want_story)
     # 23 Ara: ani sel, gönderilecek metnin kendi 0-15 sn'si (şablon değil) hit ile karşılaştırılır
     out += sel_birebir_issues(mod, tb.get("vehicle"), text[:-len(want_tail) - 1])
+    # 26 Ara: Amalfi, gönderilecek metin 11 Ara Rio promptundan (+ 3 değişiklik) kurulan metinle karşılaştırılır
+    if m["geos"][tb["geo"]].get("birebir_ozel") and not amalfi_birebir(text):
+        out.append("hit birebir değil: metin 11 Ara Rio promptu (yalnız coğrafya, araç, simge) ile bayt bayt aynı değil")
     out += story_bad(mod, want_story)
     if mod == "bomba":   # 16 Ara (3): ışık izi / alev / patlama kelimeleri (hikâye + stil eki)
         out += bomba_yasak(text)
@@ -2641,7 +2647,10 @@ _tail_eski_22ara = tail
 
 def tail(mod: str, geo: str, beat: str = None, vehicle: str | None = None, camera: str = "K1") -> str:
     import core.acilis_kapisi as ak
-    return ak.aksiyon_ekle(f"hat1:{mod}", _tail_eski_22ara(mod, geo, beat, vehicle, camera))
+    t = _tail_eski_22ara(mod, geo, beat, vehicle, camera)
+    if MODES[mod]["geos"][geo].get("aksiyon_yok"):   # 26 Ara: Amalfi (11 Ara Rio promptunda bu cümle yok)
+        return t
+    return ak.aksiyon_ekle(f"hat1:{mod}", t)
 
 
 # ── 22 Ara 2026 (2. tur) 🔥 ATEŞ HORTUMU İLERLEME (Bahadır) ──────────────────────────────────────────────────────────
@@ -3023,15 +3032,54 @@ def _apply_24ara_sydney() -> None:
 _apply_24ara_sydney()
 
 
-# ── 25 Ara 2026 ⛰️ HEYELAN · AMALFİ / POSITANO (L10) (Bahadır) ─────────────────────────────────────────────────────
-# Rapor: reports/heyelan_amalfi_2026-12-25.md. Şablon, beat, araç ekseni ve stil eki aynen; yalnız coğrafya ve simge
-# cümlesi yeni. Kilise "untouched"; evler yalnız "clearly recognizable", çünkü hit cümlesinde çamur evlere çarpıyor.
-# K1 (Rio'nun 15 Ara paylaşımındaki kamera) menüde en sonda, 🎲 yalnız başka aday kalmazsa seçer ("kamera_son").
-AMALFI_COGRAFYA = ("drenched Positano on the Amalfi Coast, Italy, pastel-coloured houses stacked up the steep cliffside "
-                   "above the sea, the domed church with its majolica-tiled dome near the beach, narrow winding coastal "
-                   "road with traffic")
-AMALFI_SIMGE_SATIRI = ("Positano's pastel cliffside houses and the domed church stay clearly recognizable, the church "
-                       "untouched.")
+# ── 26 Ara 2026 ⛰️ HEYELAN · AMALFİ / POSITANO (L10) = 11 ARA RİO PROMPTU BİREBİR (Bahadır) ────────────────────────
+# Rapor: reports/heyelan_amalfi_birebir_2026-12-26.md (25 Ara ilk hâli: reports/heyelan_amalfi_2026-12-25.md, e21d4b3).
+# Referans: Notion 433d048d-625e-8139-9d05-e8d0a32a153a (5ccff3b, 11 Ara 18:48 UTC, 15 Ara paylaşımı), 182 kelime /
+# 1125 karakter. Değişen yalnız üç parça: coğrafya, araç (school bus -> city bus), simge cümlesi. K2'de ayrıca yalnız
+# kamera konumu. 16-22 Ara şablon ekleri ("Real time...", kısa yakın insan satırı, "Nonstop action...") L10'da yok.
+# Rio (L9) ve Los Angeles (L8) bugünkü metinleriyle kalır; bu yüzden bütün farklar coğrafya kaydında.
+# Dolu sahne kapısı: hit'te "at full speed" yok ve "middle or far distance" var; core/dolu_sahne.py bu iki şartı yalnız
+# amalfi_birebir() olan metinde aramaz.
+HIT_RIO_11ARA = (
+    "A massive brown torrent bursts through a drenched Rio de Janeiro hillside neighborhood of brick houses below the "
+    "Christ the Redeemer statue, instantly transforming the main street into a churning river. Seven villagers, caught "
+    "unaware, sprint desperately towards higher ground as the wall of mud, logs, and rocks slams into houses, ripping "
+    "through fences and sweeping away a parked school bus, chaos still unfolding. Handheld footage shot by a person "
+    "standing on the high steps at the edge of the village square, high vantage, normal lens; slight hand shake, the "
+    "camera never pans, turns or follows; no zoom, no cuts. Bystanders wear civilian clothes, never hi-vis PPE on "
+    "civilians; emergency responders wear service uniforms. Raw natural light matching the weather, never glossy or CGI; "
+    "no white hazmat suits. No readable signs, text or flags. The mudflow is thick, dark brown mud with rocks and logs, "
+    "heavy and slow-rolling, never ocean-like waves or white foam. No person or face close to the camera; all people stay "
+    "at middle or far distance. The Christ the Redeemer statue stays standing and untouched in the background.")
+AMALFI_COGRAFYA = ("a drenched hillside neighborhood of Positano on the Amalfi Coast, Italy, pastel-coloured houses stacked "
+                   "up the steep cliffside above the sea, below a church with a majolica-tiled dome")
+AMALFI_SIMGE_SATIRI = "Positano's majolica-tiled church dome stays standing and untouched in the background."
+AMALFI_DEGISIKLIK = (
+    ("a drenched Rio de Janeiro hillside neighborhood of brick houses below the Christ the Redeemer statue",
+     AMALFI_COGRAFYA),
+    ("a parked school bus", "a parked city bus"),
+    ("The Christ the Redeemer statue stays standing and untouched in the background.", AMALFI_SIMGE_SATIRI),
+)
+AMALFI_KAMERALAR = ("K1", "K2")
 MODES["heyelan"]["geos"]["L10"] = _geo(
-    "Amalfi Kıyısı · Positano", "Avrupa", "🇮🇹 Amalfi (Positano)", AMALFI_COGRAFYA, landmark="domed church",
-    landmark_line=AMALFI_SIMGE_SATIRI, kamera_sigma=True, kamera_son=("K1",))
+    "Amalfi Kıyısı · Positano", "Avrupa", "🇮🇹 Amalfi (Positano)", AMALFI_COGRAFYA,
+    landmark="majolica-tiled church dome", landmark_line=AMALFI_SIMGE_SATIRI,
+    sablon_ozel=((f"{STYLE_LINE} ", "", "26 Ara: 11 Ara Rio promptunda gerçek zaman satırı yok"),),
+    close_ozel="No person or face close to the camera; all people stay at middle or far distance.",
+    aksiyon_yok=True, vehicles_pool=("city bus",), kamera_sigma=True, kamera_menu=AMALFI_KAMERALAR, birebir_ozel=True,
+    kaynak_ozel=("Kaynak: 11 Ara 18:48 UTC Rio üretimi (15 Ara paylaşımı, Notion 433d048d-625e-8139-9d05-e8d0a32a153a) "
+                 "birebir; değişen yalnız coğrafya, araç (city bus) ve simge cümlesi"))
+
+
+def amalfi_birebir_prompt(camera: str = "K1") -> str:
+    """Beklenen Amalfi metni: 11 Ara Rio promptu + 3 değişiklik; K2'de yalnız kamera konumu farklı."""
+    cams = MODES["heyelan"]["cameras"]
+    out = HIT_RIO_11ARA
+    for old, new in (*AMALFI_DEGISIKLIK, (cams["K1"], cams[camera])):
+        assert out.count(old) == 1, old
+        out = out.replace(old, new)
+    return out
+
+
+def amalfi_birebir(text: str) -> bool:
+    return any(text == amalfi_birebir_prompt(k) for k in AMALFI_KAMERALAR)
