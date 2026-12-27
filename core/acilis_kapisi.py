@@ -135,10 +135,18 @@ CONTACT_ISTISNA_22ARA = (
     "The swollen brown river already reaches the bridge deck, and a towering surge rolls in from the left and crashes over "
     "the bridge, where only cars and a bus are crossing, no pedestrians.",
 )
+# 27 Ara (Bahadır onayı): yalnız anahtarı verilen modda geçerli istisna; aynı cümle başka modda kapıya takılır
+CONTACT_ISTISNA_MOD = {
+    "hat2:paris_birhakeim": (
+        "The Seine is already over its banks, brown floodwater foaming against the stone piers of the Bir-Hakeim bridge "
+        "and pouring across the riverside road below the camera."),
+}
 _contact_issues_16ara2 = contact_issues
 
 
-def contact_issues(opening: str) -> list[str]:
+def contact_issues(opening: str, view_key: str | None = None) -> list[str]:
+    if view_key in CONTACT_ISTISNA_MOD and first_sentence(opening or "") == CONTACT_ISTISNA_MOD[view_key]:
+        return []
     if first_sentence(opening or "") in CONTACT_ISTISNA_22ARA:
         return []
     return _contact_issues_16ara2(opening)

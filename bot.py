@@ -1352,6 +1352,52 @@ def yeni_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None)
             + " Kamera, orta (M), final (F), ışık (L), iskelet ve kelime sayısı ✋ Onay mesajında.")
 
 
+def yeni_geo_menu(mod: str) -> InlineKeyboardMarkup:
+    """Coğrafya menüsü. 27 Ara: 🌉 köprüde mevcut modların altında (🔙 Geri'den önce) 🗼 Paris · Bir-Hakeim (Hat 2)."""
+    kb = yeni_geo_keyboard(mod)
+    if mod != "nehir_kopru":
+        return kb
+    import core.kopru_paris as kp
+    rows = [list(r) for r in kb.inline_keyboard]
+    rows.insert(-1, [InlineKeyboardButton(kp.BUTTON, callback_data=f"{CALLBACK_PREFIX}pb")])
+    return InlineKeyboardMarkup(rows)
+
+
+def paris_confirm_text(cfg: dict | None = None) -> str:
+    import core.kopru_paris as kp
+    cfg = cfg or default_cfg()
+    return (f"Kategori: {_yk().MODES['nehir_kopru']['button']}\nMod: {kp.BUTTON} (test, sürüm {kp.SURUM})\n"
+            "Tek hikâye, talimattan birebir: coğrafya ve kamera seçimi yok\n"
+            f"Kelime: {len(kp.PROMPT.split())} · karakter: {len(kp.PROMPT)}\n"
+            f"Mod: {mode_label(cfg['mode'])}\n🔍 Ayrıntı: {_onoff(cfg['detail'])} · ✋ Onay: her zaman açık\n"
+            "Tahmini maliyet: ~175 Kie kredisi (hikâye için GPT yok)\n\nÜretim sadece ✅ Üret'e basınca başlar.\n"
+            "✋ Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim.")
+
+
+async def _on_paris(query, context, action: str, args: list[str], cfg: dict) -> None:
+    """🗼 Paris · Bir-Hakeim (Hat 2), 27 Ara: pb (onay metni) → pbok (üretim). Hat 2 motoru, kod hikâye."""
+    import core.kopru_paris as kp
+    if args:
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    if action == "pb":
+        await query.edit_message_text(paris_confirm_text(cfg), reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}pbok"),
+            InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x")]]))
+        return
+    run_cfg = dict(cfg)
+    async with _production_lock:
+        started = (f"🚀 Üretim başladı: {kp.BUTTON}\nMod: {mode_label(run_cfg['mode'])}\n"
+                   + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
+                      else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
+        try:
+            await tg_retry(lambda: query.edit_message_text(started))
+        except Exception as e:
+            log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
+        await produce(context.bot, _allowed_chat(context), kp.DOMAIN, kp.EVENT, cfg=run_cfg,
+                      bot_data=context.bot_data, hat2=kp.MOD)
+
+
 async def _on_yeni(query, context, action: str, args: list[str], cfg: dict) -> None:
     """🆕 Yeni adımları: yk (mod menüsü) → ykm:<kod> (coğrafya) → ykg:<kod>:<Gx|r> (onay metni) → ykok:<kod>:<Gx|r>."""
     yk = _yk()
@@ -1370,7 +1416,7 @@ async def _on_yeni(query, context, action: str, args: list[str], cfg: dict) -> N
         if len(args) != 1:
             await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
             return
-        await query.edit_message_text(f"{m['button']}\nHangi coğrafya?", reply_markup=yeni_geo_keyboard(mod))
+        await query.edit_message_text(f"{m['button']}\nHangi coğrafya?", reply_markup=yeni_geo_menu(mod))
         return
     import core.kamera_menu as km
     key = f"yeni:{mod}"
@@ -1556,6 +1602,8 @@ def _register_hat2_labels() -> None:
         for k in ("event", "event_eski_16ara3", "event_eski_16ara5"):
             if m.get(k):
                 CODE_EVENT_LABELS.setdefault(m[k], f"{h2.MENU_LABEL} / {m['button']}")
+    import core.kopru_paris as kp   # 27 Ara
+    CODE_EVENT_LABELS.setdefault(kp.EVENT, kp.BUTTON)
 
 
 _register_hat2_labels()
@@ -2128,6 +2176,9 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     if action in ("h2", "h2m", "h2g", "h2k", "h2ok"):   # 16 Ara (Aşama 9): 🆕 Hat 2; (5) h2g coğrafya
         await _on_hat2(query, context, action, args, cfg)
+        return
+    if action in ("pb", "pbok"):   # 27 Ara: 🗼 Paris · Bir-Hakeim (Hat 2), 🌉 köprü menüsünde
+        await _on_paris(query, context, action, args, cfg)
         return
     if action in ("yk", "ykm", "ykg", "ykk", "ykok"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod)
         await _on_yeni(query, context, action, args, cfg)

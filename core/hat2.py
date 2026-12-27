@@ -166,6 +166,7 @@ MODES = {
     },
 }
 MODES_PASIF: dict[str, str] = {}
+PARIS_MOD = "paris_birhakeim"   # core.kopru_paris.MOD
 _MEMORY: dict[str, list] = {k: [] for k in MODES}
 _LAST_ONAY: dict[str, dict] = {}
 
@@ -178,6 +179,8 @@ def by_code(code: str) -> str | None:
 
 
 def mode_of(value: str | None) -> str | None:
+    if value == PARIS_MOD:   # 27 Ara: 🗼 Paris · Bir-Hakeim (core/kopru_paris.py); köprü menüsünde, active_modes()'ta yok
+        return value
     if value in MODES and value not in MODES_PASIF:
         return value
     return by_code(value or "")
@@ -297,6 +300,9 @@ def issues(structure: dict, info: dict) -> list[str]:
     """Kie'den hemen önce: metin koddan kurulanla birebir aynı mı + limitler + kamera hareket yasağı + açılış kapısı."""
     tb = structure.get("hat2") or {}
     mod = tb.get("mod")
+    if mod == PARIS_MOD:
+        import core.kopru_paris as kp
+        return kp.issues(structure, info)
     if mod not in MODES or mod in MODES_PASIF:
         return [f"Hat 2 modu geçersiz ({mod})"]
     if (tb.get("surum") or SURUM) != SURUM:
@@ -345,6 +351,9 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     mod = mode_of(mod)
     if mod is None:
         raise es.StructureError("Hat 2 modu yok veya pasif")
+    if mod == PARIS_MOD:   # tek hikâye: geçmiş, coğrafya ve kamera kullanılmaz
+        import core.kopru_paris as kp
+        return kp.build_scene()
     m = MODES[mod]
     if geo is not None and geo not in GEOS:
         raise es.StructureError(f"{m['button']}: coğrafya yok ({geo})")

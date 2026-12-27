@@ -744,6 +744,7 @@ class TestDonmaPipelineAndBot(_Quiet):
         self.assertIn(f"🚀 Üretim başladı: ❄️ Donduran fırtına / {EVENT_LABEL}", started)
         self.assertEqual(bot.CODE_EVENT_LABELS[EVENT], EVENT_LABEL)   # sadece etiket; iç anahtar aynı
         import core.hat2 as h2
+        import core.kopru_paris as kopru_paris
         import core.yeni_kategoriler as yk
         self.assertEqual(set(bot.CODE_EVENT_LABELS), {EVENT, hp.KASIRGA_EVENT,   # 15 Kas (4): + 🌀 Kasırga
                                                       hp.YER_YARILMASI_EVENT,   # 17 Kas: + 🌍 Yer yarılması
@@ -751,7 +752,8 @@ class TestDonmaPipelineAndBot(_Quiet):
                                                       hp.KOVALAMACA_EVENT}   # 1 Ara (3): + 🚓 Kovalamaca
                          | {m["event"] for m in yk.MODES.values()}   # 8 Ara: + 🆕 Yeni
                          | {m[k] for m in h2.MODES.values()
-                            for k in ("event", "event_eski_16ara3", "event_eski_16ara5")})   # 16 Ara (4)/(5): Hat 2
+                            for k in ("event", "event_eski_16ara3", "event_eski_16ara5")}   # 16 Ara (4)/(5): Hat 2
+                         | {kopru_paris.EVENT})   # 27 Ara: + 🗼 Paris · Bir-Hakeim
         for bad in ("uret:df:1", "uret:dfe:0", "uret:dfok:x"):
             upd = _update(data=bad)
             asyncio.run(bot.on_callback(upd, ctx))

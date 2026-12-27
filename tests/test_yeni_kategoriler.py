@@ -1015,7 +1015,8 @@ class TestBot(unittest.TestCase):
             rows = call.kwargs["reply_markup"].inline_keyboard
             cbs = [x.callback_data for r in rows for x in r]
             self.assertEqual(cbs, [f"uret:ykg:{m['code']}:{g}" for g in yk.menu_geos(mod)]
-                             + [f"uret:ykg:{m['code']}:r", "uret:yk"])
+                             + [f"uret:ykg:{m['code']}:r", *(["uret:pb"] if mod == "nehir_kopru" else []),   # 27 Ara: 🗼 Paris yalnız köprüde
+                                 "uret:yk"])
             self.assertIn("🎲 Rastgele", [x.text for r in rows for x in r])
             g2 = yk.menu_geos(mod)[1]   # 10 Ara: aktif (simgeli) coğrafya
             with patch.object(self.bot, "mod_last_camera", AsyncMock(return_value=None)):   # 16 Ara (2): kamera menüsü
