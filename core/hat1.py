@@ -1782,7 +1782,44 @@ def crowd_issues(text: str) -> list[str]:
     return out
 
 
-def history(records: list | None, mod: str) -> list[dict] | None:
+def surum_of(mod: str) -> str:
+    """Modun metin sürümü (27 Ara: hortum "h2"; diğer modlar SURUM)."""
+    return MODES[mod].get("surum", SURUM)
+
+
+def beat_block(mod: str) -> int:
+    """Beat tekrar önleme derinliği (27 Ara: hortumda orta+final çifti son 3, dört çift de sırayla gelir)."""
+    return MODES[mod].get("beat_block", BEAT_BLOCK)
+
+
+def final_of(mod: str, beat: str | None) -> str | None:
+    """Orta+final çiftinin final kodu (yalnız "final_donusum" modunda; 27 Ara öncesi kayıtta "C2" = hit finali)."""
+    if not MODES[mod].get("final_donusum"):
+        return None
+    return (MODES[mod]["beats"].get(beat or "") or {}).get("final")
+
+
+def last_final(mod: str, records: list | None = None) -> str | None:
+    """Son ✋ Onay'ın finali, iptaller DAHİL: önce süreç hafızası, yoksa (yeniden başlatma) Notion'daki son kayıt."""
+    if not MODES[mod].get("final_donusum"):
+        return None
+    if _LAST_ONAY_BEAT.get(mod):
+        return final_of(mod, _LAST_ONAY_BEAT[mod])
+    hist = history(records, mod, iptal_dahil=True) or _MEMORY[mod]
+    return next((f for f in (final_of(mod, h.get("beat")) for h in reversed(hist)) if f), None)
+
+
+def donusum_beats(mod: str, geo: str | None, son_final: str | None) -> list[str]:
+    """Aktif beat'ler; "final_donusum" modunda son finalin çiftleri elenir, geçmiş yoksa "ilk_final" gelir."""
+    bs = active_beats(mod, geo)
+    ilk = MODES[mod].get("final_donusum")
+    if not ilk:
+        return bs
+    left = [b for b in bs if (final_of(mod, b) != son_final if son_final else final_of(mod, b) == ilk)]
+    return left or bs
+
+
+def history(records: list | None, mod: str, iptal_dahil: bool = False) -> list[dict] | None:
     """Notion "Eksenler" ham kayıtlarından bu modun Hat 1 eksenleri (❌ İptal sayılmaz); okunamadıysa None."""
     import json
     if records is None:
@@ -1790,7 +1827,7 @@ def history(records: list | None, mod: str) -> list[dict] | None:
     m = MODES[mod]
     out = []
     for rec in records:
-        if ((rec or {}).get("status") or "") == CANCELLED:
+        if ((rec or {}).get("status") or "") == CANCELLED and not iptal_dahil:
             continue
         try:
             data = json.loads((rec or {}).get("eksenler") or "")
@@ -1798,7 +1835,7 @@ def history(records: list | None, mod: str) -> list[dict] | None:
             continue
         axes = data.get("axes") if isinstance(data, dict) else None
         if (isinstance(axes, dict) and data.get("event") == m["event"] and axes.get("mod") == f"hat1_{mod}"
-                and axes.get("surum") == SURUM):
+                and axes.get("surum") in (SURUM, surum_of(mod))):   # 27 Ara: hortum h2, h1 kayıtları da sayılır
             # 10 Ara: kamera ekseni; öncesindeki kayıtlar hit kamerasıyla (K1) üretildi
             out.append({"cografya": axes.get("cografya"), "beat": axes.get("beat"), "arac": axes.get("arac"),
                         "kamera": axes.get("kamera") or "K1",
@@ -1821,10 +1858,12 @@ def shared_combos(hist: list[dict]) -> set[tuple]:
     return {(h.get("cografya"), h.get("beat"), h.get("arac")) for h in hist if h.get("shared")}
 
 
-def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: str | None = None) -> dict:
+def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: str | None = None,
+         son_final: str | None = None) -> dict:
     """Eksen seçimi. 16 Ara: kamera her üretimde yeniden seçilir; son 2 üretimin kamerası + re-roll'un kamerası (son
     ✋ Onay, iptal edilmiş olabilir) elenir; reddedilen (kamera, coğrafya) çifti seçilmez (ks.REJECTED_PAIRS).
-    camera: Telegram menüsünden seçilen kamera (Aşama 5); verilirse korunur, diğer eksenler ona sığacak şekilde."""
+    camera: Telegram menüsünden seçilen kamera (Aşama 5); verilirse korunur, diğer eksenler ona sığacak şekilde.
+    son_final: 27 Ara, "final_donusum" modunda (hortum) son Onay'ın finali; aynı final üst üste gelmez."""
     import core.hit_prompts as hp
     import core.kamera_simge as ks
     banned = shared_combos(hist)
@@ -1841,7 +1880,7 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
         return list(vehicles(mod, g)) or [None]
 
     def open_combos(g):   # 17 Ara sabah: menü kamerasıyla uyumsuz sahne (G1 + S2) aday değil
-        return [(b, v) for b in active_beats(mod, g) for v in vehs(g) if (g, b, v) not in banned
+        return [(b, v) for b in donusum_beats(mod, g, son_final) for v in vehs(g) if (g, b, v) not in banned
                 and (not camera or camera_scene_ok(mod, v, camera))
                 and (not suzgec or any(fits(mod, g, b, v, k) for k in cams))]
 
@@ -1851,9 +1890,10 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
     if geo is None:   # 16 Ara: yalnız sığan birleşimi olan coğrafyalar (kamera seçildiyse o kamerayla)
         pool = [g for g in fitting_geos(mod) if cam_ok(g)] or fitting_geos(mod) or geos(mod)
         geo = hp._div_pick(pool, seen["cografya"], GEO_BLOCK, rng)
-    fit_bv = [(b, v) for b in active_beats(mod, geo) for v in vehs(geo) if any(fits(mod, geo, b, v, k) for k in cams)]
+    fit_bv = [(b, v) for b in donusum_beats(mod, geo, son_final) for v in vehs(geo)
+              if any(fits(mod, geo, b, v, k) for k in cams)]
     beat = hp._div_pick(reroll_beats(mod, sorted({b for b, _ in fit_bv}) or active_beats(mod, geo)), seen["beat"],
-                        BEAT_BLOCK, rng)   # 22 Ara (1.8): re-roll'un beat'i (en az iki seçenek varken) gelmez
+                        beat_block(mod), rng)   # 22 Ara (1.8): re-roll'un beat'i (en az iki seçenek varken) gelmez
     fit_v = [v for b, v in fit_bv if b == beat and v is not None]
     vblock = MODES[mod].get("vehicle_block", VEHICLE_BLOCK)   # 17 Ara gece: ateş hortumu sahnesi son 2
     veh_ok = [v for v in vehicles(mod, geo) if not camera or camera_scene_ok(mod, v, camera)]
@@ -1866,7 +1906,8 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
                 geo = hp._div_pick(pool, seen["cografya"], GEO_BLOCK, rng)
         combos_ = open_combos(geo)
         if combos_:
-            beat = hp._div_pick(reroll_beats(mod, sorted({b for b, _ in combos_})), seen["beat"], BEAT_BLOCK, rng)
+            beat = hp._div_pick(reroll_beats(mod, sorted({b for b, _ in combos_})), seen["beat"], beat_block(mod),
+                                rng)
             vs = [v for b, v in combos_ if b == beat]
             vehicle = hp._div_pick(vs, seen["arac"], vblock, rng) if vs != [None] else None
         else:
@@ -1936,7 +1977,7 @@ def lines(tb: dict) -> str:
     out = [
         f"Mod: {m['button']} · {hat_label(tb['mod'])}" + (" (hit birebir, dondurulmuş)" if hat_label(tb['mod']) == "HAT 1"
                                                             else " (hat1 motoru, aef6aa9 tabanı)"),
-        f"Sürüm: {SURUM} · {SURUM_KS} (kamera çeşitliliği + simge yapı)",
+        f"Sürüm: {surum_of(tb['mod'])} · {SURUM_KS} (kamera çeşitliliği + simge yapı)",
         g.get("kaynak_ozel") or m["source"],
         f"Coğrafya: {tb['geo']} {g['name']} ({g['region']})" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
         + (f" «{g['city']}» (prompt'ta 'Greece' yerine)" if m.get("hit_birebir") else f" «{g['text']}»")
@@ -2007,7 +2048,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     if camera is not None and camera not in menu_cameras(mod, geo):
         raise es.StructureError(f"{m['button']}: kamera yok ya da pasif ({camera})"
                                 + (f", coğrafya {geo or '🎲'}" if m.get("menu_kamera_suzgeci") else ""))
-    ax = pick(mod, hist, r, geo, camera)
+    ax = pick(mod, hist, r, geo, camera, last_final(mod, records))
     import core.kamera_simge as ks
     ks.remember_onay(f"hat1:{mod}", ax["camera"])   # 16 Ara (4a): re-roll bu kamerayı eler
     _LAST_ONAY_BEAT[mod] = ax["beat"]   # 22 Ara (1.8): re-roll bu beat'i (orta/final çifti) eler
@@ -2035,7 +2076,8 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     else:
         mid = (slot_code, mid_text) if m["slot"] == "orta" else ("HIT", mid_text)
         final = (slot_code, final_text) if m["slot"] == "final" else ("HIT", final_text)
-    repeat = (f"coğrafya son {GEO_BLOCK}" + (" (menü seçimi, elenmedi)" if geo_menu else "") + f" · beat son {BEAT_BLOCK}"
+    repeat = (f"coğrafya son {GEO_BLOCK}" + (" (menü seçimi, elenmedi)" if geo_menu else "") + (f" · orta+final çifti son {beat_block(mod)}, aynı final üst üste gelmez" if m.get("final_donusum")
+                 else f" · beat son {BEAT_BLOCK}")
               + ((f" · sahne son {m.get('vehicle_block', VEHICLE_BLOCK)}" if m.get("scenes") else
                   f" · araç son {VEHICLE_BLOCK}") if vehicle else "")
               + (" · kamera menüden (korunur)" if ax.get("camera_menu") else f" · kamera son {CAMERA_BLOCK} + re-roll")
@@ -2049,16 +2091,16 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
         {"trace": base_trace}, {}, mode=label,
         camera=f"{camera} {CAMERA_ROLES.get(camera, '')}, sabit ({NEVER_FOLLOWS}); {camera_text(mod, camera, geo)}",
         opening=opening, mid=mid, final=final, plain=plain, vehicle=vehicle, spot=m["spot"],
-        axes={"sürüm": SURUM, "coğrafya": f"{geo} {g['name']}" + (" (menü)" if geo_menu else ""), "beat": beat,
+        axes={"sürüm": surum_of(mod), "coğrafya": f"{geo} {g['name']}" + (" (menü)" if geo_menu else ""), "beat": beat,
               ("sahne" if m.get("scenes") else "araç"): vehicle, "kamera": camera,
               "kamera modu": "göz hizası, sabit" if camera.startswith("G") else "sabit"},
         repeat=repeat)
-    trace = {**trace, "mode": f"hat1_{mod}", "surum": SURUM, "cografya": geo, "axes_source": history_source}
-    tb = {"mod": mod, "event": m["event"], "surum": SURUM, "geo": geo, "geo_menu": geo_menu, "beat": beat,
+    trace = {**trace, "mode": f"hat1_{mod}", "surum": surum_of(mod), "cografya": geo, "axes_source": history_source}
+    tb = {"mod": mod, "event": m["event"], "surum": surum_of(mod), "geo": geo, "geo_menu": geo_menu, "beat": beat,
           "vehicle": vehicle, "camera": camera, "camera_menu": bool(ax.get("camera_menu")), "story": st_text, "suffix": tl, "prompt": text, "axes_line": axes_line}
     tb["lines"] = lines(tb)
     axes = {"spot": m["spot"], "view": None, "light": None, "vehicle": vehicle, "people": None,
-            "beats": f"{m['tag']}:{geo}:{beat}", "mod": f"hat1_{mod}", "surum": SURUM, "kategori": m["notion_event"],
+            "beats": f"{m['tag']}:{geo}:{beat}", "mod": f"hat1_{mod}", "surum": surum_of(mod), "kategori": m["notion_event"],
             "cografya": geo, "cografya_menu": geo_menu, "beat": beat, "arac": vehicle, "kamera": camera,
             "sahne": vehicle if m.get("scenes") else None,
             "simge": None if m.get("simge_kapali") else g.get("landmark"), "iskelet": f"{geo}|{beat}"}
@@ -2087,7 +2129,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     if mod not in MODES:
         return [f"Hat 1 modu geçersiz ({mod})"]
     m = MODES[mod]
-    if tb.get("surum") != SURUM:
+    if tb.get("surum") != surum_of(mod):
         return [f"{m['button']}: sürüm yok ({tb.get('surum')})"]
     cam = tb.get("camera", "K1")
     try:
@@ -3083,3 +3125,50 @@ def amalfi_birebir_prompt(camera: str = "K1") -> str:
 
 def amalfi_birebir(text: str) -> bool:
     return any(text == amalfi_birebir_prompt(k) for k in AMALFI_KAMERALAR)
+
+
+# ── 27 Ara 2026 🌪️ HORTUM KARAYA VURUR · ⭐ Hit kopyası (hortum) h2 (Bahadır) ────────────────────────────────────────
+# Rapor: reports/hortum_kosu_yonu_2026-12-27.md. Seattle testinde (K2, C2) insanlar hortuma doğru koştu, biri 15 sn hiç
+# kıpırdamadı; koşu yönü yazmıyordu.
+#   1. Açılışın yalnız ikinci cümlesi: kameraya doğru koşu, duran yok.
+#   2. İkinci final F_KILPAYI. Orta havuzu aynen; yuva artık orta+final. Hit finalli çiftin kodu ortanın kendi kodu
+#      ("C2") kalır: 27 Ara öncesi Notion kayıtları ve paylaşılan birleşim elemesi kesintisiz sayılır.
+#   3. Aynı final üst üste gelmez (iptal edilen Onay dahil); kayıt yoksa ilk Onay F_KILPAYI. İki eksen de son 1 olsaydı
+#      dört çiftin yalnız ikisi gelirdi, bu yüzden tekrar önleme çiftte ve son 3.
+HORTUM_KACIS_H2 = "Six people run away from the tornado, sprinting toward the camera, nobody standing still."
+HORTUM_FINAL_HIT = "It tears the roof from a nearby waterfront building, scattering debris across the quay."
+HORTUM_FINAL_KILPAYI = ("It tears the roof from a nearby waterfront building; a running man falls, the roof crashes "
+                        "down right beside him, and he scrambles up and runs.")
+
+
+def _apply_27ara_hortum() -> None:
+    m = MODES["hortum"]
+    kacis_h1 = _RAKAM_17ARA["hortum"][1]
+    yeni = []
+    for old, new, why in m["replacements"]:
+        if new == kacis_h1:
+            new, why = HORTUM_KACIS_H2, f"{why} · 27 Ara: koşu yönü (kameraya doğru, duran yok)"
+        elif new == "{beat}":
+            old, why = f"{old} 9-15s: {HORTUM_FINAL_HIT}", f"{why} · 27 Ara: orta + final yuvası"
+        yeni.append((old, new, why))
+    assert sum(r[1] == HORTUM_KACIS_H2 for r in yeni) == 1
+    m["replacements"] = tuple(yeni)
+    beats = {}
+    for b, v in m["beats"].items():
+        beats[b] = {**v, "text": f"{v['text']} 9-15s: {HORTUM_FINAL_HIT}", "orta": b, "final": "HIT"}
+    for b, v in m["beats"].items():
+        if v["active"]:
+            beats[f"{b}+F_KILPAYI"] = {**v, "text": f"{v['text']} 9-15s: {HORTUM_FINAL_KILPAYI}", "orta": b,
+                                       "final": "F_KILPAYI",
+                                       "kanit": f"{v['kanit']} · final: 27 Ara Bahadır talimatı"}
+    m["beats"] = beats
+    m["slot"] = "orta+final"
+    m["surum"] = "h2"
+    m["final_donusum"] = "F_KILPAYI"   # geçmiş yoksa gelecek final
+    m["beat_block"] = 3
+    m["source"] += "; 27 Ara (h2): kaçış cümlesine koşu yönü, ikinci final F_KILPAYI"
+    assert m["check"].endswith("?")
+    m["check"] = (m["check"][:-1] + ", altı kişi hortumdan uzağa, kameraya doğru koşuyor mu, yerinde duran var mı?")
+
+
+_apply_27ara_hortum()

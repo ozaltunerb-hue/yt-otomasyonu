@@ -1075,7 +1075,7 @@ def hat1_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None)
             "Tahmini maliyet: ~175 Kie kredisi (hikâye için GPT yok)\n\n"
             "Üretim sadece ✅ Üret'e basınca başlar."
             + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
-            + f"\n\nMod: {m['button']} · {h1.hat_label(mod)} (sürüm {h1.SURUM})\n"
+            + f"\n\nMod: {m['button']} · {h1.hat_label(mod)} (sürüm {h1.surum_of(mod)})\n"
             + h1.confirm_desc(mod))
 
 

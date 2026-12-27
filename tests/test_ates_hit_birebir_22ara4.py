@@ -240,6 +240,8 @@ class TestDigerleriDegismedi(unittest.TestCase):
             want.pop(key)
         for key in ("hat1:heyelan", "hat1_full:heyelan"):   # 25 Ara: heyelana Amalfi (L10) eklendi (Bahadır onayı), kilidi test_heyelan_amalfi_25ara.py
             want.pop(key)
+        for key in ("hat1:hortum", "hat1_full:hortum"):   # 27 Ara: hortum h2 bilerek değişti (Bahadır), kilidi test_hortum_kosu_27ara.py
+            want.pop(key)
         now = {}
         for v in ds.all_views():
             ps = v["prompts"]()
@@ -247,11 +249,12 @@ class TestDigerleriDegismedi(unittest.TestCase):
         for mod in h1.MODES:
             rows = [f"{key!r}|{p}" for key, p in h1.combos(mod, active_only=False)]
             now["hat1_full:" + mod] = {"n": len(rows), "sha": _sha_rows(rows)}
-        self.assertEqual(len(want), 22)   # 24 Ara: meteor çıktı (26); 25 Ara: heyelan çıktı (24)
+        self.assertEqual(len(want), 20)   # 24 Ara: meteor çıktı (26); 25 Ara: heyelan çıktı (24); 27 Ara: hortum çıktı (22)
         for key, val in want.items():
             self.assertEqual(now.get(key), val, key)
         fire = {"hat1:ates", "hat1_full:ates", "hat1_full:ates_yandan", "hat1:sel", "hat1_full:sel",
-                "yeni:nehir_kopru", "hat1:meteor", "hat1_full:meteor", "hat1:heyelan", "hat1_full:heyelan"}
+                "yeni:nehir_kopru", "hat1:meteor", "hat1_full:meteor", "hat1:heyelan", "hat1_full:heyelan",
+                "hat1:hortum", "hat1_full:hortum"}
         self.assertEqual(set(now) - set(want), fire)
 
 

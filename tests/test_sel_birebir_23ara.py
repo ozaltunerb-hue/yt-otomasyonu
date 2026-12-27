@@ -175,6 +175,8 @@ class TestDigerleriDegismedi(unittest.TestCase):
             want.pop(key), now.pop(key)
         for key in ("hat1:heyelan", "hat1_full:heyelan"):   # 25 Ara: heyelana Amalfi (L10) eklendi (Bahadır onayı), kilidi test_heyelan_amalfi_25ara.py
             want.pop(key), now.pop(key)
+        for key in ("hat1:hortum", "hat1_full:hortum"):   # 27 Ara: hortum h2 bilerek değişti (Bahadır), kilidi test_hortum_kosu_27ara.py
+            want.pop(key), now.pop(key)
         self.assertEqual(now, want)
 
     def test_fire_tornado_locked(self):
