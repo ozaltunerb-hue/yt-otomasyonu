@@ -35,6 +35,8 @@ VEHICLE_BLOCK = 1
 # 22 Ara (madde 8): kül v11 odak binası yuvası; coğrafyada "focus" yoksa eski beyaz kilise metni
 KUL_FOCUS_VARSAYILAN = ("a white church", "the church tower")
 CANCELLED = "❌ İptal"
+# 27 Ara (2): Kie'ye gönderilmeden önceki durumlar ("❌ Hata" yalnız Kie Task ID varsa gönderilmiş sayılır)
+KIE_ONCESI_DURUMLAR = frozenset({"Başlatıldı", "Prompt Hazır", "✋ Onay Bekliyor", CANCELLED, "❌ Hata"})
 NEVER_FOLLOWS = "the camera never pans, turns or follows"
 LANDMARK_LINE_ESKI = "The {landmark} stays standing and untouched in the background."
 # 16 Ara 2026 (Aşama 3b): simge yakın ve büyük (core/kamera_simge.LANDMARK_LINE, birebir; kısa hal yok)
@@ -1622,6 +1624,8 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
                                                      ilerle_acilis=(sc or {}).get("ilerle_acilis", "down the street"),
                                                      # 22 Ara (3. tur): yandan geçiş açılışında sahnenin yeri
                                                      yandan_yer=(sc or {}).get("yandan_yer", "street"),
+                                                     # 27 Ara (2): hortum, kaldırılan nesne Setting satırında da
+                                                     nesne_ek=m["beats"][beat].get("setting_ek", ""),
                                                      camera=camera_text(mod, base_cam, geo)), base_cam)
     return ks.eye_apply(f"hat1:{mod}", text, camera) if eye else text
 
@@ -1799,6 +1803,50 @@ def final_of(mod: str, beat: str | None) -> str | None:
     return (MODES[mod]["beats"].get(beat or "") or {}).get("final")
 
 
+def _onay_sonrasi_gonderildi(rec: dict) -> bool:
+    """27 Ara (2): kayıt Kie'ye gönderilmiş mi: Kie Task ID var ya da durum gönderimden sonraki bir durum."""
+    return bool(rec.get("task_id")) or (rec.get("status") or "") not in KIE_ONCESI_DURUMLAR
+
+
+def nesne_of(mod: str, beat: str | None) -> str | None:
+    """Beat'te hortumun kaldırdığı nesne (yalnız hortum; eski C_TEKNE kaydı N_YELKEN sayılır). Yoksa None."""
+    return (MODES[mod]["beats"].get(beat or "") or {}).get("nesne")
+
+
+def orta_final_of(mod: str, beat: str | None) -> tuple:
+    """(orta, final): nesne havuzunun dört üyesi tek orta (C_NESNE) sayılır."""
+    b = MODES[mod]["beats"].get(beat or "") or {}
+    return ("C_NESNE" if b.get("nesne") else b.get("orta")), b.get("final")
+
+
+def nesne_yasak(mod: str, hist: list[dict]) -> set[str]:
+    """Şu an gelemeyecek nesneler: Kie'ye gönderilmiş son nesne + son "ara" - 1 nesnede geçen seyrek nesne. Nesnesiz
+    ortalar (C2) sayılmadığı için kural üretim sayısına göre de sağlanır."""
+    son = [n for n in (nesne_of(mod, h.get("beat")) for h in hist if h.get("gonderildi", True)) if n]
+    return set(son[-1:]) | {n for n, ara in MODES[mod]["nesne_seyrek"].items() if n in son[-(ara - 1):]}
+
+
+def pick_beat(mod: str, pool: list[str], hist: list[dict], rng=None) -> str:
+    """Orta/final seçimi. Nesne havuzlu modda (hortum, 27 Ara 2): (1) yasak nesneler elenir, (2) aynı orta üç Onay üst
+    üste gelmez (iptal edilen Onay geçmişe girmediği için yeniden üretimde hep aynı orta zorla seçiliyordu), (3)
+    orta+final çifti eski kuralla (son beat_block), (4) çiftin nesnelerinden biri; son Onay'lardaki son nesne mümkünse gelmez."""
+    import random
+    import core.hit_prompts as hp
+    if not MODES[mod].get("nesne_seyrek"):
+        return hp._div_pick(reroll_beats(mod, pool), [h.get("beat") for h in hist if h.get("beat")], beat_block(mod), rng)
+    yasak = nesne_yasak(mod, hist)
+    pool = [b for b in pool if nesne_of(mod, b) not in yasak] or list(pool)
+    son_onay = [orta_final_of(mod, h.get("beat"))[0] for h in _MEMORY[mod][-2:]]
+    if len(son_onay) == 2 and son_onay[0] == son_onay[1]:
+        pool = [b for b in pool if orta_final_of(mod, b)[0] != son_onay[0]] or pool
+    cift = hp._div_pick(sorted({orta_final_of(mod, b) for b in pool}),
+                        [orta_final_of(mod, h.get("beat")) for h in hist if h.get("beat")], beat_block(mod), rng)
+    left = [b for b in pool if orta_final_of(mod, b) == cift]
+    son_nesne = next((n for n in (nesne_of(mod, h.get("beat")) for h in reversed(_MEMORY[mod])) if n), None)
+    left = [b for b in left if not son_nesne or nesne_of(mod, b) != son_nesne] or left
+    return (rng or random).choice(left)
+
+
 def last_final(mod: str, records: list | None = None) -> str | None:
     """Son ✋ Onay'ın finali, iptaller DAHİL: önce süreç hafızası, yoksa (yeniden başlatma) Notion'daki son kayıt."""
     if not MODES[mod].get("final_donusum"):
@@ -1835,11 +1883,12 @@ def history(records: list | None, mod: str, iptal_dahil: bool = False) -> list[d
             continue
         axes = data.get("axes") if isinstance(data, dict) else None
         if (isinstance(axes, dict) and data.get("event") == m["event"] and axes.get("mod") == f"hat1_{mod}"
-                and axes.get("surum") in (SURUM, surum_of(mod))):   # 27 Ara: hortum h2, h1 kayıtları da sayılır
+                and axes.get("surum") in (SURUM, *m.get("surum_onceki", ()), surum_of(mod))):   # 27 Ara: hortum h1-h3
             # 10 Ara: kamera ekseni; öncesindeki kayıtlar hit kamerasıyla (K1) üretildi
             out.append({"cografya": axes.get("cografya"), "beat": axes.get("beat"), "arac": axes.get("arac"),
                         "kamera": axes.get("kamera") or "K1",
-                        "shared": bool(rec.get("shared")), "kalici": bool(rec.get("kalici"))})
+                        "shared": bool(rec.get("shared")), "kalici": bool(rec.get("kalici")),
+                        **({"gonderildi": _onay_sonrasi_gonderildi(rec)} if m.get("nesne_seyrek") else {})})
     return out
 
 
@@ -1873,7 +1922,8 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
     # 16 Ara (4a): kamera birincil eksen; önce son 2 + re-roll elenmiş kameralar, coğrafya/beat/araç bunlara sığacak
     # şekilde seçilir (dar coğrafyada elemenin gevşememesi için). Menü kamerası verilirse yalnız o.
     all_cams = menu_cameras(mod, geo)   # 23 Ara (3. tur): ani selde yalnız menüdeki kameralar; diğer modlarda cameras(mod)
-    suzgec = bool(MODES[mod].get("menu_kamera_suzgeci"))
+    # 27 Ara (2): nesne havuzunda da sığmayan (beat, kamera) aday değil
+    suzgec = bool(MODES[mod].get("menu_kamera_suzgeci") or MODES[mod].get("nesne_seyrek"))
     cams = [camera] if camera else (ks.camera_pool(all_cams, hist, None, set(), mod_key=f"hat1:{mod}") or all_cams)
 
     def vehs(g):
@@ -1892,8 +1942,7 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
         geo = hp._div_pick(pool, seen["cografya"], GEO_BLOCK, rng)
     fit_bv = [(b, v) for b in donusum_beats(mod, geo, son_final) for v in vehs(geo)
               if any(fits(mod, geo, b, v, k) for k in cams)]
-    beat = hp._div_pick(reroll_beats(mod, sorted({b for b, _ in fit_bv}) or active_beats(mod, geo)), seen["beat"],
-                        beat_block(mod), rng)   # 22 Ara (1.8): re-roll'un beat'i (en az iki seçenek varken) gelmez
+    beat = pick_beat(mod, sorted({b for b, _ in fit_bv}) or active_beats(mod, geo), hist, rng)   # 22 Ara (1.8): re-roll'un beat'i (en az iki seçenek varken) gelmez
     fit_v = [v for b, v in fit_bv if b == beat and v is not None]
     vblock = MODES[mod].get("vehicle_block", VEHICLE_BLOCK)   # 17 Ara gece: ateş hortumu sahnesi son 2
     veh_ok = [v for v in vehicles(mod, geo) if not camera or camera_scene_ok(mod, v, camera)]
@@ -1906,8 +1955,7 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
                 geo = hp._div_pick(pool, seen["cografya"], GEO_BLOCK, rng)
         combos_ = open_combos(geo)
         if combos_:
-            beat = hp._div_pick(reroll_beats(mod, sorted({b for b, _ in combos_})), seen["beat"], beat_block(mod),
-                                rng)
+            beat = pick_beat(mod, sorted({b for b, _ in combos_}), hist, rng)
             vs = [v for b, v in combos_ if b == beat]
             vehicle = hp._div_pick(vs, seen["arac"], vblock, rng) if vs != [None] else None
         else:
@@ -1985,6 +2033,8 @@ def lines(tb: dict) -> str:
         None if m["slot"] == "yok" else f"Beat yuvası ({m['slot']}): {tb['beat']} "
         f"«{_beat_shown(tb['mod'], beat_text_of(tb['mod'], tb['beat'], tb.get('vehicle'), tb['geo']), tb.get('camera', 'K1'))}» · "
         f"kanıt: {(g.get('kanit_ozel') or {}).get(tb['beat']) or b['kanit']}",
+        (f"Orta: C_NESNE · nesne: {b['nesne']} · Setting eki: " + (f"«{b['setting_ek']}»" if b["setting_ek"] else
+         "yok (park halindeki arabalar zaten var)")) if b.get("nesne") and b["active"] else None,
         (f"Sahne: {tb['vehicle']} «{m['scenes'][tb['vehicle']]['ad']}» (son {m.get('vehicle_block', VEHICLE_BLOCK)} "
          "tekrar etmez)" if m.get("scenes") else vehicle_line(tb['mod'], tb['vehicle'])) if tb.get("vehicle") else None,
         f"Kamera: {tb.get('camera', 'K1')} {CAMERA_ROLES.get(tb.get('camera', 'K1'), '')}, "
@@ -2076,7 +2126,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     else:
         mid = (slot_code, mid_text) if m["slot"] == "orta" else ("HIT", mid_text)
         final = (slot_code, final_text) if m["slot"] == "final" else ("HIT", final_text)
-    repeat = (f"coğrafya son {GEO_BLOCK}" + (" (menü seçimi, elenmedi)" if geo_menu else "") + (f" · orta+final çifti son {beat_block(mod)}, aynı final üst üste gelmez" if m.get("final_donusum")
+    repeat = (f"coğrafya son {GEO_BLOCK}" + (" (menü seçimi, elenmedi)" if geo_menu else "") + (f" · orta+final çifti son {beat_block(mod)}, aynı final üst üste gelmez" + (" · nesne üst üste gelmez, yelkenli en fazla 3 nesnede bir (yalnız Kie'ye gönderilenler)" if m.get("nesne_seyrek") else "") if m.get("final_donusum")
                  else f" · beat son {BEAT_BLOCK}")
               + ((f" · sahne son {m.get('vehicle_block', VEHICLE_BLOCK)}" if m.get("scenes") else
                   f" · araç son {VEHICLE_BLOCK}") if vehicle else "")
@@ -2103,6 +2153,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
             "beats": f"{m['tag']}:{geo}:{beat}", "mod": f"hat1_{mod}", "surum": surum_of(mod), "kategori": m["notion_event"],
             "cografya": geo, "cografya_menu": geo_menu, "beat": beat, "arac": vehicle, "kamera": camera,
             "sahne": vehicle if m.get("scenes") else None,
+            **({"nesne": nesne_of(mod, beat)} if m.get("nesne_seyrek") else {}),
             "simge": None if m.get("simge_kapali") else g.get("landmark"), "iskelet": f"{geo}|{beat}"}
     axes_json = ah.axes_json(m["event"], axes, {"cografya": []})
     structure = {CONFIG_KEY: tb, "axes_json": axes_json, "axes_line": None,
@@ -2168,6 +2219,8 @@ def issues(structure: dict, info: dict) -> list[str]:
         if s not in text:
             out.append(f"dondurulmuş cümle eksik: {s[:50]}")
     out += lint(mod, text)
+    if m.get("yasak_kelime_rx"):   # 27 Ara (2): hortumda bus / taxi yok
+        out += [f"yasak kelime: {x.group(0)}" for x in m["yasak_kelime_rx"].finditer(text)]
     out += [f"beat: {x}" for x in beat_lint(mod, tb["beat"])]
     if m.get("hit_birebir"):   # 22 Ara (4. tur): içerik kapısı yerine bayt kontrolü (hit'in "Neighbors" rakamsız)
         out += birebir_issues(mod, tb["geo"], text)
@@ -3172,3 +3225,53 @@ def _apply_27ara_hortum() -> None:
 
 
 _apply_27ara_hortum()
+
+
+# ── 27 Ara 2026 (2) 🌪️ hortum h3: C_TEKNE -> nesne havuzu C_NESNE (Bahadır) ────────────────────────────────────────
+# Rapor: reports/hortum_nesne_havuzu_2026-12-27.md. Tekne her hortum videosunda havaya kalkıyordu, üç yeniden üretimin
+# üçünde de C_TEKNE geldi.
+#   1. C_TEKNE pasif; yerine dört nesne (aynı cümle yapısı). Beat kodu nesnenin kodu ("N_ARABA", "N_ARABA+F_KILPAYI").
+#   2. Nesne Setting satırında da geçer (ilk karede görünür); N_ARABA'da ek yok, "cars parked along the quay" var.
+#   3. Seçim: pick_beat / nesne_yasak. Havuz tek orta sayılır, C2 ile eşit sırada. Eski C_TEKNE kaydı N_YELKEN sayılır.
+#      "koruma" kodda yalnız Onay'daki kanıt etiketiydi; zorlayan, iptalleri görmeyen "çift son 3" kuralıydı.
+#   4. Sınıra (230 kelime / 1400 karakter) sığmayan birleşim seçilmez, metin kısaltılmaz (raporda liste).
+HORTUM_NESNELER = {   # kod: (orta cümlesi, Setting eki)
+    "N_YELKEN": ("The tornado tears a moored sailboat off the quay and lifts it into the air.",
+                 ", and a sailboat moored at the pier"),
+    "N_BALIKCI": ("The tornado tears a moored fishing boat off the quay and lifts it into the air.",
+                  ", and a fishing boat moored at the pier"),
+    "N_ARABA": ("The tornado tears a parked car off the quay road and lifts it into the air.", ""),
+    "N_KAMYONET": ("The tornado tears a parked delivery van off the quay road and lifts it into the air.",
+                   ", and a delivery van parked on the quay road"),
+}
+HORTUM_NESNE_SEYREK = {"N_YELKEN": 3}   # en fazla 3 üretimde bir
+HORTUM_YASAK_KELIME_RX = re.compile(r"\b(?:bus|buses|taxis?)\b", re.IGNORECASE)
+
+
+def _apply_27ara_nesne() -> None:
+    m = MODES["hortum"]
+    ek = "with cars parked along the quay"
+    assert sum(r[1].count(ek + ".") for r in m["replacements"]) == 1
+    m["replacements"] = tuple((old, new.replace(ek + ".", ek + "{nesne_ek}."), why + (
+        " · 27 Ara (2): kaldırılan nesne Setting'de" if ek in new else "")) for old, new, why in m["replacements"])
+    for b, v in m["beats"].items():
+        if v["orta"] == "C_TEKNE":
+            v.update(active=False, nesne="N_YELKEN", setting_ek="",
+                     kanit="PASİF 27 Ara (2): yerine nesne havuzu C_NESNE")
+        elif v["active"]:
+            v["kanit"] = v["kanit"].replace("koruma (2 Ara araçsız orta, liman evinin cephesi)",
+                                            "2 Ara araçsız orta, liman evinin cephesi")
+    for kod, (cumle, setting) in HORTUM_NESNELER.items():
+        for son, final, metin in (("", "HIT", HORTUM_FINAL_HIT), ("+F_KILPAYI", "F_KILPAYI", HORTUM_FINAL_KILPAYI)):
+            m["beats"][kod + son] = {"text": f"{cumle} 9-15s: {metin}", "active": True, "orta": kod, "final": final,
+                                     "nesne": kod, "setting_ek": setting,
+                                     "kanit": "27 Ara (2) Bahadır talimatı, C_TEKNE cümle yapısı"}
+    m["nesne_seyrek"] = HORTUM_NESNE_SEYREK
+    m["yasak_kelime_rx"] = HORTUM_YASAK_KELIME_RX
+    m["surum_onceki"] = ("h2",)
+    m["surum"] = "h3"
+    m["source"] += "; 27 Ara (h3): C_TEKNE yerine nesne havuzu"
+    m["check"] = m["check"][:-1] + ", hortumun kaldırdığı nesne ilk karede görünüyor mu?"
+
+
+_apply_27ara_nesne()

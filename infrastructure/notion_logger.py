@@ -858,6 +858,7 @@ def axes_record(page: dict) -> dict:
             "ortam": (props.get(ENV_PROPERTY, {}).get("select") or {}).get("name", ""),
             "status": (props.get("Durum", {}).get("select") or {}).get("name", ""),
             "date": (props.get("Tarih", {}).get("date") or {}).get("start") or "",
+            "task_id": text("Kie Task ID").strip(),   # 27 Ara (2): Kie'ye gönderilmiş mi (hortum nesne havuzu)
             "page_id": (page.get("id") or "").replace("-", "")}
 
 

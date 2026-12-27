@@ -1,7 +1,8 @@
 """27 Ara 2026 🌪️ Hortum karaya vurur · ⭐ Hit kopyası (hortum) h2 (Bahadır). GPT / Kie / Notion çağrısı yok.
 
 Açılışta koşu yönü (kameraya doğru, duran yok) + ikinci final F_KILPAYI. Orta havuzu, kameralar, coğrafyalar, simgeler ve
-stil eki aynı. Beklenen metinler elle yazılı (koddan bağımsız)."""
+stil eki aynı. Beklenen metinler elle yazılı (koddan bağımsız). 27 Ara (2): h3, C_TEKNE pasif, yerine nesne havuzu
+(kilidi test_hortum_nesne_27ara2.py); buradaki açılış, final ve dönüşüm kilidi aynen geçerli."""
 import hashlib
 import json
 import os
@@ -22,9 +23,11 @@ F_HIT = "It tears the roof from a nearby waterfront building, scattering debris 
 F_KILPAYI = ("It tears the roof from a nearby waterfront building; a running man falls, the roof crashes down right "
              "beside him, and he scrambles up and runs.")
 ORTA = {"C2": "The tornado slams into the first harbor-front house and its whole front wall bursts apart.",
-        "C_TEKNE": "The tornado tears a moored sailboat off the quay and lifts it into the air."}
-BEATS = {"C2": ("C2", F_HIT), "C_TEKNE": ("C_TEKNE", F_HIT),
-         "C2+F_KILPAYI": ("C2", F_KILPAYI), "C_TEKNE+F_KILPAYI": ("C_TEKNE", F_KILPAYI)}
+        "N_YELKEN": "The tornado tears a moored sailboat off the quay and lifts it into the air.",
+        "N_BALIKCI": "The tornado tears a moored fishing boat off the quay and lifts it into the air.",
+        "N_ARABA": "The tornado tears a parked car off the quay road and lifts it into the air.",
+        "N_KAMYONET": "The tornado tears a parked delivery van off the quay road and lifts it into the air."}
+BEATS = {**{o: (o, F_HIT) for o in ORTA}, **{f"{o}+F_KILPAYI": (o, F_KILPAYI) for o in ORTA}}
 GEOS, CAMS = ["T2", "T3", "T10", "T12"], ["K1", "K2", "K4", "K5"]
 SEATTLE_K2_C2_KILPAYI = (
     "0-4s: " + ILK + " " + YENI_KACIS + " 4-9s: " + ORTA["C2"] + " 9-15s: " + F_KILPAYI + " Handheld footage filmed "
@@ -66,9 +69,10 @@ class _Temiz(unittest.TestCase):
 
 class TestMetin(_Temiz):
     def test_every_prompt_text_and_limits(self):
-        """64 birleşimin hepsi: yeni açılış, doğru orta + final, sınır içinde ve seçilebilir."""
+        """Seçilebilen birleşimlerin hepsi: yeni açılış, doğru orta + final, sınır içinde."""
         combos = dict(h1.combos(M))
-        self.assertEqual(set(combos), {(g, b, None, k) for g in GEOS for b in BEATS for k in CAMS})
+        self.assertEqual({k[1] for k in combos}, set(BEATS))
+        self.assertLessEqual({(g, b, None, k) for g in GEOS for b in ("C2", "C2+F_KILPAYI") for k in CAMS}, set(combos))
         for (g, b, _, k), p in combos.items():
             orta, final = BEATS[b]
             self.assertTrue(p.startswith(f"0-4s: {ILK} {YENI_KACIS} 4-9s: {ORTA[orta]} 9-15s: {final} Handheld "),
@@ -83,7 +87,8 @@ class TestMetin(_Temiz):
 
     def test_only_two_changes(self):
         """Hit finalli birleşimlerde açılış cümlesi geri alınınca metin değişiklik öncesiyle bayt bayt aynı."""
-        rows = [f"{k!r}|{p.replace(YENI_KACIS, ESKI_KACIS)}" for k, p in h1.combos(M) if _final(k[1]) == "HIT"]
+        rows = [f"{k!r}|{p.replace(YENI_KACIS, ESKI_KACIS)}" for k, p in h1.combos(M, active_only=False)
+                if k[1] in ("C2", "C_TEKNE") and k[0] in GEOS and k[3] in CAMS]   # C_TEKNE 27 Ara (2)'den beri pasif
         self.assertEqual(len(rows), 32)
         self.assertEqual(hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest(), ONCE_SHA)
         for (g, b, v, k), p in h1.combos(M):
@@ -105,19 +110,21 @@ class TestFinalDonusumu(_Temiz):
                 tb = _onay(recs, s)
                 self.assertEqual(_final(tb["beat"]), "F_KILPAYI", (recs, s))
                 self.assertIn(F_KILPAYI, tb["prompt"])
-                self.assertEqual(tb["surum"], "h2")
+                self.assertEqual(tb["surum"], "h3")
 
     def test_finals_alternate_and_all_pairs_come(self):
         for recs in ([_rec("C2")], None):   # Notion geçmişi büyümüyor (hepsi iptal) / süreç hafızası
             for kw in ({}, {"geo": "T10", "camera": "K2"}):
                 _clear()
-                beats = [_onay(recs, s, **kw)["beat"] for s in range(24)]
+                beats = [_onay(recs, s, **kw)["beat"] for s in range(60)]
                 for a, b in zip(beats, beats[1:]):
                     self.assertNotEqual(_final(a), _final(b), beats)
-                if recs is None:   # Notion'da tek tamamlanan çift C2 + HIT iken o çift (tekrar önleme) gelmez
-                    self.assertEqual(set(beats), set(BEATS), beats)
-                else:
-                    self.assertEqual(set(beats), set(BEATS) - {"C2"}, beats)
+                # Seattle K2 + F_KILPAYI'ya yalnız C2 ve N_ARABA sığar; orta düzeyinde dört çift de gelir
+                self.assertLessEqual(set(beats), set(BEATS))
+                self.assertGreaterEqual({h1.orta_final_of(M, b) for b in beats},
+                                        {("C2", "F_KILPAYI"), ("C_NESNE", "HIT"), ("C_NESNE", "F_KILPAYI")}, beats)
+                if recs is None:
+                    self.assertIn("C2", beats)
 
     def test_alternates_after_restart(self):
         """Yeniden başlatmada süreç hafızası boş: Notion'daki son kayda (iptal dahil) bakılır."""
@@ -151,9 +158,9 @@ class TestSurum(_Temiz):
     def test_version_only_here(self):
         self.assertEqual({m for m in h1.MODES if h1.surum_of(m) != "h1"}, {M})
         self.assertEqual({m for m in h1.MODES if h1.MODES[m].get("final_donusum")}, {M})
-        self.assertIn("(sürüm h2)", bot.hat1_confirm_text(M))
+        self.assertIn("(sürüm h3)", bot.hat1_confirm_text(M))
         self.assertIn("(sürüm h1)", bot.hat1_confirm_text("orman"))
-        self.assertIn("Sürüm: h2", _onay([])["lines"])
+        self.assertIn("Sürüm: h3", _onay([])["lines"])
 
 
 if __name__ == "__main__":
