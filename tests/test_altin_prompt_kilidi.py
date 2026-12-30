@@ -4,7 +4,10 @@ Bu iki modun Kie promptunda tek bir harf değişirse test KIRMIZI yanar. Bahadı
 tests/fixtures/altin_promptlar.json GÜNCELLENMEZ, ATLANMAZ, PASİF YAPILMAZ. Test kırmızıysa düzeltilecek olan koddur.
 
 "ornekler": her aktif coğrafya için bir tam prompt (hit kamerası; ani selde coğrafyanın sabit bir aracı).
-"hepsi_sha": iki modda seçilebilen BÜTÜN birleşimlerin özeti (diğer kamera ve araçlar da kilitli)."""
+"hepsi_sha": iki modda seçilebilen BÜTÜN birleşimlerin özeti (diğer kamera ve araçlar da kilitli).
+
+31 Ara 2026: Bahadır'ın açık onayıyla YALNIZ ani selin açılışı değişti. test_only_sel_opening_changed_31ara, açılış geri
+konunca 23 Ara altın dosyasının bayt bayt aynı çıktığını (ateş hortumu ve promptun kalanı değişmedi) kanıtlar."""
 import hashlib
 import json
 import os
@@ -17,7 +20,14 @@ import bot   # noqa: E402,F401  (event_structure döngüsünü doğru sırayla y
 import core.hat1 as h1   # noqa: E402
 
 ALTIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "altin_promptlar.json")
-ALTIN_SHA = "b66caec2e3e09c5641404b29ac016ca55ba8732a94da1dd2f8bc8f260810fb98"   # altın dosyanın kendisi de kilitli
+ALTIN_SHA = "dde00922cc1d521fd26805cd3d7b3553503828a18aaa8351031f12dc1efeabd9"   # altın dosyanın kendisi de kilitli
+ALTIN_SHA_23ARA = "b66caec2e3e09c5641404b29ac016ca55ba8732a94da1dd2f8bc8f260810fb98"   # 31 Ara öncesi altın dosya
+ACILIS_23ARA = ("A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second "
+                "wall of water surges in from the far end of the street at the same time. Five people immediately flee "
+                "from the overpowering surge.")
+ACILIS_31ARA = ("In the very first frame waist-high brown floodwater is already pouring between parked cars right below "
+                "the camera, while a second wall of water surges in from the far end of the street. Five people are "
+                "already sprinting for doorways.")
 BEAT = {"ates": "HIT", "sel": "F_HIT"}
 # Kilitteki coğrafyalar ve ani selin sabit araçları
 KILIT = {"ates": {"A21": None, "A22": None, "A23": None, "A24": None, "A25": None},
@@ -30,11 +40,11 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def altin() -> dict:
+def altin(metin=lambda p: p) -> dict:
     return {"ornekler": {mod: {g: {"ad": h1.MODES[mod]["geos"][g]["name"], "kamera": "K1", "arac": v,
-                                   "prompt": h1.prompt(mod, g, BEAT[mod], v, "K1")} for g, v in geos.items()}
+                                   "prompt": metin(h1.prompt(mod, g, BEAT[mod], v, "K1"))} for g, v in geos.items()}
                          for mod, geos in KILIT.items()},
-            "hepsi_sha": {mod: _sha("\n".join(f"{k!r}|{p}" for k, p in h1.combos(mod))) for mod in KILIT}}
+            "hepsi_sha": {mod: _sha("\n".join(f"{k!r}|{metin(p)}" for k, p in h1.combos(mod))) for mod in KILIT}}
 
 
 def _oku() -> dict:
@@ -47,6 +57,14 @@ class TestAltinPrompt(unittest.TestCase):
 
     def test_golden_file_untouched(self):
         self.assertEqual(_sha(json.dumps(_oku(), ensure_ascii=False, sort_keys=True)), ALTIN_SHA)
+
+    def test_only_sel_opening_changed_31ara(self):
+        for _, p in h1.combos("sel"):
+            self.assertEqual(p.count(ACILIS_31ARA), 1)
+        for _, p in h1.combos("ates"):
+            self.assertNotIn(ACILIS_31ARA, p)
+        eski = altin(lambda p: p.replace(ACILIS_31ARA, ACILIS_23ARA))
+        self.assertEqual(_sha(json.dumps(eski, ensure_ascii=False, sort_keys=True)), ALTIN_SHA_23ARA)
 
     def test_every_active_geo_is_locked(self):
         for mod, geos in KILIT.items():

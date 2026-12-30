@@ -1666,6 +1666,7 @@ def camera_menu_ok(mod: str, geo: str, camera: str) -> bool:
     """23 Ara (3. tur, Bahadır): "menu_kamera_suzgeci" olan modda (yalnız ani sel) kamera bu coğrafyada seçilebilir mi:
     yüksek kamera + coğrafyanın BÜTÜN araçlarıyla sınıra sığıyor. Diğer modlarda her zaman True."""
     menu = MODES[mod]["geos"][geo].get("kamera_menu")   # 26 Ara: Amalfi'de yalnız K1 ve K2
+    menu = menu or MODES[mod].get("kamera_menu_sabit", {}).get(geo)   # 31 Ara: ani sel, 23 Ara menüsü sabit
     if menu and camera not in menu:
         return False
     if not MODES[mod].get("menu_kamera_suzgeci"):
@@ -3048,9 +3049,12 @@ _apply_23ara_sel()
 # saniyede geldi; hit videosunda (kare kare) su 0. saniyede kameranın yanında, aynı anda uzak uçtan ikinci duvar geliyor.
 # Referans metin = hit metni + yalnız bu ilk cümle. Rapor: reports/ani_sel_iki_kaynak_2026-12-23.md. Sınıra sığmayan
 # coğrafya + araç + kamera birleşimi kısaltılmaz, mevcut sığma kuralı (fits) onu seçmez.
-SEL_ILK_CUMLE_HIT = "A waist-high wall of brown muddy floodwater surges into the street."
-SEL_ILK_CUMLE = ("A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a "
-                 "second wall of water surges in from the far end of the street at the same time.")
+# 31 Ara (Bahadır): açılışın iki cümlesi değişti; ilk karede su kameranın altında ve beş kişi zaten koşuyor.
+SEL_ILK_CUMLE_HIT = ("A waist-high wall of brown muddy floodwater surges into the street. Five people immediately flee from "
+                     "the overpowering surge.")
+SEL_ILK_CUMLE = ("In the very first frame waist-high brown floodwater is already pouring between parked cars right below "
+                 "the camera, while a second wall of water surges in from the far end of the street. Five people are "
+                 "already sprinting for doorways.")
 SEL_REFERANS_HIKAYE = SEL_HIT_HIKAYE.replace(SEL_ILK_CUMLE_HIT, SEL_ILK_CUMLE)
 SEL_CHECK_EK = ("su 0. saniyede kameranın hemen altından giriyor mu, aynı anda caddenin ucundan ikinci su duvarı "
                 "geliyor mu")
@@ -3084,6 +3088,10 @@ def sel_birebir_issues(mod: str, vehicle: str | None, story_text: str) -> list[s
 # sınıra sığmayan coğrafya + kamera çifti menüde görünmez, 🎲 de seçmez (camera_menu_ok). Kamera metinleri kayıtta durur,
 # prompt metinleri değişmez. Rapor: reports/ani_sel_menu_2026-12-23.md
 MODES[SEL_BIREBIR]["menu_kamera_suzgeci"] = "23 Ara (3. tur): yalnız yüksek ve bütün araçlarla sınıra sığan kameralar"
+# 31 Ara (Bahadır): açılış kısalınca sığan yeni kameralar menüye girmez, 23 Ara menüsü aynen kalır.
+MODES[SEL_BIREBIR]["kamera_menu_sabit"] = {
+    "S3": ("K1", "K4"), "S4": ("K1",), "S9": ("K1", "K4", "K5"), "S11": ("K1", "K4", "K5"), "S12": ("K1", "K4", "K5"),
+    "S13": ("K1", "K4"), "S14": ("K1", "K4"), "S15": ("K1", "K2", "K4", "K5"), "S16": ("K1", "K4", "K5")}
 
 
 # ── 24 Ara 2026 ☄️ METEOR · yalnız SYDNEY (M2) (Bahadır) ────────────────────────────────────────────────────────────

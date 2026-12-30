@@ -31,6 +31,14 @@ MENU = {"S3": ["K1", "K4"],                 # Chicago
         "S14": ["K1", "K4"],                # Köln
         "S15": ["K1", "K2", "K4", "K5"],    # Hamburg
         "S16": ["K1", "K4", "K5"]}          # Londra
+# 31 Ara: açılış kısalınca sınıra sığan ama Bahadır kararıyla menüye alınmayan çiftler
+SIGAN_KAPALI = {("S4", "K4"), ("S9", "K2"), ("S11", "K2"), ("S12", "K2"), ("S13", "K5"), ("S14", "K5")}
+ACILIS_23ARA = ("A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second "
+                "wall of water surges in from the far end of the street at the same time. Five people immediately flee "
+                "from the overpowering surge.")
+ACILIS_31ARA = ("In the very first frame waist-high brown floodwater is already pouring between parked cars right below "
+                "the camera, while a second wall of water surges in from the far end of the street. Five people are "
+                "already sprinting for doorways.")
 
 
 def _sha(rows):
@@ -54,7 +62,11 @@ def snapshot() -> dict:
         if v["key"] != f"hat1:{M}":
             out["prompts"][v["key"]] = _sha([f"{k!r}|{p}" for k, p in v["prompts"]()])
     for mod in h1.MODES:   # ani sel dahil: süzgeçsiz bütün birleşimler (pasif coğrafya, final ve göz hizası da)
-        out["prompts"]["hat1_full:" + mod] = _sha([f"{k!r}|{p}" for k, p in h1.combos(mod, active_only=False)])
+        ps = list(h1.combos(mod, active_only=False))
+        if mod == M:   # 31 Ara: yalnız açılış değişti; eskisi geri konunca bütün metinler 23 Ara ile bayt bayt aynı
+            assert all(p.count(ACILIS_31ARA) == 1 for _, p in ps)
+            ps = [(k, p.replace(ACILIS_31ARA, ACILIS_23ARA)) for k, p in ps]
+        out["prompts"]["hat1_full:" + mod] = _sha([f"{k!r}|{p}" for k, p in ps])
         out["menus"]["geo:" + mod] = _kb(bot.hat1_geo_keyboard(mod))
         if mod == M:
             continue
@@ -96,7 +108,7 @@ class TestMenu(_Temiz):
         for g, menu in MENU.items():
             for k in {"K1", "K2", "K4", "K5"} - set(menu):
                 ps = [h1.prompt(M, g, "F_HIT", v, k) for v in h1.vehicles(M, g)]
-                self.assertTrue(any(len(p.split()) > 230 or len(p) > 1400 for p in ps), (g, k))
+                self.assertEqual(any(len(p.split()) > 230 or len(p) > 1400 for p in ps), (g, k) not in SIGAN_KAPALI, (g, k))
 
     def test_hidden_pairs_cannot_be_selected(self):
         for g, menu in MENU.items():

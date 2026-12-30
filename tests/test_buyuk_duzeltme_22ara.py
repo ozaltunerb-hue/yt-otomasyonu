@@ -223,11 +223,12 @@ class TestAcilislar(unittest.TestCase):
                 self.assertEqual(ds.issues(p, key), [], key)
 
     def test_sel_22ara_opening_reverted(self):
-        """23 Ara (Bahadır): "already flooded" açılışı kalktı, su duvarı caddeye giriyor (hit)."""
+        """23 Ara (Bahadır): 22 Ara "already flooded" açılışı kalktı; 31 Ara açılışı su kademesini (bel hizası) korur."""
         for _, p in h1.combos("sel"):
             self.assertNotIn(h1.SEL_ACILIS_22ARA, p)
-            self.assertIn("bursts into the street right below the camera, while a second wall of water surges in from the "
-                          "far end of the street at the same time. Five people immediately flee", p)   # 23 Ara (2. tur)
+            self.assertIn("waist-high brown floodwater is already pouring between parked cars right below the camera, "
+                          "while a second wall of water surges in from the far end of the street. Five people are already "
+                          "sprinting for doorways.", p)   # 31 Ara
             self.assertIn("Water rises past the car windows.", p)   # su davranışı aynen
 
     def test_warning_line(self):

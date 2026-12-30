@@ -3,7 +3,8 @@
 ⭐ Hit kopyası (ani sel) HAT 1 açılış + orta + final = HIT_SEL'in 0-15 sn'si, tek fark araç ifadesi. Coğrafya, simge,
 kamera, stil eki ve diğer bütün modlar (ateş hortumu dahil) bayt bayt aynı.
 
-23 Ara (2. tur): yalnız ilk cümle değişti (su kameranın altından ve aynı anda caddenin ucundan); referans = REFERANS."""
+23 Ara (2. tur): yalnız ilk cümle değişti (su kameranın altından ve aynı anda caddenin ucundan); referans = REFERANS.
+31 Ara (Bahadır onayı): yalnız açılış (iki cümle) değişti, ilk karede su kameranın altında ve insanlar zaten koşuyor."""
 import hashlib
 import json
 import os
@@ -25,12 +26,19 @@ HIT_0_15 = ("0-4s: A waist-high wall of brown muddy floodwater surges into the s
             "around and slams into the parked cars along the street. 9-15s: A second surge, first-floor high, slams in. "
             "The surge lifts the parked cars and carries them down the street, crashing into each other.")
 
-ILK_HIT = "A waist-high wall of brown muddy floodwater surges into the street."
-# 23 Ara (2. tur) talimatından birebir; koddan bağımsız
-ILK_YENI = ("A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second "
-            "wall of water surges in from the far end of the street at the same time.")
+ILK_HIT = ("A waist-high wall of brown muddy floodwater surges into the street. Five people immediately flee from the "
+           "overpowering surge.")
+# 31 Ara: Bahadır'ın onayladığı açılış, birebir; koddan bağımsız
+ILK_YENI = ("In the very first frame waist-high brown floodwater is already pouring between parked cars right below the "
+            "camera, while a second wall of water surges in from the far end of the street. Five people are already "
+            "sprinting for doorways.")
+# 23 Ara (2. tur) açılışı: yenisi bundan uzun olamaz
+ILK_23ARA = ("A waist-high wall of brown muddy floodwater bursts into the street right below the camera, while a second "
+             "wall of water surges in from the far end of the street at the same time. Five people immediately flee from "
+             "the overpowering surge.")
 REFERANS = HIT_0_15.replace(ILK_HIT, ILK_YENI)
 # Yeni cümleyle 230 kelime / 1400 karaktere sığmayan (coğrafya, kamera): bütün araçlarıyla / bazı araçlarıyla
+# 31 Ara: S4 K4, S12 K2, S13 K5, S14 K5 (ve S9, S11 K2) artık sığıyor ama Bahadır kararıyla menü 23 Ara'daki gibi kalır
 SIGMAYAN = {("S3", "K2"), ("S3", "K5"), ("S4", "K2"), ("S4", "K4"), ("S4", "K5"), ("S12", "K2"), ("S13", "K2"),
             ("S13", "K5"), ("S14", "K2"), ("S14", "K5"), ("S16", "K2")}
 SIGMAYAN_ARAC = {(g, "K2", v) for g in ("S9", "S11") for v in ("white box truck", "red pickup truck")}
@@ -72,6 +80,20 @@ class TestHitBirebir(_Temiz):
             gorulen.add((g, v, k))
         self.assertEqual(len(gorulen), 90)
 
+    def test_opening_already_happening(self):
+        """31 Ara: ilk karede su kameranın altında ve insanlar zaten koşuyor; açılış eskisinden uzun değil."""
+        for g, v, k in [(g, v, k) for g in h1.geos(M) for v in h1.vehicles(M, g) for k in h1.cameras(M)]:
+            p = h1.prompt(M, g, "F_HIT", v, k)
+            self.assertTrue(p.startswith("0-4s: In the very first frame"), (g, v, k))
+            self.assertTrue(p.startswith(f"0-4s: {ILK_YENI} 4-9s: Water rises past the car windows."), (g, v, k))
+            self.assertIn("already pouring", p)
+            self.assertIn("already sprinting", p)
+            self.assertNotIn("immediately flee", p)
+        self.assertIn("waist-high", ILK_YENI)
+        self.assertIn("second wall of water", ILK_YENI)
+        self.assertLessEqual(len(ILK_YENI.split()), len(ILK_23ARA.split()))
+        self.assertLessEqual(len(ILK_YENI), len(ILK_23ARA))
+
     def test_fitting_combos(self):
         """Sığmayan birleşim kısaltılmaz, seçilmez. 23 Ara (3. tur): göz hizası G2 ve herhangi bir araçla sığmayan kamera da
         seçilmez (menü: test_sel_menu_23ara.py); New York'ta yalnız hit kamerası kalır."""
@@ -105,7 +127,7 @@ class TestHitBirebir(_Temiz):
         st = sc["structure"]
         ok = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
         self.assertEqual(h1.issues(st, ok), [])
-        for old, new in (("Five people", "Six people"), ("bursts into", "surges into"), (ILK_YENI, ILK_HIT), ("surges in from", "surges  in from"), ("waist-high", "knee-high"),
+        for old, new in (("Five people", "Six people"), ("already pouring", "pouring"), (ILK_YENI, ILK_23ARA), (ILK_YENI, ILK_HIT), ("surges in from", "surges  in from"), ("waist-high", "knee-high"),
                          ("The red pickup truck", "The green delivery van")):
             bad = sc["prompt"].replace(old, new)
             self.assertNotEqual(bad, sc["prompt"])
