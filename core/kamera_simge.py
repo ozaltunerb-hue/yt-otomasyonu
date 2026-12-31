@@ -264,7 +264,8 @@ EYE_MODES: dict[str, dict] = {
                               "Down on the seafront, the flood slams the cars against a building"),
                              ("Right below the balcony,", "Down on the seafront,"),
                              ("Right below the camera,", "Down on the seafront,")]},
-    "dalga24": {"cams": ["G6", "G7"], "keep": "No face close to the camera."},
+    "dalga24": {"cams": ["G6", "G7"], "keep": "No face close to the camera.",
+                "fixes": [(" directly across from the camera, big in frame,", ", big in frame,")]},   # 31 Ara
     "baraj": {"cams": ["G6", "G7"], "keep": "The dam stays in the upper half of the frame."},
 }
 # Eklenmeyen kameralar ve gerekçesi (rapor + test: her aktif modda en az 2 göz hizası ya da burada gerekçe)

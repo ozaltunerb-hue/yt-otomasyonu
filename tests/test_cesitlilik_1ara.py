@@ -2,6 +2,7 @@
 # noktası, düzen, ışık, final) değişir; iskelet anahtarı (kamera, düzen, final) son 5 üretimde tekrar etmez, coğrafya son
 # 3, ışık son 1. Ağ yok: GPT, Kie, Notion sahte. Eski sürümler config sürüm anahtarıyla aynen çalışır (kendi testleri).
 import asyncio
+import contextlib
 import hashlib
 import json
 import logging
@@ -130,10 +131,18 @@ DZ_HIT_TAIL_FIXED = (
 DZ_A1_ESKI = ("A colossal tidal wave rises behind {shops} across the street in {place} and crashes over their roofs into the "
               "street.")
 # 16 Ara 2026 (2a/2b): açılış kapısı "rises" yakaladı; Hat 1 dalga ile aynı onaylı ilk kare cümlesi
-DZ_A1 = ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} across the street in "
-         "{place} and pouring into the street.")
-DZ_A2 = ("A colossal tidal wave surges in from the sea at the far end of the street in {place} and rushes down it toward "
-         "the camera, between {shops} on both sides.")
+DZ_A1_PRE_31ARA = ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} across the "
+                   "street in {place} and pouring into the street.")
+DZ_A2_PRE_31ARA = ("A colossal tidal wave surges in from the sea at the far end of the street in {place} and rushes down it "
+                   "toward the camera, between {shops} on both sides.")
+DZ_S1_SHOPS_PRE_31ARA = "the row of seafront shops and houses"
+DZ_PEOPLE_PRE_31ARA = "Five people watch from the rooftops across the street while six others run along the street below."
+# 31 Ara 2026 (Bahadır): yalnız açılış; dalga ilk karede yakın ve büyük, insanlar zaten koşuyor
+DZ_A1 = ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} directly across from "
+         "the camera, big in frame, in {place}, and pouring into the street.")
+DZ_A2 = ("In the very first frame a colossal tidal wave is already rushing down the street toward the camera, half a block "
+         "away, in {place}, between {shops} on both sides.")
+DZ_PEOPLE = "Five people watch from rooftops while six others already sprint along the street below."
 DZ_PLACES = {
     "D1": "a Portuguese seaside town of whitewashed houses with terracotta roofs, small fishing boats and hatchback cars, wide seafront road",
     "D2": "a Caribbean seafront town of colorful wooden houses with tin roofs, palm trees and pickup trucks, wide seafront road",
@@ -158,14 +167,25 @@ DZ_FIXTURE_PRE_16ARA = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40.json")   # 
 DZ_FIXTURE_PRE_17ARA_SABAH = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_17ara.json")   # 17 Ara simge kuralı (dosya duruyor)
 DZ_FIXTURE_PRE_17ARA_TOPLU = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_17ara_sabah.json")   # 17 Ara sabah: G6/G7
 # 17 Ara toplu (dolu sahne kapısı): rakamlı insan cümlesi + kısa finaller; eski metinler geri konunca eski kilit aynen
-DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_17ara_toplu.json")
+DZ_FIXTURE_PRE_31ARA = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_17ara_toplu.json")
+DZ_FIXTURE = os.path.join(FIXTURES, "dalga24_v2_ks_runs_40_31ara.json")   # 31 Ara: yalnız açılış değişti
 # 3 Ara 2026 (araç kuralı): dev dalga T3 pasif, normal sahnenin rastgele akışı değişti; dalga24 v2 metinleri aynı, 40
 # tohumun 15'inde seçim farklı. Fixture yeniden yazıldı (önceki 38c0a00af5d63c00f986b4436d74889dfcff344fa3db682612c0c81108b0fb7a)
 DZ_V2_SHA256_PRE_10ARA = "290b072f7f5ab32afd8d74635c885dd23ac5e695d00949dbb5dfdad60028624f"
 DZ_V2_SHA256_PRE_16ARA = "792b5274183f888b926a5de6e8fdcacc7ff5234376232a3331ef18531cb14f77"   # v2 + 10 Ara
 DZ_V2_SHA256_PRE_17ARA_SABAH = "eb2fd3720ff0e079df48cc9f91b3bcce3a59f0352f9ad86972fffbe6d06fbd29"   # 17 Ara simge kuralı
 DZ_V2_SHA256_PRE_17ARA_TOPLU = "9b41eefb14a556eb8918b1f4e2f00acdb82df9b322220e563f9ff20f27933f13"   # 17 Ara sabah: G6/G7
-DZ_V2_SHA256 = "33261153a626626ea81c8801b3e23e86645aa09ea63f3141e9017fc537c0412a"   # 40 tohum, 17 Ara toplu (dolu sahne)
+DZ_V2_SHA256_PRE_31ARA = "33261153a626626ea81c8801b3e23e86645aa09ea63f3141e9017fc537c0412a"   # 17 Ara toplu (dolu sahne)
+DZ_V2_SHA256 = "a80453034d89502c319cb7cc0e87772d57dde52edda0171d8b1d0796e0868366"   # 40 tohum, 31 Ara açılışı
+
+
+def _dz_pre_31ara():
+    """31 Ara öncesi açılış, insan cümlesi ve S1 dükkân ifadesi (eski kilitlerin kanıtı için)."""
+    ctx = contextlib.ExitStack()
+    ctx.enter_context(patch.dict(hp.DALGA24_V2_OPENINGS, {"A1": DZ_A1_PRE_31ARA, "A2": DZ_A2_PRE_31ARA}))
+    ctx.enter_context(patch.dict(hp.DALGA24_V2["layouts"]["S1"], {"shops": DZ_S1_SHOPS_PRE_31ARA}))
+    ctx.enter_context(patch.object(hp, "DALGA24_V2_PEOPLE", DZ_PEOPLE_PRE_31ARA))
+    return ctx
 
 
 class TestDalga24V2(_DiversityChecks, _Quiet):
@@ -191,7 +211,7 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
 
     def test_hit_text_kept_only_axes_change(self):
         """Kamera noktası ve ışık yuvası hit'e döndürülünce stil eki hit'in (sabit kamera) stil ekiyle bayt bayt aynı;
-        açılış hit'in A1/A2 cümlesi (yalnız {place}/{shops} yuvası); insan + çekirdek aksiyon aynen."""
+        açılış 31 Ara'nın A1/A2 cümlesi (yalnız {place}/{shops} yuvası); insan + çekirdek aksiyon aynen."""
         n = 0
         import core.kamera_simge as ks
         for (g, k, s, f, li), p in hp.dalga24_v2_combos():
@@ -225,7 +245,43 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
         chars = max(len(p) for _, p in hp.dalga24_v2_combos())
         self.assertLessEqual(words, MAX_WORDS)
         self.assertLessEqual(chars, MAX_CHARS)
-        self.assertEqual((words, chars), (230, 1363))   # 17 Ara (16 Ara 230, 1369; önceki 217, 1251)
+        self.assertEqual((words, chars), (227, 1382))   # 31 Ara (17 Ara 230, 1363; 16 Ara 230, 1369; önceki 217, 1251)
+
+    def test_opening_close_and_already_running_31ara(self):
+        """S1/S3: dalga kameranın karşısında ve büyük; S2: yarım blok ötede caddeden geliyor; insanlar zaten koşuyor.
+        G6/G7 yamaçtan baktığı için orada yalnız "big in frame"."""
+        import core.kamera_simge as ks
+        self.assertEqual(hp.DALGA24_V2_PEOPLE, DZ_PEOPLE)
+        cut, seen = " The wave sweeps parked cars", set()
+        for (g, k, s, f, li), p in hp.dalga24_v2_combos():
+            o = p.split(cut)[0]
+            seen.add((k, s))
+            self.assertTrue(o.startswith("In the very first frame a colossal tidal wave is already "), (g, k, s))
+            self.assertTrue(o.endswith(" " + DZ_PEOPLE), (g, k, s))
+            self.assertIn("already sprint", o)
+            self.assertNotIn("at the far end of the street", p)
+            if s == "S2":
+                self.assertIn("already rushing down the street toward the camera, half a block away, in ", o)
+                self.assertIn("between rows of shops and houses on both sides.", o)
+                continue
+            self.assertIn(", big in frame, in ", o)
+            self.assertIn(", and pouring into the street.", o)
+            (self.assertNotIn if ks.is_eye(k) else self.assertIn)("directly across from the camera", o)
+        self.assertEqual(len(seen), 12)
+
+    def test_only_opening_changed_31ara(self):
+        """Eski açılış geri konunca 576 birleşim ve 40 tohumlu üretim (seçimler dahil) bayt bayt 31 Ara öncesi."""
+        with _dz_pre_31ara():
+            rows = [f"{k!r}|{p}" for k, p in hp.dalga24_v2_combos()]
+            old = runs_40(self.CONFIG)
+        self.assertEqual(len(rows), 576)
+        self.assertEqual(hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest(),
+                         "c2b208c9b43af7027b0089f59cd1f03155f54aa8ce156604a027ca8c69d972f9")
+        with open(DZ_FIXTURE_PRE_31ARA, encoding="utf-8") as fh:
+            self.assertEqual(old, json.load(fh))
+        self.assertEqual(snapshot_hash(old), DZ_V2_SHA256_PRE_31ARA)
+        now = runs_40(self.CONFIG)
+        self.assertEqual({s: r["axes"] for s, r in now.items()}, {s: r["axes"] for s, r in old.items()})
 
     def test_issues_catch_tamper(self):
         reset()
@@ -273,7 +329,7 @@ class TestDalga24V2(_DiversityChecks, _Quiet):
         kapısı eski metinde rakamsız insan cümlesi yüzünden hepsini reddeder; kilit yalnız metin kurulumunu sınar)."""
         from unittest.mock import patch
         import core.dolu_sahne as ds
-        with patch.object(hp, "DALGA24_V2_PEOPLE", hp._DZ["people"]), \
+        with _dz_pre_31ara(), patch.object(hp, "DALGA24_V2_PEOPLE", hp._DZ["people"]), \
                 patch.dict(hp._DZ2["finals"], hp.DALGA24_V2_FINALS_ESKI_17ARA), \
                 patch.object(ds, "view_key_of", lambda config: None):
             old = runs_40(self.CONFIG)

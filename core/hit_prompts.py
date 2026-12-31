@@ -7104,7 +7104,7 @@ DALGA24_V2 = {
     },
     # Düzen: hit'in iki açılışı (A1 binaların arkasından, A2 caddenin başından); {shops} yuvası düzene göre
     "layouts": {
-        "S1": {"desc": "sahil yolu", "opening": "A1", "shops": "the row of seafront shops and houses"},
+        "S1": {"desc": "sahil yolu", "opening": "A1", "shops": "the seafront shops and houses"},
         "S2": {"desc": "denize inen uzun cadde", "opening": "A2", "shops": "rows of shops and houses"},
         "S3": {"desc": "liman meydanı", "opening": "A1", "shops": "the harbor-front buildings lining the harbor square"},
     },
@@ -7179,16 +7179,21 @@ def dalga24_v2_landmark_line(geo: str) -> str:
 
 # 16 Ara 2026 (Aşama 2a, açılış fiili kapısı "hata"): v2'de A1 "rises behind" ilk saniyeden aksiyon kalıbına döndü
 # (dev dalga Hat 1'in onaylı 2b kalıbı, yer tutucular aynen). v1 (config) eski A1'i aynen kullanır.
+# 31 Ara (Bahadır): dalga ilk karede yakın ve büyük (A1), yarım blok ötede (A2); insanlar zaten koşuyor. Kısalsın diye
+# S1'de "the row of" yazılmaz. Göz hizası G6/G7'de "directly across from the camera" yok (EYE_MODES["dalga24"] "fixes").
 DALGA24_V2_OPENINGS = {
-    "A1": ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} across the "
-           "street in {place} and pouring into the street."),
+    "A1": ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} directly across "
+           "from the camera, big in frame, in {place}, and pouring into the street."),
+    "A2": ("In the very first frame a colossal tidal wave is already rushing down the street toward the camera, half a "
+           "block away, in {place}, between {shops} on both sides."),
 }
 
 
-def dalga24_v2_opening(geo: str, layout: str) -> str:
+def dalga24_v2_opening(geo: str, layout: str, camera: str) -> str:
+    import core.kamera_simge as ks
     lay = _DZ2["layouts"][layout]
-    text = DALGA24_V2_OPENINGS.get(lay["opening"]) or _DZ["openings"][lay["opening"]]["text"]
-    return text.format(place=_DZ2["geos"][geo]["place"], shops=lay["shops"])
+    text = DALGA24_V2_OPENINGS[lay["opening"]].format(place=_DZ2["geos"][geo]["place"], shops=lay["shops"])
+    return ks.eye_fix_story("dalga24", text) if _dz2_eye(camera) else text
 
 
 def dalga24_v2_final(camera: str, final: str) -> str:
@@ -7197,7 +7202,7 @@ def dalga24_v2_final(camera: str, final: str) -> str:
 
 # 17 Ara 2026 toplu düzeltme (madde 1a, dolu sahne): insan cümlesi rakamla, en az 6 kişi (dev dalga Hat 1'in Aşama 3
 # cümlesiyle aynı). v1 (config) eski cümleyi aynen kullanır.
-DALGA24_V2_PEOPLE = "Five people watch from the rooftops across the street while six others run along the street below."
+DALGA24_V2_PEOPLE = "Five people watch from rooftops while six others already sprint along the street below."   # 31 Ara
 # Sığma (madde 6): rakamlı insan cümlesi +3 kelime; 10 birleşim 231-234 oldu. Yalnız finaller kısaldı (açılış, insan,
 # simge aynen); eski metinler DALGA24_V2_FINALS_ESKI_17ARA.
 DALGA24_V2_FINALS_ESKI_17ARA = dict(_DZ2["finals"])
@@ -7210,7 +7215,7 @@ assert set(_DZ2["finals"]) == set(DALGA24_V2_FINALS_ESKI_17ARA)
 
 
 def dalga24_v2_story(geo: str, camera: str, layout: str, final: str) -> str:
-    return " ".join([dalga24_v2_opening(geo, layout), DALGA24_V2_PEOPLE, _DZ["core"], dalga24_v2_final(camera, final)])
+    return " ".join([dalga24_v2_opening(geo, layout, camera), DALGA24_V2_PEOPLE, _DZ["core"], dalga24_v2_final(camera, final)])
 
 
 def dalga24_v2_prompt(geo: str, camera: str, layout: str, final: str, light: str) -> str:
@@ -7376,7 +7381,7 @@ def dalga24_v2_apply(scene: dict, history: list[str] | None = None, rng=None, re
     if f"#{old_tag}|" in combo:
         combo = combo.replace(f"#{old_tag}|", f"#{new_tag}|")
     name = _DZ2["geos"][geo]["name"]
-    opening = dalga24_v2_opening(geo, layout)
+    opening = dalga24_v2_opening(geo, layout, camera)
     final_text = dalga24_v2_final(camera, final)
     cap_info = {**(st.get("caption_info") or {}), "opening": opening, "beat_2": _DZ["core"][:-1],
                 "beat_3": final_text[:-1]}
