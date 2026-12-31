@@ -28,10 +28,10 @@ import test_hat2_onay_16ara4 as onay   # noqa: E402
 from infrastructure import kie_client as kc   # noqa: E402
 
 TALIMAT = (
-    '0-4s: The Seine is already over its banks, brown floodwater foaming against the stone piers of the '
-    'Bir-Hakeim bridge and pouring across the riverside road below the camera. A tour boat torn loose drifts '
-    'toward the bridge, a metro train stands on the upper viaduct, and eight people run along the flooded '
-    'quay toward the camera, away from the river, nobody standing still, nobody on the bridge. 4-9s: The tour '
+    '0-4s: The Seine is already over its banks, brown floodwater crashing against the Bir-Hakeim bridge piers '
+    'and pouring across the road below the camera. A loose tour boat is already being swept toward the bridge, '
+    'a metro train is crossing the upper viaduct, and eight people already run along the flooded quay toward '
+    'the camera, away from the river, nobody standing still, nobody on the bridge. 4-9s: The tour '
     'boat slams sideways into a pier and the whole bridge shudders, water bursting up over the lower deck. '
     '9-15s: One span of the bridge breaks and drops into the river, the metro rails above it bending, the '
     'empty train left hanging at the broken edge. Handheld footage filmed from an upper-floor balcony of a '
@@ -42,6 +42,13 @@ TALIMAT = (
     'readable signs or text. Everything moves in real time, people run at full speed. The Eiffel Tower stands '
     'close and large right behind the bridge, clearly recognizable, standing and untouched. Nonstop action '
     'from the first frame to the last.')
+# 31 Ara (Bahadır): yalnız açılış hızlandı. Önceki açılış ve önceki promptun (229 / 1361) özeti: geri konunca aynı çıkar
+ACILIS_27ARA = (
+    'The Seine is already over its banks, brown floodwater foaming against the stone piers of the Bir-Hakeim bridge and '
+    'pouring across the riverside road below the camera. A tour boat torn loose drifts toward the bridge, a metro train '
+    'stands on the upper viaduct, and eight people run along the flooded quay toward the camera, away from the river, '
+    'nobody standing still, nobody on the bridge.')
+PRE_31ARA_SHA = "8500b41d82fb6ccd052c33008bf155db28b56a0cd7098d6678979f9934fcdc84"
 KW = {"domain": kp.DOMAIN, "event": kp.EVENT, "hat2": kp.MOD}
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "pre_paris_27ara.json")
 
@@ -53,9 +60,21 @@ def _cb(kb):
 class TestMetin(unittest.TestCase):
     def test_exact_and_limits(self):
         self.assertEqual(kp.PROMPT, TALIMAT)
-        self.assertEqual((len(kp.PROMPT.split()), len(kp.PROMPT)), (229, 1361))
+        self.assertEqual((len(kp.PROMPT.split()), len(kp.PROMPT)), (228, 1360))
         for _ in range(3):   # seçim yok: hep aynı metin; menüden gelen coğrafya/kamera etkisiz
             self.assertEqual(h2.build_scene(kp.MOD, None, geo="G1", camera="K1")["prompt"], TALIMAT)
+
+    def test_fast_opening_31ara(self):
+        import core.prompt_generator as pg
+        op = ak.opening_of(kp.PROMPT)
+        for x in ("crashing against", "already being swept", "is crossing the upper viaduct", "already run",
+                  "nobody standing still", "nobody on the bridge", "away from the river"):
+            self.assertIn(x, op)
+        for x in ("drifts", "stands on", "foaming"):
+            self.assertNotIn(x, op)
+        self.assertEqual(pg.event_fidelity_issues(kp.EVENT, kp.STORY), [])
+        eski = kp.PROMPT.replace(op, ACILIS_27ARA)   # açılış dışında bayt bayt aynı
+        self.assertEqual(hashlib.sha256(eski.encode("utf-8")).hexdigest(), PRE_31ARA_SHA)
 
     def test_gate_rejects_any_change(self):
         sc = h2.build_scene(kp.MOD)
@@ -92,7 +111,7 @@ class TestMenu(unittest.TestCase):
         asyncio.run(bot.on_callback(upd, onay._context()))
         call = upd.callback_query.edit_message_text.await_args
         self.assertEqual([c for _, c in _cb(call.kwargs["reply_markup"])], ["uret:pbok", "uret:x"])
-        self.assertIn("229", call.args[0])
+        self.assertIn("228", call.args[0])
 
 
 class TestOnayVeKie(onay._Base):
@@ -127,7 +146,7 @@ class TestOnayVeKie(onay._Base):
         msg = [t for t in sent if "Kie'ye gönderilsin mi?" in t]
         self.assertEqual(len(msg), 1, sent)
         self.assertIn(TALIMAT, msg[0])
-        self.assertIn("Kelime: 229 (en fazla 230) · karakter: 1361 (en fazla 1400)", msg[0])
+        self.assertIn("Kelime: 228 (en fazla 230) · karakter: 1360 (en fazla 1400)", msg[0])
         self.assertIn(bot.credit_line(100.0), msg[0])
         self.assertNotIn("Açılış uyarısı", msg[0])
 

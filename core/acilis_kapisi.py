@@ -145,8 +145,8 @@ CONTACT_ISTISNA_22ARA = (
 # 27 Ara (Bahadır onayı): yalnız anahtarı verilen modda geçerli istisna; aynı cümle başka modda kapıya takılır
 CONTACT_ISTISNA_MOD = {
     "hat2:paris_birhakeim": (
-        "The Seine is already over its banks, brown floodwater foaming against the stone piers of the Bir-Hakeim bridge "
-        "and pouring across the riverside road below the camera."),
+        "The Seine is already over its banks, brown floodwater crashing against the Bir-Hakeim bridge piers and pouring "
+        "across the road below the camera."),   # 31 Ara (Bahadır): 27 Ara cümlesinin yerine
 }
 _contact_issues_16ara2 = contact_issues
 

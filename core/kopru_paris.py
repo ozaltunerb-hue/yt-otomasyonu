@@ -16,12 +16,15 @@ EVENT = "Flooded Seine breaks the Bir-Hakeim metro bridge in Paris"
 NOTION_EVENT = "Nehir taşkını ve köprü · Paris Bir-Hakeim (Hat 2)"
 SPOT = "upper-floor balcony at the end of the Bir-Hakeim bridge"
 
+# 31 Ara (Bahadır): yalnız açılış hızlandı (su ayaklara çarpıyor, tekne zaten sürükleniyor, tren geçiyor, insanlar zaten
+# koşuyor); prompt 228 kelime / 1360 karakter (önce 229 / 1361)
 OPENING = (
-    "The Seine is already over its banks, brown floodwater foaming against the stone piers of the Bir-Hakeim bridge and "
-    "pouring across the riverside road below the camera.")
+    "The Seine is already over its banks, brown floodwater crashing against the Bir-Hakeim bridge piers and pouring "
+    "across the road below the camera.")
 ACTION = (
-    "A tour boat torn loose drifts toward the bridge, a metro train stands on the upper viaduct, and eight people run "
-    "along the flooded quay toward the camera, away from the river, nobody standing still, nobody on the bridge.")
+    "A loose tour boat is already being swept toward the bridge, a metro train is crossing the upper viaduct, and eight "
+    "people already run along the flooded quay toward the camera, away from the river, nobody standing still, nobody on "
+    "the bridge.")
 MID = ("The tour boat slams sideways into a pier and the whole bridge shudders, water bursting up over the lower deck.")
 FINAL = ("One span of the bridge breaks and drops into the river, the metro rails above it bending, the empty train left "
          "hanging at the broken edge.")
