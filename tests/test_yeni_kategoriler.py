@@ -392,7 +392,7 @@ N_FIT_17ARA_TOPLU = {"nehir_kopru": (6, 6),   # 23 Ara (6. tur): v4 açılışı
 LONGEST_17ARA_GECE_ESKI = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
 LONGEST_17ARA_GECE_ONCE_22ARA = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
 LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1368),   # 23 Ara (6. tur), önceki (230, 1366)
-                       "falez": (230, 1332)}   # 22 Ara (falez K1 "cliff face")
+                       "falez": (230, 1364)}   # 31 Ara açılışı (22 Ara 230, 1332)
 
 
 KOPRU_SU_FIILLERI = ("a towering surge rolls in from the left",)   # 23 Ara (6. tur): su, araç değil

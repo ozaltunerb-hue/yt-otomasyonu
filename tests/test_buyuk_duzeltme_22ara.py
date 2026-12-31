@@ -185,7 +185,7 @@ class TestAcilislar(unittest.TestCase):
     NEW = {
         # 23 Ara: ani sel çıktı, açılışı hit metnine birebir döndü (tests/test_sel_birebir_23ara.py)
         # 23 Ara (4. tur): köprü çıktı, açılış dev su duvarı (tests/test_kopru_v3_23ara.py)
-        "yeni:falez": yk.FALEZ_ILK_22ARA,
+        "yeni:falez": yk.FALEZ_ILK_31ARA,   # 31 Ara: dilim yakın ve büyük (önce FALEZ_ILK_22ARA)
         "yer_yarilmasi": y9.YY_ACILIS_22ARA,
     }
 
@@ -211,6 +211,8 @@ class TestAcilislar(unittest.TestCase):
                 # köprü G2 (göz hizası, dükkân vitrini): "right below the camera" sokağa uyarlanır (ks fixes)
                 want = first if "Filmed from inside a shop" not in p else first.replace(
                     "right below the camera.", "along the riverside street.")
+                if "right beside the slab" in p:   # 31 Ara: falez K4 dilimin hemen yanında
+                    want = yk.FALEZ_ILK_K4_31ARA
                 self.assertEqual(ak.first_sentence(p), want, key)
                 self.assertEqual(ak.opening_kind(p), "durum")
                 self.assertEqual(ak.opening_warnings(p), [])

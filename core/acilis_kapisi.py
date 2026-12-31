@@ -134,6 +134,10 @@ CONTACT_ISTISNA_22ARA = (
     # 23 Ara (6. tur) köprü v4 (talimattan birebir): nehir zaten güverte seviyesinde, dalga köprünün üstünden aşıyor
     "The swollen brown river already reaches the bridge deck, and a towering surge rolls in from the left and crashes over "
     "the bridge, where only cars and a bus are crossing, no pedestrians.",
+    # 31 Ara (Bahadır onayı) falez: dilim ilk karede yakın ve büyük; ikincisi K4 (dilimin hemen yanındaki kamera)
+    "In the very first frame a huge cliff slab directly across from the camera, big in frame, is already breaking away "
+    "and falling.",
+    "In the very first frame a huge cliff slab, big in frame, is already breaking away and falling.",
 )
 # 27 Ara (Bahadır onayı): yalnız anahtarı verilen modda geçerli istisna; aynı cümle başka modda kapıya takılır
 CONTACT_ISTISNA_MOD = {

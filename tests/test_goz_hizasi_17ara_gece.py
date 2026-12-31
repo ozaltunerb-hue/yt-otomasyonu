@@ -288,7 +288,7 @@ class TestFalez(unittest.TestCase):
             self.assertEqual(m["geos"][g]["su"], "deniz")
             self.assertNotIn("lake", p.lower())
             # 17 Ara toplu: yeni açılış (Bahadır birebir) "toward the water"; M1 kısa hâli "plunges in"
-            self.assertIn("already breaking away and falling toward the water", p)   # 22 Ara (4a) birebir
+            self.assertIn("big in frame, is already breaking away and falling. ", p)   # 31 Ara (önce 22 Ara 4a)
             if a == "M1":
                 self.assertIn("The slab plunges in", p)
 

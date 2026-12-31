@@ -1393,6 +1393,8 @@ def adapt(mod: str, text: str, geo: str | None = None, camera: str | None = None
         g = m["geos"].get(geo) or m.get("geos_pasif", {}).get(geo) or {}
         for old, new in m["su_variants"].get(g.get("su"), ()):
             text = text.replace(old, new)
+    for old, new in (m.get("kamera_uyum") or {}).get(camera, ()):   # 31 Ara: falez K4 (dilimin hemen yanı)
+        text = text.replace(old, new)
     if ks.is_eye(camera):
         text = ks.eye_fix_story(f"yeni:{mod}", text)
     return text
@@ -2019,3 +2021,30 @@ def _apply_23ara_kopru_v4(out: dict) -> dict:
 
 
 MODES = _apply_23ara_kopru_v4(MODES)
+
+
+# ── 31 Ara 2026 🪨 FALEZ: YALNIZ AÇILIŞ HIZLANDI (Bahadır) ──────────────────────────────────────────────────────────
+# 22 Ara Twelve Apostles videosu: açılış "already breaking away" dediği hâlde ilk 1,5 sn sakindi, dilim uzaktı. Dilim
+# artık ilk karede kameranın karşısında ve büyük, teknelerdekiler zaten kaçıyor. Dört coğrafyada kısa metin (uzun hâli San
+# Francisco/Rio'yu 230 kelimenin üstüne çıkarıyordu). K4 dilimin hemen yanında durduğu için orada "directly across from
+# the camera" yazılmaz. Orta/final, kameralar, coğrafyalar ve stil eki aynen.
+FALEZ_ILK_31ARA = ("In the very first frame a huge cliff slab directly across from the camera, big in frame, is already "
+                   "breaking away and falling.")
+FALEZ_ILK_K4_31ARA = "In the very first frame a huge cliff slab, big in frame, is already breaking away and falling."
+FALEZ_TEKNE_31ARA = ("Five different boats spread across the water (tour boat, ferry, sailboats, motorboat), about eight "
+                     "people on each already rushing to far rails.")
+FALEZ_K4_UYUM_31ARA = (" directly across from the camera, big in frame,", ", big in frame,")
+
+
+def _apply_31ara_falez(out: dict) -> dict:
+    import core.acilis_kapisi as ak
+    assert FALEZ_ILK_31ARA.replace(*FALEZ_K4_UYUM_31ARA) == FALEZ_ILK_K4_31ARA
+    assert {FALEZ_ILK_31ARA, FALEZ_ILK_K4_31ARA} <= set(ak.CONTACT_ISTISNA_22ARA)   # temas kuralı istisnası birebir
+    f = out["falez"]
+    f["opening_eski_31ara"] = f["opening"]
+    f["opening"] = f"{FALEZ_ILK_31ARA} {FALEZ_TEKNE_31ARA}"
+    f["kamera_uyum"] = {"K4": (FALEZ_K4_UYUM_31ARA,)}
+    return out
+
+
+MODES = _apply_31ara_falez(MODES)

@@ -7,8 +7,10 @@ modunda "hata". Ağ yok, Kie/GPT/Notion yok.
 import hashlib
 import logging
 import os
+import random
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT not in sys.path:
@@ -18,6 +20,7 @@ import core.acilis_kapisi as ak   # noqa: E402
 import core.hat1 as h1   # noqa: E402
 import core.hit_prompts as hp   # noqa: E402
 import core.kamera_simge as ks   # noqa: E402
+import core.yeni_kategoriler as yk   # noqa: E402
 
 NEW_DALGA = ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} directly across "
              "from the camera, big in frame, in {geo}, and pouring into the street.")   # 31 Ara (Bahadır): yakın ve büyük
@@ -162,6 +165,72 @@ class TestStyleLine(_Quiet):
             with self.subTest(mod=mod):
                 self.assertIn(h1.STYLE_LINE + " No readable signs, text or flags.", t)
         self.assertTrue(h1.template("cadde").endswith(h1.STYLE_LINE))
+
+
+
+FALEZ_ILK = ("In the very first frame a huge cliff slab directly across from the camera, big in frame, is already breaking "
+             "away and falling.")
+FALEZ_TEKNE = ("Five different boats spread across the water (tour boat, ferry, sailboats, motorboat), about eight people on "
+               "each already rushing to far rails.")
+FALEZ_ACILIS_PRE_31ARA = ("In the very first frame a huge slab of the cliff is already breaking away and falling toward the "
+                          "water. Five different boats spread across the water — a tour boat, a ferry, sailboats and a "
+                          "motorboat — with about eight people on each deck.")
+# 31 Ara öncesi 72 birleşimin ve 40 tohumlu üretimin özeti (seçimler dahil)
+FALEZ_PRE_31ARA_SHA = "18047335587ee22cd1eef0775ac54d79c9b964c6319bee1add851e5e64633870"
+FALEZ_PRE_31ARA_RUNS_SHA = "8b7eebfa6fb971c102bdc3663c33078a242288869edcb3bf8bce816697650d27"
+
+
+def _sha_lines(rows):
+    return hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()
+
+
+class TestFalez31Ara(_Quiet):
+    """31 Ara (Bahadır): yalnız açılış; dilim ilk karede yakın ve büyük, teknelerdekiler zaten kaçıyor."""
+
+    def _runs(self):
+        yk._MEMORY["falez"].clear()
+        yk._LAST_ONAY.pop("falez", None)
+        ks._LAST_ONAY_CAM.pop("yeni:falez", None)
+        return [yk.build_scene("falez", None, random.Random(s)) for s in range(40)]
+
+    def tearDown(self):
+        yk._MEMORY["falez"].clear()
+        yk._LAST_ONAY.pop("falez", None)
+        ks._LAST_ONAY_CAM.pop("yeni:falez", None)
+        super().tearDown()
+
+    def test_opening_close_and_already_running(self):
+        """K1/K2 "directly across from the camera, big in frame"; K4 dilimin yanında: yalnız "big in frame"."""
+        seen = set()
+        for (k, a, b, li, g), p in yk.combos("falez"):
+            seen.add((k, g))
+            ilk = FALEZ_ILK if k != "K4" else FALEZ_ILK.replace(" directly across from the camera, big", ", big")
+            self.assertTrue(p.startswith(f"0-4s: {ilk} {FALEZ_TEKNE} 4-9s: "), (k, g))
+            self.assertIn("already breaking away", ilk)
+            self.assertIn("big in frame", ilk)
+            self.assertIn("already", FALEZ_TEKNE)
+            self.assertIn("spread across the water", p)
+            self.assertEqual("directly across from the camera" in p, k != "K4")
+            self.assertLessEqual(len(p.split()), 230)
+            self.assertLessEqual(len(p), 1400)
+        self.assertEqual(len(seen), 12)   # 3 kamera × 4 coğrafya, hiçbiri düşmedi
+
+    def test_gates_clean(self):
+        """Temas kapısı istisnası birebir cümle; olay kapısı ve son denetim temiz."""
+        import core.prompt_generator as pg
+        for k in ("K1", "K4"):
+            self.assertEqual(ak.contact_issues(yk.adapt("falez", yk.MODES["falez"]["opening"], "G5", k)), [])
+        self.assertTrue(ak.contact_issues(FALEZ_ILK.replace("huge", "large")))
+        for sc in self._runs():
+            self.assertEqual(yk.issues(sc["structure"], {"prompt": sc["prompt"], "story": sc["story"],
+                                                         "style_suffix": sc["style_suffix"]}), [])
+            self.assertEqual(pg.event_fidelity_issues(yk.MODES["falez"]["event"], sc["story"]), [])
+
+    def test_only_opening_changed(self):
+        """Eski açılış geri konunca 72 birleşim ve 40 tohumlu üretim bayt bayt 31 Ara öncesi."""
+        with patch.dict(yk.MODES["falez"], {"opening": FALEZ_ACILIS_PRE_31ARA}):
+            self.assertEqual(_sha_lines([f"{k!r}|{p}" for k, p in yk.combos("falez")]), FALEZ_PRE_31ARA_SHA)
+            self.assertEqual(_sha_lines([sc["prompt"] for sc in self._runs()]), FALEZ_PRE_31ARA_RUNS_SHA)
 
 
 if __name__ == "__main__":

@@ -102,8 +102,8 @@ class TestFalez18Ara(unittest.TestCase):
         items = [x for v in ds.all_views() if v["key"] == "yeni:falez" for x in v["prompts"]()]
         self.assertTrue(items)
         for k, p in items:
-            self.assertIn("Five different boats spread across the water — a tour boat, a ferry, sailboats and a "
-                          "motorboat — with about eight people on each deck.", p)
+            self.assertIn("Five different boats spread across the water (tour boat, ferry, sailboats, motorboat), about "
+                          "eight people on each already rushing to far rails.", p)   # 31 Ara
             self.assertEqual(ds.issues(p, "yeni:falez"), [], k)
             self.assertGreaterEqual(ds.people_count(p), 6, k)
         self.assertIn("yaklaşık sekiz kişi", yk.MODES["falez"]["confirm_desc"])
