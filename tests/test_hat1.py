@@ -107,7 +107,7 @@ TEMPLATE_SHA = {
     "orman": "ba7268325741dabd29e25af2c60d83f70de94555683a13f2f6fbac63aaa9950e",
     "kul": "ead5f8aa0fe1e733ad3e3815b50ad01fd1f5969e2927b21fd56253187b28b4c1",   # 22 Ara (madde 8): odak binası
     "sel": "b9c148335748f9175b2b844727c45ef2a0daeac52da754d6fcae597200efb09d",   # 23 Ara (2. tur): ilk cümle, su iki yerden
-    "hortum": "0371a84bd717a175758b6c8f1d6882b3acf1c3c11d32b1494a2097c912d4c4d4",   # 27 Ara (2): h3
+    "hortum": "9422e63dc7722a1215a4e74d4a1071836bed717df0e8604ebed745b8c11c31ed",   # 27 Ara (2): h3
     "cadde": "305b4340344cdb371d7cfb2344bdaed837e3b7a4d84a738eb06fa45d67a14a46",
     "yy": "c00a8b6ce50691cfa8edf45a91935d0f72592f4dfd46b99973203a54f2593447",
     "heyelan": "47958c4b119e0c5cb8a36af0d9b8ab5e06531e3820650fe2a5c1b4c3bfade74a",

@@ -2,7 +2,8 @@
 
 Açılışta koşu yönü (kameraya doğru, duran yok) + ikinci final F_KILPAYI. Orta havuzu, kameralar, coğrafyalar, simgeler ve
 stil eki aynı. Beklenen metinler elle yazılı (koddan bağımsız). 27 Ara (2): h3, C_TEKNE pasif, yerine nesne havuzu
-(kilidi test_hortum_nesne_27ara2.py); buradaki açılış, final ve dönüşüm kilidi aynen geçerli."""
+(kilidi test_hortum_nesne_27ara2.py); buradaki açılış, final ve dönüşüm kilidi aynen geçerli. 31 Ara (Bahadır): yalnız
+açılış değişti, ilk karede hortum karada ve insanlar zaten koşuyor."""
 import hashlib
 import json
 import os
@@ -14,11 +15,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bot   # noqa: E402  (event_structure döngüsünü doğru sırayla yükler)
 import core.hat1 as h1   # noqa: E402
 import core.kamera_simge as ks   # noqa: E402
+import core.prompt_generator as pg   # noqa: E402
 
 M = "hortum"
-ILK = "The tornado makes landfall and crosses the seafront road in a wall of spray and debris."
+ESKI_ILK = "The tornado makes landfall and crosses the seafront road in a wall of spray and debris."
+ILK = ("The tornado is already crossing from the quay onto the road across from the camera, tearing up spray and "
+       "debris.")   # 31 Ara
 ESKI_KACIS = "Six people run away from the tornado."
-YENI_KACIS = "Six people run away from the tornado, sprinting toward the camera, nobody standing still."
+YENI_KACIS = "Six people already sprint toward the camera, nobody standing still."   # 31 Ara
 F_HIT = "It tears the roof from a nearby waterfront building, scattering debris across the quay."
 F_KILPAYI = ("It tears the roof from a nearby waterfront building; a running man falls, the roof crashes down right "
              "beside him, and he scrambles up and runs.")
@@ -80,6 +84,15 @@ class TestMetin(_Temiz):
             self.assertLessEqual(len(p.split()), 230, (g, b, k))
             self.assertLessEqual(len(p), 1400, (g, b, k))
 
+    def test_opening_already_happening(self):
+        """31 Ara: açılış zaten süren durum; olay kapısı (Tornado making landfall) hikâyeyi geçirir."""
+        self.assertFalse(pg.event_fidelity_issues(h1.MODES[M]["event"], f"{ILK} {YENI_KACIS}"))
+        self.assertTrue(pg.event_fidelity_issues(h1.MODES[M]["event"], "A tornado spins over the quay."))
+        for key, p in h1.combos(M, active_only=False):
+            self.assertIn("already crossing from the quay", p, key)
+            self.assertIn("already sprint toward the camera", p, key)
+            self.assertNotIn("makes landfall", p, key)
+
     def test_opening_in_passive_combos_too(self):
         for key, p in h1.combos(M, active_only=False):
             self.assertEqual(p.count(YENI_KACIS), 1, key)
@@ -87,7 +100,8 @@ class TestMetin(_Temiz):
 
     def test_only_two_changes(self):
         """Hit finalli birleşimlerde açılış cümlesi geri alınınca metin değişiklik öncesiyle bayt bayt aynı."""
-        rows = [f"{k!r}|{p.replace(YENI_KACIS, ESKI_KACIS)}" for k, p in h1.combos(M, active_only=False)
+        yeni, eski = f"{ILK} {YENI_KACIS}", f"{ESKI_ILK} {ESKI_KACIS}"
+        rows = [f"{k!r}|{p.replace(yeni, eski)}" for k, p in h1.combos(M, active_only=False)
                 if k[1] in ("C2", "C_TEKNE") and k[0] in GEOS and k[3] in CAMS]   # C_TEKNE 27 Ara (2)'den beri pasif
         self.assertEqual(len(rows), 32)
         self.assertEqual(hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest(), ONCE_SHA)
@@ -98,7 +112,7 @@ class TestMetin(_Temiz):
     def test_seattle_k2_exact(self):
         p = h1.prompt(M, "T10", "C2+F_KILPAYI", None, "K2")
         self.assertTrue(p.startswith(SEATTLE_K2_C2_KILPAYI))
-        self.assertEqual((len(p.split()), len(p)), (226, 1364))
+        self.assertEqual((len(p.split()), len(p)), (226, 1367))
 
 
 class TestFinalDonusumu(_Temiz):

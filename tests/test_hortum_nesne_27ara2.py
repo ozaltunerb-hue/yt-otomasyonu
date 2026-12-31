@@ -30,7 +30,7 @@ NESNE = {   # kod: (orta cümlesi, Setting eki, Setting'de aranacak nesne)
 GEOS, CAMS = ["T2", "T3", "T10", "T12"], ["K1", "K2", "K4", "K5"]
 OK = "✅ Tamamlandı (Test Modu / YouTube Atlandı)"
 # Değişiklikten ÖNCEKİ (b9362bd) metinler: hortumun C2'li 32 birleşimi ve diğer modların bütün birleşimleri
-C2_SHA = "22635eaa7b1249ae3ddc599b477690f22f3b9ce1e4b38b55d454f6d3aba60e8b"
+C2_SHA = "0cd943d8f8e95c4cc64d0799040d88112a12646fb558220afd60016577db1f89"
 DIGER_SHA = {
     "ates": "4950f28edc9bf2f3121bd32bdabfa65869c35030a69a05c425a08a4b7fccc85b",
     "orman": "39a8ff92ab0a5833084959633f56eb46ea7c5769f072947286a9bcab9d9b0c3f",

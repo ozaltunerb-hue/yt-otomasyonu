@@ -456,7 +456,9 @@ MODES = {
         "hit": HIT_HORTUM, "labels": True, "slot": "orta", "tail_start": "Handheld footage filmed through",
         "replacements": (
             ("The tornado makes landfall, crosses the seafront road and flips a parked car onto its side.",
-             "The tornado makes landfall and crosses the seafront road in a wall of spray and debris.",
+             # 31 Ara (Bahadır): ilk karede hortum karada ve yakın, insanlar zaten koşuyor (HORTUM_KACIS_H2 de değişti)
+             "The tornado is already crossing from the quay onto the road across from the camera, tearing up spray and "
+             "debris.",
              "İSTİSNA: 2 Ara araç kuralı (açılışta araç devrilmez), sonradan eklenen güvenlik satırı"),
             ("The tornado shoves the pickup truck sideways, crashing it into the stone quay's far curb.", "{beat}",
              "beat yuvası (orta): hit ortası yasak fiil (shoves, crashing into)"),
@@ -3196,7 +3198,7 @@ def amalfi_birebir(text: str) -> bool:
 #      ("C2") kalır: 27 Ara öncesi Notion kayıtları ve paylaşılan birleşim elemesi kesintisiz sayılır.
 #   3. Aynı final üst üste gelmez (iptal edilen Onay dahil); kayıt yoksa ilk Onay F_KILPAYI. İki eksen de son 1 olsaydı
 #      dört çiftin yalnız ikisi gelirdi, bu yüzden tekrar önleme çiftte ve son 3.
-HORTUM_KACIS_H2 = "Six people run away from the tornado, sprinting toward the camera, nobody standing still."
+HORTUM_KACIS_H2 = "Six people already sprint toward the camera, nobody standing still."
 HORTUM_FINAL_HIT = "It tears the roof from a nearby waterfront building, scattering debris across the quay."
 HORTUM_FINAL_KILPAYI = ("It tears the roof from a nearby waterfront building; a running man falls, the roof crashes "
                         "down right beside him, and he scrambles up and runs.")

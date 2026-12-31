@@ -991,6 +991,8 @@ _EVENT_PHRASE_SYNONYMS = {
     # inland/ashore: Bahadır onayı, 30 Eyl (hedefli provada "surges inland" yazan iniş hikâyesi kaldı)
     r"\binland\b": "land",                                               # inland = landfall
     r"\bashore\b": "land",                                               # ashore = landfall
+    # 31 Ara (Bahadır onayı): hortum Hit kopyasının açılışı; rıhtımdan yola geçen hortum karaya vurmuştur
+    r"\bcrossing from the quay onto the road\b": "land",
 }
 
 

@@ -216,7 +216,9 @@ class TestRules(unittest.TestCase):
         self.assertEqual(pg._EVENT_PHRASE_SYNONYMS, {r"\btouch(?:es|ed|ing)?\s+down\b": "land",
                                                      r"\bshores?\b": "coas",
                                                      r"\binland\b": "land",
-                                                     r"\bashore\b": "land"})
+                                                     r"\bashore\b": "land",
+                                                     # 31 Ara (Bahadır onayı): hortum Hit kopyasının açılışı
+                                                     r"\bcrossing from the quay onto the road\b": "land"})
         for text in ("The tornado surges inland, striking the coastal neighborhood.",
                      "The tornado roars ashore, tearing roofs off the houses."):
             self.assertEqual(pg.event_fidelity_issues("Tornado making landfall", text), [], text)
