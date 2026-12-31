@@ -111,7 +111,7 @@ TEMPLATE_SHA = {
     "cadde": "305b4340344cdb371d7cfb2344bdaed837e3b7a4d84a738eb06fa45d67a14a46",
     "yy": "c00a8b6ce50691cfa8edf45a91935d0f72592f4dfd46b99973203a54f2593447",
     "heyelan": "47958c4b119e0c5cb8a36af0d9b8ab5e06531e3820650fe2a5c1b4c3bfade74a",
-    "dalga": "f49e5ec9dfd0127748e6a502a2eb8a0d97c907332c04febdd818eacd70fbec2c",
+    "dalga": "d82c29ea1eca3694e0aa86de9ed2dc6ade4516cb2ab70bc2e5abf4bb0a17fcb8",
     "bomba": "d85b023acd5d6cf4cc58d44fc299874900e210bf01cb6929c5499e270c41858d",
     "meteor": "d1750ba820019df812d00441250b8ee5fe554debd463273ca0ae211bd824db22",   # 17 Ara
     "dolu": "e4ed3e1d27f5256d6327d1b61d44a50a0617213978d0a2edafd3a3cd0c30d7a5",   # 22 Ara (madde 10)

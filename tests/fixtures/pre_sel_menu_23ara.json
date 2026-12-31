@@ -26,7 +26,7 @@
   },
   "hat1:dalga": {
    "n": 36,
-   "sha": "4383f8fefddbae3f29577adca4a717690d1728bdc72ca0d3254d203bb410f21f"
+   "sha": "553a67af97c036d4d536d901c38045eec64c7b511bbb0f12feb45ebff71f7cdc"
   },
   "hat1:bomba": {
    "n": 18,
@@ -106,7 +106,7 @@
   },
   "hat1_full:dalga": {
    "n": 288,
-   "sha": "25827ac3007e1c36f4971d37ba3d9a16c77652a8bb4b6defb22c146295cbd099"
+   "sha": "84c7fa729715c47d570e862ac41a08628f0e257ee13106bc008ec7db10ba13f1"
   },
   "hat1_full:bomba": {
    "n": 48,
@@ -846,7 +846,7 @@
   },
   "dalga": {
    "n": 40,
-   "sha": "05adc08f79b3447642a51d49da8bd8feb5b9210cbeda9df76557f5db6019f34b"
+   "sha": "53e7dc6f90aefa49ac968bad8f20b1c6f4a85b1ba19990121187d65b2779149a"
   },
   "bomba": {
    "n": 40,

@@ -4,6 +4,7 @@ Tüm modların 0-4 sn açılışında yavaş başlangıç kökleri yasak (core/a
 ⭐ Hit kalıbı modlarında "uyarı" (açılış değiştirilmez, listelenir), diğer modlarda ve ⭐ Hit kopyası (dev dalga)
 modunda "hata". Ağ yok, Kie/GPT/Notion yok.
 """
+import hashlib
 import logging
 import os
 import sys
@@ -18,8 +19,18 @@ import core.hat1 as h1   # noqa: E402
 import core.hit_prompts as hp   # noqa: E402
 import core.kamera_simge as ks   # noqa: E402
 
-NEW_DALGA = ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} across the "
-             "street in {geo} and pouring into the street.")
+NEW_DALGA = ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} directly across "
+             "from the camera, big in frame, in {geo}, and pouring into the street.")   # 31 Ara (Bahadır): yakın ve büyük
+NEW_DALGA_PEOPLE = "Five people watch from rooftops while six others already sprint along the street below."   # 31 Ara
+# 16 Ara - 31 Ara arası açılış ve bütün birleşimlerin (pasifler dahil) o günkü özeti: açılış geri konunca metin aynı çıkar
+PRE_31ARA_DALGA = ("In the very first frame a colossal tidal wave is already crashing over the roofs of {shops} across the "
+                   "street in {geo} and pouring into the street. Five people watch from the rooftops across the street "
+                   "while six others run along the street below.")
+PRE_31ARA_DALGA_SHA = "25827ac3007e1c36f4971d37ba3d9a16c77652a8bb4b6defb22c146295cbd099"
+NEW_YORK_31ARA = ("In the very first frame a colossal tidal wave is already crashing over the roofs of the brick shops and "
+                  "diners directly across from the camera, big in frame, in a New York harbor street with the Statue of "
+                  "Liberty right behind, and pouring into the street. Five people watch from rooftops while six others "
+                  "already sprint along the street below.")   # Bahadır'ın verdiği metin, birebir
 OLD_DALGA = "A colossal tidal wave rises behind"
 
 
@@ -97,6 +108,32 @@ class TestDalgaHat1(_Quiet):
                 self.assertTrue(p.startswith("In the very first frame a colossal tidal wave is already crashing over "
                                              "the roofs of "))
                 self.assertEqual(ak.opening_issues(ak.opening_of(p)), [])
+
+    def test_opening_close_and_already_running_31ara(self):
+        """31 Ara (Bahadır): dalga kameranın karşısında ve büyük, insanlar zaten koşuyor; G6/G7 yamaçtan baktığı için
+        orada yalnız "big in frame"."""
+        cut = " The wave sweeps parked cars"
+        for (g, b, v, k), p in h1.combos("dalga"):
+            with self.subTest(geo=g, cam=k):
+                o = p.split(cut)[0]
+                self.assertIn(", big in frame, in ", o)
+                self.assertIn("already sprint", o)
+                self.assertTrue(o.endswith(f", and pouring into the street. {NEW_DALGA_PEOPLE}"))
+                self.assertNotIn("across the street", o)
+                (self.assertNotIn if ks.is_eye(k) else self.assertIn)("directly across from the camera", o)
+                self.assertLessEqual(len(p.split()), 230)
+                self.assertLessEqual(len(p), 1400)
+        self.assertTrue(h1.prompt("dalga", "D1", "F1", None, "K1").startswith(NEW_YORK_31ARA + cut))
+
+    def test_only_opening_changed_31ara(self):
+        """Açılış geri konunca pasifler dahil 288 birleşim 31 Ara öncesiyle bayt bayt aynı (simge, final, stil eki)."""
+        cut, rows = " The wave sweeps parked cars", []
+        for key, p in h1.combos("dalga", active_only=False):
+            g = h1.MODES["dalga"]["geos"][key[0]]
+            self.assertEqual(p.count(cut), 1, key)
+            rows.append(f"{key!r}|{PRE_31ARA_DALGA.format(shops=g['shops'], geo=g['text'])}{cut}{p.split(cut)[1]}")
+        self.assertEqual(len(rows), 288)
+        self.assertEqual(hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest(), PRE_31ARA_DALGA_SHA)
 
     def test_issues_catches_bad_opening(self):
         """Dev dalga Hat 1 son denetiminde kapı hata seviyesinde."""

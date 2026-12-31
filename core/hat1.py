@@ -699,11 +699,11 @@ MODES = {
             # 16 Ara (2b), TEK onaylı Hat 1 açılış değişikliği (ilk saniyeden aksiyon; yer tutucular aynen)
             ("A colossal tidal wave rises behind {shops} across the street in {geo} and crashes over their roofs into "
              "the street.", "In the very first frame a colossal tidal wave is already crashing over the roofs of "
-             "{shops} across the street in {geo} and pouring into the street.",
-             "16 Ara (2b): açılış ilk saniyeden aksiyon (rises yasak kök)"),
+             "{shops} directly across from the camera, big in frame, in {geo}, and pouring into the street.",
+             "16 Ara (2b): açılış ilk saniyeden aksiyon (rises yasak kök); 31 Ara (Bahadır): dalga yakın ve büyük"),
             ("People watch from the rooftops across the street while others run along the street below.",
-             "Five people watch from the rooftops across the street while six others run along the street below.",
-             "Aşama 3: rakamlı insan"),
+             "Five people watch from rooftops while six others already sprint along the street below.",
+             "Aşama 3: rakamlı insan; 31 Ara (Bahadır): ilk karede zaten koşuyorlar"),
             ("Right below the balcony, the flood slams the cars against the building and tears away its ground-floor "
              "shopfronts.", "{beat}", "beat yuvası (final)"),
             ("the camera stays in place and turns slightly to follow the water", NEVER_FOLLOWS,
@@ -1614,7 +1614,9 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
         assert sc_text.count(", {landmark}") == 1, sc_text
         sc_text = sc_text.replace(", {landmark}", "")
     geo_text = sc_text.format(city=g["city"], landmark=g["text"]) if sc else g["text"]
-    text = beat_for_camera(mod, geo_template(mod, geo).format(geo=geo_text, beat=beat_text, shops=g.get("shops", ""),
+    text = beat_for_camera(mod, geo_template(mod, geo).format(geo=geo_text, beat=beat_text,
+                                                     # 31 Ara: dev dalga açılışı kısalsın diye "the row of" yazılmaz
+                                                     shops=g.get("shops", "").replace("the row of ", "the ", 1),
                                                      vehicles=g.get("vehicles", ""),   # 17 Ara toplu: kül v8
                                                      railing=(m.get("railings") or {}).get(base_cam, ""),   # 18 Ara
                                                      place=sc["place"] if sc else "street",

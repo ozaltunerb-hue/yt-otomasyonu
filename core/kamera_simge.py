@@ -256,7 +256,9 @@ EYE_MODES: dict[str, dict] = {
     "hat1:meteor": {"cams": ["G6", "G7"],
                     "keep": "The impact point is visible offshore from the first second. " + _NO_CLOSE},
     "hat1:dalga": {"cams": ["G6", "G7"], "keep": _NO_CLOSE,
-                   "fixes": [("Right below the balcony, the flood slams the cars against the building",
+                   # 31 Ara (Bahadır): yamaçtan bakan kamerada sahil "directly across" değil, yalnız "big in frame"
+                   "fixes": [(" directly across from the camera, big in frame,", ", big in frame,"),
+                             ("Right below the balcony, the flood slams the cars against the building",
                               "Down on the seafront, the flood slams the cars against a building"),
                              ("Right below the camera, the flood slams the cars against the building",
                               "Down on the seafront, the flood slams the cars against a building"),
