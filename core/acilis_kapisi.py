@@ -138,6 +138,9 @@ CONTACT_ISTISNA_22ARA = (
     "In the very first frame a huge cliff slab directly across from the camera, big in frame, is already breaking away "
     "and falling.",
     "In the very first frame a huge cliff slab, big in frame, is already breaking away and falling.",
+    # 31 Ara (Bahadır onayı) köprü: dalga ilk karede zaten köprünün üstünden aşıyor, büyük
+    "In the very first frame a towering surge is already crashing over the bridge, big in frame, where only cars and a "
+    "bus are crossing, no pedestrians.",
 )
 # 27 Ara (Bahadır onayı): yalnız anahtarı verilen modda geçerli istisna; aynı cümle başka modda kapıya takılır
 CONTACT_ISTISNA_MOD = {

@@ -391,7 +391,7 @@ N_FIT_17ARA_TOPLU = {"nehir_kopru": (6, 6),   # 23 Ara (6. tur): v4 açılışı
 # 18 Ara: Pittsburgh (köprü 1383 karakter), falez rakamlı tekne cümlesi (230). Önceki 17 Ara gece:
 LONGEST_17ARA_GECE_ESKI = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
 LONGEST_17ARA_GECE_ONCE_22ARA = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
-LONGEST_17ARA_GECE = {"nehir_kopru": (230, 1368),   # 23 Ara (6. tur), önceki (230, 1366)
+LONGEST_17ARA_GECE = {"nehir_kopru": (229, 1359),   # 31 Ara açılışı, önceki (230, 1368)
                        "falez": (230, 1364)}   # 31 Ara açılışı (22 Ara 230, 1332)
 
 

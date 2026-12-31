@@ -248,7 +248,7 @@ class TestKopru(unittest.TestCase):
         self.assertTrue(rows)
         for key, p in rows:
             first = first_sentence(p.split("0-4s: ", 1)[1])
-            self.assertIn("The swollen brown river already reaches the bridge deck", first)   # 23 Ara (6. tur)
+            self.assertIn("a towering surge is already crashing over the bridge, big in frame", first)   # 31 Ara
             self.assertIsNone(BUILDUP.search(first))
 
     def test_mid_and_final_unchanged(self):

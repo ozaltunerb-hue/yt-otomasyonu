@@ -1437,7 +1437,7 @@ def combos(mod: str, fit_only: bool = False):
         for li in m["lights"]:
             for g in m["geos"]:
                 p = prompt(mod, k, a, b, li, g)
-                if fit_only and not _fits_text(p):
+                if fit_only and not (_fits_text(p) and _sabit_ok(mod, k, li, g)):
                     continue
                 yield (k, a, b, li, g), p
 
@@ -1446,9 +1446,15 @@ def _fits_text(p: str) -> bool:
     return len(p.split()) <= MAX_WORDS and len(p) <= MAX_CHARS
 
 
+def _sabit_ok(mod: str, camera: str, light: str, geo: str) -> bool:
+    """31 Ara: "menu_sabit" olan modda (yalnız köprü) sığsa bile listede olmayan kamera + ışık + coğrafya seçilmez."""
+    sabit = MODES[mod].get("menu_sabit")
+    return not sabit or (camera, light, geo) in sabit
+
+
 def fits(mod: str, camera: str, mid: str, final: str, light: str, geo: str) -> bool:
     """Sığma koruması (10 Ara): simge yapı + kamera konumu eklenince bazı birleşimler 230 kelimeyi aşar; seçilmez."""
-    return _fits_text(prompt(mod, camera, mid, final, light, geo))
+    return _sabit_ok(mod, camera, light, geo) and _fits_text(prompt(mod, camera, mid, final, light, geo))
 
 
 def camera_menu_ok(mod: str, geo: str, camera: str) -> bool:
@@ -2048,3 +2054,30 @@ def _apply_31ara_falez(out: dict) -> dict:
 
 
 MODES = _apply_31ara_falez(MODES)
+
+
+# ── 31 Ara 2026 🌉 KÖPRÜ: YALNIZ AÇILIŞ HIZLANDI (Bahadır) ──────────────────────────────────────────────────────────
+# 25 Ara Köln videosu: dalga 1-7 sn büyüyerek geldi ("rolls in"). Dalga artık ilk karede zaten köprünün üstünden aşıyor
+# ve büyük, insanlar zaten koşuyor. Talimattaki "directly across from the camera" yazılmaz (234 kelimeyle hiçbir birleşim
+# sığmıyordu, K5 köprünün hemen yanında). Metin 1 kelime kısaldığı için üç ABD şehri ve karşı kıyı sığar hâle geldi;
+# menü Bahadır kararıyla 23 Ara'daki altı birleşimde sabit ("menu_sabit"). Orta, final, kamera, coğrafya, stil eki aynen.
+NEHIR_ILK_31ARA = ("In the very first frame a towering surge is already crashing over the bridge, big in frame, where only "
+                   "cars and a bus are crossing, no pedestrians.")
+NEHIR_IKINCI_31ARA = ("Brown water already pours over the riverside wall onto the street right below the camera, and a dozen "
+                      "people already sprint along that street toward the camera, away from the river.")
+
+
+def _apply_31ara_kopru(out: dict) -> dict:
+    import core.acilis_kapisi as ak
+    assert NEHIR_ILK_31ARA in ak.CONTACT_ISTISNA_22ARA   # temas kuralı istisnası birebir
+    n = out["nehir_kopru"]
+    for key in ("opening", "hikaye_birebir"):
+        n[f"{key}_eski_31ara"] = n[key]
+    eski, n["opening"] = n["opening"], f"{NEHIR_ILK_31ARA} {NEHIR_IKINCI_31ARA}"
+    assert n["hikaye_birebir"].count(eski) == 1
+    n["hikaye_birebir"] = n["hikaye_birebir"].replace(eski, n["opening"])
+    n["menu_sabit"] = frozenset((k, "L2", g) for k in ("K1", "K5") for g in ("G7", "G11", "G12"))
+    return out
+
+
+MODES = _apply_31ara_kopru(MODES)

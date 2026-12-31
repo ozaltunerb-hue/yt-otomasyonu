@@ -3,6 +3,7 @@ GPT / Kie / Notion çağrısı yok.
 
 v3'ten (90cc338) tek fark 0-4 sn ilk cümlesi. Sığmayan coğrafya + kamera çiftleri menüde ve 🎲'de yok. Coğrafya, simge,
 kamera, ışık, stil eki ve diğer bütün modlar bayt bayt aynı."""
+import hashlib
 import json
 import os
 import random
@@ -23,12 +24,20 @@ M = "nehir_kopru"
 KEY = f"yeni:{M}"
 FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "pre_kopru_v4_23ara.json")
 # Talimat metni (koddan bağımsız): yalnız 0-4 sn ilk cümlesi yeni, ikinci cümle, orta ve final v3 ile birebir
-ILK = ("The swollen brown river already reaches the bridge deck, and a towering surge rolls in from the left and crashes "
-       "over the bridge, where only cars and a bus are crossing, no pedestrians.")
+# 31 Ara (Bahadır): açılış hızlandı, dalga ilk karede zaten köprünün üstünden aşıyor; orta, final ve stil eki v4 ile aynı
+ILK = ("In the very first frame a towering surge is already crashing over the bridge, big in frame, where only cars and a bus "
+       "are crossing, no pedestrians.")
+ILK_V4 = ("The swollen brown river already reaches the bridge deck, and a towering surge rolls in from the left and crashes "
+          "over the bridge, where only cars and a bus are crossing, no pedestrians.")
 ILK_V3 = ("A towering wall of brown floodwater, higher than the bridge deck, sweeps along the river's whole width from the "
           "left toward the bridge, while cars and a bus still cross it.")
 IKINCI = ("Brown water already pours over the riverside wall onto the street right below the camera, and a dozen people "
-          "sprint along that street toward the camera.")
+          "already sprint along that street toward the camera, away from the river.")
+IKINCI_V4 = ("Brown water already pours over the riverside wall onto the street right below the camera, and a dozen people "
+             "sprint along that street toward the camera.")
+# 31 Ara öncesi 36 birleşimin ve 40 tohumlu üretimin özeti (seçimler dahil)
+PRE_31ARA_SHA = "c37febf2677ed9beca6c807fb4e42eb90f2040f50429647e752e66ce95bcb7f9"
+PRE_31ARA_RUNS_SHA = "5e12384908a00c15a4d92e58ac7206abecab858baf465a806264441959c7ec8a"
 ORTA = "The wall of water slams into the bridge and pours over the deck, pushing the cars sideways against the railings."
 FINAL = "The middle span of the bridge sags, twists and breaks away, and the cars on it fall into the brown river."
 CAMS = ["K1", "K5"]            # nehir kenarı üst kat, köprü yanı çatı
@@ -87,10 +96,33 @@ class TestMetin(_Temiz):
     def test_only_first_sentence_changed(self):
         """Yeni prompt, ilk cümle geri konunca v3 promptunun bayt bayt aynısı."""
         v3 = yk.MODES[M]["hikaye_birebir_eski_23ara_v3"]
-        self.assertEqual(v3, f"0-4s: {ILK_V3} {IKINCI} 4-9s: {ORTA} 9-15s: {FINAL}")
+        self.assertEqual(v3, f"0-4s: {ILK_V3} {IKINCI_V4} 4-9s: {ORTA} 9-15s: {FINAL}")
         for (k, _, _, li, g), p in yk.combos(M):
-            self.assertEqual(p.count(ILK), 1)
-            self.assertEqual(p.replace(ILK, ILK_V3), f"{v3} {yk.tail(M, k, li, g)}")
+            self.assertEqual(p.count(ACILIS), 1)
+            self.assertEqual(p.replace(ACILIS, f"{ILK_V3} {IKINCI_V4}"), f"{v3} {yk.tail(M, k, li, g)}")
+
+    def test_fast_opening_31ara(self):
+        """İlk karede dalga zaten köprünün üstünde ve büyük, insanlar zaten koşuyor; gelen dalga yok. K5 köprünün hemen
+        yanında olduğu için "directly across from the camera" yazılmaz (Bahadır)."""
+        import core.prompt_generator as pg
+        for _, p in yk.combos(M, fit_only=True):
+            op = ak.opening_of(p)
+            for x in ("In the very first frame", "already crashing over the bridge", "big in frame", "already sprint",
+                      "no pedestrians", "away from the river"):
+                self.assertIn(x, op)
+            for x in ("rolls in", "directly across"):
+                self.assertNotIn(x, p)
+            self.assertEqual(pg.event_fidelity_issues(yk.MODES[M]["event"], p), [])
+
+    def test_only_opening_changed_31ara(self):
+        """Eski açılış geri konunca 36 birleşim ve 40 tohumlu üretim (seçimler dahil) bayt bayt 31 Ara öncesi."""
+        def sha(rows):
+            return hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()
+        eski = f"{ILK_V4} {IKINCI_V4}"
+        self.assertEqual(yk.MODES[M]["opening_eski_31ara"], eski)
+        self.assertEqual(sha([f"{k!r}|{p.replace(ACILIS, eski)}" for k, p in yk.combos(M)]), PRE_31ARA_SHA)
+        runs = [yk.build_scene(M, None, random.Random(s))["prompt"].replace(ACILIS, eski) for s in range(40)]
+        self.assertEqual(sha(runs), PRE_31ARA_RUNS_SHA)
 
     def test_no_barge(self):
         for _, p in yk.combos(M):
@@ -192,8 +224,12 @@ class TestSecim(_Temiz):
         sigan = {k for k, _ in yk.combos(M, fit_only=True)}
         self.assertEqual(sigan, {(k, "M7", "F3", "L2", g) for k in CAMS for g in GEOS})
         for key, p in hepsi.items():
-            self.assertEqual(len(p.split()) > 230 or len(p) > 1400, key not in sigan, key)
-        self.assertEqual(len(yk.prompt(M, "K5", "M7", "F3", "L2", "G12").split()), 230)   # Köln + köprü yanı çatı
+            if key in sigan:
+                self.assertLessEqual((len(p.split()), len(p)), (229, 1359), key)
+            else:   # 31 Ara: açılış kısaldı; ABD şehirleri ve karşı kıyı sığsa da seçilmez (menu_sabit, Bahadır)
+                self.assertFalse(yk.fits(M, *key), key)
+        self.assertEqual([k for k, m in yk.MODES.items() if m.get("menu_sabit")], [M])
+        self.assertEqual(len(yk.prompt(M, "K5", "M7", "F3", "L2", "G12").split()), 229)   # Köln + köprü yanı çatı
 
     def test_every_menu_pair_fits(self):
         for g in [None, *GEOS]:
