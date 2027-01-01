@@ -1,6 +1,6 @@
 """25 Ara 2026 (Bahadır): ⛰️ heyelan Hat 1 + Amalfi Kıyısı / Positano (L10). 26 Ara: metin 11 Ara Rio promptunun birebir
 kopyası oldu, tam metin kilidi tests/test_amalfi_birebir_kilidi.py. Burada: menü, 🎲, araç, kapı muafiyetinin sınırı ve
-diğer heyelan coğrafyalarının (L1-L9) kilidi."""
+pasif heyelan coğrafyalarının (L1-L7) kilidi."""
 import hashlib
 import random
 import unittest
@@ -13,8 +13,8 @@ import core.hat1 as h1
 
 M, G = "heyelan", "L10"
 KAMERALAR = ["K1", "K2"]
-# L1-L9'un bütün birleşimleri (pasifler dahil), Amalfi'den önceki ef1b875 özeti
-DIGER_SHA = (180, "28cca798e2e2fdb14a7380344ff30638d287b192a34781a4054bfb8f08297525")
+# Pasif L1-L7'nin bütün birleşimleri, da250eb özeti (1 Oca 2027'de L8/L9 açılışı değişti: test_heyelan_ilk_saniye_1oca.py)
+DIGER_SHA = (140, "fb4195e81dc300d38fef77465660fa90a543a8687b97ceeeb1ebe1b18aa76143")
 
 
 class TestAmalfi(unittest.TestCase):
@@ -73,7 +73,8 @@ class TestAmalfi(unittest.TestCase):
         self.assertTrue(ds.issues(p, "hat1:orman"))
 
     def test_other_geos_unchanged(self):
-        rows = sorted("heyelan|" + "|".join(map(str, k)) + f"|{p}" for k, p in h1.combos(M, active_only=False) if k[0] != G)
+        rows = sorted("heyelan|" + "|".join(map(str, k)) + f"|{p}" for k, p in h1.combos(M, active_only=False)
+                      if k[0] not in ("L8", "L9", G))
         self.assertEqual((len(rows), hashlib.sha256("\n".join(rows).encode()).hexdigest()), DIGER_SHA)
         for g in ("L8", "L9"):
             self.assertEqual(h1.menu_cameras(M, g), h1.cameras(M))

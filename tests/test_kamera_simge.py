@@ -175,7 +175,7 @@ class TestHat1CloseLine(unittest.TestCase):
         for seed in range(6):
             res = h1.build_scene("heyelan", None, rng=random.Random(seed))
             tb = res["structure"]["hat1"]
-            final = h1.MODES["heyelan"]["beats"][tb["beat"]]["text"]
+            final = h1.beat_text_of("heyelan", tb["beat"], None, tb["geo"])   # 1 Oca 2027: coğrafyanın kendi metni
             tr = res["trace"]   # Onay "Hikâye" bölümü = açılış + orta + final (hp.mode_display)
             hik = " ".join(x for x in (tr["key_visual"], tr["beat_2_text"], tr["beat_3_text"]) if x and x != "-")
             self.assertEqual(hik.count(final.split("{")[0]), 1, (seed, hik))

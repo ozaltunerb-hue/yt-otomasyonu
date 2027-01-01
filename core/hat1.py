@@ -1962,7 +1962,9 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, camera: s
                if vehicles(mod) else None)
     if (geo, beat, vehicle) in banned:   # Aşama 4: paylaşılmış birleşim bir daha seçilmez
         if not open_combos(geo) and not geo_fixed:
-            pool = [g for g in (fitting_geos(mod) or geos(mod)) if open_combos(g)]
+            # 1 Oca 2027 (9): "kamera_koru" (yalnız heyelan): menüden seçilen kameranın kapalı olduğu coğrafyaya geçilmez
+            pool = [g for g in (fitting_geos(mod) or geos(mod)) if open_combos(g)
+                    and (not (camera and MODES[mod].get("kamera_koru")) or cam_ok(g))]
             if pool:
                 geo = hp._div_pick(pool, seen["cografya"], GEO_BLOCK, rng)
         combos_ = open_combos(geo)
@@ -2043,6 +2045,9 @@ def lines(tb: dict) -> str:
         + (f" «{g['city']}» (prompt'ta 'Greece' yerine)" if m.get("hit_birebir") else f" «{g['text']}»")
         + landmark_note(g, tb["mod"]),
         f"Sahne: {g['onay_ozel']}" if g.get("onay_ozel") else None,
+        # 1 Oca 2027 (9): heyelan açılışının Türkçesi (G2'de kameranın önünden)
+        ("Açılış: " + (m["acilis_tr"].replace("altından", "önünden") if tb.get("camera", "K1").startswith("G") else
+                       m["acilis_tr"])) if m.get("acilis_tr") else None,
         None if m["slot"] == "yok" else f"Beat yuvası ({m['slot']}): {tb['beat']} "
         f"«{_beat_shown(tb['mod'], beat_text_of(tb['mod'], tb['beat'], tb.get('vehicle'), tb['geo']), tb.get('camera', 'K1'))}» · "
         f"kanıt: {(g.get('kanit_ozel') or {}).get(tb['beat']) or b['kanit']}",
@@ -2077,6 +2082,10 @@ def confirm_desc(mod: str) -> str:
     if hat_label(mod) != "HAT 1":   # 22 Ara (3. tur): yandan geçiş (hat1 motoru, aef6aa9 tabanı)
         return (f"{hat_label(mod)} (hat1 motoru): {m['source']}. Orta + final havuzu: {act}. Yalnız yüksek kamera, "
                 "sabit, zoom yok. Coğrafya, sahne, beat ve kelime sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
+    if m.get("acilis_tr"):   # 1 Oca 2027 (9): heyelan
+        return (f"HAT 1: hit'in Kie prompt'u, değişen coğrafya, araç ve açılış: {m['acilis_tr']} (göz hizası kamerada "
+                f"önünden). {m['source']}. Kamera menüden, sabit. Coğrafya, araç ve kelime sayısı ✋ Onay mesajında. "
+                "Hikâye için GPT çağrılmaz.")
     return (f"HAT 1: hit'in Kie prompt'u cümle cümle birebir. Değişen yalnız coğrafya ve tek beat yuvası ({m['slot']}: "
             f"{act}). {m['source']}. Kamera yüksek ve sabit. Coğrafya, beat ve kelime sayısı ✋ Onay mesajında. "
             "Hikâye için GPT çağrılmaz.")
@@ -2242,9 +2251,10 @@ def issues(structure: dict, info: dict) -> list[str]:
         out += crowd_issues(want_story.replace(m["geos"][tb["geo"]].get("kalabalik_istisna") or "\0", " "))
     # 23 Ara: ani sel, gönderilecek metnin kendi 0-15 sn'si (şablon değil) hit ile karşılaştırılır
     out += sel_birebir_issues(mod, tb.get("vehicle"), text[:-len(want_tail) - 1])
-    # 26 Ara: Amalfi, gönderilecek metin 11 Ara Rio promptundan (+ 3 değişiklik) kurulan metinle karşılaştırılır
+    # 26 Ara: Amalfi, gönderilecek metin 11 Ara Rio promptundan (+ 3 değişiklik + 1 Oca 2027 açılışı) kurulan metinle
+    # karşılaştırılır
     if m["geos"][tb["geo"]].get("birebir_ozel") and not amalfi_birebir(text):
-        out.append("hit birebir değil: metin 11 Ara Rio promptu (yalnız coğrafya, araç, simge) ile bayt bayt aynı değil")
+        out.append("hit birebir değil: metin 11 Ara Rio promptu (yalnız coğrafya, araç, simge, açılış) ile bayt bayt aynı değil")
     out += story_bad(mod, want_story)
     if mod == "bomba":   # 16 Ara (3): ışık izi / alev / patlama kelimeleri (hikâye + stil eki)
         out += bomba_yasak(text)
@@ -3170,9 +3180,20 @@ HIT_RIO_11ARA = (
 AMALFI_COGRAFYA = ("a drenched hillside neighborhood of Positano on the Amalfi Coast, Italy, pastel-coloured houses stacked "
                    "up the steep cliffside above the sea, below a church with a majolica-tiled dome")
 AMALFI_SIMGE_SATIRI = "Positano's majolica-tiled church dome stays standing and untouched in the background."
+# 1 Oca 2027 (9) (Bahadır, kilit onayıyla): üç aktif coğrafyanın (L8, L9, L10) ilk cümlesi ve ikinci cümlenin başı.
+# Rapor: reports/heyelan_ilk_saniye_2027-01-01.md. Çamur ilk karede zaten akıyor, yedi kişi kameraya koşuyor. Göz hizası
+# kamerada (G2) "right below the camera" → "right in front of the camera" (core/kamera_simge.py fixes). Değişiklik
+# coğrafya kaydında durur: pasif L1-L7 ve mod şablonu aynen.
+HEYELAN_ACILIS_HIT = "A massive brown torrent bursts through {geo}, instantly transforming the main street into a churning river."
+HEYELAN_ACILIS = ("A massive brown torrent already churns down the main street right below the camera in {geo}.")
+HEYELAN_KACIS_HIT = "Seven villagers, caught unaware, sprint desperately towards higher ground as the wall of mud"
+HEYELAN_KACIS = "Seven villagers already sprint toward the camera as the wall of mud"
+HEYELAN_ACILIS_TR = "çamur ilk karede kameranın altından akıyor, yedi kişi kameraya koşuyor"
+HEYELAN_LA = "the drenched Los Angeles hills of stucco houses with red tile roofs"   # gözlemevi yalnız stil ekinde
 AMALFI_DEGISIKLIK = (
-    ("a drenched Rio de Janeiro hillside neighborhood of brick houses below the Christ the Redeemer statue",
-     AMALFI_COGRAFYA),
+    (HEYELAN_ACILIS_HIT.format(geo="a drenched Rio de Janeiro hillside neighborhood of brick houses below the Christ the "
+                                   "Redeemer statue"), HEYELAN_ACILIS.format(geo=AMALFI_COGRAFYA)),
+    (HEYELAN_KACIS_HIT, HEYELAN_KACIS),
     ("a parked school bus", "a parked city bus"),
     ("The Christ the Redeemer statue stays standing and untouched in the background.", AMALFI_SIMGE_SATIRI),
 )
@@ -3184,11 +3205,33 @@ MODES["heyelan"]["geos"]["L10"] = _geo(
     close_ozel="No person or face close to the camera; all people stay at middle or far distance.",
     aksiyon_yok=True, vehicles_pool=("city bus",), kamera_sigma=True, kamera_menu=AMALFI_KAMERALAR, birebir_ozel=True,
     kaynak_ozel=("Kaynak: 11 Ara 18:48 UTC Rio üretimi (15 Ara paylaşımı, Notion 433d048d-625e-8139-9d05-e8d0a32a153a) "
-                 "birebir; değişen yalnız coğrafya, araç (city bus) ve simge cümlesi"))
+                 "birebir; değişen yalnız coğrafya, araç (city bus), simge cümlesi ve 1 Oca 2027 açılışı"))
+
+
+def _apply_1oca_heyelan() -> None:
+    m = MODES["heyelan"]
+    beat = m["beats"]["F_HIT"]["text"]
+    assert beat.count(HEYELAN_KACIS_HIT) == 1
+    m["geos"]["L8"]["text"] = HEYELAN_LA
+    for g in ("L8", "L9", "L10"):
+        geo = m["geos"][g]
+        geo["sablon_ozel"] = (*geo.get("sablon_ozel", ()), (HEYELAN_ACILIS_HIT, HEYELAN_ACILIS,
+                                                          "1 Oca 2027 (9): çamur ilk karede zaten akıyor"))
+        geo["beat_ozel"] = {"F_HIT": beat.replace(HEYELAN_KACIS_HIT, HEYELAN_KACIS)}
+        geo["kanit_ozel"] = {"F_HIT": "hit finali; cümlenin başı 1 Oca 2027 Bahadır metni (kameraya koşu)"}
+    m["acilis_tr"] = HEYELAN_ACILIS_TR
+    m["kamera_koru"] = True   # bkz. pick()
+    assert m["source"].endswith(", birebir")
+    m["source"] = m["source"].replace(", birebir", "; açılış 1 Oca 2027'de değişti")
+    m["check"] = ("⚠️ Hit karşılaştırması: çamur ilk karede kameranın hemen altından (göz hizasında önünden) akıyor mu, "
+                  "yedi kişi kameraya koşuyor mu, araç sürükleniyor mu, kamera sabit mi?")
+
+
+_apply_1oca_heyelan()
 
 
 def amalfi_birebir_prompt(camera: str = "K1") -> str:
-    """Beklenen Amalfi metni: 11 Ara Rio promptu + 3 değişiklik; K2'de yalnız kamera konumu farklı."""
+    """Beklenen Amalfi metni: 11 Ara Rio promptu + 3 değişiklik + 1 Oca 2027 açılışı; K2'de yalnız kamera konumu farklı."""
     cams = MODES["heyelan"]["cameras"]
     out = HIT_RIO_11ARA
     for old, new in (*AMALFI_DEGISIKLIK, (cams["K1"], cams[camera])):

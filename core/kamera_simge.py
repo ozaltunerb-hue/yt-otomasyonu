@@ -242,7 +242,8 @@ EYE_MODES: dict[str, dict] = {
     "hat1:sel": {"cams": ["G1", "G2"], "keep": _NO_CLOSE},
     "hat1:hortum": {"cams": ["G2", "G5"], "keep": _NO_CLOSE},
     "hat1:cadde": {"cams": ["G2", "G5"]},
-    "hat1:heyelan": {"cams": ["G1", "G2"]},
+    "hat1:heyelan": {"cams": ["G1", "G2"],   # 1 Oca 2027 (9): açılıştaki konum göz hizasına uyar
+                     "fixes": [("right below the camera", "right in front of the camera")]},
     "hat1:bomba": {"cams": ["G2", "G5"], "keep": "The erupting volcano stays visible above the rooftops.",
                    "fixes": [("right below the terrace", "right in front of the camera")]},
     "yeni:nehir_kopru": {"cams": ["G1", "G2"], "keep": _NO_CLOSE,
