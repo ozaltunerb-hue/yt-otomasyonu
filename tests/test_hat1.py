@@ -461,7 +461,7 @@ class TestBot(unittest.TestCase):
         import bot
         # 16 Ara: volcano_disasters + h1b (volkan bombası)
         want = {"fire_disasters": ["h1a", "h1o"], "volcano_disasters": ["h1k", "h1b"], "landslide_disasters": ["h1l"],
-                "urban_city_disasters": ["h1s", "h1d"], "coastal_tornado_landfall": ["h1h", "h1c"]}
+                "urban_city_disasters": ["h1s", "h1w"], "coastal_tornado_landfall": ["h1h", "h1c"]}
         for dom, codes in want.items():
             kb = bot.event_keyboard(bot.DOMAIN_KEYS.index(dom))
             got = [b.callback_data.split(":")[-1] for r in kb.inline_keyboard for b in r if ":h1m:" in b.callback_data]

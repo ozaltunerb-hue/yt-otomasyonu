@@ -689,7 +689,8 @@ MODES = {
                   "yukarı koşuyor mu, araç sürükleniyor mu, kamera merdivende yüksek ve sabit mi?"),
     },
     "dalga": {
-        "code": "h1d", "button": "⭐ Hit kopyası (dev dalga)", "event": es.TIDAL, "domain": "urban_city_disasters",
+        # 1 Oca 2027: h1d → h1w (22 Ara'da dolu aynı kodu aldı, dev dalga düğmesi dolu ekranını açıyordu)
+        "code": "h1w", "button": "⭐ Hit kopyası (dev dalga)", "event": es.TIDAL, "domain": "urban_city_disasters",
         "notion_event": "Dev dalga", "spot": "coastal avenue behind a seawall", "tag": "H1D",
         "source": "Kaynak: 24 Eyl hit'i (1.419.930); Kie prompt'u kayıtta yok, Hit kalıbı · 24 Eylül v1 metni (D1+A1+F1)",
         "hit": HIT_DALGA, "labels": False, "slot": "final", "tail_start": "Handheld phone footage filmed from",

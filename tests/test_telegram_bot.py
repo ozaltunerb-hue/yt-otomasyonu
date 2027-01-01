@@ -302,7 +302,7 @@ class TestKeyboard(unittest.TestCase):
 
 # 16 Ara: volcano_disasters + h1b (volkan bombası)
 H1_CODES = {"fire_disasters": ["h1a", "h1o"], "volcano_disasters": ["h1k", "h1b"], "landslide_disasters": ["h1l"],
-            "urban_city_disasters": ["h1s", "h1d"], "coastal_tornado_landfall": ["h1h", "h1c"],
+            "urban_city_disasters": ["h1s", "h1w"], "coastal_tornado_landfall": ["h1h", "h1c"],
             "meteor_disasters": ["h1m"]}   # 17 Ara: ☄️ meteor Hat 1
 
 

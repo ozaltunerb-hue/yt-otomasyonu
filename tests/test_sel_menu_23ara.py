@@ -195,6 +195,8 @@ class TestAyni(unittest.TestCase):
                 d[part].pop(key)
         now["menus"]["geo:heyelan"].remove("🇮🇹 Amalfi (Positano)|uret:h1g:h1l:L10")   # 25 Ara: yalnız yeni düğme; menünün kalanı kilitli
         now["menus"]["kamera:heyelan"].pop("L10")
+        for key in ("geo:dalga", "kamera:dalga"):   # 1 Oca: yalnız dev dalganın düğme kodu değişti (h1d → h1w); menünün kalanı kilitli
+            want["menus"][key] = json.loads(json.dumps(want["menus"][key]).replace(":h1d", ":h1w"))
         for part in want:
             self.assertEqual(now[part], want[part], part)
 
