@@ -18,6 +18,7 @@ import core.event_structure as es   # noqa: E402
 import core.hat1 as h1   # noqa: E402
 import core.kamera_menu as km   # noqa: E402
 import core.kamera_simge as ks   # noqa: E402
+from test_kul_seattle_1oca import kul_washington   # noqa: E402  (1 Oca 2027: kül'de yalnız Washington -> Seattle değişti)
 
 M = "sel"
 FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "pre_sel_menu_23ara.json")
@@ -175,6 +176,7 @@ class TestMenu(_Temiz):
 class TestAyni(unittest.TestCase):
     maxDiff = None
 
+    @kul_washington()
     def test_prompts_menus_and_runs_unchanged(self):
         """Ani selin bütün prompt metinleri + diğer bütün modların prompt, menü ve tohumlu üretimleri önce/sonra aynı."""
         with open(FIXTURE, encoding="utf-8") as f:

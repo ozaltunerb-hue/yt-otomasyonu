@@ -18,6 +18,7 @@ import core.dolu_sahne as ds   # noqa: E402
 import core.kamera_menu as km   # noqa: E402
 import core.kamera_simge as ks   # noqa: E402
 import core.yeni_kategoriler as yk   # noqa: E402
+from test_kul_seattle_1oca import kul_washington   # noqa: E402  (1 Oca 2027: kül'de yalnız Washington -> Seattle değişti)
 import test_sel_menu_23ara as tsm   # noqa: E402
 
 M = "nehir_kopru"
@@ -274,6 +275,7 @@ class TestSecim(_Temiz):
 class TestAyni(unittest.TestCase):
     maxDiff = None
 
+    @kul_washington()
     def test_everything_else_unchanged(self):
         """Köprünün coğrafya/simge/yüksek kamera/ışık/stil eki + diğer bütün modların prompt, menü ve üretimleri aynı."""
         with open(FIXTURE, encoding="utf-8") as f:

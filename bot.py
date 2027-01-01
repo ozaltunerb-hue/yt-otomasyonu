@@ -1098,6 +1098,8 @@ def hat1_confirm_text(mod: str, cfg: dict | None = None, geo: str | None = None)
     return (f"Kategori: {DOMAIN_LABELS.get(m['domain']) or CODE_DOMAIN_LABELS.get(m['domain'], m['domain'])}\n"
             f"Olay: {selection_label(m['event'])}\n"
             f"Coğrafya: {hat1_geo_text(mod, geo)}\n"
+            # 1 Oca 2027: coğrafyanın kendi sahne açıklaması (kül Seattle)
+            + (f"Sahne: {m['geos'][geo]['onay_ozel']}\n" if geo and m["geos"][geo].get("onay_ozel") else "") +
             f"Mod: {mode_label(cfg['mode'])}\n"
             f"🔍 Ayrıntı: {_onoff(cfg['detail'])} · ✋ Onay: {_onoff(cfg['approval'])}\n"
             "Tahmini maliyet: ~175 Kie kredisi (hikâye için GPT yok)\n\n"

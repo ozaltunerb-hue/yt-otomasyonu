@@ -17,6 +17,7 @@ import bot   # noqa: E402,F401  (event_structure döngüsünü doğru sırayla y
 import core.acilis_kapisi as ak   # noqa: E402
 import core.dolu_sahne as ds   # noqa: E402
 import core.hat1 as h1   # noqa: E402
+from test_kul_seattle_1oca import kul_washington   # noqa: E402  (1 Oca 2027: kül'de yalnız Washington -> Seattle değişti)
 
 M = "sel"
 FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "pre_sel_birebir_23ara.json")
@@ -180,6 +181,7 @@ class TestAracDongusu(_Temiz):
 
 
 class TestDigerleriDegismedi(unittest.TestCase):
+    @kul_washington()
     def test_other_modes_byte_identical(self):
         want = _fixture()["views"]
         now = {}

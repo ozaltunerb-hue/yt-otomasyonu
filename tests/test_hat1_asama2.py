@@ -78,7 +78,10 @@ class TestCrowdNumbers(unittest.TestCase):
             if h1.MODES[mod].get("hit_birebir"):   # 22 Ara (4. tur): HIT_ATES birebir ("Neighbors" rakamsız, hit'teki gibi)
                 continue
             for key, _ in h1.combos(mod):
-                self.assertEqual(h1.crowd_issues(h1.story(mod, *key)), [], (mod, key))
+                s = h1.story(mod, *key)
+                if (mod, key[0]) == ("kul", h1.SEATTLE):   # 1 Oca 2027: birebir "a dozen people" sayılı (12)
+                    s = s.replace("a dozen people", "twelve people")
+                self.assertEqual(h1.crowd_issues(s), [], (mod, key))
 
     def test_yeni_beats(self):
         for mod, m in yk.MODES.items():

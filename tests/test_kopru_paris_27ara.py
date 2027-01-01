@@ -23,6 +23,7 @@ import core.dolu_sahne as ds   # noqa: E402
 import core.hat2 as h2   # noqa: E402
 import core.kopru_paris as kp   # noqa: E402
 import core.yeni_kategoriler as yk   # noqa: E402
+from test_kul_seattle_1oca import kul_washington   # noqa: E402  (1 Oca 2027: kül'de yalnız Washington -> Seattle değişti)
 import main   # noqa: E402
 import test_hat2_onay_16ara4 as onay   # noqa: E402
 from infrastructure import kie_client as kc   # noqa: E402
@@ -172,6 +173,7 @@ class TestOnayVeKie(onay._Base):
 
 
 class TestDigerModlar(unittest.TestCase):
+    @kul_washington()
     def test_all_other_modes_byte_identical(self):
         """1626295'teki (bu moddan önceki) bütün aktif modların bütün birleşimleri: sayı + özet aynı (köprü, altın
         kilitler, Amalfi, hortum dahil)."""

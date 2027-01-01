@@ -16,6 +16,7 @@ import core.acilis_kapisi as ak   # noqa: E402
 import core.dolu_sahne as ds   # noqa: E402
 import core.hat1 as h1   # noqa: E402
 import core.kamera_simge as ks   # noqa: E402
+from test_kul_seattle_1oca import kul_washington   # noqa: E402  (1 Oca 2027: kül'de yalnız Washington -> Seattle değişti)
 
 M = "ates"
 Y = "ates_yandan"
@@ -228,6 +229,7 @@ class TestYandanPasif(unittest.TestCase):
 
 
 class TestDigerleriDegismedi(unittest.TestCase):
+    @kul_washington()
     def test_all_other_modes_byte_identical(self):
         """Ateş hortumu dışındaki bütün görünümler (dolu_sahne.all_views) ve bütün hat1 modlarının (pasif dahil)
         bütün birleşimleri, değişiklik öncesi (78a2c7c) özetleriyle bayt bayt aynı."""

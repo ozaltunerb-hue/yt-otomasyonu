@@ -339,12 +339,13 @@ class TestKopruFalezYy(unittest.TestCase):
 class TestKulOdak(unittest.TestCase):
     def test_focus_by_geo(self):
         """Madde 8: odak binası coğrafyaya göre; final onu yutar."""
-        want = {"V8": ("a lumber mill with a tall water tower", "the water tower"),
-                "V7": ("a domed church", "the church dome"),
+        want = {"V7": ("a domed church", "the church dome"),
                 "V1": ("an old sugar mill chimney", "the sugar mill chimney")}
         for (g, b, v, k), p in h1.combos("kul"):
             self.assertNotIn("white church", p)
             self.assertNotIn("church tower", p)
+            if g == h1.SEATTLE:   # 1 Oca 2027: V8 yerine Seattle, kendi metni
+                continue
             focus, final = want[g]
             self.assertIn(f"wide town square with {focus} of ", p)
             self.assertIn(f"The cloud swallows {final} and slams", p)

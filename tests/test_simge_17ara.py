@@ -68,6 +68,8 @@ class TestSimgeKurali(unittest.TestCase):
     def test_no_banned_landmark_in_any_active_prompt(self):
         self.assertGreater(len(ALL), 1000)
         for key, p in ALL:
+            if h1.SEATTLE_ACILIS in p:   # 1 Oca 2027 (Bahadır): kül Seattle, patlayan volkan Rainier (simge Space Needle)
+                p = p.replace("Mount Rainier", "")
             self.assertIsNone(BANNED.search(p), (key, BANNED.search(p) and BANNED.search(p).group(0)))
             self.assertIsNone(h1.SIMGE_YASAK_RX.search(p), key)
 
@@ -97,6 +99,8 @@ class TestSimgeKurali(unittest.TestCase):
         """Bahadır kararı: patlayan volkan simge değil olayın kendisi (erupts); Antigua (ikinci doğal simge) pasif."""
         for mod in ("kul", "bomba"):
             for gid in h1.geos(mod):
+                if (mod, gid) == ("kul", h1.SEATTLE):   # 1 Oca 2027: simge Space Needle, patlayan Rainier sahnede
+                    continue
                 self.assertTrue(h1.MODES[mod]["geos"][gid].get("erupts"), (mod, gid))
         self.assertIn("B4", h1.pasif_geos("bomba"))
 

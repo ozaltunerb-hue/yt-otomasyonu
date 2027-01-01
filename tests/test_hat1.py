@@ -253,7 +253,8 @@ class TestLimitsAndGates(unittest.TestCase):
         ates_mhit = "The pickup truck is shoved sideways as the huge base of the fire tornado sweeps past right behind it."
         self.assertIn(ates_mhit, h1.HIT_ATES)
         self.assertEqual(h1.KAPI_ISTISNALARI, {"orman": (orman_fhit,), "sel": (sel_fhit, sel_f3),
-                                               "heyelan": (heyelan_ek,), "ates": (ates_mhit,)})
+                                               "heyelan": (heyelan_ek,), "ates": (ates_mhit,),
+                                               "kul": (h1.SEATTLE_BULUT,)})   # 1 Oca 2027: Seattle açılışı
         for (mod, b), text in want.items():
             v = h1.MODES[mod]["beats"][b]
             self.assertEqual(v["text"], text, (mod, b))            # metin birebir (dokunulmadı)
@@ -339,6 +340,8 @@ class TestGeography(unittest.TestCase):
                 elif g.get("landmark_in_setting"):   # 22 Ara (10): dolu hit'inin simge cümlesi Setting'in kendisi
                     self.assertEqual(h1.landmark_line(mod, gid), "")
                     self.assertIn(lm, g["text"])
+                    if gid == h1.SEATTLE:   # 1 Oca 2027: simge odak, finalde yutulur (tests/test_kul_seattle_1oca.py)
+                        continue
                     self.assertIn("standing close and large right behind the street", g["text"])
                 elif g.get("landmark_line"):   # 10 Ara (2): Washington, Rainier birebir satır
                     self.assertIn(g["landmark_line"], ek)
@@ -350,7 +353,10 @@ class TestGeography(unittest.TestCase):
                     self.assertNotIn(lm.lower(), b["text"].lower(), (mod, lm))
                 for b in h1.active_beats(mod, gid):
                     # 22 Ara (5): ani selde araç havuzu coğrafyaya göre
-                    p = h1.prompt(mod, gid, b, (h1.vehicles(mod, gid) or (None,))[0], "K1")
+                    p = h1.prompt(mod, gid, b, (h1.vehicles(mod, gid) or (None,))[0], (g.get("kamera_menu") or ("K1",))[0])
+                    if (mod, gid) == ("kul", h1.SEATTLE):   # 1 Oca 2027: odak simge finalde de geçer
+                        self.assertIn(g["text"], p)
+                        continue
                     # 10 Ara: simge yalnız setting metninde ve MOD_EK satırında (arka planda), başka yerde yok
                     self.assertIn(g["text"], p, (mod, gid))
                     self.assertNotIn(lm, p.replace(g["text"], "").replace(ek, ""), (mod, gid))

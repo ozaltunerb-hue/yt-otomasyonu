@@ -62,18 +62,22 @@ class TestKulV11(unittest.TestCase):
 
     def test_every_combo_passes_gate_and_limits(self):
         items = _kul()
-        self.assertEqual(sorted({k[0] for k, _ in items}), ["V1", "V7", "V8"])
+        self.assertEqual(sorted({k[0] for k, _ in items}), ["V1", "V7", "V9"])   # 1 Oca 2027: Washington (V8) yerine Seattle
         for key, p in items:
             self.assertEqual(ds.issues(p, "hat1:kul"), [], key)
             self.assertLessEqual(len(p.split()), 230, key)
             self.assertLessEqual(len(p), 1400, key)
             self.assertNotIn("a crowd", p)
+            if key[0] == h1.SEATTLE:   # kendi açılışı: tests/test_kul_seattle_1oca.py
+                continue
             self.assertIn("twelve villagers sprint toward the camera right below it, big in frame", p)
         self.assertGreaterEqual(ds.people_count(items[0][1]), 6)
 
     def test_v11_middle_and_final(self):
         self.assertEqual(h1.active_beats("kul"), ["M_DIREK"])
         for (g, *_), p in _kul():
+            if g == h1.SEATTLE:
+                continue
             self.assertIn("4-9s: One falls; right in front of him a power pole crashes across the road in sparks, and he "
                           "scrambles up and runs on.", p)
             # 22 Ara (madde 8): odak binası coğrafyaya göre
@@ -87,12 +91,14 @@ class TestKulV11(unittest.TestCase):
         for (g, b, v, k), p in _kul():
             if k == "K1":
                 self.assertIn("a corner of the roadside railing in the foreground", p)
+            elif g == h1.SEATTLE:
+                self.assertIn("a corner of the balcony railing in the foreground", p)
             elif not ks.is_eye(k):
                 self.assertIn("a corner of the terrace railing in the foreground", p)
 
     def test_scene_builds(self):
         h1._MEMORY["kul"].clear()
-        tb = h1.build_scene("kul")
+        tb = h1.build_scene("kul", geo="V7")
         self.assertIn("twelve villagers", tb["prompt"])
 
 

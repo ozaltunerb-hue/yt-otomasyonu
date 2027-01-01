@@ -78,7 +78,8 @@ class TestAmalfi(unittest.TestCase):
         for g in ("L8", "L9"):
             self.assertEqual(h1.menu_cameras(M, g), h1.cameras(M))
         for key in ("kamera_menu", "close_ozel", "aksiyon_yok", "birebir_ozel", "kaynak_ozel"):
-            self.assertEqual([(m, g) for m in h1.MODES for g, v in h1.MODES[m]["geos"].items() if v.get(key)], [(M, G)])
+            self.assertEqual([(m, g) for m in h1.MODES for g, v in h1.MODES[m]["geos"].items()
+                              if v.get(key) and (m, g) != ("kul", h1.SEATTLE)], [(M, G)])   # 1 Oca 2027: kül Seattle
 
 
 if __name__ == "__main__":

@@ -125,12 +125,21 @@ def _birebir_metin(text: str, view_key: str) -> bool:
     return h1.amalfi_birebir(text)
 
 
+def _dozen_istisna(text: str, view_key: str) -> int:
+    """1 Oca 2027 (Bahadır): kül bulutu Seattle açılışı birebir "a dozen people" (12 kişi; sayaç "dozen"ı saymaz).
+    Yalnız o açılış cümlesi 12 sayılır; kül'ün diğer metinlerinde ve diğer modlarda sayaç aynen."""
+    if view_key != "hat1:kul":
+        return 0
+    import core.hat1 as h1
+    return 12 if h1.SEATTLE_INSAN in text else 0
+
+
 def issues(text: str, view_key: str) -> list[str]:
     """Boş = geçer. view_key: views() anahtarı ("hat1:kul", "yer_yarilmasi", "hat2:dolu_supercell" ...)."""
     import core.acilis_kapisi as ak
     text = text or ""
     out = []
-    n = people_count(text)
+    n = people_count(text) + _dozen_istisna(text, view_key)
     if n < MIN_PEOPLE and view_key not in PEOPLE_EXEMPT:
         out.append(f"dolu sahne (a): {n} kişi (en az {MIN_PEOPLE}, rakamla)")
     birebir = _birebir_metin(text, view_key)

@@ -1501,6 +1501,8 @@ def camera_text(mod: str, camera: str, geo: str) -> str:
     if camera not in m["cameras"]:
         raise es.StructureError(f"{m['button']}: kamera yok ({camera})")
     g = m["geos"][geo]
+    if g.get("kamera_metni") and camera in g["kamera_menu"]:   # 1 Oca 2027: kül Seattle (sahne + kamera birebir)
+        return g["kamera_metni"]
     # 10 Ara (2): simge patlayan volkanın kendisiyse K3 simgeyi ayrıca saymaz ("cameras_erupts")
     text = (m.get("cameras_erupts") or {}).get(camera) if g.get("erupts") else None
     return (text or m["cameras"][camera]).format(geo=g["text"], landmark=g.get("landmark") or "")
@@ -1553,6 +1555,8 @@ def landmark_line(mod: str, geo: str) -> str:
 
 def landmark_note(g: dict) -> str:
     """Onay satırı: simge yapının rolü."""
+    if g.get("landmark_note"):   # 1 Oca 2027: kül Seattle, simge finalde yutulur
+        return g["landmark_note"]
     if g.get("erupts"):
         return f" · simge: {g['landmark']} (patlayan volkanın kendisi)"
     return f" · simge yapı: {g['landmark']} (arka planda, dokunulmaz)" if g.get("landmark") else ""
@@ -1639,7 +1643,8 @@ def _split(mod: str, text: str) -> tuple[str, str]:
     import core.kamera_simge as ks
     ts = MODES[mod]["tail_start"]
     if " " + ts not in text:   # 17 Ara gece: göz hizası kamera cümlesi stil ekinin başı
-        ts = ks.EYE_START
+        # 1 Oca 2027: kül Seattle'ın kamera cümlesi "Filmed on a phone" ile başlar
+        ts = next((x for x in MODES[mod].get("tail_start_ek", ()) if " " + x in text), ks.EYE_START)
     i = text.index(" " + ts)
     return text[:i], text[i + 1:]
 
@@ -1714,7 +1719,8 @@ def combos(mod: str, active_only: bool = True):
         bs = active_beats(mod, g) if active_only else list(m["beats"])
         for b in bs:
             for v in (vehicles(mod, g) or (None,)):
-                for k in cameras(mod):
+                # 1 Oca 2027: kendi kamera metni olan coğrafyada (kül Seattle) başka kamera yok
+                for k in (m["geos"][g]["kamera_menu"] if m["geos"][g].get("kamera_metni") else cameras(mod)):
                     if active_only and not fits(mod, g, b, v, k):
                         continue
                     yield (g, b, v, k), prompt(mod, g, b, v, k)
@@ -2036,6 +2042,7 @@ def lines(tb: dict) -> str:
         f"Coğrafya: {tb['geo']} {g['name']} ({g['region']})" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
         + (f" «{g['city']}» (prompt'ta 'Greece' yerine)" if m.get("hit_birebir") else f" «{g['text']}»")
         + landmark_note(g, tb["mod"]),
+        f"Sahne: {g['onay_ozel']}" if g.get("onay_ozel") else None,
         None if m["slot"] == "yok" else f"Beat yuvası ({m['slot']}): {tb['beat']} "
         f"«{_beat_shown(tb['mod'], beat_text_of(tb['mod'], tb['beat'], tb.get('vehicle'), tb['geo']), tb.get('camera', 'K1'))}» · "
         f"kanıt: {(g.get('kanit_ozel') or {}).get(tb['beat']) or b['kanit']}",
@@ -2231,7 +2238,8 @@ def issues(structure: dict, info: dict) -> list[str]:
     if m.get("hit_birebir"):   # 22 Ara (4. tur): içerik kapısı yerine bayt kontrolü (hit'in "Neighbors" rakamsız)
         out += birebir_issues(mod, tb["geo"], text)
     else:
-        out += crowd_issues(want_story)
+        # 1 Oca 2027: kül Seattle'ın birebir insan cümlesi ("a dozen people") sayısız kalabalık sayılmaz
+        out += crowd_issues(want_story.replace(m["geos"][tb["geo"]].get("kalabalik_istisna") or "\0", " "))
     # 23 Ara: ani sel, gönderilecek metnin kendi 0-15 sn'si (şablon değil) hit ile karşılaştırılır
     out += sel_birebir_issues(mod, tb.get("vehicle"), text[:-len(want_tail) - 1])
     # 26 Ara: Amalfi, gönderilecek metin 11 Ara Rio promptundan (+ 3 değişiklik) kurulan metinle karşılaştırılır
@@ -3288,3 +3296,58 @@ def _apply_27ara_nesne() -> None:
 
 
 _apply_27ara_nesne()
+
+
+# ── 1 Oca 2027 🌋 KÜL BULUTU · SEATTLE / SPACE NEEDLE (V9) (Bahadır) ────────────────────────────────────────────────
+# Rapor: reports/kul_seattle_2027-01-01.md. Washington (V8) pasif, yerine Seattle. v11 iskeleti (zaman etiketleri, bulut
+# yutma finali, sabit kamera + stil eki) aynen; sahne/kamera ve açılış Bahadır'ın metni birebir. Kilise/meydan/kasaba
+# yok. Yeni anahtar: V8'in Notion geçmişi ve paylaşılmış birleşimleri Seattle'a sayılmasın. Diğer kül coğrafyaları
+# bayt bayt aynı, bu yüzden bütün farklar coğrafya kaydında.
+SEATTLE = "V9"
+SEATTLE_SAHNE = (
+    "Filmed on a phone from a third-floor balcony directly across the street from Seattle Center. The Space Needle stands "
+    "one block away, huge in frame; the Seattle Monorail runs on its elevated track across the left side with a train on "
+    "it; downtown skyscrapers behind, snow-capped Mount Rainier on the right horizon. Natural colors, late afternoon light.")
+SEATTLE_BULUT = ("In the very first frame Mount Rainier is already erupting and a colossal grey ash cloud is already rolling "
+                 "over the downtown towers toward the camera.")
+SEATTLE_INSAN = ("On the street right below the camera a dozen people already sprint toward the camera, cars already "
+                 "speeding away.")
+SEATTLE_ACILIS = f"{SEATTLE_BULUT} {SEATTLE_INSAN}"
+SEATTLE_ORTA = "The cloud swallows the skyscrapers one by one as the monorail train brakes to a halt on its track."
+SEATTLE_FINAL = ("The cloud swallows the Space Needle and slams into the buildings around it, the disc at its top vanishing "
+                 "last.")
+SEATTLE_ONAY = "Seattle — Space Needle, monoray, Rainier patlıyor; final bulut Space Needle'ı yutar"
+# "rolling over" bulutun hareketi (yuvarlanan araç değil); istisna yalnız bu birebir cümle
+KAPI_ISTISNALARI["kul"] = (SEATTLE_BULUT,)
+
+
+def _apply_1oca_seattle() -> None:
+    k = MODES["kul"]
+    k["geos"]["V8"]["pasif"] = "1 Oca 2027 (Bahadır): yerine V9 Seattle · Space Needle"
+    t = template("kul")
+    a, b = t.index("A pyroclastic cloud"), t.index(" 4-9s: ")
+    k["tail_start_ek"] = ("Filmed on a phone",)
+    k["geos"][SEATTLE] = _geo(
+        "Seattle", "ABD", "🇺🇸 Seattle", "The Space Needle stands one block away, huge in frame",
+        landmark="Space Needle", landmark_in_setting=True,
+        landmark_note=" · simge yapı: Space Needle (finalde bulut yutar) · patlayan volkan: Mount Rainier",
+        sablon_ozel=(
+            (t[a:b], SEATTLE_ACILIS, "açılış birebir (Bahadır)"),
+            ("The cloud swallows {focus_final} and slams into the houses around the square.", SEATTLE_FINAL,
+             "v11 finalinin yapısı, odak Space Needle"),
+            ("Handheld footage shot by a person standing {camera}; slight hand shake,", "{camera} Slight hand shake,",
+             "sahne/kamera birebir (Bahadır), sabit kamera kısıtları aynen"),
+            ("a corner of the {railing} railing", "a corner of the balcony railing", "korkuluk kameraya uyar"),
+        ),
+        beat_ozel={"M_DIREK": SEATTLE_ORTA},
+        kanit_ozel={"M_DIREK": "1 Oca 2027 Bahadır talimatı: gökdelenler tek tek, monoray durur (yalnız Seattle, deneme)"},
+        kamera_sigma=True, kamera_menu=("K4",), kamera_metni=SEATTLE_SAHNE, kalabalik_istisna=SEATTLE_INSAN,
+        onay_ozel=SEATTLE_ONAY,
+        kaynak_ozel=("Kaynak: v11 Ekvador iskeleti (4 Ara paylaşımı, 168.513); Seattle sahnesi, açılışı, ortası ve finali "
+                     "1 Oca 2027 talimatı"),
+        check_ozel=("⚠️ Seattle karşılaştırması: ilk karede Rainier patlıyor ve kül bulutu gökdelenlerin üstünden geliyor mu, "
+                    "insanlar kameraya doğru koşuyor mu, Space Needle bir sokak ötede ve büyük mü, monoray treni rayda "
+                    "duruyor mu, finalde tepedeki disk en son mu kayboluyor, kamera üçüncü kat balkonunda sabit mi?"))
+
+
+_apply_1oca_seattle()

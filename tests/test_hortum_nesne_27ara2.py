@@ -122,7 +122,8 @@ class TestMetin(_Temiz):
 
     def test_other_texts_unchanged(self):
         self.assertEqual(_sha([(k, p) for k, p in h1.combos(M) if k[1].startswith("C2")]), C2_SHA)
-        self.assertEqual({m: _sha(h1.combos(m, active_only=False)) for m in h1.MODES if m != M}, DIGER_SHA)
+        self.assertEqual({m: _sha((k, p) for k, p in h1.combos(m, active_only=False)
+                                  if (m, k[0]) != ("kul", h1.SEATTLE)) for m in h1.MODES if m != M}, DIGER_SHA)
         self.assertEqual({m for m in h1.MODES if h1.MODES[m].get("nesne_seyrek")}, {M})
 
 
