@@ -16,6 +16,7 @@ BUTTONS: dict[str, dict[str, str]] = {
     "hat2:dolu_supercell": {"K1": "Arka kapı (göğüs hizası)", "K2": "Dükkân saçağı", "K3": "Araba içi"},
     "kasirga": {"K1": "Karşı balkon", "K2": "Karşı köşe balkon", "K4": "Yan balkon"},
     "yer_yarilmasi": {"K1": "Köşe çatı (sağa)", "K2": "Köşe çatı (sola)", "K4": "Yarık yanı çatı"},
+    "dalga24": {"K1": "Hit kamerası", "K2": "Karşı köşe teras", "K3": "Cadde çatısı"},   # 1 Oca: keys() dışında, olay menüsünde
 }
 LAST = "✓ son"
 
@@ -47,6 +48,9 @@ def cameras(key: str, geo: str | None = None) -> list[str]:
     if key == "yer_yarilmasi":
         import core.yy_v9 as y9
         return [k for k in y9.CAMERAS if k not in y9.CAMERAS_PASIF]
+    if key == "dalga24":   # 1 Oca 2027: ⭐ Hit kalıbı · 24 Eylül
+        import core.dalga24_menu as dm
+        return dm.cameras(geo)
     raise KeyError(key)
 
 
@@ -96,6 +100,9 @@ def last_camera(key: str, records: list | None = None) -> str | None:
         if hist is None:
             hist = y9._MEMORY
         cams = [h["iskelet"].split("|")[0] for h in hist if h.get("iskelet")]
+    elif key == "dalga24":
+        import core.dalga24_menu as dm
+        return dm.last_camera(records)
     else:
         return None
     return cams[-1] if cams else None
@@ -109,5 +116,7 @@ def domain_of(key: str) -> str:
     if key.startswith("hat2:"):
         import core.hat2 as h2
         return h2.DOMAIN
+    if key == "dalga24":
+        return "urban_city_disasters"
     import core.hit_prompts as hp
     return hp.KASIRGA_DOMAIN if key == "kasirga" else hp.YER_YARILMASI_DOMAIN

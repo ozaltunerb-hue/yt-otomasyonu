@@ -13,6 +13,7 @@ from unittest.mock import AsyncMock, patch
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bot   # noqa: E402  (event_structure döngüsünü doğru sırayla yükler)
+import core.dalga24_menu as dm   # noqa: E402
 import core.hat1 as h1   # noqa: E402
 import core.hat2 as h2   # noqa: E402
 from test_tur29_infra import _context, _update   # noqa: E402
@@ -124,6 +125,10 @@ class TestHitDugmeleri(unittest.TestCase):
                 elif value == "dolu_supercell":
                     self.assertIn(f"{label}\nHangi coğrafya?", text)
                     self.assertEqual([t for t, _ in rows[:-2]], [g["button"] for g in h2.GEOS.values()])
+                elif key == "dalga24":   # 1 Oca: ilk ekran onay değil, coğrafya seçimi
+                    self.assertEqual(text, f"{label}\nHangi coğrafya?")
+                    self.assertEqual([t for t, _ in rows], [dm.geo_button(g) for g in dm.geos()]
+                                     + [bot.RANDOM_LABEL, "🔙 Geri"])
                 else:
                     self.assertIn(label, text)
                 for _ in range(5):   # ilk seçenekle ✅ Üret'e kadar

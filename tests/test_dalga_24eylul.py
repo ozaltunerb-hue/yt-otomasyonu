@@ -373,8 +373,9 @@ class TestDalgaPipelineAndBot(_Quiet):
         self.assertEqual(len(rows), len(bot.view_keyboard(di, ei).inline_keyboard) + 1)   # bölge menüsü aynen
         upd = _update(data=f"uret:dz:{di}:{ei}")
         asyncio.run(bot.on_callback(upd, ctx))
-        self.assertIn("Mod: ⭐ Hit kalıbı · 24 Eylül", upd.callback_query.edit_message_text.await_args.args[0])
-        upd = _update(data=f"uret:dzok:{di}:{ei}")
+        # 1 Oca 2027: ilk ekran coğrafya (tests/test_dalga24_menu.py)
+        self.assertEqual(upd.callback_query.edit_message_text.await_args.args[0], "⭐ Hit kalıbı · 24 Eylül\nHangi coğrafya?")
+        upd = _update(data=f"uret:dzok:{di}:{ei}:r:r")
         runner = AsyncMock(return_value={"success": False, "reason": "cancelled"})
         with patch.object(bot.pipeline, "run_pipeline", runner), patch.object(bot, "_production_lock", asyncio.Lock()):
             asyncio.run(bot.on_callback(upd, ctx))

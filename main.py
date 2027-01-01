@@ -153,7 +153,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                        ates_tahliye: str | None = None, yeni_kategori: str | None = None,
                        yeni_kategori_geo: str | None = None, hat1: str | None = None, hat1_geo: str | None = None,
                        hat1_cam: str | None = None, hat2: str | None = None, kayitli: str | None = None,
-                       mod_cam: str | None = None, hat2_geo: str | None = None):
+                       mod_cam: str | None = None, hat2_geo: str | None = None, dalga24_geo: str | None = None):
     """
     Tam otonom video üretim pipeline'ı.
 
@@ -171,6 +171,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
     hit_env: 12 Kas, ⭐ Hit kalıbı modunda Telegram'da seçilen ortam (None = normal üretim).
     approach_env: 12 Kas (3), ⭐ Hit kalıbı · Yaklaşma modunda Telegram'da seçilen ortam (None = normal üretim).
     dalga24: 12 Kas (5), ⭐ Hit kalıbı · 24 Eylül (dev dalga) modu (False = normal üretim).
+    dalga24_geo: 1 Oca 2027, 24 Eylül modunun coğrafya menüsünden seçilen D (None = 🎲 Rastgele); kamera mod_cam ile.
     kul_yaklasma: 12 Kas (6), ⭐ Hit kalıbı · Yaklaşma (kül bulutu) modu (False = normal üretim).
     orman_yaklasma: 13 Kas, ⭐ Hit kalıbı · Yaklaşma (orman yangını) modu (False = normal üretim).
     heli_yaklasma: 13 Kas, ⭐ Hit kalıbı · Yaklaşma (helikopter) modu (False = normal üretim).
@@ -251,6 +252,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                 **({"hit_env": hit_env} if hit_env else {}),
                 **({"approach_env": approach_env} if approach_env else {}),
                 **({"dalga24": True} if dalga24 else {}),
+                **({"dalga24_geo": dalga24_geo} if dalga24 and dalga24_geo else {}),
                 **({"kul_yaklasma": True} if kul_yaklasma else {}),
                 **({"orman_yaklasma": True} if orman_yaklasma else {}),
                 **({"heli_yaklasma": True} if heli_yaklasma else {}),
@@ -360,6 +362,7 @@ async def _execute_pipeline(
     kayitli: str | None = None,
     mod_cam: str | None = None,
     hat2_geo: str | None = None,
+    dalga24_geo: str | None = None,
 ) -> dict:
     """
     Pipeline'ın asıl implementasyonu.
@@ -388,6 +391,7 @@ async def _execute_pipeline(
         **({"hit_env": hit_env} if hit_env else {}),   # 12 Kas: ⭐ Hit kalıbı
         **({"approach_env": approach_env} if approach_env else {}),   # 12 Kas (3): ⭐ Hit kalıbı · Yaklaşma
         **({"dalga24": True} if dalga24 else {}),   # 12 Kas (5): ⭐ Hit kalıbı · 24 Eylül
+        **({"dalga24_geo": dalga24_geo} if dalga24 and dalga24_geo else {}),   # 1 Oca 2027: coğrafya menüsü
         **({"kul_yaklasma": True} if kul_yaklasma else {}),   # 12 Kas (6): ⭐ Hit kalıbı · Yaklaşma (kül bulutu)
         **({"orman_yaklasma": True} if orman_yaklasma else {}),   # 13 Kas: ⭐ Hit kalıbı · Yaklaşma (orman yangını)
         **({"heli_yaklasma": True} if heli_yaklasma else {}),   # 13 Kas: ⭐ Hit kalıbı · Yaklaşma (helikopter)

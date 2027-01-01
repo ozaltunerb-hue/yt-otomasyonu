@@ -499,8 +499,9 @@ def hit_kopya_confirm_text(domain: str, event: str, cfg: dict | None = None, geo
             + "\n" + (hp.HIT_KOPYA_V4_CONFIRM_DESC if hp.hit_kopya_ates_surum() == "v4" else hp.HIT_KOPYA_CONFIRM_DESC))
 
 
-# ── ⭐ Hit kalıbı · 24 Eylül (12 Kas 2026 (5), Bahadır): dev dalga, 24 Eyl hit kurgusu. Ortam sorulmaz (coğrafya LRU).
-# Adımlar: dz (onay metni) → dzok (üretim). Hikâye tamamen koddan (core/hit_prompts.py DALGA_24EYLUL), GPT yok
+# ── ⭐ Hit kalıbı · 24 Eylül (12 Kas 2026 (5), Bahadır): dev dalga, 24 Eyl hit kurgusu.
+# 1 Oca 2027 adımlar: dz (coğrafya + 🎲) → dzg:..:<D|r> (kamera + 🎲) → dzk:..:<D|r>:<K|r> (onay metni) →
+# dzok:..:<D|r>:<K|r> (üretim). Seçenekler core/dalga24_menu.py. Hikâye tamamen koddan (core/hit_prompts.py DALGA_24EYLUL), GPT yok
 DALGA24_BUTTON = "⭐ Hit kalıbı · 24 Eylül"
 
 
@@ -511,9 +512,35 @@ def dalga24_view_keyboard(di: str, ei: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(rows)
 
 
-def dalga24_produce_keyboard(di: str, ei: str) -> InlineKeyboardMarkup:
+def dalga24_geo_keyboard(di: str, ei: str) -> InlineKeyboardMarkup:
+    """Coğrafyalar + 🎲 Rastgele + 🔙 Geri (olayın bölge menüsüne)."""
+    import core.dalga24_menu as dm
+    buttons = [InlineKeyboardButton(dm.geo_button(g), callback_data=f"{CALLBACK_PREFIX}dzg:{di}:{ei}:{g}")
+               for g in dm.geos()]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}dzg:{di}:{ei}:{RANDOM_ID}")])
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}e:{di}:{ei}")])
+    return InlineKeyboardMarkup(rows)
+
+
+def dalga24_geo_text(geo: str | None) -> str:
+    hp = _hp()
+    if geo:
+        g = hp.DALGA24_V2["geos"][geo]
+        return f"{geo} {g['name']} · simge: {g['landmark']}"
+    return f"🎲 Rastgele (son {hp.DIV_GEO_BLOCK} coğrafya elenir)"
+
+
+def parse_dalga24_geo(gid: str) -> tuple[bool, str | None]:
+    import core.dalga24_menu as dm
+    if gid == RANDOM_ID:
+        return True, None
+    return (True, gid) if gid in dm.geos() else (False, None)
+
+
+def dalga24_produce_keyboard(di: str, ei: str, gid: str, kid: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([[
-        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}dzok:{di}:{ei}"),
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}dzok:{di}:{ei}:{gid}:{kid}"),
         InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
     ]])
 
@@ -525,13 +552,14 @@ def parse_dalga24(di_raw: str, eid: str) -> tuple[str, str] | None:
     return sel
 
 
-def dalga24_confirm_text(domain: str, event: str, cfg: dict | None = None) -> str:
+def dalga24_confirm_text(domain: str, event: str, cfg: dict | None = None, geo: str | None = None,
+                         cam: str | None = None) -> str:
     hp = _hp()
     if hp.dalga24_surum() == "v2":   # 1 Ara 2026: çeşitlilik sürümü
         return (confirm_text(domain, event, cfg)
-                + f"\n\nMod: {DALGA24_BUTTON} (v2, çeşitlilik)\nKamera: sabit, yüksek (nokta K1-K3)\n"
-                "Hit metni aynen; değişen eksenler: coğrafya (D1-D6), kamera noktası (K1-K3), düzen (S1-S3), ışık "
-                "(L1-L4), final (F1-F3). İskelet son 5 üretimde tekrar etmez. Seçim ve kelime sayısı ✋ Onay "
+                + f"\n\nMod: {DALGA24_BUTTON} (v2, çeşitlilik)\nCoğrafya: {dalga24_geo_text(geo)}\n"
+                f"Kamera: {mod_camera_text('dalga24', cam)}, sabit\n"
+                "Hit metni aynen; koddan seçilen eksenler: düzen (S1-S3), ışık (L1-L4), final (F1-F3). İskelet son 5 üretimde tekrar etmez. Seçim ve kelime sayısı ✋ Onay "
                 "mesajında. Zaman etiketi yok. Hikâye için GPT çağrılmaz.")
     return (confirm_text(domain, event, cfg)
             + f"\n\nMod: {DALGA24_BUTTON}\n"
@@ -2201,7 +2229,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action in ("hkk", "hkkok"):   # 24 Kas: ⭐ Hit kopyası (kül bulutu)
         await _on_hit_kopya_kul(query, context, action, args, cfg)
         return
-    if action in ("dz", "dzok"):   # 12 Kas (5): ⭐ Hit kalıbı · 24 Eylül (dev dalga)
+    if action in ("dz", "dzg", "dzk", "dzok"):   # 12 Kas (5): ⭐ Hit kalıbı · 24 Eylül (dev dalga); 1 Oca: coğrafya, kamera
         await _on_dalga24(query, context, action, args, cfg)
         return
     if action in ("ky", "kyok"):   # 12 Kas (6): ⭐ Hit kalıbı · Yaklaşma (kül bulutu)
@@ -2536,19 +2564,36 @@ async def _on_hit_kopya_kul(query, context, action: str, args: list[str], cfg: d
 
 
 async def _on_dalga24(query, context, action: str, args: list[str], cfg: dict) -> None:
-    """⭐ Hit kalıbı · 24 Eylül adımları: dz (onay metni) → dzok (üretim). Kie yine ✋ Onay'a bağlı."""
-    parsed = parse_dalga24(*args) if len(args) == 2 else None
-    if parsed is None:
+    """⭐ Hit kalıbı · 24 Eylül adımları: dz (coğrafya) → dzg (kamera) → dzk (onay metni) → dzok (üretim). Kie yine ✋
+    Onay'a bağlı. Eski mesajdaki seçimsiz ✅ Üret (dzok:di:ei) üretmez, coğrafya ekranını açar."""
+    import core.kamera_menu as km
+    if action == "dzok" and len(args) == 2:
+        action = "dz"
+    parsed = parse_dalga24(*args[:2]) if len(args) == {"dz": 2, "dzg": 3}.get(action, 4) else None
+    ok, geo = parse_dalga24_geo(args[2]) if parsed and len(args) > 2 else (True, None)
+    ok_cam, cam = km.parse("dalga24", args[3], RANDOM_ID, geo) if parsed and len(args) > 3 else (True, None)
+    if parsed is None or not ok or not ok_cam:
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
         return
     domain, event = parsed
     if action == "dz":
-        await query.edit_message_text(dalga24_confirm_text(domain, event, cfg),
+        await query.edit_message_text(f"{DALGA24_BUTTON}\nHangi coğrafya?", reply_markup=dalga24_geo_keyboard(*args))
+        return
+    di, ei, gid = args[:3]
+    if action == "dzg":
+        last = await mod_last_camera("dalga24")
+        await query.edit_message_text(f"{DALGA24_BUTTON}\nCoğrafya: {dalga24_geo_text(geo)}\nHangi kamera?",
+                                      reply_markup=mod_camera_keyboard("dalga24", f"dzk:{di}:{ei}:{gid}",
+                                                                       f"dz:{di}:{ei}", last, geo))
+        return
+    if action == "dzk":
+        await query.edit_message_text(dalga24_confirm_text(domain, event, cfg, geo, cam),
                                       reply_markup=dalga24_produce_keyboard(*args))
         return
     run_cfg = dict(cfg)
     async with _production_lock:
-        started = (f"🚀 Üretim başladı: {DOMAIN_LABELS[domain]} / {selection_label(event)} / {DALGA24_BUTTON}\n"
+        started = (f"🚀 Üretim başladı: {DOMAIN_LABELS[domain]} / {selection_label(event)} / {DALGA24_BUTTON} / "
+                   f"{dalga24_geo_text(geo)}\n"
                    f"Mod: {mode_label(run_cfg['mode'])}\n"
                    + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
                       else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
@@ -2557,7 +2602,7 @@ async def _on_dalga24(query, context, action: str, args: list[str], cfg: dict) -
         except Exception as e:
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), domain, event, cfg=run_cfg, bot_data=context.bot_data,
-                      dalga24=True)
+                      dalga24=True, dalga24_geo=geo, mod_cam=cam)
 
 
 async def _on_kul(query, context, action: str, args: list[str], cfg: dict) -> None:
@@ -3045,7 +3090,7 @@ async def _produce(bot, chat_id: int, domain: str, event: str | None = None, cfg
                   yeni_kategori: str | None = None, yeni_kategori_geo: str | None = None,
                   hat1: str | None = None, hat1_geo: str | None = None, hat1_cam: str | None = None,
                   hat2: str | None = None, kayitli: str | None = None, mod_cam: str | None = None,
-                  hat2_geo: str | None = None) -> None:
+                  hat2_geo: str | None = None, dalga24_geo: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -3064,6 +3109,8 @@ async def _produce(bot, chat_id: int, domain: str, event: str | None = None, cfg
         kwargs["approach_env"] = approach_env
     if dalga24:   # 12 Kas (5): ⭐ Hit kalıbı · 24 Eylül
         kwargs["dalga24"] = True
+        if dalga24_geo:   # 1 Oca 2027: coğrafya menüsü (None = 🎲)
+            kwargs["dalga24_geo"] = dalga24_geo
     if kul_yaklasma:   # 12 Kas (6): ⭐ Hit kalıbı · Yaklaşma (kül bulutu)
         kwargs["kul_yaklasma"] = True
     if orman_yaklasma:   # 13 Kas: ⭐ Hit kalıbı · Yaklaşma (orman yangını)
@@ -3122,7 +3169,7 @@ async def _produce(bot, chat_id: int, domain: str, event: str | None = None, cfg
             kwargs["hat2_geo"] = hat2_geo
     if kayitli:   # 16 Ara: /kayitli kaydı (prompt aynen, Onay zorunlu)
         kwargs["kayitli"] = kayitli
-    if mod_cam and (yeni_kategori or kasirga or yer_yarilmasi or hat2):   # 16 Ara (2): kamera menüsü (None = 🎲)
+    if mod_cam and (yeni_kategori or kasirga or yer_yarilmasi or hat2 or dalga24):   # 16 Ara (2): kamera menüsü (None = 🎲)
         kwargs["mod_cam"] = mod_cam
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True
