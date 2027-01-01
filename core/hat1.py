@@ -3313,10 +3313,11 @@ SEATTLE_BULUT = ("In the very first frame Mount Rainier is already erupting and 
 SEATTLE_INSAN = ("On the street right below the camera a dozen people already sprint toward the camera, cars already "
                  "speeding away.")
 SEATTLE_ACILIS = f"{SEATTLE_BULUT} {SEATTLE_INSAN}"
-SEATTLE_ORTA = "The cloud swallows the skyscrapers one by one as the monorail train brakes to a halt on its track."
+SEATTLE_ORTA = KUL_V8_ORTA   # 1 Oca (7) Bahadır: v11 hit ortası birebir (gökdelen + monoray cümlesi çıktı)
 SEATTLE_FINAL = ("The cloud swallows the Space Needle and slams into the buildings around it, the disc at its top vanishing "
                  "last.")
-SEATTLE_ONAY = "Seattle — Space Needle, monoray, Rainier patlıyor; final bulut Space Needle'ı yutar"
+SEATTLE_ONAY = ("Seattle — Space Needle, monoray, Rainier patlıyor; ortada biri düşer, önüne elektrik direği devrilir, "
+                "kalkıp koşar; final bulut Space Needle'ı yutar")
 # "rolling over" bulutun hareketi (yuvarlanan araç değil); istisna yalnız bu birebir cümle
 KAPI_ISTISNALARI["kul"] = (SEATTLE_BULUT,)
 
@@ -3340,11 +3341,11 @@ def _apply_1oca_seattle() -> None:
             ("a corner of the {railing} railing", "a corner of the balcony railing", "korkuluk kameraya uyar"),
         ),
         beat_ozel={"M_DIREK": SEATTLE_ORTA},
-        kanit_ozel={"M_DIREK": "1 Oca 2027 Bahadır talimatı: gökdelenler tek tek, monoray durur (yalnız Seattle, deneme)"},
+        kanit_ozel={"M_DIREK": "4 Ara v11 Ekvador (168.513): hit ortası birebir"},
         kamera_sigma=True, kamera_menu=("K4",), kamera_metni=SEATTLE_SAHNE, kalabalik_istisna=SEATTLE_INSAN,
         onay_ozel=SEATTLE_ONAY,
-        kaynak_ozel=("Kaynak: v11 Ekvador iskeleti (4 Ara paylaşımı, 168.513); Seattle sahnesi, açılışı, ortası ve finali "
-                     "1 Oca 2027 talimatı"),
+        kaynak_ozel=("Kaynak: v11 Ekvador iskeleti (4 Ara paylaşımı, 168.513); orta cümle v11'den birebir; Seattle sahnesi, "
+                     "açılışı ve finali 1 Oca 2027 talimatı"),
         check_ozel=("⚠️ Seattle karşılaştırması: ilk karede Rainier patlıyor ve kül bulutu gökdelenlerin üstünden geliyor mu, "
                     "insanlar kameraya doğru koşuyor mu, Space Needle bir sokak ötede ve büyük mü, monoray treni rayda "
                     "duruyor mu, finalde tepedeki disk en son mu kayboluyor, kamera üçüncü kat balkonunda sabit mi?"))

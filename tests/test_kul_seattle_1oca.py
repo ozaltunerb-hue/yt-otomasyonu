@@ -22,7 +22,7 @@ SAHNE = ("Filmed on a phone from a third-floor balcony directly across the stree
 ACILIS = ("In the very first frame Mount Rainier is already erupting and a colossal grey ash cloud is already rolling over "
           "the downtown towers toward the camera. On the street right below the camera a dozen people already sprint toward "
           "the camera, cars already speeding away.")
-ORTA = "The cloud swallows the skyscrapers one by one as the monorail train brakes to a halt on its track."
+ORTA = "One falls; right in front of him a power pole crashes across the road in sparks, and he scrambles up and runs on."
 FINAL = "The cloud swallows the Space Needle and slams into the buildings around it, the disc at its top vanishing last."
 STIL = ("Slight hand shake, the camera stays fixed, tilting down no more than slightly and never descending, the erupting "
         "volcano always visible in the upper third of the frame, a corner of the balcony railing in the foreground; one "
@@ -30,7 +30,8 @@ STIL = ("Slight hand shake, the camera stays fixed, tilting down no more than sl
         "glossy or CGI; no hazmat suits. Real time, never slow motion, people run at full speed. No readable signs, text or "
         "flags.")
 TAM = f"0-4s: {ACILIS} 4-9s: {ORTA} 9-15s: {FINAL} {SAHNE} {STIL}"
-ONAY = "Seattle — Space Needle, monoray, Rainier patlıyor; final bulut Space Needle'ı yutar"
+ONAY = ("Seattle — Space Needle, monoray, Rainier patlıyor; ortada biri düşer, önüne elektrik direği devrilir, kalkıp "
+        "koşar; final bulut Space Needle'ı yutar")
 EKVADOR = re.compile(r"church|chapel|square|adobe|plaza|town|village|volcano.s flank|lava|pole|yards|houses|roadside|"
                      r"terrace|Washington|Helens|lumber|water tower", re.IGNORECASE)
 
@@ -57,11 +58,11 @@ class TestSeattle(unittest.TestCase):
         self.assertEqual(rows, [(("V9", "M_DIREK", None, "K4"), TAM)])
         self.assertLessEqual(len(TAM.split()), 230)
         self.assertLessEqual(len(TAM), 1400)
-        self.assertLessEqual(len(ORTA), len(h1.KUL_V8_ORTA))   # v11 ortasından uzun değil
-        self.assertLessEqual(len(ORTA.split()), len(h1.KUL_V8_ORTA.split()))
+        self.assertEqual(ORTA, h1.KUL_V8_ORTA)   # 1 Oca (7): v11 hit ortası birebir
+        self.assertEqual(ORTA, h1.MODES["kul"]["beats"]["M_DIREK"]["text"])
 
     def test_no_ecuador_words(self):
-        self.assertEqual(EKVADOR.findall(TAM.replace("downtown", "")), [])
+        self.assertEqual(EKVADOR.findall(TAM.replace("downtown", "").replace(ORTA, "")), [])
 
     def test_gates(self):
         self.assertEqual(ds.issues(TAM, "hat1:kul"), [])
