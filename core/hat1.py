@@ -2153,7 +2153,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=label,
         camera=f"{camera} {CAMERA_ROLES.get(camera, '')}, sabit ({NEVER_FOLLOWS}); {camera_text(mod, camera, geo)}",
-        opening=opening, mid=mid, final=final, plain=plain, vehicle=vehicle, spot=m["spot"],
+        opening=opening, mid=mid, final=final, plain=plain, vehicle=vehicle, spot=g.get("yer_ozel") or m["spot"],
         axes={"sürüm": surum_of(mod), "coğrafya": f"{geo} {g['name']}" + (" (menü)" if geo_menu else ""), "beat": beat,
               ("sahne" if m.get("scenes") else "araç"): vehicle, "kamera": camera,
               "kamera modu": "göz hizası, sabit" if camera.startswith("G") else "sabit"},
@@ -3305,11 +3305,13 @@ _apply_27ara_nesne()
 # bayt bayt aynı, bu yüzden bütün farklar coğrafya kaydında.
 SEATTLE = "V9"
 SEATTLE_SAHNE = (
-    "Filmed on a phone from a third-floor balcony directly across the street from Seattle Center. The Space Needle stands "
-    "one block away, huge in frame; the Seattle Monorail runs on its elevated track across the left side with a train on "
-    "it; downtown skyscrapers behind, snow-capped Mount Rainier on the right horizon. Natural colors, late afternoon light.")
-SEATTLE_BULUT = ("In the very first frame Mount Rainier is already erupting and a colossal grey ash cloud is already rolling "
-                 "over the downtown towers toward the camera.")
+    "Filmed on a phone from a third-floor balcony directly across the street from Seattle Center. A single Space Needle "
+    "stands one block away, huge in frame; the Seattle Monorail runs on its elevated track across the left side with a train "
+    "on it; downtown skyscrapers behind, snow-capped Mount Rainier on the right horizon.")
+# 1 Oca (8) Bahadır: kül sütunu Rainier'in zirvesinden çıkar (20:17 üretiminde bulut gökdelenlerin arkasından, dağdan
+# bağımsız çıktı) + tek Space Needle
+SEATTLE_BULUT = ("In the very first frame a towering ash column is already blasting from Mount Rainier's summit and its "
+                 "colossal grey cloud is already rolling over the downtown towers toward the camera.")
 SEATTLE_INSAN = ("On the street right below the camera a dozen people already sprint toward the camera, cars already "
                  "speeding away.")
 SEATTLE_ACILIS = f"{SEATTLE_BULUT} {SEATTLE_INSAN}"
@@ -3318,6 +3320,7 @@ SEATTLE_FINAL = ("The cloud swallows the Space Needle and slams into the buildin
                  "last.")
 SEATTLE_ONAY = ("Seattle — Space Needle, monoray, Rainier patlıyor; ortada biri düşer, önüne elektrik direği devrilir, "
                 "kalkıp koşar; final bulut Space Needle'ı yutar")
+SEATTLE_YER = "third-floor balcony across the street from Seattle Center"   # yalnız Onay'daki "Yer:" satırı
 # "rolling over" bulutun hareketi (yuvarlanan araç değil); istisna yalnız bu birebir cümle
 KAPI_ISTISNALARI["kul"] = (SEATTLE_BULUT,)
 
@@ -3329,7 +3332,7 @@ def _apply_1oca_seattle() -> None:
     a, b = t.index("A pyroclastic cloud"), t.index(" 4-9s: ")
     k["tail_start_ek"] = ("Filmed on a phone",)
     k["geos"][SEATTLE] = _geo(
-        "Seattle", "ABD", "🇺🇸 Seattle", "The Space Needle stands one block away, huge in frame",
+        "Seattle", "ABD", "🇺🇸 Seattle", "A single Space Needle stands one block away, huge in frame",
         landmark="Space Needle", landmark_in_setting=True,
         landmark_note=" · simge yapı: Space Needle (finalde bulut yutar) · patlayan volkan: Mount Rainier",
         sablon_ozel=(
@@ -3343,12 +3346,13 @@ def _apply_1oca_seattle() -> None:
         beat_ozel={"M_DIREK": SEATTLE_ORTA},
         kanit_ozel={"M_DIREK": "4 Ara v11 Ekvador (168.513): hit ortası birebir"},
         kamera_sigma=True, kamera_menu=("K4",), kamera_metni=SEATTLE_SAHNE, kalabalik_istisna=SEATTLE_INSAN,
-        onay_ozel=SEATTLE_ONAY,
+        onay_ozel=SEATTLE_ONAY, yer_ozel=SEATTLE_YER,
         kaynak_ozel=("Kaynak: v11 Ekvador iskeleti (4 Ara paylaşımı, 168.513); orta cümle v11'den birebir; Seattle sahnesi, "
                      "açılışı ve finali 1 Oca 2027 talimatı"),
         check_ozel=("⚠️ Seattle karşılaştırması: ilk karede Rainier patlıyor ve kül bulutu gökdelenlerin üstünden geliyor mu, "
-                    "insanlar kameraya doğru koşuyor mu, Space Needle bir sokak ötede ve büyük mü, monoray treni rayda "
-                    "duruyor mu, finalde tepedeki disk en son mu kayboluyor, kamera üçüncü kat balkonunda sabit mi?"))
+                    "insanlar kameraya doğru koşuyor mu, Space Needle bir sokak ötede ve büyük mü, kül sütunu "
+                    "Rainier'in zirvesinden mi çıkıyor, kadrajda tek Space Needle mı var, finalde tepedeki disk en son mu "
+                    "kayboluyor, kamera üçüncü kat balkonunda sabit mi?"))
 
 
 _apply_1oca_seattle()

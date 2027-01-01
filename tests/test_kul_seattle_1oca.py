@@ -15,13 +15,12 @@ import core.hat1 as h1   # noqa: E402
 import core.prompt_generator as pg   # noqa: E402
 from core.creative_pipeline import submit_issues   # noqa: E402
 
-SAHNE = ("Filmed on a phone from a third-floor balcony directly across the street from Seattle Center. The Space Needle "
-         "stands one block away, huge in frame; the Seattle Monorail runs on its elevated track across the left side with a "
-         "train on it; downtown skyscrapers behind, snow-capped Mount Rainier on the right horizon. Natural colors, late "
-         "afternoon light.")
-ACILIS = ("In the very first frame Mount Rainier is already erupting and a colossal grey ash cloud is already rolling over "
-          "the downtown towers toward the camera. On the street right below the camera a dozen people already sprint toward "
-          "the camera, cars already speeding away.")
+SAHNE = ("Filmed on a phone from a third-floor balcony directly across the street from Seattle Center. A single Space "
+         "Needle stands one block away, huge in frame; the Seattle Monorail runs on its elevated track across the left side with a "
+         "train on it; downtown skyscrapers behind, snow-capped Mount Rainier on the right horizon.")
+ACILIS = ("In the very first frame a towering ash column is already blasting from Mount Rainier's summit and its colossal "
+          "grey cloud is already rolling over the downtown towers toward the camera. On the street right below the camera a dozen "
+          "people already sprint toward the camera, cars already speeding away.")
 ORTA = "One falls; right in front of him a power pole crashes across the road in sparks, and he scrambles up and runs on."
 FINAL = "The cloud swallows the Space Needle and slams into the buildings around it, the disc at its top vanishing last."
 STIL = ("Slight hand shake, the camera stays fixed, tilting down no more than slightly and never descending, the erupting "
@@ -126,6 +125,20 @@ class TestSeattle(unittest.TestCase):
         self.assertIn(f"Sahne: {ONAY}", lines)
         self.assertIn(ORTA, lines)
         self.assertNotIn("dokunulmaz", lines)
+        # 1 Oca (8): Onay gösterimi
+        self.assertIn("kül sütunu Rainier'in zirvesinden mi çıkıyor, kadrajda tek Space Needle mı var", lines)
+        self.assertNotIn("monoray treni rayda", lines)
+
+    def test_onay_place_line(self):
+        """Yer satırı yalnız gösterim: Seattle'da balkon, Napoli'de eskisi; Notion ekseni ve combo anahtarı aynen."""
+        from core.trace_format import format_generation
+        old = h1.MODES["kul"]["spot"]
+        for g, yer in (("V9", h1.SEATTLE_YER), ("V7", old)):
+            sc = h1.build_scene("kul", [], random.Random(1), geo=g)
+            self.assertIn(f"Yer: {yer}", str(format_generation(sc["trace"])))
+            self.assertEqual(sc["spot"], old)
+            self.assertIn(old, sc["combo_key"])
+            self.assertIn(old, sc["axes_json"])
 
 
 if __name__ == "__main__":
