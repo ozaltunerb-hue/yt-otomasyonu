@@ -2122,11 +2122,11 @@ MODES = _apply_1oca_falez(MODES)
 
 
 # ── 1 Oca 2027 (4) 🪨 FALEZ: İKİ YENİ FİNAL (F3 FERİBOT, F4 SÜRAT TEKNESİ) + SEÇİLEN KAMERA KORUNUR (Bahadır) ──────────
-# Metinler talimattan birebir, kısaltılmaz. Açılış, M1, M2, F1 aynen; F2 pasif. 144 birleşimin 20'si 230 kelimeyi aşar
-# (K1/K2'de San Francisco ve Rio); fits() onları seçtirmez, metin kararı Bahadır'da. "kamera_koru": bkz. pick().
+# Metinler talimattan birebir. Açılış, M1, M2, F1 aynen; F2 pasif. 1 Oca (5): F3/F4 Bahadır'ın kısa metniyle değişti
+# (ilk hâlleriyle K1/K2'de San Francisco ve Rio'da 20 birleşim 230'u aşıyordu), 144/144 sığar. "kamera_koru": bkz. pick().
 FALEZ_FINAL_1OCA = {
-    "F3": "The wave slams into the ferry's side, tilting it hard as passengers cling to the rails.",
-    "F4": "The wave throws a motorboat onto the rocks at the foot of the cliff.",
+    "F3": "The wave slams the ferry, tilting it hard, passengers clinging to rails.",
+    "F4": "The wave throws a motorboat onto the rocks below the cliff.",
 }
 FALEZ_F1_ONAY_1OCA = "Finalde dalga en yakın tekneleri kaldırıp birbirine çarpar (F1)."
 FALEZ_FINAL_ONAY_1OCA = ("Finalde dalga en yakın tekneleri kaldırıp birbirine çarpar (F1), dalga feribota yandan çarpıp "

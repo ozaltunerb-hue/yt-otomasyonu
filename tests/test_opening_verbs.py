@@ -203,7 +203,7 @@ class TestFalez31Ara(_Quiet):
     def test_opening_close_and_already_running(self):
         """K1/K2 "directly across from the camera, big in frame"; K4 dilimin yanında: yalnız "big in frame"."""
         seen = set()
-        for (k, a, b, li, g), p in yk.combos("falez", fit_only=True):   # 1 Oca 2027 (4): F3/F4 K1/K2'de bazen sığmaz
+        for (k, a, b, li, g), p in yk.combos("falez", fit_only=True):
             seen.add((k, g))
             ilk = FALEZ_ILK if k != "K4" else FALEZ_ILK.replace(" directly across from the camera, big", ", big")
             self.assertTrue(p.startswith(f"0-4s: {ilk} {FALEZ_TEKNE} 4-9s: "), (k, g))
@@ -230,7 +230,7 @@ class TestFalez31Ara(_Quiet):
     def test_f2_passive_1oca(self):
         """1 Oca 2027: kano finali hiçbir birleşimde, üretimde, Onay açıklamasında yok; M1/M2 + F1/F3/F4."""
         rows = list(yk.combos("falez", fit_only=True))
-        self.assertEqual(len(rows), 124)
+        self.assertEqual(len(rows), 144)
         self.assertEqual({(a, b) for (_, a, b, _, _), _ in rows}, {(a, b) for a in ("M1", "M2") for b in ("F1", "F3", "F4")})
         for text in [p for _, p in rows] + [sc["prompt"] for sc in self._runs()]:
             self.assertNotIn("kayak", text)
@@ -285,8 +285,8 @@ class TestFalezFinalKamera1Oca(_Quiet):
         f = yk.MODES["falez"]
         self.assertEqual(f["finals"], {
             "F1": "The wave lifts the nearest boats and throws them against each other.",
-            "F3": "The wave slams into the ferry's side, tilting it hard as passengers cling to the rails.",
-            "F4": "The wave throws a motorboat onto the rocks at the foot of the cliff."})
+            "F3": "The wave slams the ferry, tilting it hard, passengers clinging to rails.",
+            "F4": "The wave throws a motorboat onto the rocks below the cliff."})
         self.assertEqual(f["mids"], {"M1": "The slab plunges in and water surges toward the boats.",
                                      "M2": "Falling rocks smash the nearest boat's bow."})
         self.assertIn("dalga feribota yandan çarpıp yatırıyor (F3)", f["confirm_desc"])
@@ -300,13 +300,12 @@ class TestFalezFinalKamera1Oca(_Quiet):
                 self.assertIn("ferry", op, (g, k))
                 self.assertIn("motorboat", op, (g, k))
 
-    def test_unfit_combinations_known_and_never_picked(self):
-        """Metin kısaltılmadı: sığmayan 20 birleşim yalnız K1/K2 × San Francisco/Rio; üretimde hiç seçilmez."""
+    def test_all_combinations_fit(self):
+        """1 Oca (5): kısa F3/F4 ile 144 birleşimin hepsi sığar (önce K1/K2 × San Francisco/Rio'da 20'si sığmıyordu)."""
         bad = {(k, a, b, g) for (k, a, b, li, g), p in yk.combos("falez")
                if not yk.fits("falez", k, a, b, li, g)}
-        want = {(k, "M1", b, g) for k in ("K1", "K2") for b in ("F3", "F4") for g in ("G5", "G7")}
-        want |= {(k, "M2", "F3", "G7") for k in ("K1", "K2")}
-        self.assertEqual(bad, want)
+        self.assertEqual(bad, set())
+        self.assertEqual(len(list(yk.combos("falez"))), 144)
         for cam in (None, *FALEZ_CAMS):
             for geo in (None, *FALEZ_GEOS):
                 for tb in self._rerolls(12, cam, geo):
@@ -321,7 +320,7 @@ class TestFalezFinalKamera1Oca(_Quiet):
                     pairs = [(t["mid"], t["final"]) for t in self._rerolls(7, cam, geo, seed=seed)]
                     self.assertTrue(all(x != y for x, y in zip(pairs, pairs[1:])), (cam, geo, pairs))
                     got |= set(pairs)
-                self.assertTrue({b for _, b in got} & {"F3", "F4"}, (cam, geo, got))
+                self.assertEqual(got, {(a, b) for a in ("M1", "M2") for b in ("F1", "F3", "F4")}, (cam, geo))   # takılma yok
 
     def test_menu_camera_kept_on_reroll(self):
         for cam in FALEZ_CAMS:
