@@ -1638,7 +1638,16 @@ def pick(mod: str, hist: list[dict], rng=None, geo: str | None = None, avoid: di
     pool = reroll_pool([s for s in fit_sks if s.split("|")[0] == camera], avoid)
     sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, rng)
     banned = hp.shared_pairs(full_hist)
-    if (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez (aynı kamera havuzu önce)
+    if m.get("kamera_koru") and (sk, geo) in banned:
+        # 1 Oca 2027 (4), yalnız falez: menüden seçilen kamera paylaşım elemesinde de değişmez; 🎲'de eski kural (önce
+        # aynı kamera, sonra diğerleri). Sınıra sığmayan iskelet + coğrafya da aday olmaz (F3/F4 her yerde sığmıyor).
+        sigmaz = {(s, g) for s in skeletons(mod) for g in m["geos"] if not fits(mod, *s.split("|"), light, g)}
+        cams_ok = [camera] if camera_menu else menu_cameras(mod)
+        sk, geo = hp.avoid_shared(sk, geo, pool if any((s, geo) not in banned for s in pool)
+                                  else [s for s in skeletons(mod) if s.split("|")[0] in cams_ok],
+                                  menu_geos(mod, camera if camera_menu else None), banned | sigmaz, seen["iskelet"],
+                                  seen["cografya"], SKELETON_BLOCK, GEO_BLOCK, rng, geo_fixed=geo_fixed)
+    elif (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez (aynı kamera havuzu önce)
         # 23 Ara (4. tur): tek akışta menüden seçilen kamera başka kamerayla değişmez
         sk, geo = hp.avoid_shared(sk, geo, pool if (tek_akis and camera_menu) or any((s, geo) not in banned for s in pool)
                                   else [s for s in skeletons(mod) if s.split("|")[0] in menu_cameras(mod)],
@@ -1658,7 +1667,8 @@ def lines(tb: dict) -> str:
         f"Mod: {m['button']} · kod hikâye ({MENU_LABEL})",
         f"Sürüm: {tb.get('surum') or SURUM}" + (f" · metin {m['metin_surum']} (Aşama 6)" if m.get("metin_surum") else ""),
         f"Kamera: {tb['camera']} {camera_label(tb['mod'], tb['camera'])}, sabit "
-        f"«{camera_text(tb['mod'], tb['camera'], tb['geo'])}» · önceki üretimin kamerası tekrar etmez",
+        f"«{camera_text(tb['mod'], tb['camera'], tb['geo'])}» · "
+        + ("menüden seçildi, re-roll'da korunur" if tb.get("camera_menu") else "önceki üretimin kamerası tekrar etmez"),
         f"Orta (4-9s): {tb['mid']} «{m['mids'][tb['mid']]}»",
         f"Final (9-15s): {tb['final']} «{m['finals'][tb['final']]}»",
         f"Coğrafya: {tb['geo']} {m['geos'][tb['geo']]['name']}"
@@ -1669,7 +1679,8 @@ def lines(tb: dict) -> str:
         f"Işık: {tb['light']} «{m['lights'][tb['light']]}»",
         (f"İskelet: {tb['iskelet']} (tek akış: orta ve final sabit; değişen kamera ve coğrafya)"
          if m.get("tek_akis") else
-         f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; K art arda aynı gelmez; coğrafya son "
+         f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; "
+         + ("K menüden, sabit" if tb.get("camera_menu") else "K art arda aynı gelmez") + f"; coğrafya son "
          f"{GEO_BLOCK} (yalnız rastgele), ışık son {LIGHT_BLOCK})"),
         f"Kelime: {len(text.split())} (en fazla {MAX_WORDS}) · karakter: {len(text)} (en fazla {MAX_CHARS})",
         tb.get("axes_line"),
@@ -1704,6 +1715,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     if hist is None:
         hist = list(_MEMORY[mod])
     geo_menu = geo is not None
+    cam_menu = bool(m.get("kamera_koru")) and camera is not None   # 1 Oca 2027 (4): yalnız falez, Onay metni için
     avoid = reroll_avoid(mod, hist)
     ax = pick(mod, hist, r, geo, avoid, camera)
     camera, mid, final, geo, light, sk = (ax["camera"], ax["mid"], ax["final"], ax["geo"], ax["light"],
@@ -1717,7 +1729,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     text = prompt(mod, camera, mid, final, light, geo)
     op_t, mid_t, fin_t = (adapt(mod, x, geo, camera) for x in (m["opening"], m["mids"][mid], m["finals"][final]))
     plain = " ".join([op_t, mid_t, fin_t])
-    repeat = (("tek akış" if m.get("tek_akis") else f"iskelet son {SKELETON_BLOCK}") + f" · K dönüşümlü · coğrafya son {GEO_BLOCK}"
+    repeat = (("tek akış" if m.get("tek_akis") else f"iskelet son {SKELETON_BLOCK}") + (" · K menüden (korunur)" if cam_menu else " · K dönüşümlü") + f" · coğrafya son {GEO_BLOCK}"
               + (" (menü seçimi, elenmedi)" if geo_menu else "") + f" · ışık son {LIGHT_BLOCK} "
               f"(geçmiş: {history_source}, iptaller sayılmaz)"
               + (f" · re-roll: önceki Onay {avoid['mid']}/{avoid['final']} elendi" if avoid else ""))
@@ -1740,6 +1752,8 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     tb = {"mod": mod, "event": event, "surum": SURUM, "camera": camera, "mid": mid, "final": final, "light": light,
           "geo": geo, "geo_menu": geo_menu, "iskelet": sk, "story": st_text, "suffix": tl, "prompt": text,
           "axes_line": axes_line, "compare_lines": hp.div_compare_lines(live, event, mod, sk)}
+    if cam_menu:
+        tb["camera_menu"] = True
     tb["lines"] = lines(tb)
     axes = {"spot": None, "view": None, "light": None, "vehicle": None, "people": None, "beats": f"{m['tag']}:{sk}",
             "mod": mod, "surum": SURUM, "kategori": m["notion_event"], "kamera": camera, "orta": mid, "final": final,
@@ -2105,3 +2119,27 @@ def _apply_1oca_falez(out: dict) -> dict:
 
 
 MODES = _apply_1oca_falez(MODES)
+
+
+# ── 1 Oca 2027 (4) 🪨 FALEZ: İKİ YENİ FİNAL (F3 FERİBOT, F4 SÜRAT TEKNESİ) + SEÇİLEN KAMERA KORUNUR (Bahadır) ──────────
+# Metinler talimattan birebir, kısaltılmaz. Açılış, M1, M2, F1 aynen; F2 pasif. 144 birleşimin 20'si 230 kelimeyi aşar
+# (K1/K2'de San Francisco ve Rio); fits() onları seçtirmez, metin kararı Bahadır'da. "kamera_koru": bkz. pick().
+FALEZ_FINAL_1OCA = {
+    "F3": "The wave slams into the ferry's side, tilting it hard as passengers cling to the rails.",
+    "F4": "The wave throws a motorboat onto the rocks at the foot of the cliff.",
+}
+FALEZ_F1_ONAY_1OCA = "Finalde dalga en yakın tekneleri kaldırıp birbirine çarpar (F1)."
+FALEZ_FINAL_ONAY_1OCA = ("Finalde dalga en yakın tekneleri kaldırıp birbirine çarpar (F1), dalga feribota yandan çarpıp "
+                         "yatırıyor (F3) ya da dalga sürat teknesini kayalara fırlatıyor (F4).")
+
+
+def _apply_1oca_falez_final(out: dict) -> dict:
+    f = out["falez"]
+    f["finals"] = {**f["finals"], **FALEZ_FINAL_1OCA}
+    assert f["confirm_desc"].count(FALEZ_F1_ONAY_1OCA) == 1
+    f["confirm_desc"] = f["confirm_desc"].replace(FALEZ_F1_ONAY_1OCA, FALEZ_FINAL_ONAY_1OCA)
+    f["kamera_koru"] = True
+    return out
+
+
+MODES = _apply_1oca_falez_final(MODES)

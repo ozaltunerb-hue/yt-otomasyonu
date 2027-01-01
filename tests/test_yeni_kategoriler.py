@@ -387,12 +387,12 @@ N_FIT_17ARA_TOPLU_ESKI = {"nehir_kopru": (148, 88), "falez": (128, 96)}
 N_FIT_17ARA_TOPLU_ONCE_22ARA = {"nehir_kopru": (177, 105), "falez": (124, 92)}
 # 22 Ara: G1/G4 pasif (göz hizası), köprü M1/M2 pasif + M4 mavna/M5 tabliye, falez M2+F2 yasak çift
 N_FIT_17ARA_TOPLU = {"nehir_kopru": (6, 6),   # 23 Ara (6. tur): v4 açılışı +2 kelime (5. tur 18, 18)
-                      "falez": (48, 48)}   # (toplam, yüksek kamera); 1 Oca 2027: F2 pasif, önceki (72, 72)
+                      "falez": (124, 124)}   # (toplam, yüksek kamera); 1 Oca 2027 (4): F3/F4 (144'ün 20'si sığmaz), önceki (48, 48), (72, 72)
 # 18 Ara: Pittsburgh (köprü 1383 karakter), falez rakamlı tekne cümlesi (230). Önceki 17 Ara gece:
 LONGEST_17ARA_GECE_ESKI = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
 LONGEST_17ARA_GECE_ONCE_22ARA = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
 LONGEST_17ARA_GECE = {"nehir_kopru": (229, 1359),   # 31 Ara açılışı, önceki (230, 1368)
-                       "falez": (230, 1364)}   # 31 Ara açılışı (22 Ara 230, 1332)
+                       "falez": (230, 1368)}   # 1 Oca 2027 (4) F3; önceki (230, 1364) 31 Ara açılışı, 22 Ara (230, 1332)
 
 
 KOPRU_SU_FIILLERI = ("a towering surge rolls in from the left",)   # 23 Ara (6. tur): su, araç değil
@@ -810,8 +810,8 @@ class TestV2(_Quiet):
             self.assertEqual(tuple(m["finals_pasif"]), fp, mod)
             if mod == "falez":   # 1 Oca 2027: F2 son aktif (17 Ara kısa) metniyle pasif
                 self.assertEqual(m["finals_pasif"]["F2"], "The wave drags kayaks off the small beach below.")
-                self.assertEqual(list(m["finals"]), ["F1"])
-                self.assertEqual({sk.split("|")[2] for sk in yk.skeletons(mod)}, {"F1"})
+                self.assertEqual(list(m["finals"]), ["F1", "F3", "F4"])   # 1 Oca 2027 (4)
+                self.assertEqual({sk.split("|")[2] for sk in yk.skeletons(mod)}, {"F1", "F3", "F4"})
                 continue
             old = {**SPEC[mod], **_PRE6[mod]}   # Aşama 6: dolu F3 v2 metniyle pasif
             for k in mp:

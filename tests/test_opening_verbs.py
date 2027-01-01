@@ -5,6 +5,7 @@ Tüm modların 0-4 sn açılışında yavaş başlangıç kökleri yasak (core/a
 modunda "hata". Ağ yok, Kie/GPT/Notion yok.
 """
 import hashlib
+import json
 import logging
 import os
 import random
@@ -202,7 +203,7 @@ class TestFalez31Ara(_Quiet):
     def test_opening_close_and_already_running(self):
         """K1/K2 "directly across from the camera, big in frame"; K4 dilimin yanında: yalnız "big in frame"."""
         seen = set()
-        for (k, a, b, li, g), p in yk.combos("falez"):
+        for (k, a, b, li, g), p in yk.combos("falez", fit_only=True):   # 1 Oca 2027 (4): F3/F4 K1/K2'de bazen sığmaz
             seen.add((k, g))
             ilk = FALEZ_ILK if k != "K4" else FALEZ_ILK.replace(" directly across from the camera, big", ", big")
             self.assertTrue(p.startswith(f"0-4s: {ilk} {FALEZ_TEKNE} 4-9s: "), (k, g))
@@ -227,10 +228,10 @@ class TestFalez31Ara(_Quiet):
             self.assertEqual(pg.event_fidelity_issues(yk.MODES["falez"]["event"], sc["story"]), [])
 
     def test_f2_passive_1oca(self):
-        """1 Oca 2027: kano finali hiçbir birleşimde, üretimde, Onay açıklamasında yok; M1/M2 + F1 aynen."""
+        """1 Oca 2027: kano finali hiçbir birleşimde, üretimde, Onay açıklamasında yok; M1/M2 + F1/F3/F4."""
         rows = list(yk.combos("falez", fit_only=True))
-        self.assertEqual(len(rows), 48)
-        self.assertEqual({(a, b) for (_, a, b, _, _), _ in rows}, {("M1", "F1"), ("M2", "F1")})
+        self.assertEqual(len(rows), 124)
+        self.assertEqual({(a, b) for (_, a, b, _, _), _ in rows}, {(a, b) for a in ("M1", "M2") for b in ("F1", "F3", "F4")})
         for text in [p for _, p in rows] + [sc["prompt"] for sc in self._runs()]:
             self.assertNotIn("kayak", text)
         self.assertNotIn("(F2)", yk.MODES["falez"]["confirm_desc"])
@@ -239,11 +240,124 @@ class TestFalez31Ara(_Quiet):
 
     def test_only_opening_changed(self):
         """Eski açılış (ve 1 Oca 2027'de pasif olan F2) geri konunca 72 birleşim ve 40 tohumlu üretim bayt bayt 31 Ara
-        öncesi: 1 Oca'da da F2 dışında hiçbir metin ve seçim kuralı değişmedi."""
+        öncesi: 1 Oca'da da F2 ve yeni F3/F4 dışında hiçbir metin ve seçim kuralı değişmedi."""
         m = yk.MODES["falez"]
-        with patch.dict(m, {"opening": FALEZ_ACILIS_PRE_31ARA, "finals": {**m["finals"], "F2": m["finals_pasif"]["F2"]}}):
+        with patch.dict(m, {"opening": FALEZ_ACILIS_PRE_31ARA, "finals": {"F1": m["finals"]["F1"], "F2": m["finals_pasif"]["F2"]}}):
             self.assertEqual(_sha_lines([f"{k!r}|{p}" for k, p in yk.combos("falez")]), FALEZ_PRE_31ARA_SHA)
             self.assertEqual(_sha_lines([sc["prompt"] for sc in self._runs()]), FALEZ_PRE_31ARA_RUNS_SHA)
+
+
+FALEZ_GEOS = ("G5", "G7", "G8", "G9")
+FALEZ_CAMS = ("K1", "K2", "K4")
+
+
+class TestFalezFinalKamera1Oca(_Quiet):
+    """1 Oca 2027 (4, Bahadır): F3 feribot + F4 sürat teknesi; menüden seçilen kamera her durumda korunur."""
+
+    def setUp(self):
+        super().setUp()
+        self._clear()
+
+    def tearDown(self):
+        self._clear()
+        super().tearDown()
+
+    @staticmethod
+    def _clear():
+        yk._MEMORY["falez"].clear()
+        yk._LAST_ONAY.pop("falez", None)
+        ks._LAST_ONAY_CAM.pop("yeni:falez", None)
+
+    @staticmethod
+    def _rec(iskelet, geo, shared=False, status="✅ Yayınlandı"):
+        js = json.dumps({"event": yk.MODES["falez"]["event"], "axes": {
+            "mod": "falez", "surum": yk.SURUM, "iskelet": iskelet, "cografya": geo, "isik": "L1"}})
+        return {"eksenler": js, "status": status, "shared": shared}
+
+    def _rerolls(self, n, cam=None, geo=None, records=None, seed=0):
+        """Art arda n ✋ Onay (hepsi iptal: geçmişe girmez)."""
+        self._clear()
+        r = random.Random(seed)
+        return [yk.build_scene("falez", records if records is not None else [], r, geo=geo, camera=cam)
+                ["structure"]["yeni_kategori"] for _ in range(n)]
+
+    def test_final_texts_exact(self):
+        f = yk.MODES["falez"]
+        self.assertEqual(f["finals"], {
+            "F1": "The wave lifts the nearest boats and throws them against each other.",
+            "F3": "The wave slams into the ferry's side, tilting it hard as passengers cling to the rails.",
+            "F4": "The wave throws a motorboat onto the rocks at the foot of the cliff."})
+        self.assertEqual(f["mids"], {"M1": "The slab plunges in and water surges toward the boats.",
+                                     "M2": "Falling rocks smash the nearest boat's bow."})
+        self.assertIn("dalga feribota yandan çarpıp yatırıyor (F3)", f["confirm_desc"])
+        self.assertIn("dalga sürat teknesini kayalara fırlatıyor (F4)", f["confirm_desc"])
+
+    def test_ferry_in_every_opening(self):
+        """F3 açılıştaki feribota atıf yapar; F4 açılıştaki sürat teknesine."""
+        for g in FALEZ_GEOS:
+            for k in FALEZ_CAMS:
+                op = yk.adapt("falez", yk.MODES["falez"]["opening"], g, k)
+                self.assertIn("ferry", op, (g, k))
+                self.assertIn("motorboat", op, (g, k))
+
+    def test_unfit_combinations_known_and_never_picked(self):
+        """Metin kısaltılmadı: sığmayan 20 birleşim yalnız K1/K2 × San Francisco/Rio; üretimde hiç seçilmez."""
+        bad = {(k, a, b, g) for (k, a, b, li, g), p in yk.combos("falez")
+               if not yk.fits("falez", k, a, b, li, g)}
+        want = {(k, "M1", b, g) for k in ("K1", "K2") for b in ("F3", "F4") for g in ("G5", "G7")}
+        want |= {(k, "M2", "F3", "G7") for k in ("K1", "K2")}
+        self.assertEqual(bad, want)
+        for cam in (None, *FALEZ_CAMS):
+            for geo in (None, *FALEZ_GEOS):
+                for tb in self._rerolls(12, cam, geo):
+                    self.assertLessEqual(len(tb["prompt"].split()), 230)
+
+    def test_reroll_never_repeats_and_reaches_new_finals(self):
+        """Art arda 6 re-roll: aynı M+F üst üste gelmez; her kamera × coğrafyada yeni finaller de gelir."""
+        for cam in (None, *FALEZ_CAMS):
+            for geo in (None, *FALEZ_GEOS):
+                got = set()
+                for seed in range(10):
+                    pairs = [(t["mid"], t["final"]) for t in self._rerolls(7, cam, geo, seed=seed)]
+                    self.assertTrue(all(x != y for x, y in zip(pairs, pairs[1:])), (cam, geo, pairs))
+                    got |= set(pairs)
+                self.assertTrue({b for _, b in got} & {"F3", "F4"}, (cam, geo, got))
+
+    def test_menu_camera_kept_on_reroll(self):
+        for cam in FALEZ_CAMS:
+            hist = [self._rec(f"{cam}|M1|F1", "G8"), self._rec(f"{cam}|M2|F1", "G9")]   # son iki üretim de bu kamera
+            for geo in (None, *FALEZ_GEOS):
+                for records in ([], hist):
+                    for tb in self._rerolls(7, cam, geo, records):
+                        self.assertEqual(tb["camera"], cam)
+                        self.assertIn("menüden seçildi, re-roll'da korunur", tb["lines"])
+                        self.assertNotIn("K dönüşümlü", tb["lines"])
+
+    def test_menu_camera_kept_when_shared(self):
+        """Kamera eskiden yalnız paylaşım elemesinde değişebiliyordu: birleşimlerin bir kısmı ya da tamamı paylaşılmış."""
+        for cam in FALEZ_CAMS:
+            sks = [s for s in yk.skeletons("falez") if s.startswith(cam)]
+            for geo in FALEZ_GEOS:
+                for n in range(1, len(sks) + 1):
+                    records = [self._rec(s, geo, shared=True) for s in sks[:n]]
+                    for g in (geo, None):
+                        for tb in self._rerolls(7, cam, g, records, seed=n):
+                            self.assertEqual(tb["camera"], cam, (geo, n))
+                            self.assertLessEqual(len(tb["prompt"].split()), 230)
+                            if g is None:   # 🎲 coğrafya: paylaşılmamış bir birleşim hep var
+                                self.assertNotIn((tb["iskelet"], tb["geo"]), {(s, geo) for s in sks[:n]})
+
+    def test_random_camera_still_rotates(self):
+        """🎲: re-roll kamerası ve son üretimin kamerası art arda gelmez, üç kamera da görülür."""
+        for geo in (None, *FALEZ_GEOS):
+            cams = [t["camera"] for t in self._rerolls(12, None, geo)]
+            self.assertTrue(all(x != y for x, y in zip(cams, cams[1:])), cams)
+            self.assertEqual(set(cams), set(FALEZ_CAMS))
+        for last in FALEZ_CAMS:
+            for tb in self._rerolls(7, None, None, [self._rec(f"{last}|M1|F1", "G8")]):
+                self.assertNotEqual(tb["camera"], last)
+                self.assertIn("önceki üretimin kamerası tekrar etmez", tb["lines"])
+                self.assertIn("K art arda aynı gelmez", tb["lines"])
 
 
 if __name__ == "__main__":
