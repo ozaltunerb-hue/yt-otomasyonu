@@ -17,8 +17,11 @@ BUTTONS: dict[str, dict[str, str]] = {
     "kasirga": {"K1": "Karşı balkon", "K2": "Karşı köşe balkon", "K4": "Yan balkon"},
     "yer_yarilmasi": {"K1": "Köşe çatı (sağa)", "K2": "Köşe çatı (sola)", "K4": "Yarık yanı çatı"},
     "dalga24": {"K1": "Hit kamerası", "K2": "Karşı köşe teras", "K3": "Cadde çatısı"},   # 1 Oca: keys() dışında, olay menüsünde
+    "ates_tahliye:mahalle": {"K1": "Karşı balkon", "K2": "Karşı çatı terası", "K3": "Karşı üst kat penceresi",
+                             "K4": "Karşı köşe üst kat"},   # 2 Oca 2027: keys() dışında, olay menüsünde
 }
 LAST = "✓ son"
+MAHALLE = "ates_tahliye:mahalle"
 
 
 def keys() -> list[str]:
@@ -51,6 +54,9 @@ def cameras(key: str, geo: str | None = None) -> list[str]:
     if key == "dalga24":   # 1 Oca 2027: ⭐ Hit kalıbı · 24 Eylül
         import core.dalga24_menu as dm
         return dm.cameras(geo)
+    if key == MAHALLE:   # 2 Oca 2027: 🔥 Mahalle tahliyesi
+        import core.ates_tahliye as at
+        return at.menu_cameras("mahalle")
     raise KeyError(key)
 
 
@@ -103,6 +109,9 @@ def last_camera(key: str, records: list | None = None) -> str | None:
     elif key == "dalga24":
         import core.dalga24_menu as dm
         return dm.last_camera(records)
+    elif key == MAHALLE:
+        import core.ates_tahliye as at
+        return at.last_camera("mahalle", records)
     else:
         return None
     return cams[-1] if cams else None
@@ -118,5 +127,8 @@ def domain_of(key: str) -> str:
         return h2.DOMAIN
     if key == "dalga24":
         return "urban_city_disasters"
+    if key == MAHALLE:
+        import core.ates_tahliye as at
+        return at.DOMAIN
     import core.hit_prompts as hp
     return hp.KASIRGA_DOMAIN if key == "kasirga" else hp.YER_YARILMASI_DOMAIN

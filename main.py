@@ -153,7 +153,8 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                        ates_tahliye: str | None = None, yeni_kategori: str | None = None,
                        yeni_kategori_geo: str | None = None, hat1: str | None = None, hat1_geo: str | None = None,
                        hat1_cam: str | None = None, hat2: str | None = None, kayitli: str | None = None,
-                       mod_cam: str | None = None, hat2_geo: str | None = None, dalga24_geo: str | None = None):
+                       mod_cam: str | None = None, hat2_geo: str | None = None, dalga24_geo: str | None = None,
+                       ates_tahliye_geo: str | None = None):
     """
     Tam otonom video üretim pipeline'ı.
 
@@ -191,6 +192,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
     kovalamaca: 1 Ara (3), 🚓 Kovalamaca + Hortum (deneme), hikâye koddan, GPT yok.
     kovalamaca_geo: 1 Ara (3), coğrafya menüsünden seçilen G1-G3 (None = 🎲 Rastgele, son 1 elenir).
     ates_tahliye: 2 Ara (7), "mahalle" (🔥 Mahalle tahliyesi) / "heli" (🚁 Helikopter tahliyesi), kod hikâye, GPT yok.
+    ates_tahliye_geo: 2 Oca 2027, mahallede coğrafya menüsünden seçilen G (None = 🎲 Rastgele); kamera mod_cam ile.
     yeni_kategori: 8 Ara, 🆕 Yeni menüsü modu (core.yeni_kategoriler.MODES anahtarı), kod hikâye, GPT yok.
     yeni_kategori_geo: 8 Ara, coğrafya menüsünden seçilen G (None = 🎲 Rastgele, son 2 elenir).
     hat1: 9 Ara, HAT 1 modu (core.hat1.MODES anahtarı): Hit kopyası dondurma, hit prompt'u birebir, GPT yok.
@@ -277,6 +279,7 @@ async def run_pipeline(dry_run: bool = False, skip_upload: bool = False, output_
                 **({"kovalamaca": True} if kovalamaca else {}),
                 **({"kovalamaca_geo": kovalamaca_geo} if kovalamaca and kovalamaca_geo else {}),
                 **({"ates_tahliye": ates_tahliye} if ates_tahliye else {}),
+                **({"ates_tahliye_geo": ates_tahliye_geo} if ates_tahliye and ates_tahliye_geo else {}),
                 **({"yeni_kategori": yeni_kategori} if yeni_kategori else {}),
                 **({"yeni_kategori_geo": yeni_kategori_geo} if yeni_kategori and yeni_kategori_geo else {}),
                 **({"hat1": hat1} if hat1 else {}),
@@ -363,6 +366,7 @@ async def _execute_pipeline(
     mod_cam: str | None = None,
     hat2_geo: str | None = None,
     dalga24_geo: str | None = None,
+    ates_tahliye_geo: str | None = None,
 ) -> dict:
     """
     Pipeline'ın asıl implementasyonu.
@@ -415,6 +419,7 @@ async def _execute_pipeline(
         **({"kovalamaca": True} if kovalamaca else {}),   # 1 Ara (3): 🚓 Kovalamaca + Hortum (deneme)
         **({"kovalamaca_geo": kovalamaca_geo} if kovalamaca and kovalamaca_geo else {}),   # menü G
         **({"ates_tahliye": ates_tahliye} if ates_tahliye else {}),   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi
+        **({"ates_tahliye_geo": ates_tahliye_geo} if ates_tahliye and ates_tahliye_geo else {}),   # 2 Oca 2027: menü G
         **({"yeni_kategori": yeni_kategori} if yeni_kategori else {}),   # 8 Ara: 🆕 Yeni menüsü
         **({"yeni_kategori_geo": yeni_kategori_geo} if yeni_kategori and yeni_kategori_geo else {}),   # menü G
         **({"hat1": hat1} if hat1 else {}),   # 9 Ara: HAT 1 (Hit kopyası dondurma, core/hat1.py)

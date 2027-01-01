@@ -1565,7 +1565,9 @@ async def _generate_creative_prompts_once(config: dict) -> dict:
                 log.warning(f"⚠️ Ateş tahliye eksen geçmişi okunamadı, süreç hafızasıyla devam: {e}")
                 records, source = None, "bellek"
         scene = at.build_scene(kind, records, history_source=source,
-                               surum=config.get(at.SURUM_KEYS[kind]))   # 3 Ara (4) / 9 Ara (5b): eski sürüm config ile
+                               surum=config.get(at.SURUM_KEYS[kind]),   # 3 Ara (4) / 9 Ara (5b): eski sürüm config ile
+                               geo=config.get("ates_tahliye_geo") or None,   # 2 Oca 2027: mahalle menüsü (None = 🎲)
+                               camera=config.get("mod_cam") or None)
     elif config.get("yeni_kategori"):   # 8 Ara: 🆕 Yeni menüsü (6 kod hikâyeli mod). Hikâye koddan birebir, GPT yok
         import core.yeni_kategoriler as yk
         ymod = yk.mod_of(config.get("yeni_kategori"))

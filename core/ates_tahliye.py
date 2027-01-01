@@ -142,19 +142,21 @@ MODES = {
         "v2": {
             "opening": ("From the first frame the houses right across the street are burning as a wall of flames comes "
                         "out of the forest behind them; a red fire engine stands in front and four firefighters spray "
-                        "the flames with hoses from the ground while twelve residents flee down the street, parents "
-                        "carrying children."),
+                        "the flames with hoses from the ground while twelve residents already sprint toward the "
+                        "camera, parents carrying children."),   # 2 Oca 2027: koşu kameraya (eski: flee down the street)
             "camera_v3": True,
-            "confirm_desc": ("Kamera yanan evlerin hemen karşısında, yüksek ve sabit. İlk karede karşıdaki evler yanıyor, "
+            "confirm_desc": ("Kamera yanan evlerin hemen karşısında ve sabit. İlk karede karşıdaki evler yanıyor, "
                              "alev duvarı arkalarındaki ormandan çıkıyor; önde kırmızı itfaiye aracı, dört itfaiyeci "
-                             "yerden hortumla alevlere su sıkar, on iki kişi sokaktan kaçar (çocuk taşıyan ebeveynler). "
+                             "yerden hortumla alevlere su sıkar, on iki kişi kameraya koşuyor (çocuk taşıyan ebeveynler). "
                              "Ortada kaçan adam düşer ve önüne yanan ağaç devrilir ya da alevler ilk çatılara sıçrar. "
                              "Finalde karşıdaki evin çatısı çöker, ya da park halindeki arabalar art arda yanar, ya da "
                              "yanan direk devrilir, ya da propan tüpü kısa bir alevle patlar. İlk üretim bir kez M1 + "
-                             "F4 ile gelir. Kamera noktası (K1-K3), coğrafya (G1-G5), ışık (L1-L3), iskelet ve kelime "
-                             "sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz."),
+                             "F4 ile gelir. Kamera (K1-K4 yüksek, G5 göz hizası), coğrafya (G10-G12), ışık (L1-L3), "
+                             "iskelet ve kelime sayısı ✋ Onay mesajında. Hikâye için GPT çağrılmaz."),
+            "acilis_onay": ("karşıdaki evler ilk kareden yanıyor, önde itfaiye aracı ve dört itfaiyeci, on iki kişi "
+                            "kameraya koşuyor"),
             "check": ("⚠️ Kontrol: ilk karede karşıdaki evler yanıyor mu, itfaiye aracı ve dört itfaiyeci hortumla "
-                      "müdahale ediyor mu, ateş asfaltta akıyor mu, kamera sabit ve yüksekte kalıyor mu?"),
+                      "müdahale ediyor mu, on iki kişi kameraya koşuyor mu, ateş asfaltta akıyor mu, kamera sabit ve yüksekte kalıyor mu?"),
         },
         "confirm_desc": ("Yüksek noktadan sokak boyunca yanan ormana bakış, kamera sabit. İlk karede alev duvarı "
                          "ormandan evlerin arka bahçelerine girer, evlerin arasındaki ağaçlar yanıyor; bir düzine kişi "
@@ -302,7 +304,7 @@ def texts(kind: str, surum: str | None = None) -> dict:
     out = {"surum": sv, "opening": v.get("opening", m["opening"]), "mids": {**m["mids"], **v.get("mids", {})},
             "finals": {**m["finals"], **v.get("finals", {})}, "names": {**m["names"], **v.get("names", {})},
             "style": style, "confirm_desc": v.get("confirm_desc", m["confirm_desc"]),
-            "check": v.get("check", m["check"]), "required": REQUIRED + tuple(v.get("required", ())),
+            "check": v.get("check", m["check"]), "acilis_onay": v.get("acilis_onay"), "required": REQUIRED + tuple(v.get("required", ())),
             "camera_tpl": CAMERA_V3 if v3cam else CAMERA, "cameras": CAMERAS_KS if v3cam else CAMERAS,
             "camera_labels": CAMERA_LABELS_KS if v3cam else CAMERA_LABELS, "geos": GEOS_KS if v3cam else GEOS,
             "ks": v3cam,
@@ -409,6 +411,58 @@ def fits(kind: str, camera: str, mid: str, final: str, light: str, geo: str, sur
     return len(p.split()) <= MAX_WORDS and len(p) <= MAX_CHARS
 
 
+# ── 2 Oca 2027 (Bahadır): 🔥 Mahalle tahliyesi menüsü, düğme → coğrafya → kamera → onay (bot.py mt/mtg/mtk/mtok,
+# core/kamera_menu.py "ates_tahliye:mahalle"). Heli menüsüz, aynen.
+CHECK_GOZ = ("kamera sabit ve yüksekte kalıyor mu?", "kamera göz hizasında ve sabit kalıyor mu?")
+GEO_BUTTONS = {"G10": "🇺🇸 Los Angeles", "G11": "🇬🇷 Atina", "G12": "🇵🇹 Lizbon"}
+
+
+def menu_geos(kind: str = "mahalle", surum: str | None = None) -> list[str]:
+    return list(texts(kind, surum)["geos"])
+
+
+def menu_cameras(kind: str = "mahalle", surum: str | None = None) -> list[str]:
+    """Aktif kameralar. Sığmayan seçenek gizlenmez; onay ekranı uyarır (Bahadır kararı)."""
+    return list(dict.fromkeys(s.split("|")[0] for s in skeletons(kind, texts(kind, surum)["surum"])))
+
+
+def menu_ok(kind: str, geo: str | None, camera: str | None, surum: str | None = None) -> bool:
+    return (texts(kind, surum)["ks"] and (geo is None or geo in menu_geos(kind, surum))
+            and (camera is None or camera in menu_cameras(kind, surum)))
+
+
+def fitting(kind: str, geo: str, camera: str, surum: str | None = None) -> list[str]:
+    """Kamera + coğrafyada en az bir ışıkta sınıra sığan iskeletler."""
+    return [s for s in skeletons(kind, texts(kind, surum)["surum"]) if s.split("|")[0] == camera
+            and any(fits(kind, *s.split("|"), li, geo, surum) for li in LIGHTS)]
+
+
+def menu_warning(kind: str, geo: str | None, camera: str | None) -> tuple[bool, str | None]:
+    """Onay ekranı: (üretilebilir mi, uyarı). Yalnız coğrafya ve kamera birlikte seçilince."""
+    if not geo or not camera:
+        return True, None
+    hepsi = [s for s in skeletons(kind, texts(kind)["surum"]) if s.split("|")[0] == camera]
+    sigan = fitting(kind, geo, camera)
+    if not sigan:
+        return False, (f"⚠️ {geo} + {camera}: hiçbir orta/final birleşimi {MAX_WORDS} kelime / {MAX_CHARS} karaktere "
+                       "sığmıyor. Kamera değiştirilmez, üretim kapalı; başka kamera ya da coğrafya seç.")
+    dis = ["+".join(s.split("|")[1:]) for s in hepsi if s not in sigan]
+    return True, (f"⚠️ {geo} + {camera}: {', '.join(dis)} sınıra sığmıyor, bu seçimde gelmez; kamera değişmez."
+                  if dis else None)
+
+
+def last_camera(kind: str, records: list | None = None) -> str | None:
+    """"✓ son": Notion eksen geçmişi (iptaller sayılmaz); okunamazsa süreç hafızası."""
+    import core.hit_prompts as hp
+    if records is None:
+        hist = list(_MEMORY[kind])
+    else:
+        hist = [h for rec in records if ((rec or {}).get("status") or "") != "❌ İptal" for s in SURUMLER[kind]
+                for h in (hp.div_history([rec], MODES[kind]["event"], MODES[kind]["mod"], s) or [])]
+    cams = [h["iskelet"].split("|")[0] for h in hist if h.get("iskelet")]
+    return cams[-1] if cams else None
+
+
 def ks_view(kind: str) -> dict:
     """core/kamera_simge.views() görünümü (aktif sürüm)."""
     import core.kamera_simge as ks
@@ -418,7 +472,10 @@ def ks_view(kind: str) -> dict:
         "cameras": {k: (lambda g, k=k: camera_text(kind, k, g) if ks.is_eye(k) else
                         t["camera_tpl"].format(k=camera_text(kind, k, g))) for k in t["cameras"]
                     if k not in CAMERAS_KS_PASIF},
-        "geos": {g: {"landmark": v["landmark"], "setting": v["text"], "region": v["region"]}
+        "geos": {g: {"landmark": v["landmark"], "setting": v["text"], "region": v["region"],
+                     # 2 Oca 2027: mahallede simge Setting'de yok, yalnız son cümlede
+                     **({"line": ks.landmark_line(v["landmark"], short=True, mod_key=f"ates_tahliye:{kind}")}
+                        if kind == "mahalle" else {})}
                  for g, v in t["geos"].items()},
         "pasif_geos": dict(GEOS_KS_PASIF),
         "beats": [t["opening"], *t["mids"].values(), *t["finals"].values()],
@@ -473,27 +530,31 @@ def lines(tb: dict) -> str:
         f"Mod: {m['label']}",
         f"Sürüm: {t['surum']}" if len(SURUMLER[tb["kind"]]) > 1 else None,
         (f"Kamera noktası: {tb['camera']} ({t['camera_labels'][tb['camera']]}), sabit «"
-         f"{camera_text(tb['kind'], tb['camera'], tb['geo'], tb.get('surum'))}» · önceki üretimin kamerası tekrar etmez"
+         f"{camera_text(tb['kind'], tb['camera'], tb['geo'], tb.get('surum'))}» · "
+         + ("menüden seçildi, re-roll'da korunur" if tb.get("camera_menu") else "önceki üretimin kamerası tekrar etmez")
          if t["ks"] else f"Kamera noktası: {tb['camera']} ({t['camera_labels'][tb['camera']]}), sabit"),
+        f"Açılış (0-4s): {t['acilis_onay']}" if t["acilis_onay"] else None,   # 2 Oca 2027 (yalnız mahalle v2)
         f"Orta (4-9s): {tb['mid']} «{t['mids'][tb['mid']]}»",
         f"Final (9-15s): {tb['final']} «{t['finals'][tb['final']]}»",
         m["pin_line"] if tb.get("pinned") else None,
         f"Işık: {tb['light']} «{LIGHTS[tb['light']]}»",
         f"Coğrafya: {tb['geo']} {t['geos'][tb['geo']]['name']} «{t['geos'][tb['geo']]['text']}»"
-        + (f" · simge yapı: {t['geos'][tb['geo']]['landmark']} (arka planda, dokunulmaz)" if t["ks"] else ""),
+        + (f" · simge yapı: {t['geos'][tb['geo']]['landmark']} (arka planda, dokunulmaz)" if t["ks"] else "")
+        + (" · menüden seçildi, re-roll'da korunur" if tb.get("geo_menu") else ""),
         f"İskelet: {tb['iskelet']} (son {SKELETON_BLOCK} üretimde tekrar etmez; coğrafya son {GEO_BLOCK}, ışık son "
         f"{LIGHT_BLOCK})",
         f"Kelime: {len(text.split())} (en fazla {MAX_WORDS}) · karakter: {len(text)} (en fazla {MAX_CHARS})",
         tb.get("axes_line"),
     ]
     out += tb.get("compare_lines") or []
-    out.append(t["check"])
+    out.append(t["check"].replace(*CHECK_GOZ) if t["acilis_onay"] and tb["camera"].startswith("G") else t["check"])
     return "\n".join(x for x in out if x and x.strip())
 
 
 def build_scene(kind: str, records: list | None = None, rng=None, history_source: str = "bellek",
-                surum: str | None = None) -> dict:
-    """Sahne (GPT yok, normal hat yok). records = Notion "Eksenler" ham kayıtları (None = okunamadı: süreç hafızası)."""
+                surum: str | None = None, geo: str | None = None, camera: str | None = None) -> dict:
+    """Sahne (GPT yok, normal hat yok). records = Notion "Eksenler" ham kayıtları (None = okunamadı: süreç hafızası).
+    geo / camera (2 Oca 2027): menüden seçilenler (None = 🎲); seçilen hiçbir adımda değişmez, yalnız diğer eksenler döner."""
     import random
     import core.axes_history as ah
     import core.hit_prompts as hp
@@ -504,6 +565,9 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
     t = texts(kind, surum)
     sv = t["surum"]
     event, mod = m["event"], m["mod"]
+    geo_menu, cam_menu = geo, camera
+    if (geo_menu or cam_menu) and not menu_ok(kind, geo_menu, cam_menu, sv):
+        raise es.StructureError(f"{m['label']}: menü seçimi geçersiz ({geo_menu} / {cam_menu})")
     r = rng or random
     if sv == "v1":
         hist = hp.div_history(records, event, mod, SURUM)
@@ -521,14 +585,27 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
         pool = [s for s in pool if s.split("|")[1:] == list(m["pin"])]
     if t["ks"]:   # 10 Ara: coğrafya/ışık önce; sığan iskelet; kamera önceki üretimle aynı değil; (kamera, coğrafya)
         import core.kamera_simge as ks   # paylaşılmışı kalıcı elenir
-        geo = hp._div_pick(list(geos), seen["cografya"], GEO_BLOCK, r)
-        light = hp._div_pick(list(LIGHTS), seen["isik"], LIGHT_BLOCK, r)
+        isiklar = list(LIGHTS)
+        if cam_menu:   # 2 Oca 2027: kamera menüden; sığan birleşim yoksa kamera değişmez, üretim durur
+            pool = [x for x in pool if x.split("|")[0] == cam_menu]
+            uygun = [g for g in ([geo_menu] if geo_menu else geos) if fitting(kind, g, cam_menu, sv)]
+            if not uygun:
+                raise es.StructureError(f"{m['label']}: {geo_menu or 'bütün coğrafyalar'} + {cam_menu} ile hiçbir "
+                                        f"orta/final {MAX_WORDS} kelime / {MAX_CHARS} karaktere sığmıyor")
+            geo = geo_menu or hp._div_pick(uygun, seen["cografya"], GEO_BLOCK, r)
+            if not any(fits(kind, *x.split("|"), li, geo, sv) for x in pool for li in LIGHTS):
+                pool = fitting(kind, geo, cam_menu, sv)   # tek seferlik M/F bu seçime sığmıyor: sabitleme bu kez yok
+            isiklar = [li for li in LIGHTS if any(fits(kind, *x.split("|"), li, geo, sv) for x in pool)]
+        else:
+            geo = geo_menu or hp._div_pick(list(geos), seen["cografya"], GEO_BLOCK, r)
+        light = hp._div_pick(isiklar, seen["isik"], LIGHT_BLOCK, r)
         pool = [x for x in pool if fits(kind, *x.split("|"), light, geo, sv)] or pool
         cam_hist = [{"kamera": h["iskelet"].split("|")[0], "cografya": h.get("cografya"), "shared": h.get("shared")}
                     for h in full_hist if h.get("iskelet")]
         live_cams = [{"kamera": x.split("|")[0]} for x in seen["iskelet"]]
-        pool = ks.skeleton_camera_filter(pool, live_cams, geo, ks.shared_cam_geo(cam_hist),
-                                         mod_key=f"ates_tahliye:{kind}")
+        if not cam_menu:
+            pool = ks.skeleton_camera_filter(pool, live_cams, geo, ks.shared_cam_geo(cam_hist),
+                                             mod_key=f"ates_tahliye:{kind}")
         sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, r)
     else:
         sk = hp._div_pick(pool, seen["iskelet"], SKELETON_BLOCK, r)
@@ -536,10 +613,18 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
         light = hp._div_pick(list(LIGHTS), seen["isik"], LIGHT_BLOCK, r)
     camera, mid, final = sk.split("|")
     banned = hp.shared_pairs(full_hist)
-    if (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez
+    if (geo_menu or cam_menu) and (sk, geo) in banned:   # 2 Oca 2027: paylaşım elemesi menü seçimini değiştirmez
+        adaylar = [x for x in skeletons(kind, sv) if cam_menu in (None, x.split("|")[0])]
+        sigmaz = {(x, g) for x in adaylar for g in geos if not fits(kind, *x.split("|"), light, g, sv)}
+        sk, geo = hp.avoid_shared(sk, geo, pool if any((x, geo) not in banned for x in pool) else adaylar, list(geos),
+                                  banned | sigmaz, seen["iskelet"], seen["cografya"], SKELETON_BLOCK, GEO_BLOCK, r,
+                                  geo_fixed=bool(geo_menu))
+        camera, mid, final = sk.split("|")
+    elif (sk, geo) in banned:   # Aşama 4: paylaşılmış iskelet+coğrafya bir daha seçilmez
         sk, geo = hp.avoid_shared(sk, geo, pool, list(geos), banned, seen["iskelet"], seen["cografya"],
                                   SKELETON_BLOCK, GEO_BLOCK, r)
         camera, mid, final = sk.split("|")
+    pinned = pinned and (mid, final) == tuple(m["pin"])   # 2 Oca 2027: menü seçimi sabitlemeyi atlatabilir
     hp.div_remember(_MEMORY[kind], {"iskelet": sk, "cografya": geo, "isik": light})
     if t["ks"]:
         import core.kamera_simge as ks
@@ -553,6 +638,8 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
               f"(geçmiş: {history_source})")
     if pinned:
         repeat = f"{m['pin_line']} · {repeat}"
+    if geo_menu or cam_menu:
+        repeat += " · menüden (korunur): " + ", ".join(x for x in (geo_menu, cam_menu) if x)
     base_trace = {"pipeline": "creative", "structured": True, "domain": DOMAIN, "event": event, "ship": "None",
                   "camera": SKELETON_CAMERA, "view": None, "view_source": None, "place": geos[geo]["text"],
                   "outcome": "-", "recent_count": 0}
@@ -572,6 +659,10 @@ def build_scene(kind: str, records: list | None = None, rng=None, history_source
           "axes_line": axes_line, "compare_lines": hp.div_compare_lines(records, event, mod, sk)}
     if pinned:
         tb["pinned"] = True
+    if geo_menu:
+        tb["geo_menu"] = True
+    if cam_menu:
+        tb["camera_menu"] = True
     tb["lines"] = lines(tb)
     axes = {"spot": None, "view": None, "light": None, "vehicle": None, "people": None, "beats": f"{m['tag']}:{sk}",
             "mod": mod, "surum": sv, "kamera": camera, "orta": mid, "final": final, "isik": light,
@@ -700,6 +791,11 @@ GEOS_KS_HELI.update({
     "G11": {**GEOS_KS["G11"], "text": "Setting: a pine-covered Athens hillside suburb below the Acropolis."},
     "G12": {**GEOS_KS["G12"], "text": "Setting: a Lisbon hillside suburb by the Monsanto forest and the 25 de Abril Bridge."},
 })
+# 2 Oca 2027 (Bahadır): 🔥 Mahalle, simge yalnız son cümlede; Setting'deki ", the ... behind" çıktı. Heli'nin Setting
+# metinleri yukarıda ayrı yazılı (GEOS_KS_HELI), aynen.
+GEOS_KS["G10"] = {**GEOS_KS["G10"], "text": "Setting: a Los Angeles hillside suburb."}
+GEOS_KS["G11"] = {**GEOS_KS["G11"], "text": "Setting: a pine-covered Athens hillside suburb."}
+GEOS_KS["G12"] = {**GEOS_KS["G12"], "text": "Setting: a Lisbon hillside suburb by the Monsanto forest."}
 # 3 aktif coğrafyada "son 3" imkânsız (her üretim tekrar ederdi); kural "son 2" (her coğrafya 2 üretim arayla döner).
 GEO_BLOCK_10ARA = GEO_BLOCK
 GEO_BLOCK = min(GEO_BLOCK, len(GEOS_KS) - 1)
