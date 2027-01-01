@@ -33,7 +33,7 @@ OK = "✅ Tamamlandı (Test Modu / YouTube Atlandı)"
 C2_SHA = "0cd943d8f8e95c4cc64d0799040d88112a12646fb558220afd60016577db1f89"
 DIGER_SHA = {
     "ates": "9170d328cd278e8f1115cbebce71aa150c54d4296a0af0a52ae52003e2cf16bc",   # 1 Oca 2027: ateş hortumu açılışı (Bahadır onayı)
-    "orman": "39a8ff92ab0a5833084959633f56eb46ea7c5769f072947286a9bcab9d9b0c3f",
+    "orman": "c996f1806fddcdfa0ca39f163c98f5c48060613f5f1c6fb2a10fa68c4466bc05",   # 1 Oca 2027 (11): O11-O15 açılışı, coğrafya, tek simge
     "kul": "1444a5139b19f1c584d17653711ff4a1f74c96bcaf54b806813600671344d3ab",
     "sel": "6ae0dba869b05ec29f84de2e0098c8901b508260847d6561b8e800f6eab0fa47",
     "cadde": "4b1053216e998710bd93258cd8909e98736c16c22459818e5b50a9a69ba6255d",

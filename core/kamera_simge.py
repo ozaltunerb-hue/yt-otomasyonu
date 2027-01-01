@@ -217,6 +217,8 @@ EYE_TEXT_MODE: dict[str, dict[str, str]] = {
                "height, looking down at the town."),
     },
 }
+# 1 Oca 2027 (11): coğrafya eklenmiş göz hizası cümleleri (yalnız orman Hit kopyası; core/hat1.py doldurur)
+EYE_TEXT_GEO: list[str] = []
 EYE_COMMON = "Steady; the camera never pans, turns or follows; one continuous shot, no zoom, no cuts."
 EYE_BUTTONS = {"G1": "Benzinlik marketi", "G2": "Dükkân vitrini", "G3": "Otobüs durağı", "G4": "Araba içi",
                "G5": "Bina girişi", "G6": "Yamaç yolundaki araba", "G7": "Tepe kafesi"}
@@ -328,7 +330,7 @@ def eye_text(view_key: str | None, camera: str) -> str:
 
 def eye_texts() -> list[str]:
     """Bütün göz hizası cümleleri (havuz + moda özel)."""
-    return list(EYE_CAMERAS.values()) + [t for d in EYE_TEXT_MODE.values() for t in d.values()]
+    return list(EYE_CAMERAS.values()) + [t for d in EYE_TEXT_MODE.values() for t in d.values()] + EYE_TEXT_GEO
 
 
 def eye_sentence(view_key: str, camera: str) -> str:

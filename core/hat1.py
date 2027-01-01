@@ -1497,7 +1497,7 @@ def camera_text(mod: str, camera: str, geo: str) -> str:
     import core.kamera_simge as ks
     m = MODES[mod]
     if ks.is_eye(camera) and camera in ks.eye_cams(f"hat1:{mod}"):   # 17 Ara gece: göz hizası (tam cümle)
-        return ks.eye_sentence(f"hat1:{mod}", camera)
+        return eye_geo(mod, geo, camera, ks.eye_sentence(f"hat1:{mod}", camera))
     if camera not in m["cameras"]:
         raise es.StructureError(f"{m['button']}: kamera yok ({camera})")
     g = m["geos"][geo]
@@ -1506,6 +1506,15 @@ def camera_text(mod: str, camera: str, geo: str) -> str:
     # 10 Ara (2): simge patlayan volkanın kendisiyse K3 simgeyi ayrıca saymaz ("cameras_erupts")
     text = (m.get("cameras_erupts") or {}).get(camera) if g.get("erupts") else None
     return (text or m["cameras"][camera]).format(geo=g["text"], landmark=g.get("landmark") or "")
+
+
+def eye_geo(mod: str, geo: str, camera: str, text: str) -> str:
+    """1 Oca 2027 (11): "eye_geo" coğrafyada (yalnız orman O11-O15) göz hizası cümlesine coğrafya tarifi eklenir (simge girmez)."""
+    import core.kamera_simge as ks
+    if not MODES[mod]["geos"][geo].get("eye_geo") or not ks.is_eye(camera):
+        return text
+    base = ks.eye_text(f"hat1:{mod}", camera)
+    return text.replace(base, f"{base[:-1]} in {MODES[mod]['geos'][geo]['text']}.")
 
 
 def vehicles(mod: str, geo: str | None = None) -> tuple[str, ...]:
@@ -1636,7 +1645,7 @@ def _fill(mod: str, geo: str, beat: str, vehicle: str | None, camera: str = "K1"
                                                      # 27 Ara (2): hortum, kaldırılan nesne Setting satırında da
                                                      nesne_ek=m["beats"][beat].get("setting_ek", ""),
                                                      camera=camera_text(mod, base_cam, geo)), base_cam)
-    return ks.eye_apply(f"hat1:{mod}", text, camera) if eye else text
+    return eye_geo(mod, geo, camera, ks.eye_apply(f"hat1:{mod}", text, camera)) if eye else text
 
 
 def _split(mod: str, text: str) -> tuple[str, str]:
@@ -2037,7 +2046,7 @@ def lines(tb: dict) -> str:
     text = tb["prompt"]
     b = m["beats"][tb["beat"]]
     out = [
-        f"Mod: {m['button']} · {hat_label(tb['mod'])}" + (" (hit birebir, dondurulmuş)" if hat_label(tb['mod']) == "HAT 1"
+        f"Mod: {m['button']} · {hat_label(tb['mod'])}" + (f" ({m.get('mod_notu', 'hit birebir, dondurulmuş')})" if hat_label(tb['mod']) == "HAT 1"
                                                             else " (hat1 motoru, aef6aa9 tabanı)"),
         f"Sürüm: {surum_of(tb['mod'])} · {SURUM_KS} (kamera çeşitliliği + simge yapı)",
         g.get("kaynak_ozel") or m["source"],
@@ -2048,6 +2057,7 @@ def lines(tb: dict) -> str:
         # 1 Oca 2027 (9): heyelan açılışının Türkçesi (G2'de kameranın önünden)
         ("Açılış: " + (m["acilis_tr"].replace("altından", "önünden") if tb.get("camera", "K1").startswith("G") else
                        m["acilis_tr"])) if m.get("acilis_tr") else None,
+        f"Açılış: {m['acilis_onay']}" if m.get("acilis_onay") else None,   # 1 Oca 2027 (11): orman
         None if m["slot"] == "yok" else f"Beat yuvası ({m['slot']}): {tb['beat']} "
         f"«{_beat_shown(tb['mod'], beat_text_of(tb['mod'], tb['beat'], tb.get('vehicle'), tb['geo']), tb.get('camera', 'K1'))}» · "
         f"kanıt: {(g.get('kanit_ozel') or {}).get(tb['beat']) or b['kanit']}",
@@ -2086,6 +2096,10 @@ def confirm_desc(mod: str) -> str:
         return (f"HAT 1: hit'in Kie prompt'u, değişen coğrafya, araç ve açılış: {m['acilis_tr']} (göz hizası kamerada "
                 f"önünden). {m['source']}. Kamera menüden, sabit. Coğrafya, araç ve kelime sayısı ✋ Onay mesajında. "
                 "Hikâye için GPT çağrılmaz.")
+    if m.get("acilis_onay"):   # 1 Oca 2027 (11): orman
+        return (f"HAT 1: hit'in Kie prompt'u, açılış yeni: {m['acilis_onay']}. Orta cümle hit'teki gibi. Seçilen: coğrafya, "
+                f"kamera ve {m['slot']} ({act}). {m['source']}. Kamera sabit. Coğrafya, beat ve kelime sayısı ✋ Onay "
+                "mesajında. Hikâye için GPT çağrılmaz.")
     return (f"HAT 1: hit'in Kie prompt'u cümle cümle birebir. Değişen yalnız coğrafya ve tek beat yuvası ({m['slot']}: "
             f"{act}). {m['source']}. Kamera yüksek ve sabit. Coğrafya, beat ve kelime sayısı ✋ Onay mesajında. "
             "Hikâye için GPT çağrılmaz.")
@@ -2180,7 +2194,7 @@ def build_scene(mod: str, records: list | None = None, rng=None, history_source:
     axes_json = ah.axes_json(m["event"], axes, {"cografya": []})
     structure = {CONFIG_KEY: tb, "axes_json": axes_json, "axes_line": None,
                  "environment": f"Coğrafya: {geo} {g['name']} · {label}",
-                 "story_source": f"Hikâye: kod (hit birebir) · {label}", "story_source_kind": "code",
+                 "story_source": f"Hikâye: kod ({m.get('hikaye_notu', 'hit birebir')}) · {label}", "story_source_kind": "code",
                  "caption_info": {"opening": opening, "people": None, "kadraj": None,
                                   "beat_2": hp.donma_caption_beat(mid_text) if mid_text != "-" else None,
                                   "beat_3": hp.donma_caption_beat(final_text)},
@@ -2236,7 +2250,9 @@ def issues(structure: dict, info: dict) -> list[str]:
     if text != f"{want_story} {want_tail}":
         out.append("prompt şablonla yeniden kurulanla birebir aynı değil")
     if ks.is_eye(cam):
-        out += ks.eye_issues(text, cam)
+        # 1 Oca 2027 (11): ormanda havuz cümlesine coğrafya eklenir; kapı cümlenin coğrafyasız hâlini arar
+        base = ks.eye_text(f"hat1:{mod}", cam)
+        out += ks.eye_issues(text.replace(eye_geo(mod, tb["geo"], cam, base), base), cam)
     for s in expected_frozen(mod, tb.get("geo"), tb.get("beat"), tb.get("vehicle"), cam):
         if s not in text:
             out.append(f"dondurulmuş cümle eksik: {s[:50]}")
@@ -3428,3 +3444,44 @@ def _apply_1oca_seattle() -> None:
 
 
 _apply_1oca_seattle()
+
+
+# ── 1 Oca 2027 (11) 🔥 ORMAN YANGINI · ⭐ Hit kopyası: ilk saniye + göz hizasında coğrafya + tek simge (Bahadır) ──────
+# Rapor: reports/orman_ilk_saniye_2027-01-01.md. Yalnız aktif O11-O15; pasif O1-O10, şablon ve hit sabiti aynen.
+#   1. Açılışın iki cümlesi: alev ilk karede zaten mahallede ve kameranın önünde, altı kişi zaten kameraya koşuyor.
+#   2. Göz hizası (G3, G5) cümlesi coğrafyayı da söyler; eskiden kamera cümlesiyle birlikte düşüyordu.
+#   3. Simge yalnız son cümlede; kamera cümlesindeki "..., the <simge> right behind" çıktı.
+# Orta, finaller, kamera metinlerinin kalanı ve stil eki aynen.
+ORMAN_ACILIS_ESKI = (
+    "A towering wall of flames sweeps down the forested slope and slams into the edge of the neighborhood, igniting roofs "
+    "and trees. Six people run desperately, scattering in various directions to escape the rapidly encroaching inferno.")
+ORMAN_ACILIS = (
+    "A towering wall of flames already sweeps down the forested slope into the neighborhood, roofs and trees burning right "
+    "in front of the camera, big in frame. Six people already sprint desperately toward the camera.")
+ORMAN_ACILIS_TR = "alev zaten mahallede, kameranın önünde; altı kişi kameraya koşuyor"
+
+
+def _apply_1oca_orman() -> None:
+    import core.kamera_simge as ks
+    m = MODES["orman"]
+    for gid in geos("orman"):
+        g = m["geos"][gid]
+        g["sablon_ozel"] = ((ORMAN_ACILIS_ESKI, ORMAN_ACILIS, "1 Oca 2027 (11): alev ilk karede zaten mahallede ve yakın"),)
+        if g.get("landmark"):
+            g["text_eski_1oca"] = g["text"]
+            ek = f", the {g['landmark']} right behind"
+            assert g["text"].endswith(ek), gid
+            g["text"] = g["text"][:-len(ek)]
+        g["eye_geo"] = True
+    ks.EYE_TEXT_GEO += [eye_geo("orman", g, k, ks.eye_text("hat1:orman", k))
+                        for g in geos("orman") for k in ks.eye_cams("hat1:orman")]
+    m["acilis_onay"] = ORMAN_ACILIS_TR
+    m["mod_notu"] = "hit kopyası, açılış 1 Oca 2027'de değişti"
+    m["hikaye_notu"] = "hit kopyası, yeni açılış"
+    assert m["source"].endswith(", birebir")
+    m["source"] = m["source"].replace(", birebir", "; açılış 1 Oca 2027'de değişti")
+    m["check"] = ("⚠️ Hit karşılaştırması: ilk karede alev zaten mahallede, kameranın önünde ve büyük mü, altı kişi kameraya "
+                  "koşuyor mu, beyaz van dönüp kaçıyor mu, kamera sabit mi, simge varsa tek mi?")
+
+
+_apply_1oca_orman()

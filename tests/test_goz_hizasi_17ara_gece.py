@@ -123,7 +123,9 @@ class TestGozHizasiHavuz(unittest.TestCase):
                         continue
                     sc = h1.build_scene(mod, None, r, geo=g, camera=cam)
                     self.assertEqual(sc["structure"]["hat1"]["camera"], cam)
-                    self.assertIn(ks.EYE_CAMERAS[cam], sc["prompt"])
+                    # 1 Oca 2027 (11): ormanda cümleye coğrafya eklenir (tests/test_orman_ilk_saniye_1oca.py)
+                    havuz = ks.EYE_CAMERAS[cam][:-1] + " in " if mod == "orman" else ks.EYE_CAMERAS[cam]
+                    self.assertIn(havuz, sc["prompt"])
                     self.assertIn("göz hizası", sc["structure"]["hat1"]["lines"])
         for mod in yk.active_modes():
             if mod == "nehir_kopru":   # 23 Ara (5. tur): köprüde göz hizası seçilemez (tests/test_kopru_v3_23ara.py)
