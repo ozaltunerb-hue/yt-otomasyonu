@@ -119,12 +119,17 @@ def opening(city: str, layout: str) -> str:
 def mids(city: str) -> dict[str, str]:
     """Aktif ortalar. 17 Ara toplu: O_BUS ve O_TRAM pasif (MIDS_PASIF), O_COKUS kısa hâl (sığma)."""
     out = {**hp.YER_YARILMASI_V6_MIDS, **(hp.YER_YARILMASI_V6_TRAM_MIDS if CITIES[city]["tram"] else {}),
-           **hp.YER_YARILMASI_V8_NEW_MIDS, "O_SU": O_SU, **MIDS_17ARA}
+           **hp.YER_YARILMASI_V8_NEW_MIDS, "O_SU": O_SU, **MIDS_17ARA, **MIDS_2OCA}
     return {k: v for k, v in out.items() if k not in MIDS_PASIF}
 
 
+def finals() -> dict[str, str]:
+    """Bütün finaller (pasifler dahil): v7 tablosu (kilitli) + 2 Oca F5."""
+    return {**hp._YY7["finals"], **FINALS_2OCA}
+
+
 def final_text(camera: str, final: str) -> str:
-    return (FINALS_17ARA.get(final) or hp._YY7["finals"][final]).format(taraf=CAMERAS[camera]["taraf"])
+    return (FINALS_17ARA.get(final) or finals()[final]).format(taraf=CAMERAS[camera]["taraf"])
 
 
 def camera_text(camera: str, city: str) -> str:
@@ -155,8 +160,8 @@ def skeletons() -> list[str]:
     """17 Ara toplu: pasif ortalar (O_BUS, O_TRAM) ve final (F1) yok; O_COKUS göz hizası kamerayla asla."""
     import core.kamera_simge as ks
     return [f"{k}|{s}|{m}|{f}" for k in CAMERAS if k not in CAMERAS_PASIF for s in hp._YY7["layouts"]
-            for m in hp.yer_yarilmasi_v8_all_mids() if m not in MIDS_PASIF
-            for f in hp._YY7["finals"] if f not in FINALS_PASIF
+            for m in (*hp.yer_yarilmasi_v8_all_mids(), *MIDS_2OCA) if m not in MIDS_PASIF
+            for f in finals() if f not in FINALS_PASIF
             if s in hp._YY7["final_layouts"].get(f, tuple(hp._YY7["layouts"]))
             and not (ks.is_eye(k) and m in EYE_MID_EXCLUDE)]
 
@@ -217,7 +222,8 @@ def combos():
 # Sığma (madde 6): trafik cümlesi +14 kelime; yalnız orta kısaldı (O_COKUS kısa hâl, zorunlu "drops a full storey"
 # aynen). Açılış, simge ve insan cümleleri aynen.
 TRAFFIC = ", with cars and taxis stopped at the lights and drivers jumping out to run"
-MIDS_PASIF = {"O_BUS": "17 Ara toplu: otobüs ortası hit'te kullanıldı, tekrar istenmiyor",
+MIDS_PASIF = {"O_COKUS": "2 Oca 2027: çukuru büyütüyor (yakın yol bir kat çöker), yerine O_CATLAK",
+              "O_BUS": "17 Ara toplu: otobüs ortası hit'te kullanıldı, tekrar istenmiyor",
               "O_TRAM": "17 Ara toplu: tramvay ortası Zürih'te kullanıldı, tekrar istenmiyor"}
 FINALS_PASIF = {"F1": "17 Ara toplu: köşe binası finali hit'te ve Zürih'te kullanıldı, tekrar istenmiyor"}
 EYE_MID_EXCLUDE = ("O_COKUS",)
@@ -239,10 +245,12 @@ def ks_view() -> dict:
         "key": "yer_yarilmasi", "region_of": lambda g: CITIES[g]["region"],
         "cameras": {k: (lambda g, k=k: camera_text(k, g)) for k in CAMERAS if k not in CAMERAS_PASIF},
         "geos": {g: {"landmark": c["landmark"], "setting": f"{c['city']}, lined with {c['character']}",
+                     # 2 Oca 2027: simge Setting'de yok, yalnız simge satırında
+                     "line": ks.landmark_line(c["landmark"], short=True, mod_key=MOD_KEY),
                      "region": c["region"]} for g, c in CITIES.items()},
         "pasif_geos": dict(CITIES_PASIF),
         "beats": [*{m: t for c in CITIES for m, t in mids(c).items()}.values(),   # 17 Ara toplu: yalnız aktifler
-                  *[FINALS_17ARA.get(f, t) for f, t in hp._YY7["finals"].items() if f not in FINALS_PASIF]],
+                  *[FINALS_17ARA.get(f, t) for f, t in finals().items() if f not in FINALS_PASIF]],
         "mod_ek": lambda g: ks.landmark_line(CITIES[g]["landmark"], short=True, mod_key=MOD_KEY),
         "prompts": lambda: list(combos()),
     }
@@ -304,7 +312,8 @@ def choose(full: list[dict], geo: str | None, rng, camera: str | None = None) ->
 def lines(tb: dict) -> str:
     text = tb["prompt"]
     c = CITIES[tb["geo"]]
-    names = {**hp.YER_YARILMASI_V8_MID_NAMES, "O_SU": "su borusu patlar, çamurlu su fışkırır (12 kelime)"}
+    names = {**hp.YER_YARILMASI_V8_MID_NAMES, "O_SU": "su borusu patlar, çamurlu su fışkırır (12 kelime)",
+             "O_CATLAK": "ikinci çatlak arabaların arasından kameraya koşar"}
     out = [
         f"Mod: {MODE_LABEL}",
         VERSION_LINE,
@@ -365,8 +374,8 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
               f"{hp.DIV_LIGHT_BLOCK} · paylaşılan iskelet+şehir kalıcı (geçmiş: {history_source} + v8 tohumu)")
     base_trace = {"pipeline": "creative", "structured": True, "domain": hp.YER_YARILMASI_DOMAIN,
                   "event": hp.YER_YARILMASI_EVENT, "ship": "None", "camera": SKELETON_CAMERA, "view": None,
-                  "view_source": None, "place": f"{c['city']}, {c['character']}", "count_range": [8, 8],
-                  "people_running": 8, "outcome": "-", "recent_count": 0}
+                  "view_source": None, "place": f"{c['city']}, {c['character']}", "count_range": [PEOPLE_N, PEOPLE_N],
+                  "people_running": PEOPLE_N, "outcome": "-", "recent_count": 0}
     trace, axes_line = hp.mode_display(
         {"trace": base_trace}, {}, mode=MODE_LABEL,
         camera=f"{camera} {CAMERAS[camera]['desc']} (the camera stays fixed on the fissure); {camera_text(camera, city)}",
@@ -385,14 +394,14 @@ def build_scene(domain: str | None, event: str | None, records: list | None = No
           "story": st, "suffix": tl, "prompt": text, "axes_line": axes_line}
     tb["lines"] = lines(tb)
     tb["lines"] = hp.div_append_compare(tb["lines"], records, hp.YER_YARILMASI_EVENT, hp.YER_YARILMASI_MOD, sk)
-    axes = {"spot": hp.YER_YARILMASI_SPOT, "view": None, "light": None, "vehicle": None, "people": 8, "beats": tag,
+    axes = {"spot": hp.YER_YARILMASI_SPOT, "view": None, "light": None, "vehicle": None, "people": PEOPLE_N, "beats": tag,
             "mod": hp.YER_YARILMASI_MOD, "kategori": hp.YER_YARILMASI_NOTION_CATEGORY, "cografya": city,
             "cografya_kaynak": geo_source, "surum": SURUM, "kamera": camera, "duzen": layout,
             "final": final, "orta": mid, "isik": light, "iskelet": sk, "simge": c["landmark"]}
     axes_json = ah.axes_json(hp.YER_YARILMASI_EVENT, axes, {"cografya": []})
     structure = {hp.YER_YARILMASI_MOD: tb, "axes_json": axes_json, "axes_line": None, "environment": None,
                  "story_source": f"Hikâye: kod (birebir) · {MODE_LABEL}", "story_source_kind": "code",
-                 "caption_info": {"opening": op, "people": 8, "kadraj": "göz hizası" if camera.startswith("G") else "teras",
+                 "caption_info": {"opening": op, "people": PEOPLE_N, "kadraj": "göz hizası" if camera.startswith("G") else "teras",
                                   "beat_2": hp.donma_caption_beat(mid_text),
                                   "beat_3": hp.donma_caption_beat(fin_text)},
                  "caption_candidates": None}
@@ -413,8 +422,8 @@ def issues(structure: dict, info: dict) -> list[str]:
         return [f"geo aktif değil ({tb.get('geo')})"]
     if tb.get("camera") not in CAMERAS or tb.get("camera") in CAMERAS_PASIF:
         return [f"camera geçersiz ({tb.get('camera')})"]
-    for part, key in (("layouts", "layout"), ("lights", "light"), ("finals", "final")):
-        if tb.get(key) not in hp._YY7[part]:
+    for part, key in ((hp._YY7["layouts"], "layout"), (hp._YY7["lights"], "light"), (finals(), "final")):
+        if tb.get(key) not in part:
             return [f"{key} geçersiz ({tb.get(key)})"]
     if tb.get("mid") not in mids(tb["geo"]):
         return [f"orta aktif seçenek değil ({tb.get('mid')})"]
@@ -431,13 +440,13 @@ def issues(structure: dict, info: dict) -> list[str]:
         out.append("prompt v9 kalıbıyla yeniden kurulanla birebir aynı değil")
     text = info.get("prompt", "") or ""
     low = text.lower()
-    req = hp.YER_YARILMASI_V8_MID_REQUIRED[tb["mid"]]
+    req = {**hp.YER_YARILMASI_V8_MID_REQUIRED, **MIDS_2OCA}[tb["mid"]]
     import core.kamera_simge as ks
     base_req = tuple(x for x in hp.YER_YARILMASI_V7_REQUIRED
                      if not (tb["camera"] in _SLOT_TEXTS and x in _K1K2_ONLY_REQUIRED)
                      and not (ks.is_eye(tb["camera"]) and x in EYE_NOT_REQUIRED))
     out += ks.camera_issues(camera_text(tb["camera"], tb["geo"]))
-    for need in base_req + (req, hp.YER_YARILMASI_V7_FINAL_REQUIRED[tb["final"]], PEOPLE_NEW):
+    for need in base_req + (req, {**hp.YER_YARILMASI_V7_FINAL_REQUIRED, **FINALS_2OCA}[tb["final"]], PEOPLE_NEW):
         if need.lower() not in low:
             out.append(f'"{need}" eksik')
     for bad in hp.YER_YARILMASI_V6_FORBIDDEN + (hp._YY8_PEOPLE_OLD, hp._YY8_PEOPLE_NEW):
@@ -538,7 +547,7 @@ def opening(city: str, layout: str) -> str:
         raise es.StructureError(f"{MODE_LABEL}: {city} aktif şehir değil")
     if layout not in hp._YY7["layouts"]:
         raise es.StructureError(f"{MODE_LABEL}: düzen yok ({layout})")
-    return YY_ACILIS_22ARA
+    return YY_ACILIS_2OCA
 
 
 def tail(camera: str, light: str, city: str) -> str:
@@ -548,7 +557,7 @@ def tail(camera: str, light: str, city: str) -> str:
         return t
     assert t.count(YY_KRATER_ESKI_22ARA) == 1, "yer yarılması stil eki: yarık cümlesi tek değil"
     c = CITIES[city]
-    return (t.replace(YY_KRATER_ESKI_22ARA, YY_KRATER_YENI_22ARA) + " "
+    return (t.replace(YY_KRATER_ESKI_22ARA, YY_KRATER_YENI_2OCA) + " "
             + YY_SETTING_22ARA.format(city=c["city"], character=c["character"]))
 
 
@@ -567,8 +576,10 @@ def issues(structure: dict, info: dict) -> list[str]:
                 and len(re.findall(r"\btipping\b", text, re.I)) == text.count(YY_TIPPING_22ARA)):
             continue
         out.append(x)
-    if YY_ACILIS_22ARA not in text:
-        out.append("22 Ara açılış cümlesi birebir değil")
+    if not text.startswith(f"{es.SLICE_LABELS[0]}: {YY_ACILIS_2OCA} {es.SLICE_LABELS[1]}: "):
+        out.append("2 Oca açılışı birebir değil")
+    if structure[hp.YER_YARILMASI_MOD].get("geo") in CITIES and landmark_count(structure, text) != 1:
+        out.append("simge tek yerde geçmiyor")
     if YY_KRATER_22ARA not in text:
         out.append("22 Ara (7.1) yarık genişliği cümlesi eksik")
     return out
@@ -581,3 +592,38 @@ _tail_134_eski = tail
 def tail(camera: str, light: str, city: str) -> str:
     import core.acilis_kapisi as ak
     return ak.aksiyon_ekle(MOD_KEY, _tail_134_eski(camera, light, city))
+
+
+# ── 2 Oca 2027 (Bahadır onayı): yarık kameranın hemen önünde ve büyük, tek simge, O_COKUS pasif, O_CATLAK + F5 ─────
+# Ders: 22 Ara açılışı yarığın kameraya yakınlığını söylemiyordu; O_COKUS çukuru büyütüyordu.
+# Simge yalnız simge satırında ("... stands close and large right behind the action ..."); Setting'den çıktı (Seattle
+# kül bulutunda çift Space Needle dersi). Lizbon'da "tram tracks" yok. Kamera metinleri ve seçim koruması aynen.
+YY_ACILIS_2OCA = ("The avenue is already torn open by a jagged fissure right in front of the camera, big in frame, asphalt "
+                  "slabs tilting. Cars and taxis stand stopped along both edges, a car already tipping nose-first into the "
+                  "crack, drivers fleeing. Six people already sprint toward the camera.")
+YY_KRATER_YENI_2OCA = ("The ground keeps shaking and the asphalt keeps breaking, never a calm moment; "
+                       f"{YY_KRATER_22ARA}.")
+MIDS_2OCA = {"O_CATLAK": "A second crack races toward the camera between the cars."}
+FINALS_2OCA = {"F5": "The storefronts across the street collapse into the crack."}
+PEOPLE_N = 6   # Onay, başlık ve Notion kaydı açılıştaki sayıyla aynı (22 Ara'dan beri 8 yazıyordu)
+PEOPLE_NEW = "Six people already sprint toward the camera"      # issues(): zorunlu insan ifadesi
+TRAFFIC = "Cars and taxis stand stopped along both edges"       # issues(): zorunlu trafik ifadesi
+KARAKTER_2OCA = {"C1": "tiled facades", "C5": "brick buildings and yellow taxis", "C7": "painted houses",
+                 "C8": "high-rise offices", "C10": "palm trees"}
+KARAKTER_ESKI_2OCA = {g: c["character"] for g, c in CITIES.items()}
+assert set(KARAKTER_2OCA) == set(CITIES)
+for _c, _k in KARAKTER_2OCA.items():
+    CITIES[_c]["character"] = _k
+GEO_BUTTONS["C1"] = "🇵🇹 Lizbon"
+VERSION_LINE = ("Sürüm: yer_yar v9 · 2 Oca 2027: yarık kameranın önünde ve büyük, tek simge, orta O_SU / O_CATLAK, final "
+                "F2-F5")
+MODE_LABEL = "Yer yarılması · kod hikâye (v9 · 2 Oca: yarık kameranın önünde)"
+CONFIRM_DESC = ("Açılış: yarık kameranın önünde, araba yarığa devriliyor, altı kişi kameraya koşuyor. Arabalar ve taksiler "
+                "yarığın iki kenarında durmuş, sürücüler kaçıyor; yarık birkaç araba genişliğinde kalır, dev çukur yok. "
+                "Orta: su borusu patlar / ikinci çatlak arabaların arasından kameraya koşar. Final: yaya üst geçidi / saat "
+                "kulesi / apartman cephesi / karşı kaldırımdaki dükkânlar. Lav yok, ateş yok, patlama yok.")
+
+
+def landmark_count(structure: dict, text: str) -> int:
+    """Seçilen şehrin simgesi metinde kaç kez geçiyor (2 Oca: tam 1)."""
+    return text.count(CITIES[structure[hp.YER_YARILMASI_MOD]["geo"]]["landmark"])

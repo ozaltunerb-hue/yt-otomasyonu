@@ -186,7 +186,8 @@ class TestAcilislar(unittest.TestCase):
         # 23 Ara: ani sel çıktı, açılışı hit metnine birebir döndü (tests/test_sel_birebir_23ara.py)
         # 23 Ara (4. tur): köprü çıktı, açılış dev su duvarı (tests/test_kopru_v3_23ara.py)
         "yeni:falez": yk.FALEZ_ILK_31ARA,   # 31 Ara: dilim yakın ve büyük (önce FALEZ_ILK_22ARA)
-        "yer_yarilmasi": y9.YY_ACILIS_22ARA,
+        # 2 Oca 2027: yer yarılması açılışı üç cümle, ilki burada (tamamı tests/test_yer_yarilmasi_2oca.py)
+        "yer_yarilmasi": y9.YY_ACILIS_2OCA.split(". ")[0] + ".",
     }
 
     def test_new_openings_verbatim_and_first(self):

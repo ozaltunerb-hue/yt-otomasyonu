@@ -145,16 +145,15 @@ class TestYerYarilmasi(unittest.TestCase):
         items = _views()["yer_yarilmasi"]
         self.assertGreater(len(items), 1000)
         for k, p in items:
-            # 22 Ara (4d): trafik yeni açılış cümlesinde ("stopped traffic and drivers fleeing")
-            self.assertIn("stopped traffic and drivers fleeing", p)
+            # 2 Oca 2027: trafik açılışın ikinci cümlesinde (22 Ara'da "stopped traffic and drivers fleeing")
+            self.assertIn("Cars and taxis stand stopped along both edges", p)
             self.assertNotIn(bus, p)
             self.assertNotIn(tram, p)
             self.assertNotIn(corner, p)
             self.assertNotIn("O_BUS", k)
             self.assertNotIn("O_TRAM", k)
             self.assertNotEqual(k[4], "F1")
-            if ks.is_eye(k[1]):
-                self.assertNotEqual(k[3], "O_COKUS", k)
+            self.assertNotEqual(k[3], "O_COKUS", k)   # 2 Oca 2027: her kamerada pasif
 
     def test_code_kept(self):
         self.assertIn("O_BUS", y.MIDS_PASIF)
