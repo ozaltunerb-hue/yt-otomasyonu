@@ -2081,3 +2081,27 @@ def _apply_31ara_kopru(out: dict) -> dict:
 
 
 MODES = _apply_31ara_kopru(MODES)
+
+
+# ── 1 Oca 2027 🪨 FALEZ: F2 (KANO/KAYAK FİNALİ) TAMAMEN PASİF (Bahadır) ─────────────────────────────────────────────
+# 31 Ara gecesi re-roll yalnız M1+F2 ile M2+F1 arasında gidip geldi: reroll_pool M'si de F'si de farklı iskelet arar,
+# M2+F2 yasak olduğu için her birinin tek karşılığı diğeriydi (M1+F1'in karşılığı hiç yoktu). F2 zayıf final, pasif.
+# Kalan M1+F1 ve M2+F1; tek final kaldığı için re-roll yine ikisi arasında gidip gelir (yeni final kararı Bahadır'da).
+# Açılış, M1, M2, F1, kameralar, coğrafyalar, ışıklar, stil eki ve seçim kuralları aynen; Onay açıklamasından yalnız F2
+# ifadesi çıktı.
+FALEZ_F2_NEDEN_1OCA = "1 Oca 2027: zayıf final (dalga kanoları plajdan sürükler), pasif"
+FALEZ_F2_ONAY_1OCA = " ya da aşağıdaki küçük plajı süpürür, şemsiye ve kanoları suya çeker (F2)"
+
+
+def _apply_1oca_falez(out: dict) -> dict:
+    f = out["falez"]
+    f["finals_pasif"] = {**f.get("finals_pasif", {}), "F2": f["finals"]["F2"]}
+    f["finals_pasif_neden"] = {**f.get("finals_pasif_neden", {}), "F2": FALEZ_F2_NEDEN_1OCA}
+    f["finals"] = {k: v for k, v in f["finals"].items() if k != "F2"}
+    assert f["confirm_desc"].count(FALEZ_F2_ONAY_1OCA) == 1
+    f["confirm_desc_eski_1oca"] = f["confirm_desc"]
+    f["confirm_desc"] = f["confirm_desc"].replace(FALEZ_F2_ONAY_1OCA, "")
+    return out
+
+
+MODES = _apply_1oca_falez(MODES)

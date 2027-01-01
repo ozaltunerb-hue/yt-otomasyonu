@@ -226,9 +226,22 @@ class TestFalez31Ara(_Quiet):
                                                          "style_suffix": sc["style_suffix"]}), [])
             self.assertEqual(pg.event_fidelity_issues(yk.MODES["falez"]["event"], sc["story"]), [])
 
+    def test_f2_passive_1oca(self):
+        """1 Oca 2027: kano finali hiçbir birleşimde, üretimde, Onay açıklamasında yok; M1/M2 + F1 aynen."""
+        rows = list(yk.combos("falez", fit_only=True))
+        self.assertEqual(len(rows), 48)
+        self.assertEqual({(a, b) for (_, a, b, _, _), _ in rows}, {("M1", "F1"), ("M2", "F1")})
+        for text in [p for _, p in rows] + [sc["prompt"] for sc in self._runs()]:
+            self.assertNotIn("kayak", text)
+        self.assertNotIn("(F2)", yk.MODES["falez"]["confirm_desc"])
+        with self.assertRaises(Exception):
+            yk.story("falez", "M1", "F2")
+
     def test_only_opening_changed(self):
-        """Eski açılış geri konunca 72 birleşim ve 40 tohumlu üretim bayt bayt 31 Ara öncesi."""
-        with patch.dict(yk.MODES["falez"], {"opening": FALEZ_ACILIS_PRE_31ARA}):
+        """Eski açılış (ve 1 Oca 2027'de pasif olan F2) geri konunca 72 birleşim ve 40 tohumlu üretim bayt bayt 31 Ara
+        öncesi: 1 Oca'da da F2 dışında hiçbir metin ve seçim kuralı değişmedi."""
+        m = yk.MODES["falez"]
+        with patch.dict(m, {"opening": FALEZ_ACILIS_PRE_31ARA, "finals": {**m["finals"], "F2": m["finals_pasif"]["F2"]}}):
             self.assertEqual(_sha_lines([f"{k!r}|{p}" for k, p in yk.combos("falez")]), FALEZ_PRE_31ARA_SHA)
             self.assertEqual(_sha_lines([sc["prompt"] for sc in self._runs()]), FALEZ_PRE_31ARA_RUNS_SHA)
 

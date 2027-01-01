@@ -179,7 +179,7 @@ SPEC_V2["yagmur_bombasi"].update({
     "opening": "From the first frame a dark curtain of torrential rain drops out of a single storm cloud onto the lake beside the town and spreads sideways in a wide white wall where it hits the water; eight people on the waterfront run for the buildings.",
     "MOD_EK": "It is a rain downburst: no funnel, no tornado, nothing spinning. " + PATLAMA})
 # 22 Ara (madde 6): köprü M1 ve M2 pasif (metinleri mids_pasif'te, gerekçeli)
-PASIF_V2 = {"kum_firtinasi": ((), ("F2",)), "nehir_kopru": (("M1", "M2"), ()), "dolu": (("M1",), ("F2", "F3")), "falez": ((), ()),
+PASIF_V2 = {"kum_firtinasi": ((), ("F2",)), "nehir_kopru": (("M1", "M2"), ()), "dolu": (("M1",), ("F2", "F3")), "falez": ((), ("F2",)),   # 1 Oca 2027: kano finali
             "yagmur_bombasi": (("M2",), ("F2",)), "lav_patlamasi": ((), ("F1",))}
 # 10 Ara 2026 (Bahadır), kamera çeşitliliği + simge yapı (core/kamera_simge.py): aktif kamera ve coğrafya metinleri
 # birebir. Alçak açılar (gas station / dashcam / dükkân camı / güvenlik kamerası) ve simgesiz coğrafyalar pasif
@@ -387,7 +387,7 @@ N_FIT_17ARA_TOPLU_ESKI = {"nehir_kopru": (148, 88), "falez": (128, 96)}
 N_FIT_17ARA_TOPLU_ONCE_22ARA = {"nehir_kopru": (177, 105), "falez": (124, 92)}
 # 22 Ara: G1/G4 pasif (göz hizası), köprü M1/M2 pasif + M4 mavna/M5 tabliye, falez M2+F2 yasak çift
 N_FIT_17ARA_TOPLU = {"nehir_kopru": (6, 6),   # 23 Ara (6. tur): v4 açılışı +2 kelime (5. tur 18, 18)
-                      "falez": (72, 72)}   # (toplam, yüksek kamera)
+                      "falez": (48, 48)}   # (toplam, yüksek kamera); 1 Oca 2027: F2 pasif, önceki (72, 72)
 # 18 Ara: Pittsburgh (köprü 1383 karakter), falez rakamlı tekne cümlesi (230). Önceki 17 Ara gece:
 LONGEST_17ARA_GECE_ESKI = {"nehir_kopru": (230, 1374), "falez": (229, 1324)}
 LONGEST_17ARA_GECE_ONCE_22ARA = {"nehir_kopru": (230, 1383), "falez": (230, 1330)}
@@ -808,6 +808,11 @@ class TestV2(_Quiet):
                 self.assertEqual(tuple(m["finals_pasif"]), ("F2", "F1"))   # 23 Ara (5. tur): F1 de pasif
                 continue
             self.assertEqual(tuple(m["finals_pasif"]), fp, mod)
+            if mod == "falez":   # 1 Oca 2027: F2 son aktif (17 Ara kısa) metniyle pasif
+                self.assertEqual(m["finals_pasif"]["F2"], "The wave drags kayaks off the small beach below.")
+                self.assertEqual(list(m["finals"]), ["F1"])
+                self.assertEqual({sk.split("|")[2] for sk in yk.skeletons(mod)}, {"F1"})
+                continue
             old = {**SPEC[mod], **_PRE6[mod]}   # Aşama 6: dolu F3 v2 metniyle pasif
             for k in mp:
                 self.assertEqual(m["mids_pasif"][k], old[k])
