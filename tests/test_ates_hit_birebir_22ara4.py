@@ -2,7 +2,9 @@
 GPT / Kie / Notion çağrısı yok.
 
 ⭐ Hit kopyası (ateş hortumu) HAT 1 promptu = HIT_ATES birebir, tek değişiklik "Greece" → şehir adı. Simge yapı
-ateş hortumunun hiçbir modunda yok. Yandan geçiş (HAT 2) pasif. Diğer bütün modlar bayt bayt aynı."""
+ateş hortumunun hiçbir modunda yok. Yandan geçiş (HAT 2) pasif. Diğer bütün modlar bayt bayt aynı.
+
+1 Oca 2027 (Bahadır onayı): yalnız açılış (iki cümle) ilk saniyeye göre değişti; eskisi geri konunca metin yine HIT_ATES."""
 import hashlib
 import json
 import os
@@ -24,6 +26,13 @@ FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "
 # HIT_ATES'in sha256'sı (Notion 424d048d, 26 Kas 10:15 UTC; tests/test_hat1.py HIT_SHA["ates"])
 HIT_ATES_SHA = hashlib.sha256(h1.HIT_ATES.encode("utf-8")).hexdigest()
 SEHIR = {"A21": "Los Angeles", "A22": "Athens", "A23": "Lisbon", "A24": "Vancouver", "A25": "an Australian bush town"}
+# 1 Oca 2027: Bahadır'ın onayladığı açılış, birebir; koddan bağımsız
+ACILIS_1OCA = ("A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, already "
+               "tears out of a burning forest into a residential area of {sehir}, its wide base engulfing the houses. "
+               "Neighbors already sprint down the street below as cars speed past.")
+ACILIS_HIT = ("A colossal spinning fire tornado, a twisting funnel several times taller than the houses and trees, tears out "
+              "of a burning forest into a residential area of Greece, its wide base engulfing the houses. Neighbors flee "
+              "down the street below as cars speed away past them.")
 # Talimat madde 2: bu modda girmeyen cümleler
 YASAK = {
     "S1-S3 sahne": ("down the boulevard", "the square", "the intersection", "{place}"),
@@ -54,7 +63,7 @@ def _sha_rows(rows):
 
 class TestBirebir(unittest.TestCase):
     def test_greece_back_is_byte_identical_to_hit(self):
-        """Yeni test (talimat): her coğrafyanın promptunda şehir adı yerine "Greece" konunca HIT_ATES'in kendisi."""
+        """Her coğrafyanın promptunda açılış yerine hit'in açılışı konunca HIT_ATES'in kendisi (1 Oca: açılış yeni)."""
         n = 0
         for g in h1.geos(M):
             city = h1.MODES[M]["geos"][g]["city"]
@@ -63,14 +72,26 @@ class TestBirebir(unittest.TestCase):
                 if gg != g:
                     continue
                 n += 1
-                self.assertEqual(p.count(f"a residential area of {city},"), 1)
-                geri = p.replace(f"a residential area of {city},", "a residential area of Greece,")
+                yeni = ACILIS_1OCA.format(sehir=SEHIR[g])
+                self.assertEqual(ak.opening_of(p), yeni)
+                geri = p.replace(yeni, ACILIS_HIT)
                 self.assertEqual(geri, h1.HIT_ATES, (g, b, k))
                 self.assertEqual(hashlib.sha256(geri.encode("utf-8")).hexdigest(), HIT_ATES_SHA)
                 self.assertEqual(p, h1.ates_birebir_prompt(city))
         self.assertEqual(n, 5)
-        self.assertEqual(h1.template(M), h1.HIT_ATES.replace("of Greece,", "of {city},"))
-        self.assertEqual(len(h1.MODES[M]["replacements"]), 1)
+        self.assertEqual(h1.template(M), h1.HIT_ATES.replace(ACILIS_HIT, ACILIS_1OCA.format(sehir="{city}")))
+        self.assertEqual(len(h1.MODES[M]["replacements"]), 3)   # şehir adı + 1 Oca açılışının iki parçası
+
+    def test_opening_1oca_first_second(self):
+        """Açılış hit'inkinden uzun değil; ateş duvarı yapan mesafe/ilerleme ifadeleri yok; Onay notu güncel."""
+        for g, city in SEHIR.items():
+            yeni, eski = ACILIS_1OCA.format(sehir=city), ACILIS_HIT.replace("Greece", city)
+            self.assertLessEqual(len(yeni.split()), len(eski.split()))
+            p = h1.prompt(M, g, "HIT", None, "K1")
+            for s in ("one block", "toward the camera", "advancing", "much closer"):
+                self.assertNotIn(s, p)
+        self.assertIn("HIT_ATES, yalnız açılış güncellendi (1 Oca ilk saniye)", h1.confirm_desc(M))
+        self.assertNotIn("HIT_ATES metni birebir", h1.confirm_desc(M))
 
     def test_build_scene_prompt_is_hit_for_every_geo(self):
         for g in h1.geos(M):
@@ -108,7 +129,10 @@ class TestBirebir(unittest.TestCase):
         ok = {"prompt": sc["prompt"], "story": sc["story"], "style_suffix": sc["style_suffix"]}
         self.assertEqual(h1.issues(st, ok), [])
         self.assertEqual(h1.birebir_issues(M, "A22", sc["prompt"]), [])
-        bad = sc["prompt"].replace("Neighbors flee", "Six neighbors flee")
+        bad = sc["prompt"].replace("Neighbors already sprint", "Six neighbors already sprint")
+        self.assertNotEqual(bad, sc["prompt"])
+        eski = h1.HIT_ATES.replace("Greece", SEHIR["A22"])   # 1 Oca öncesi açılış artık gönderilmez
+        self.assertTrue(h1.birebir_issues(M, "A22", eski))
         self.assertTrue(h1.birebir_issues(M, "A22", bad))
         self.assertTrue(h1.issues(st, {**ok, "prompt": bad}))
         h1._MEMORY[M].clear()

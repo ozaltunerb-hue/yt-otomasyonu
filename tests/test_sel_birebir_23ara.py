@@ -207,7 +207,11 @@ class TestDigerleriDegismedi(unittest.TestCase):
         self.assertEqual(hashlib.sha256(h1.HIT_ATES.encode("utf-8")).hexdigest(), _fixture()["hit_ates_sha"])
         for g in h1.geos("ates"):
             self.assertEqual(h1.prompt("ates", g, "HIT", None, "K1"),
-                             h1.HIT_ATES.replace("Greece", h1.MODES["ates"]["geos"][g]["city"]))
+                             h1.HIT_ATES.replace("Greece", h1.MODES["ates"]["geos"][g]["city"])
+                             # 1 Oca 2027: yalnız açılış değişti (Bahadır onayı)
+                             .replace("trees, tears out of", "trees, already tears out of")
+                             .replace("Neighbors flee down the street below as cars speed away past them.",
+                                      "Neighbors already sprint down the street below as cars speed past."))
 
     def test_sel_geo_landmark_camera_style_unchanged(self):
         """Talimat 6: 0-15 sn dışındaki her şey (kamera, stil eki, coğrafya, simge) ve menüler aynı."""

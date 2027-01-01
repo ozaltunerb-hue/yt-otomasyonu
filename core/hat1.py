@@ -2073,7 +2073,7 @@ def confirm_desc(mod: str) -> str:
     m = MODES[mod]
     act = ", ".join(active_beats(mod))
     if m.get("hit_birebir"):   # 22 Ara (4. tur): ateş hortumu HIT_ATES birebir
-        return (f"HAT 1: HIT_ATES metni birebir. Değişen yalnız 'Greece' yerine seçilen şehir adı. {m['source']}. "
+        return (f"HAT 1: HIT_ATES, {ATES_ACILIS_NOT}. 'Greece' yerine seçilen şehir adı. {m['source']}. "
                 f"Kamera hit'teki (yüksek, sabit), tek seçenek. {m['hit_birebir']}. Simge yapı yok. Kelime sayısı "
                 "✋ Onay mesajında. Hikâye için GPT çağrılmaz.")
     if m.get("hikaye_birebir"):   # 23 Ara: ani sel
@@ -2965,10 +2965,28 @@ ATES_BIREBIR_YASAK = (
 )
 
 
+# 1 Oca 2027 (10) (Bahadır onayı, 31 Ara kilit izni dahil): ilk saniye. Açılışta hortum cümlesine yalnız "already" girer,
+# insan cümlesi "zaten koşuyor" olur; hortumun şekli, ormandan çıkışı, orta, final, kamera ve stil eki hit ile aynı.
+# Mesafe ya da kameraya ilerleme ("one block", "toward the camera", "advancing") bilerek YOK: fdc3149'da ateş duvarı yaptı.
+ATES_ACILIS_1OCA = (
+    ("taller than the houses and trees, tears out of a burning forest",
+     "taller than the houses and trees, already tears out of a burning forest",
+     "1 Oca 2027 (10): hortum ilk karede zaten ormandan çıkıyor"),
+    ("Neighbors flee down the street below as cars speed away past them.",
+     "Neighbors already sprint down the street below as cars speed past.",
+     "1 Oca 2027 (10): insanlar ilk karede zaten koşuyor"),
+)
+ATES_ACILIS_NOT = "yalnız açılış güncellendi (1 Oca ilk saniye)"
+
+
 def ates_birebir_prompt(city: str) -> str:
-    """Beklenen metin: HIT_ATES, yalnız "Greece" yerine şehir adı."""
+    """Beklenen metin: HIT_ATES, yalnız "Greece" yerine şehir adı + 1 Oca 2027 açılışı."""
     assert HIT_ATES.count(ATES_BIREBIR_GEO_ESKI) == 1
-    return HIT_ATES.replace(ATES_BIREBIR_GEO_ESKI, ATES_BIREBIR_GEO.format(city=city))
+    text = HIT_ATES.replace(ATES_BIREBIR_GEO_ESKI, ATES_BIREBIR_GEO.format(city=city))
+    for old, new, _ in ATES_ACILIS_1OCA:
+        assert text.count(old) == 1
+        text = text.replace(old, new)
+    return text
 
 
 def _apply_22ara_birebir() -> None:
@@ -3003,6 +3021,17 @@ def _apply_22ara_birebir() -> None:
 
 
 _apply_22ara_birebir()
+
+
+def _apply_1oca_ates() -> None:
+    a = MODES[ATES_BIREBIR]
+    a["replacements"] = (*a["replacements"], *ATES_ACILIS_1OCA)
+    a["source"] = ("Kaynak: HIT_ATES (26 Kas 10:15 UTC üretimi, Notion 424d048d-625e-8148-9f2a-ff2c5846e29c, 28 Kas "
+                   f"paylaşımı, Yunanistan, 508.005); 'Greece' → şehir adı, {ATES_ACILIS_NOT}")
+    assert template(ATES_BIREBIR) == ates_birebir_prompt("{city}")
+
+
+_apply_1oca_ates()
 _landmark_line_22ara3 = landmark_line
 
 
@@ -3028,11 +3057,11 @@ def camera_button(mod: str, camera: str) -> str:
 
 
 def birebir_issues(mod: str, geo: str, text: str) -> list[str]:
-    """Hit birebir modunda bayt kontrolü: metin = hit, yalnız 'Greece' → şehir adı."""
+    """Hit birebir modunda bayt kontrolü: metin = hit, yalnız 'Greece' → şehir adı + 1 Oca 2027 açılışı."""
     if not MODES[mod].get("hit_birebir"):
         return []
     want = ates_birebir_prompt(MODES[mod]["geos"][geo]["city"])
-    return [] if text == want else ["hit birebir değil: metin HIT_ATES ('Greece' → şehir adı) ile bayt bayt aynı değil"]
+    return [] if text == want else ["hit birebir değil: metin HIT_ATES ('Greece' → şehir adı, 1 Oca açılışı) ile bayt bayt aynı değil"]
 
 
 # ── 23 Ara 2026 🌊 ANİ SEL: 0-15 sn HİT METNİNE BİREBİR GERİ DÖNÜŞ (Bahadır) ─────────────────────────────────────────

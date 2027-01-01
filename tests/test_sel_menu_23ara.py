@@ -213,7 +213,11 @@ class TestAyni(unittest.TestCase):
                          "813017e2a81db9969e4fe16e4eeb8875c26282ce81da92b1ad9eb29731eb10f2")
         for g in h1.geos("ates"):
             self.assertEqual(h1.prompt("ates", g, "HIT", None, "K1"),
-                             h1.HIT_ATES.replace("Greece", h1.MODES["ates"]["geos"][g]["city"]))
+                             h1.HIT_ATES.replace("Greece", h1.MODES["ates"]["geos"][g]["city"])
+                             # 1 Oca 2027: yalnız açılış değişti (Bahadır onayı)
+                             .replace("trees, tears out of", "trees, already tears out of")
+                             .replace("Neighbors flee down the street below as cars speed away past them.",
+                                      "Neighbors already sprint down the street below as cars speed past."))
 
 
 if __name__ == "__main__":

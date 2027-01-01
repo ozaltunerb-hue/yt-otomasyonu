@@ -102,8 +102,10 @@ TEMPLATE_SHA_PRE_23ARA2 = {"sel": "2c98fe21d3fc2c7c4292612355c7e2bb604e879c040f9
 TEMPLATE_SHA_PRE_27ARA = {"hortum": "af74168a83d58bc223cd315944921561c49611c8619a46f66b0268fcd9a43c1a"}
 # 27 Ara (2): hortum h3 (Setting'e nesne eki yuvası; tests/test_hortum_nesne_27ara2.py). Önceki (h2):
 TEMPLATE_SHA_PRE_27ARA2 = {"hortum": "b49b7a55f431248bf3b8b36b86c0bf3d60811d207bddc6c5f35a0301a7426586"}
+# 1 Oca 2027 (10): ateş hortumu açılışı, ilk saniye (Bahadır onayı). Önceki:
+TEMPLATE_SHA_PRE_1OCA = {"ates": "7e0fd5e2bff134c8be0c2eba4fcca01974e5299e2efd7c7ee2bac65233d3e9b0"}
 TEMPLATE_SHA = {
-    "ates": "7e0fd5e2bff134c8be0c2eba4fcca01974e5299e2efd7c7ee2bac65233d3e9b0",   # 22 Ara (4. tur): HIT_ATES birebir
+    "ates": "8dcd5d7bd94aa4c0825b599c87f280ec28915696863692ddeaf0611a10e4d473",   # 1 Oca 2027: HIT_ATES + yeni açılış
     "orman": "ba7268325741dabd29e25af2c60d83f70de94555683a13f2f6fbac63aaa9950e",
     "kul": "ead5f8aa0fe1e733ad3e3815b50ad01fd1f5969e2927b21fd56253187b28b4c1",   # 22 Ara (madde 8): odak binası
     "sel": "b9c148335748f9175b2b844727c45ef2a0daeac52da754d6fcae597200efb09d",   # 23 Ara (2. tur): ilk cümle, su iki yerden

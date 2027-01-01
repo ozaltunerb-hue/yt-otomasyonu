@@ -32,7 +32,7 @@ OK = "✅ Tamamlandı (Test Modu / YouTube Atlandı)"
 # Değişiklikten ÖNCEKİ (b9362bd) metinler: hortumun C2'li 32 birleşimi ve diğer modların bütün birleşimleri
 C2_SHA = "0cd943d8f8e95c4cc64d0799040d88112a12646fb558220afd60016577db1f89"
 DIGER_SHA = {
-    "ates": "4950f28edc9bf2f3121bd32bdabfa65869c35030a69a05c425a08a4b7fccc85b",
+    "ates": "9170d328cd278e8f1115cbebce71aa150c54d4296a0af0a52ae52003e2cf16bc",   # 1 Oca 2027: ateş hortumu açılışı (Bahadır onayı)
     "orman": "39a8ff92ab0a5833084959633f56eb46ea7c5769f072947286a9bcab9d9b0c3f",
     "kul": "1444a5139b19f1c584d17653711ff4a1f74c96bcaf54b806813600671344d3ab",
     "sel": "6ae0dba869b05ec29f84de2e0098c8901b508260847d6561b8e800f6eab0fa47",
