@@ -1590,10 +1590,12 @@ async def _generate_creative_prompts_once(config: dict) -> dict:
                                geo=config.get(yk.GEO_KEY) or None,   # menü G (None = 🎲)
                                camera=config.get("mod_cam") or None)   # 16 Ara (2): kamera menüsü
     else:
+        import core.marina_v3 as mv
         scene = await build_creative_scene(config.get("domain") or None, config.get("event") or None, history,
                                            topics, _call_gpt, view=config.get("view") or None,
                                            axes_loader=config.get("axes_loader"),   # 21 Eki: Notion eksen geçmişi
-                                           caption_ctx=caption_ctx if loader is not None else None)
+                                           caption_ctx=caption_ctx if loader is not None else None,
+                                           marina_scene=lambda: mv.scene_from_config(config))   # 2 Oca 2027
     domain, event, ship, story = scene["domain"], scene["event"], scene["ship"], scene["story"]
     # 21 Eki (Aşama 7): eski denizcilik odaklı metadata çağrısı (ayrı GPT çağrısı) kaldırıldı. Caption hikâye
     # çağrısının adaylarından (yapılandırılmış hat) ya da şablondan; Kie prompt'una girmez.

@@ -1023,6 +1023,88 @@ async def _on_ates_tahliye(query, context, action: str, args: list[str], cfg: di
                       **({"ates_tahliye_geo": geo, "mod_cam": cam} if kind == "mahalle" else {}))
 
 
+# ── 🌪️ Hortum marina v3 (2 Oca 2027, Bahadır): olay düğmesi → coğrafya → mrg (kamera) → mrk (onay metni) → mrok (üretim)
+def _mv():
+    import core.marina_v3 as mv
+    return mv
+
+
+def _marina_event_cb(action: str = "e") -> str:
+    mv = _mv()
+    return f"{action}:{DOMAIN_KEYS.index(mv.DOMAIN)}:{domain_events(mv.DOMAIN).index(mv.MARINA)}"
+
+
+def marina_geo_keyboard() -> InlineKeyboardMarkup:
+    """G1-G4 + 🎲 Rastgele + 🔙 Geri (olay menüsüne)."""
+    import core.marina_axes as ma
+    mv = _mv()
+    buttons = [InlineKeyboardButton(ma.GEO_LABELS[g], callback_data=f"{CALLBACK_PREFIX}mrg:{g}") for g in mv.GEOS]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton(RANDOM_LABEL, callback_data=f"{CALLBACK_PREFIX}mrg:{RANDOM_ID}")])
+    rows.append([InlineKeyboardButton("🔙 Geri", callback_data=f"{CALLBACK_PREFIX}d:{DOMAIN_KEYS.index(mv.DOMAIN)}")])
+    return InlineKeyboardMarkup(rows)
+
+
+def marina_geo_text(geo: str | None) -> str:
+    import core.marina_axes as ma
+    return (f"{geo} {ma.GEO_LABELS[geo]} (menüden, re-roll'da korunur)" if geo
+            else f"🎲 Rastgele (son {_mv().GEO_BLOCK} coğrafya elenir)")
+
+
+def marina_confirm_text(cfg: dict | None = None, geo: str | None = None, cam: str | None = None) -> str:
+    mv, cfg = _mv(), cfg or default_cfg()
+    kamera = mod_camera_text(mv.KEY, cam) if cam else "🎲 Rastgele (son üretimin kamerası elenir)"
+    return (f"Kategori: {DOMAIN_LABELS[mv.DOMAIN]}\n"
+            f"Olay: {selection_label(mv.MARINA)}\n"
+            f"Mod: {mode_label(cfg['mode'])}\n"
+            f"🔍 Ayrıntı: {_onoff(cfg['detail'])} · ✋ Onay: {_onoff(cfg['approval'])}\n"
+            "Tahmini maliyet: ~175 Kie kredisi + 1 danışman preflight GPT çağrısı (hikâye için GPT yok)\n\n"
+            "Üretim sadece ✅ Üret'e basınca başlar."
+            + ("\n✋ Onay açık: Kie'ye göndermeden önce son prompt'u gösterip onay isteyeceğim." if cfg["approval"] else "")
+            + f"\n\nCoğrafya: {marina_geo_text(geo)}\nKamera: {kamera}, sabit\n"
+            f"Açılış: {mv.ACILIS_ONAY}\n"
+            "Seçilen nesne (yelkenli / balıkçı teknesi / araba / kargo vanı), ışık, final ve kelime sayısı ✋ Onay mesajında.")
+
+
+async def _on_marina(query, context, action: str, args: list[str], cfg: dict) -> None:
+    """Coğrafya → kamera → onay metni → üretim. Kie yine ✋ Onay'a bağlı. Eski mesajdaki seçimsiz ✅ Üret (ok:<di>:<ei>)
+    üretmez, coğrafya ekranını açar."""
+    import core.kamera_menu as km
+    mv = _mv()
+    label = selection_label(mv.MARINA)
+    if action == "mr":
+        await query.edit_message_text(f"{label}\nHangi coğrafya?", reply_markup=marina_geo_keyboard())
+        return
+    ok = len(args) == (1 if action == "mrg" else 2) and (args[0] == RANDOM_ID or args[0] in mv.GEOS)
+    ok_cam, cam = km.parse(mv.KEY, args[1], RANDOM_ID) if ok and len(args) == 2 else (True, None)
+    if not ok or not ok_cam or not mv.active(mv.MARINA):
+        await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    geo = None if args[0] == RANDOM_ID else args[0]
+    if action == "mrg":
+        last = await mod_last_camera(mv.KEY)
+        await query.edit_message_text(f"{label}\nCoğrafya: {marina_geo_text(geo)}\nHangi kamera?",
+                                      reply_markup=mod_camera_keyboard(mv.KEY, f"mrk:{args[0]}", _marina_event_cb(), last))
+        return
+    if action == "mrk":
+        await query.edit_message_text(marina_confirm_text(cfg, geo, cam), reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}mrok:{args[0]}:{args[1]}"),
+            InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x")]]))
+        return
+    run_cfg = dict(cfg)
+    async with _production_lock:
+        started = (f"🚀 Üretim başladı: {DOMAIN_LABELS[mv.DOMAIN]} / {label} / {marina_geo_text(geo)}\n"
+                   f"Mod: {mode_label(run_cfg['mode'])}\n"
+                   + ("Senaryo → video. YouTube'a yüklenmez." if run_cfg["mode"] == MODE_TEST
+                      else "Senaryo → video → YouTube.") + " Birkaç dakika sürer.")
+        try:
+            await tg_retry(lambda: query.edit_message_text(started))
+        except Exception as e:
+            log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
+        await produce(context.bot, _allowed_chat(context), mv.DOMAIN, mv.MARINA, cfg=run_cfg,
+                      bot_data=context.bot_data, marina_geo=geo, mod_cam=cam)
+
+
 # ── HAT 1 (9 Ara 2026, Bahadır): ⭐ Hit kopyası dondurma (core/hat1.py). Hit'in Kie prompt'u cümle cümle birebir;
 # değişen yalnız coğrafya ve tek beat yuvası. Adımlar: h1m:<kod> (coğrafya + 🎲 Rastgele + 🔙 Geri) → h1g:<kod>:<G|r>
 # (onay metni) → h1ok:<kod>:<G|r> (üretim). Kie yine ✋ Onay'a bağlı. Eski Hit kopyası adımları kodda duruyor.
@@ -2316,6 +2398,9 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action in ("yy", "yye", "yyg", "yyk", "yyok"):   # 17 Kas: 🌍 Yer yarılması
         await _on_yer_yarilmasi(query, context, action, args, cfg)
         return
+    if action in ("mrg", "mrk", "mrok"):   # 2 Oca 2027: 🌪️ Hortum marina v3
+        await _on_marina(query, context, action, args, cfg)
+        return
     if action in ("bj", "bje", "bjg", "bjk", "bjok"):   # 27 Kas: 💧 Baraj
         await _on_baraj(query, context, action, args, cfg)
         return
@@ -2336,6 +2421,9 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     domain, event = sel
 
+    if action in ("e", "ok") and _mv().active(event):   # 2 Oca 2027: marina menüsü (eski ✅ Üret de buraya gelir)
+        await _on_marina(query, context, "mr", [], cfg)
+        return
     if action == "d":
         await query.edit_message_text(f"{DOMAIN_LABELS[domain]}: hangi olay?", reply_markup=event_keyboard(int(args[0])))
     elif action == "e" and event in REGION_VIEW_EVENTS:
@@ -3167,7 +3255,7 @@ async def _produce(bot, chat_id: int, domain: str, event: str | None = None, cfg
                   hat1: str | None = None, hat1_geo: str | None = None, hat1_cam: str | None = None,
                   hat2: str | None = None, kayitli: str | None = None, mod_cam: str | None = None,
                   hat2_geo: str | None = None, dalga24_geo: str | None = None,
-                  ates_tahliye_geo: str | None = None) -> None:
+                  ates_tahliye_geo: str | None = None, marina_geo: str | None = None) -> None:
     """Pipeline'ı çalıştırır, sonucu ve videoyu sohbete gönderir. Hiçbir hata dışarı sızmaz.
     TEST modunda skip_upload: YouTube adımı hiç çağrılmaz; hattın geri kalanı yayınla birebir aynı.
     14 Eki: her Telegram gönderimi ayrı korunur (safe_send / deliver_video); sonuç mesajı düşse de video gönderilir."""
@@ -3248,7 +3336,10 @@ async def _produce(bot, chat_id: int, domain: str, event: str | None = None, cfg
             kwargs["hat2_geo"] = hat2_geo
     if kayitli:   # 16 Ara: /kayitli kaydı (prompt aynen, Onay zorunlu)
         kwargs["kayitli"] = kayitli
-    if mod_cam and (yeni_kategori or kasirga or yer_yarilmasi or hat2 or dalga24 or ates_tahliye or baraj):   # 16 Ara (2): kamera menüsü (None = 🎲)
+    if marina_geo:   # 2 Oca 2027: 🌪️ marina coğrafya menüsü (None = 🎲)
+        kwargs["marina_geo"] = marina_geo
+    if mod_cam and (yeni_kategori or kasirga or yer_yarilmasi or hat2 or dalga24 or ates_tahliye or baraj
+                    or _mv().active(event)):   # 16 Ara (2): kamera menüsü (None = 🎲)
         kwargs["mod_cam"] = mod_cam
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True

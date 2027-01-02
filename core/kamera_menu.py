@@ -20,6 +20,7 @@ BUTTONS: dict[str, dict[str, str]] = {
     "ates_tahliye:mahalle": {"K1": "Karşı balkon", "K2": "Karşı çatı terası", "K3": "Karşı üst kat penceresi",
                              "K4": "Karşı köşe üst kat"},   # 2 Oca 2027: keys() dışında, olay menüsünde
     "baraj": {"K1": "Çatı terası", "K3": "Nehir kenarı üst kat", "K4": "Karşı köşe üst kat"},   # 2 Oca 2027 (4): keys() dışında
+    "marina": {"K1": "Yüksek balkon", "K3": "Sahil binası üst katı"},   # 2 Oca 2027: keys() dışında, olay menüsünde
 }
 LAST = "✓ son"
 MAHALLE = "ates_tahliye:mahalle"
@@ -61,6 +62,9 @@ def cameras(key: str, geo: str | None = None) -> list[str]:
     if key == "baraj":   # 2 Oca 2027 (4): 💧 Baraj v5
         import core.baraj_v5 as b5
         return b5.menu_cameras()
+    if key == "marina":   # 2 Oca 2027: 🌪️ Hortum marina v3
+        import core.marina_v3 as mv
+        return list(mv.CAMERAS)
     raise KeyError(key)
 
 
@@ -119,6 +123,9 @@ def last_camera(key: str, records: list | None = None) -> str | None:
     elif key == "baraj":
         import core.baraj_v5 as b5
         return b5.last_camera(records)
+    elif key == "marina":
+        import core.marina_v3 as mv
+        return mv.last_camera(records)
     else:
         return None
     return cams[-1] if cams else None
@@ -140,5 +147,8 @@ def domain_of(key: str) -> str:
     if key == "baraj":
         import core.hit_prompts as hp
         return hp.BARAJ_DOMAIN
+    if key == "marina":
+        import core.marina_v3 as mv
+        return mv.DOMAIN
     import core.hit_prompts as hp
     return hp.KASIRGA_DOMAIN if key == "kasirga" else hp.YER_YARILMASI_DOMAIN

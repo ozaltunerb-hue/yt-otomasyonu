@@ -48,7 +48,8 @@ GAS_CAM = "gas station convenience store"
 ROAD_SCENE_RX = re.compile(r"gas station|\broads?\b|\bstreets?\b|avenue|boulevard|intersection|highway", re.IGNORECASE)
 SQUARE_RX = re.compile(r"\bsquare\b", re.IGNORECASE)
 # Deniz sahneleri: araç şartı yok (yüzen araç yasağı geçerli)
-SEA_MODES = frozenset({"yeni:falez", "hat1:meteor"})
+# 2 Oca 2027: marina (Setting satırı değişmez, rıhtımda araç yazmıyor; araç yalnız nesne havuzunda gelir)
+SEA_MODES = frozenset({"yeni:falez", "hat1:meteor", "marina"})
 # Rakamlı kişi şartından muaf modlar. 18 Ara (Bahadır): falez muafiyeti kalktı, tekne cümlesi rakamlı ("with about
 # eight people on each deck"), kapıdan normal geçer. Eski kayıt PEOPLE_EXEMPT_ESKI_18ARA.
 PEOPLE_EXEMPT_ESKI_18ARA = {"yeni:falez": "talimattaki birebir tekne cümlesi: beş teknenin güvertesinde insanlar (rakamsız)"}

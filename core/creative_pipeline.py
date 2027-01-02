@@ -732,6 +732,9 @@ async def rewrite_structured(structure: dict, reason: str, call_gpt) -> str:
     if structure.get("ates_tahliye"):   # 2 Ara (7): 🔥 Mahalle / 🚁 Helikopter tahliyesi, GPT yok, spec yok; aynı hikâye
         entry["result"] = "🔥 Ateş tahliye modu: yeniden yazım yok, aynı hikâye"
         return structure["ates_tahliye"]["story"]
+    if structure.get("marina"):   # 2 Oca 2027: 🌪️ marina v3, GPT yok, spec yok; aynı hikâye
+        entry["result"] = "🌪️ Marina: yeniden yazım yok, aynı hikâye"
+        return structure["marina"]["story"]
     if structure.get("kayitli"):   # 16 Ara: /kayitli, aynı prompt (yeniden yazım yok)
         entry["result"] = "💾 Kayıtlı prompt: yeniden yazım yok, aynı hikâye"
         return structure["kayitli"]["story"]
@@ -813,6 +816,9 @@ def submit_issues(structure: dict, info: dict) -> list[str]:
     if structure.get("kayitli"):   # 16 Ara: /kayitli, kayıttakiyle birebir
         import core.kayitli as kayit
         return kayit.issues(structure, info)
+    if structure.get("marina"):   # 2 Oca 2027: 🌪️ marina v3, birebir + açılış/olay/yasak fiil/dolu sahne
+        import core.marina_v3 as mv
+        return mv.issues(structure, info)
     if structure.get("hat2"):   # 16 Ara: HAT 2 test modu, birebir + limit + açılış kapısı
         import core.hat2 as h2
         return h2.issues(structure, info)
@@ -965,13 +971,17 @@ def _proven_spot(event: str, spot: str, options: list[str], used: list | None) -
 
 async def build_creative_scene(domain: str | None, event: str | None, history: list[str], history_texts: list[str],
                                call_gpt, view: str | None = None, axes_loader=None,
-                               caption_ctx: dict | None = None) -> dict:
+                               caption_ctx: dict | None = None, marina_scene=None) -> dict:
     """Seçim (Python) + GPT-4o hikâyesi + iskeletle aynı stil eki. view: Telegram bölge menüsünden seçilen görünüm
     (sadece şehir olayları); None ise LRU seçer. axes_loader: 21 Eki, Notion eksen geçmişi okuyucusu (domain ->
     ham kayıtlar); None ise süreç hafızası (betikler, testler)."""
     import core.axes_history as ah
     import core.scene_env as sv
     domain, event, ship = choose_event_and_ship(domain, event, history)
+    if marina_scene is not None:   # 2 Oca 2027: marina v3 (kod hikâye, GPT yok); menüden ya da 🎲 olaydan gelse de
+        import core.marina_v3 as mv
+        if mv.active(event):
+            return await marina_scene()
     structured = es.is_structured(event)
     hist = (await load_axes_history(domain, event, axes_loader) if structured
             else {"event": [], "category": None, "source": "bellek", "warning": None})
