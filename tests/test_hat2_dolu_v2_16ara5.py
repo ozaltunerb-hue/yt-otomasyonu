@@ -72,8 +72,8 @@ class TestCombos(unittest.TestCase):
 
     def test_buildup_gate_catches(self):
         sc = h2.build_scene(MOD, rng=random.Random(1))
-        bad = sc["structure"]["hat2"]["story"].replace("reaches down from the green cloud to the ground",
-                                                       "slowly drops toward the ground")   # 17 Ara açılışı
+        bad = sc["structure"]["hat2"]["story"].replace("already reaches from the green cloud to the ground",
+                                                       "slowly drops toward the ground")   # 2 Oca 2027 açılışı
         self.assertTrue(list(h2.BUILDUP_RX.finditer(ak.opening_of(bad))))
 
     def test_rio_no_school_bus_or_brick(self):
@@ -85,12 +85,12 @@ class TestCombos(unittest.TestCase):
                 self.assertIn("Rio de Janeiro street", p)
 
     def test_texts(self):
-        self.assertIn("Hailstones the size of golf balls", h2.HAIL)   # dolu boyutu aynen
+        self.assertIn("Golf-ball hail", h2.HAIL)   # dolu boyutu aynı (2 Oca 2027: yeni cümle)
         self.assertEqual(h2.GEOS["G2"]["desc"], "a very tall black stepped skyscraper with two antennas")
         self.assertEqual(h2.GEOS["G1"]["desc"], "a tall concrete tower topped by a lattice ball")
         self.assertEqual(h2.GEOS["G3"]["desc"], "a tall white stone obelisk")
-        self.assertEqual(h2.STYLE, "Ordinary civilians in everyday clothes. Real time, never slow motion, people run at "
-                                   "full speed. Raw natural light, never glossy or CGI. No readable signs, text or flags."
+        self.assertEqual(h2.STYLE, "Ordinary civilians in everyday clothes. Hail keeps shattering glass the whole time. "   # 2 Oca 2027
+                                   "Real time, never slow motion, people run at full speed. Raw natural light, never glossy or CGI. No readable signs, text or flags."
                                    " The tornado is a clearly visible rotating funnel, never a smoke cloud.")   # 17 Ara
         for k, cam in h2.CAMERAS.items():
             self.assertTrue(cam.endswith("the camera never pans, turns or follows; one continuous shot, no zoom, "
@@ -102,13 +102,12 @@ class TestCombos(unittest.TestCase):
         self.assertNotIn("K3", h2.CAMERAS)
         self.assertIn("hailstones hit the windshield in front of the lens", h2.CAMERAS_PASIF["K3"]["text"])
         for mid in h2.MIDS.values():
-            # 22 Ara (13.3): "keeps tearing roofs apart" tekrar eden/yavaşlatan ifadeydi, yerine yeni olay
-            self.assertIn("the funnel topples a row of power poles", mid)
+            # 2 Oca 2027: sürekli hortum hasarı (22 Ara'da "topples a row of power poles" idi)
+            self.assertIn("behind, the funnel flings cars and uprooted trees through the air", mid)
         for mid in h2.MIDS_ESKI_22ARA.values():
             self.assertIn("the funnel keeps tearing roofs apart", mid)
         for g, k, a, b, p in h2.combos():
-            # 17 Ara: "at full speed" stil ekinde zaten var (tekrar birleşti); "the funnel"
-            self.assertIn("Six people sprint past the camera across the street toward", p)
+            self.assertIn("Six people already sprint toward the camera, nobody standing still.", p)   # 2 Oca 2027
             self.assertIn("No explosions, fire or mushroom clouds; the funnel never reaches the camera", p)
             self.assertNotIn("In the final seconds", p)
             self.assertNotIn("in the background", p)

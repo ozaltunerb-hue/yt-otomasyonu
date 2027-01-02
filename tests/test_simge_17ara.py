@@ -198,12 +198,13 @@ class TestAtesHortumu(unittest.TestCase):
 class TestHat2Dolu(unittest.TestCase):
     def test_opening_verbatim(self):
         self.assertEqual(h2.OPENING, (
-            "In the very first frame the windshield of the car right in front of the camera shatters under giant "
-            "hailstones beneath a deep green supercell sky, while a dark rotating funnel reaches down from the green "
-            "cloud to the ground beyond the street, tearing roofs apart."))
+            # 2 Oca 2027 (Bahadır): dolu zaten çarpıyor, huni zaten yerde
+            "Giant hailstones are already smashing into a dark red pickup truck and the parked cars right in front of the "
+            "camera, big in frame, under a deep green supercell sky, while a huge dark rotating funnel already reaches "
+            "from the green cloud to the ground just behind the buildings, tearing roofs apart."))
         for g, k, a, b, p in h2.combos():
             first = first_sentence(p)
-            self.assertRegex(first, r"windshield .* shatters")
+            self.assertIn("already smashing into a dark red pickup truck", first)
             self.assertIn("rotating funnel", first)
             self.assertEqual(ak.contact_issues(first), [])
             self.assertIsNone(BUILDUP.search(first), first)

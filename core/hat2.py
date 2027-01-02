@@ -284,10 +284,11 @@ def lines(tb: dict) -> str:
         f"Kamera: {tb['camera']} {CAMERA_LABELS[tb['camera']]}"
         + (" (menüden, re-roll'da korunur)" if tb.get("camera_menu") else " (🎲 rastgele)")
         + f" «{CAMERAS[tb['camera']]}» (Hat 2 istisnası: göğüs hizası, sabit)",
+        f"Açılış (0-4s): {ACILIS_ONAY}",
         f"Orta (4-9s): {tb['mid']} {MID_LABELS[tb['mid']]} «{MIDS[tb['mid']]}»",
         f"Final (9-15s): {tb['final']} {FINAL_LABELS[tb['final']]} «{FINALS[tb['final']]}»",
         f"Coğrafya: {tb['geo']} {g['name']}" + (" (menüden)" if tb.get("geo_menu") else " (🎲 rastgele)")
-        + f" · simge yapı: {g['landmark']} (yakın ve büyük, dokunulmaz) · sığınak: {g['shelter']}",
+        + f" · simge yapı: {g['landmark']} (yakın ve büyük, dokunulmaz)",
         f"İskelet: {tb['iskelet']} (son {MF_BLOCK} üretimin M'si ve F'si tekrar gelmez; coğrafya son {GEO_BLOCK} "
         f"(yalnız rastgele)" + (", re-roll: önceki Onay elendi" if tb.get("reroll") else "") + ")",
         f"Kelime: {len(text.split())} (en fazla {MAX_WORDS}) · karakter: {len(text)} (en fazla {MAX_CHARS})",
@@ -335,6 +336,7 @@ def issues(structure: dict, info: dict) -> list[str]:
     for need in OPENING_NEEDS:
         if need not in first:
             out.append(f"açılışta «{need}» yok")
+    out += metin_issues(text, tb["geo"])   # 2 Oca 2027: sürekli hortum hasarı + sürekli dolu + tek simge
     import core.dolu_sahne as ds   # 17 Ara toplu (madde 1): Onay'dan önce dolu sahne kapısı
     out += ds.issues(text, f"hat2:{mod}")
     return out
@@ -499,3 +501,49 @@ MIDS_ESKI_22ARA = dict(MIDS)
 for _k in MIDS:
     assert MIDS[_k].count(TORNADO_BG_ESKI_22ARA) == 1, _k
 MIDS = {k: v.replace(TORNADO_BG_ESKI_22ARA, TORNADO_BG_22ARA) for k, v in MIDS.items()}
+
+
+# ── 2 Oca 2027 (6) (Bahadır, kararlar birebir): ilk saniye + tek simge + sürekli hortum hasarı + sürekli dolu ──────────
+# 19 Ara Dallas paylaşımı (v1, geçme %23,4): dolu ve buz dolu kasa ilk karede işe yaradı, 2-5. saniyeler durgundu.
+# - Açılış: dolu zaten kamyonete ve arabalara çarpıyor, kameranın hemen önünde ve büyük; huni zaten yerde. Altı kişi zaten
+#   kameraya koşuyor (sığınak ifadeleri çıktı; GEOS'taki "shelter" yalnız eski metin içindir).
+# - Ortaların arka planı: huni araba ve ağaç savurur. Stil eki: dolu baştan sona cam kırar.
+# - Simge yalnız Setting'de (yasak cümlesinden çıktı; "ref" yalnız eski metin içindir).
+# Finaller, kameralar, Setting ve stil ekinin kalanı aynı. Eski hâller *_ESKI_2OCA altında. SURUM aynı (geçmiş kesintisiz).
+METIN_SURUM = "v4 (2 Oca 2027)"
+OPENING_ESKI_2OCA, HAIL_ESKI_2OCA, PEOPLE_ESKI_2OCA = OPENING, HAIL, PEOPLE
+MIDS_ESKI_2OCA, BAN_ESKI_2OCA, STYLE_ESKI_2OCA = dict(MIDS), BAN, STYLE
+OPENING = ("Giant hailstones are already smashing into a dark red pickup truck and the parked cars right in front of the "
+           "camera, big in frame, under a deep green supercell sky, while a huge dark rotating funnel already reaches from "
+           "the green cloud to the ground just behind the buildings, tearing roofs apart.")
+PEOPLE = "Six people already sprint toward the camera, nobody standing still."
+HAIL = "Golf-ball hail piles up white in the pickup's bed."
+OPENING_NEEDS = ("already smashing into a dark red pickup truck", "right in front of the camera, big in frame",
+                 "rotating funnel already reaches from the green cloud to the ground")
+TORNADO_BG_2OCA = "behind, the funnel flings cars and uprooted trees through the air"
+MIDS = {k: v.replace(TORNADO_BG_22ARA, TORNADO_BG_2OCA + ".") for k, v in MIDS_ESKI_2OCA.items()}
+assert all(v.count(TORNADO_BG_2OCA) == 1 for v in MIDS.values())
+BAN = "No explosions, fire or mushroom clouds; the funnel never reaches the camera."
+DOLU_SUREKLI = "Hail keeps shattering glass the whole time."
+_GERCEK_ZAMAN = "Real time, never slow motion, people run at full speed."
+assert STYLE_ESKI_2OCA.count(_GERCEK_ZAMAN) == 1
+STYLE = STYLE_ESKI_2OCA.replace(_GERCEK_ZAMAN, f"{DOLU_SUREKLI} {_GERCEK_ZAMAN}")
+ACILIS_ONAY = ("dolu zaten kamyonete ve arabalara çarpıyor, hortum ilk karede binaların arkasında yerde; altı kişi kameraya "
+               "koşuyor, kasada buz; hortum ortada araba ve ağaç savuruyor, dolu sürekli")
+MODES["dolu_supercell"]["check_eski_2oca"] = MODES["dolu_supercell"]["check"]
+MODES["dolu_supercell"]["check"] = (
+    "⚠️ Test: ilk karede dolu kameranın önündeki kamyonete ve arabalara çarpıyor mu, binaların arkasında buluttan yere uzanan "
+    "DÖNEN huni çatıları söküyor mu (duman bulutu değil), altı kişi kameraya koşuyor mu, dolu ve hortum hasarı sona kadar "
+    "sürüyor mu, simge tek, büyük ve sağlam mı (Rio'da heykel dağın tepesinde)?")
+
+
+def story(mod: str, mid: str, final: str, geo: str) -> str:
+    """Açılış + insan + dolu + orta + final + yasak; coğrafyaya göre değişen parça yok (simge yalnız Setting'de)."""
+    return " ".join([OPENING, PEOPLE, HAIL, MIDS[mid], FINALS[final], BAN])
+
+
+def metin_issues(text: str, geo: str) -> list[str]:
+    """Kie öncesi son denetimin metin şartları: süren hasar cümleleri yerinde, simge tek yerde."""
+    out = [f"«{need}» yok" for need in (PEOPLE, TORNADO_BG_2OCA, DOLU_SUREKLI) if need not in text]
+    n = text.count(GEOS[geo]["landmark"])
+    return out + ([f"simge {n} kez geçiyor (tek olmalı)"] if n != 1 else [])

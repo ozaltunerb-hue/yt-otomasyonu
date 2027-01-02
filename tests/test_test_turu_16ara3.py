@@ -136,7 +136,7 @@ class TestStLouisAndDallas(unittest.TestCase):
                       "ball, close and large right behind the street, clearly recognizable and untouched.", p)
         self.assertEqual(h2.MODES_V1["dolu_supercell"]["story"],
                          h2.DOLU_STORY_16ARA2.replace("riverfront street in St. Louis", "downtown street in Dallas"))
-        for keep in ("green supercell sky", "dark red pickup truck", "golf balls", "windshield"):   # 17 Ara açılış
+        for keep in ("green supercell sky", "dark red pickup truck", "Golf-ball hail"):   # 2 Oca 2027 açılışı
             self.assertIn(keep, p)
         self.assertEqual(h2.GEOS["G1"]["landmark"], "Reunion Tower")
         self.assertLessEqual(len(p.split()), 230)
