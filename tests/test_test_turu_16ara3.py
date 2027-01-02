@@ -50,10 +50,12 @@ class TestBomba(unittest.TestCase):
             # 17 Ara gece: göz hizası kamerada "right in front of the camera"
             where = ("in front of the camera" if cam.startswith("G")
                      else "below the terrace" if cam in ("K1", "K2") else "below the camera")
-            self.assertTrue(p.startswith("0-4s: Dark volcanic rocks glowing at their cracks rain down, with no light "
-                                         "trails behind them, and slam into a village street in "), p)
+            # 2 Oca 2027 (3): açılış onaylı değişti (tests/test_bomba_ilk_saniye_2oca.py)
+            self.assertTrue(p.startswith("0-4s: Dark volcanic rocks glowing at their cracks, with no light trails behind "
+                                         "them, are already raining down from the erupting volcano onto a village street "
+                                         "in "), p)
             self.assertIn(f"punching through roofs and igniting cars; the nearest rocks slam into the street right "
-                          f"{where}. Seven people sprint away, dodging around the burning vehicles", p)
+                          f"{where}, big in frame. Seven people already sprint toward the camera.", p)
             # orta: yalnız "A projectile" -> "A glowing rock" (Bahadır kararı)
             self.assertIn("4-9s: A glowing rock collides with a shop sign, sending it crashing down, narrowly missing "
                           "a fleeing pedestrian.", p)

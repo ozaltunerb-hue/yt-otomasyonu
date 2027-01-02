@@ -264,8 +264,8 @@ class TestBomba(unittest.TestCase):
         for s in SEEDS:
             p = h1.build_scene("bomba", [], rng=random.Random(s))["prompt"]
             # 16 Ara (3): taşlar/yakınlık/final onaylı değişti (tests/test_test_turu_16ara3.py); hit'ten kalanlar:
-            for keep in ("and slam into a village street",
-                         "dodging around the burning vehicles as the village transforms into a fiery maze.",
+            # 2 Oca 2027 (3): açılış onaylı değişti (tests/test_bomba_ilk_saniye_2oca.py)
+            for keep in ("punching through roofs and igniting cars",
                          "collides with a shop sign, sending it crashing down, narrowly missing a fleeing pedestrian."):
                 self.assertIn(keep, p)
             self.assertIn("never pans, turns or follows", p)

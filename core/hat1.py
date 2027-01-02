@@ -3485,3 +3485,36 @@ def _apply_1oca_orman() -> None:
 
 
 _apply_1oca_orman()
+
+
+# ── 2 Oca 2027 (3) (Bahadır): 🌋 volkan bombası Hit kopyası, ilk saniye ─────────────────────────────────────────────
+# Yalnız aktif B1-B3'ün açılışı ("sablon_ozel"; mod şablonu ve pasif B4 aynen): taşlar ilk karede zaten patlayan
+# yanardağdan yağıyor, en yakınları terasın altında ve büyük, yedi kişi kameraya koşuyor. Coğrafya tarifi, orta, final,
+# kamera metinleri ve stil eki aynen. K4/K5 ve göz hizasında "right below the terrace" uyumu eskisi gibi çalışır.
+BOMBA_ACILIS_ESKI = (
+    "Dark volcanic rocks glowing at their cracks rain down, with no light trails behind them, and slam into a village street "
+    "in {geo}, punching through roofs and igniting cars; the nearest rocks slam into the street right below the terrace. "
+    "Seven people sprint away, dodging around the burning vehicles as the village transforms into a fiery maze.")
+BOMBA_ACILIS = (
+    "Dark volcanic rocks glowing at their cracks, with no light trails behind them, are already raining down from the "
+    "erupting volcano onto a village street in {geo}, punching through roofs and igniting cars; the nearest rocks slam into "
+    "the street right below the terrace, big in frame. Seven people already sprint toward the camera.")
+BOMBA_ACILIS_TR = "taşlar patlayan yanardağdan yağıyor, terasın altına düşüyor, yedi kişi kameraya koşuyor"
+
+
+def _apply_2oca_bomba() -> None:
+    m = MODES["bomba"]
+    for gid in geos("bomba"):
+        m["geos"][gid]["sablon_ozel"] = ((BOMBA_ACILIS_ESKI, BOMBA_ACILIS,
+                                          "2 Oca 2027 (3): taşların kaynağı yanardağ, kameraya koşu"),)
+    m["acilis_onay"] = BOMBA_ACILIS_TR
+    m["mod_notu"] = "hit kopyası, açılış 2 Oca 2027'de değişti"
+    m["hikaye_notu"] = "hit kopyası, yeni açılış"
+    assert m["source"].endswith(", birebir")
+    m["source"] = m["source"].replace(", birebir", "; açılış 2 Oca 2027'de değişti")
+    m["check"] = ("⚠️ Hit karşılaştırması: ilk karede çatlakları parlayan koyu taşlar ışık izi bırakmadan patlayan yanardağdan "
+                  "yağıyor mu, en yakınları kameranın hemen önüne düşüyor ve büyük mü, yedi kişi kameraya koşuyor mu, finalde "
+                  "kaya kamyonetin kaputunu ezip ön camı kırıyor mu (alev ve patlama yok), kamera sabit mi?")
+
+
+_apply_2oca_bomba()
