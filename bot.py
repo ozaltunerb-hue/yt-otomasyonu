@@ -1224,7 +1224,7 @@ def mod_camera_text(key: str, cam: str | None) -> str:
     import core.kamera_simge as ks
     if cam:
         return f"{ks.camera_group(key, cam)} · {cam} {km.button(key, cam)} (menüden, re-roll'da korunur)"
-    grup = "" if key == "yeni:nehir_kopru" else ", iki gruptan"   # 23 Ara (5. tur): köprüde yalnız yüksek kameralar
+    grup = "" if key in ("yeni:nehir_kopru", "baraj") else ", iki gruptan"   # 23 Ara (5. tur): köprüde yalnız yüksek kameralar
     return f"🎲 Rastgele{grup} (son 2 üretimin ve re-roll'un kamerası elenir)"
 
 
@@ -1900,14 +1900,15 @@ def baraj_geo_text(geo: str | None) -> str:
             else f"🎲 Rastgele (son {hp.BARAJ_GEO_BLOCK} coğrafya elenir)")
 
 
-def baraj_produce_keyboard(gid: str = RANDOM_ID) -> InlineKeyboardMarkup:
+def baraj_produce_keyboard(gid: str = RANDOM_ID, kid: str | None = None) -> InlineKeyboardMarkup:
+    """kid (2 Oca 2027 (4), v5): ✅ Üret seçilen kamerayı taşır (re-roll'da korunur)."""
     return InlineKeyboardMarkup([[
-        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}bjok:{gid}"),
+        InlineKeyboardButton("✅ Üret", callback_data=f"{CALLBACK_PREFIX}bjok:{gid}" + (f":{kid}" if kid else "")),
         InlineKeyboardButton("❌ İptal", callback_data=f"{CALLBACK_PREFIX}x"),
     ]])
 
 
-def baraj_confirm_text(cfg: dict | None = None, geo: str | None = None) -> str:
+def baraj_confirm_text(cfg: dict | None = None, geo: str | None = None, cam: str | None = None) -> str:
     hp = _hp()
     import core.baraj_v5 as b5
     cfg = cfg or default_cfg()
@@ -1923,7 +1924,8 @@ def baraj_confirm_text(cfg: dict | None = None, geo: str | None = None) -> str:
                 hp.baraj_surum(), hp.BARAJ_MODE_LABEL) + "\n"   # 1 Ara; 2 Ara v4; 9 Ara v5
             + {"v5": b5.VERSION_LINE, "v4": hp.BARAJ_V4_VERSION_LINE, "v3": hp.BARAJ_V3_VERSION_LINE}.get(
                 hp.baraj_surum(), hp.BARAJ_VERSION_LINE) + "\n"
-            + (hp.BARAJ_V4_CAMERA_MENU_LINE if hp.baraj_surum() in ("v4", "v5") else hp.BARAJ_CAMERA_LINE)
+            + (f"Kamera: {mod_camera_text('baraj', cam)}, sabit, hiç inmez" if hp.baraj_surum() == "v5"   # 2 Oca 2027 (4)
+               else hp.BARAJ_V4_CAMERA_MENU_LINE if hp.baraj_surum() == "v4" else hp.BARAJ_CAMERA_LINE)
             + "\n" + {"v5": b5.CONFIRM_DESC, "v4": hp.BARAJ_V4_CONFIRM_DESC, "v3": hp.BARAJ_V3_CONFIRM_DESC}.get(
                 hp.baraj_surum(), hp.BARAJ_CONFIRM_DESC)
             + (" Işık (L1-L4)," if hp.baraj_surum() in ("v3", "v4", "v5") else "")
@@ -2314,7 +2316,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if action in ("yy", "yye", "yyg", "yyk", "yyok"):   # 17 Kas: 🌍 Yer yarılması
         await _on_yer_yarilmasi(query, context, action, args, cfg)
         return
-    if action in ("bj", "bje", "bjg", "bjok"):   # 27 Kas: 💧 Baraj
+    if action in ("bj", "bje", "bjg", "bjk", "bjok"):   # 27 Kas: 💧 Baraj
         await _on_baraj(query, context, action, args, cfg)
         return
 
@@ -2912,8 +2914,9 @@ async def _on_yer_yarilmasi(query, context, action: str, args: list[str], cfg: d
 
 
 async def _on_baraj(query, context, action: str, args: list[str], cfg: dict) -> None:
-    """💧 Baraj adımları: bj (olay menüsü) → bje (coğrafya ekranı) → bjg:<Bx|r> (onay metni) → bjok:<Bx|r> (üretim).
-    Kie yine ✋ Onay'a bağlı."""
+    """💧 Baraj adımları: bj (olay menüsü) → bje (coğrafya) → bjg:<Bx|r> (kamera) → bjk:<Bx|r>:<Kx|r> (onay metni) →
+    bjok:<Bx|r>:<Kx|r> (üretim). Kie yine ✋ Onay'a bağlı. Kamera adımı yalnız v5'te (2 Oca 2027 (4)); eski mesajdaki
+    kamerasız ✅ Üret üretmez, kamera ekranını açar. v2-v4: bjg → onay metni → bjok:<Bx|r>, eskisi gibi."""
     hp = _hp()
     if action in ("bj", "bje") and args:
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
@@ -2924,9 +2927,24 @@ async def _on_baraj(query, context, action: str, args: list[str], cfg: dict) -> 
     if action == "bje":
         await query.edit_message_text(f"{hp.BARAJ_EVENT_LABEL}\nHangi coğrafya?", reply_markup=baraj_geo_keyboard())
         return
-    ok, geo = parse_baraj_geo(args[0]) if len(args) == 1 else (False, None)
-    if not ok:
+    menu, cam = hp.baraj_surum() == "v5", None
+    if menu and action == "bjok" and len(args) == 1:
+        action = "bjg"
+    ok, geo = parse_baraj_geo(args[0]) if len(args) == (2 if menu and action != "bjg" else 1) else (False, None)
+    if ok and len(args) == 2:
+        import core.kamera_menu as km
+        ok, cam = km.parse("baraj", args[1], RANDOM_ID)
+    if not ok or (action == "bjk" and not menu):
         await query.edit_message_text("Geçersiz seçim. /uret ile tekrar dene.")
+        return
+    if action == "bjg" and menu:
+        last = await mod_last_camera("baraj")
+        await query.edit_message_text(f"{hp.BARAJ_EVENT_LABEL}\nCoğrafya: {baraj_geo_text(geo)}\nHangi kamera?",
+                                      reply_markup=mod_camera_keyboard("baraj", f"bjk:{args[0]}", "bje", last))
+        return
+    if action == "bjk":
+        await query.edit_message_text(baraj_confirm_text(cfg, geo, cam),
+                                      reply_markup=baraj_produce_keyboard(args[0], args[1]))
         return
     if action == "bjg":
         await query.edit_message_text(baraj_confirm_text(cfg, geo), reply_markup=baraj_produce_keyboard(args[0]))
@@ -2942,7 +2960,7 @@ async def _on_baraj(query, context, action: str, args: list[str], cfg: dict) -> 
         except Exception as e:
             log.warning(f"⚠️ 'Üretim başladı' mesajı güncellenemedi: {e}")
         await produce(context.bot, _allowed_chat(context), hp.BARAJ_DOMAIN, hp.BARAJ_EVENT, cfg=run_cfg,
-                      bot_data=context.bot_data, baraj=True, baraj_geo=geo)
+                      bot_data=context.bot_data, baraj=True, baraj_geo=geo, mod_cam=cam)
 
 
 async def _on_caption_share(query, context, page: str) -> None:
@@ -3230,7 +3248,7 @@ async def _produce(bot, chat_id: int, domain: str, event: str | None = None, cfg
             kwargs["hat2_geo"] = hat2_geo
     if kayitli:   # 16 Ara: /kayitli kaydı (prompt aynen, Onay zorunlu)
         kwargs["kayitli"] = kayitli
-    if mod_cam and (yeni_kategori or kasirga or yer_yarilmasi or hat2 or dalga24 or ates_tahliye):   # 16 Ara (2): kamera menüsü (None = 🎲)
+    if mod_cam and (yeni_kategori or kasirga or yer_yarilmasi or hat2 or dalga24 or ates_tahliye or baraj):   # 16 Ara (2): kamera menüsü (None = 🎲)
         kwargs["mod_cam"] = mod_cam
     if baraj:   # 27 Kas: 💧 Baraj
         kwargs["baraj"] = True

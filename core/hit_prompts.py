@@ -6774,13 +6774,13 @@ def baraj_axes_json(tb: dict, tag: str, excluded: dict | None = None) -> str:
 
 def baraj_build_scene(domain: str | None, event: str | None, history: list[str] | None = None,
                       records: list | None = None, rng=None, history_source: str = "bellek",
-                      geo: str | None = None, surum: str | None = None) -> dict:
+                      geo: str | None = None, surum: str | None = None, camera: str | None = None) -> dict:
     """💧 Baraj sahnesi: GPT yok, normal hat yok. records = Notion "Eksenler" ham kayıtları (None = okunamadı /
     yükleyici yok: süreç hafızası). geo = menüden seçilen B (tekrar önlemeye takılmaz; None = 🎲 Rastgele, son 2 B
     elenir). Orta ve final son 1. structure["baraj"] Kie öncesi son denetimin (submit_issues) kaynağıdır."""
     if baraj_surum(surum) == "v5":   # 9 Ara 2026 (Aşama 5d): v5 aktif
         import core.baraj_v5 as b5
-        return b5.build_scene(domain, event, records, rng, history_source, geo)
+        return b5.build_scene(domain, event, records, rng, history_source, geo, camera)   # 2 Oca 2027 (4): kamera menüsü
     if baraj_surum(surum) == "v4":   # 2 Ara 2026: v4 (config)
         return baraj_v4_build_scene(domain, event, history, records, rng, history_source, geo)
     if baraj_surum(surum) == "v3":   # 1 Ara 2026: v3 (config)

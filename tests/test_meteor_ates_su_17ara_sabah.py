@@ -18,7 +18,7 @@ import core.hit_prompts as hp
 import core.kamera_simge as ks
 
 VIEWS = {v["key"]: v for v in ks.views()}
-WATER = ("hat1:meteor", "hat1:dalga", "dalga24", "baraj")
+WATER = ("hat1:meteor", "hat1:dalga", "dalga24")   # 2 Oca 2027 (4): barajda G6/G7 pasif
 G6 = ("Filmed from the driver's seat of a car parked on a hillside road above the shore, through its windshield, at "
       "chest height, looking down at the seafront.")
 G7 = ("Filmed from inside a café on the hill above the shore, through its front window, at chest height, looking down "
@@ -179,19 +179,18 @@ class TestSuGozHizasi(unittest.TestCase):
                     self.assertEqual(sc["structure"]["hat1"]["camera"], cam)
                     self.assertIn(ks.EYE_CAMERAS[cam], sc["prompt"])
 
-    def test_baraj_and_dalga24_random_picks_eye(self):
+    def test_baraj_never_picks_eye_dalga24_does(self):   # 2 Oca 2027 (4): barajda G6/G7 pasif
         seen = set()
         for i in range(60):
             b5._MEMORY.clear()
             seen.add(b5.build_scene(None, hp.BARAJ_EVENT, None, random.Random(i))["structure"]["baraj"]["camera"])
-        self.assertTrue(seen & {"G6", "G7"})
-        self.assertTrue(seen - {"G6", "G7"})
+        self.assertEqual(seen, {"K3", "K4"})   # K1: 27 Kas tohumu boş geçmişte son kamera sayılır, 🎲 eler
         for cam in ("G6", "G7"):
             tb = {"geo": "B12", "camera": cam, "mid": "M1", "final": "F2", "light": "L1",
                   "iskelet": hp.div_skeleton_key(cam, "M1", "F2")}
-            st, tl = b5.story("B12", "M1", "F2"), b5.tail(cam, "L1", "B12")
-            self.assertEqual(b5.issues(tb, {"story": st, "style_suffix": tl, "prompt": f"{st} {tl}"}), [])
-            self.assertIn("The dam stays in the upper half of the frame.", tl)
+            st, tl = b5.story("B12", "M1", "F2"), b5.tail("K1", "L1", "B12")
+            self.assertEqual(b5.issues(tb, {"story": st, "style_suffix": tl, "prompt": f"{st} {tl}"}),
+                             ["kamera/orta/final/ışık aktif seçenek değil"])
         self.assertIn("G6|S1|F1", hp.dalga24_v2_skeletons())
 
     def test_dalga24_issue_gate_eye(self):

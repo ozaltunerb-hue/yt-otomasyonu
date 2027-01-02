@@ -424,3 +424,12 @@ for _k, _old in EYE_MODES_ESKI_22ARA.items():
 def eye_pasif(camera: str | None) -> str | None:
     """22 Ara: bütün modlarda pasif göz hizası kamera (G1/G4) gerekçesi; değilse None."""
     return EYE_PASIF_22ARA.get(camera or "")
+
+
+# ── 2 Oca 2027 (4) (Bahadır): 💧 barajda göz hizası G6/G7 pasif (kamera K1, K3, K4). Metinleri EYE_TEXT_MODE'da durur;
+# diğer su modları (meteor, dev dalga, 24 Eylül) G6/G7 ile aynen.
+BARAJ_GOZ_PASIF_2OCA = ("2 Oca 2027: uzak yamaç noktası (K2 gibi insanlar ve simge küçük), baraj üst yarıdayken kasabaya aşağı "
+                        "bakış çelişiyor; yeni açılış kameranın hemen altındaki caddeyi istiyor")
+EYE_MODES["baraj"] = {**EYE_MODES["baraj"], "cams": []}
+EYE_SKIP["baraj"] = BARAJ_GOZ_PASIF_2OCA
+EYE_PASIF_NEDEN["baraj"] = {**EYE_PASIF_NEDEN["baraj"], "G6": BARAJ_GOZ_PASIF_2OCA, "G7": BARAJ_GOZ_PASIF_2OCA}

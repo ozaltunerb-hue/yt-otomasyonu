@@ -1453,7 +1453,8 @@ async def _generate_creative_prompts_once(config: dict) -> dict:
         scene = hp.baraj_build_scene(config.get("domain") or None, config.get("event") or hp.BARAJ_EVENT, history,
                                      records, history_source=source,
                                      geo=config.get(hp.BARAJ_GEO_KEY) or None,   # menü B (None = 🎲)
-                                     surum=config.get(hp.BARAJ_SURUM_KEY))   # 1 Ara: v3 (None = aktif)
+                                     surum=config.get(hp.BARAJ_SURUM_KEY),   # 1 Ara: v3 (None = aktif)
+                                     camera=config.get("mod_cam") or None)   # 2 Oca 2027 (4): kamera menüsü (v5)
     elif config.get("hit_kopya_ates"):   # 16 Kas: ⭐ Hit kopyası (ateş hortumu). Hit prompt'u birebir, GPT yok
         import core.hit_prompts as hp
         records, source, raw_loader = None, "yok", config.get("axes_loader")

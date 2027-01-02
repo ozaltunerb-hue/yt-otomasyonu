@@ -119,7 +119,7 @@ class TestBarajV5(unittest.TestCase):
             for bad in ("white water", "white foam", "foam", "foaming", "tipping"):
                 self.assertNotIn(bad, low, key)
             self.assertIn("cars parked along the roadside", low)
-            self.assertIn("six people run down the street below", low)
+            self.assertIn("six people already sprint toward the camera", low)   # 2 Oca 2027 (4): yeni açılış
             # 16 Ara (2): stil ekindeki "churning muddy brown floodwater" tekrarı birleşti (hikâyede 3 kez kalır)
             self.assertGreaterEqual(low.count("muddy brown floodwater"), 3)
             self.assertLessEqual(len(p.split()), 230)

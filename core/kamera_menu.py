@@ -19,6 +19,7 @@ BUTTONS: dict[str, dict[str, str]] = {
     "dalga24": {"K1": "Hit kamerası", "K2": "Karşı köşe teras", "K3": "Cadde çatısı"},   # 1 Oca: keys() dışında, olay menüsünde
     "ates_tahliye:mahalle": {"K1": "Karşı balkon", "K2": "Karşı çatı terası", "K3": "Karşı üst kat penceresi",
                              "K4": "Karşı köşe üst kat"},   # 2 Oca 2027: keys() dışında, olay menüsünde
+    "baraj": {"K1": "Çatı terası", "K3": "Nehir kenarı üst kat", "K4": "Karşı köşe üst kat"},   # 2 Oca 2027 (4): keys() dışında
 }
 LAST = "✓ son"
 MAHALLE = "ates_tahliye:mahalle"
@@ -57,6 +58,9 @@ def cameras(key: str, geo: str | None = None) -> list[str]:
     if key == MAHALLE:   # 2 Oca 2027: 🔥 Mahalle tahliyesi
         import core.ates_tahliye as at
         return at.menu_cameras("mahalle")
+    if key == "baraj":   # 2 Oca 2027 (4): 💧 Baraj v5
+        import core.baraj_v5 as b5
+        return b5.menu_cameras()
     raise KeyError(key)
 
 
@@ -112,6 +116,9 @@ def last_camera(key: str, records: list | None = None) -> str | None:
     elif key == MAHALLE:
         import core.ates_tahliye as at
         return at.last_camera("mahalle", records)
+    elif key == "baraj":
+        import core.baraj_v5 as b5
+        return b5.last_camera(records)
     else:
         return None
     return cams[-1] if cams else None
@@ -130,5 +137,8 @@ def domain_of(key: str) -> str:
     if key == MAHALLE:
         import core.ates_tahliye as at
         return at.DOMAIN
+    if key == "baraj":
+        import core.hit_prompts as hp
+        return hp.BARAJ_DOMAIN
     import core.hit_prompts as hp
     return hp.KASIRGA_DOMAIN if key == "kasirga" else hp.YER_YARILMASI_DOMAIN
