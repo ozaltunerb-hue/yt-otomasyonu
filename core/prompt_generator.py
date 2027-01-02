@@ -993,6 +993,8 @@ _EVENT_PHRASE_SYNONYMS = {
     r"\bashore\b": "land",                                               # ashore = landfall
     # 31 Ara (Bahadır onayı): hortum Hit kopyasının açılışı; rıhtımdan yola geçen hortum karaya vurmuştur
     r"\bcrossing from the quay onto the road\b": "land",
+    # 2 Oca 2027 (4) (Bahadır onayı): baraj yıkılır açılışı; yarılmış baraj = "Dam wall bursts"
+    r"\btorn-open, towering concrete dam\b": "burs",
 }
 
 

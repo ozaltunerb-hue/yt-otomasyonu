@@ -8,6 +8,7 @@ Kie ve GPT çağrısı yapılmadı. Yalnız Baraj yıkılır (v5, Los Angeles) d
 - Simge (Griffith) yalnız simge satırında; denetim tam bir kez geçtiğini de kontrol ediyor.
 - G6 ve G7 bu modda pasif; kameralar K1, K3, K4. Diğer su modlarında G6/G7 aynen.
 - Menü: düğme → coğrafya → kamera → onay. Seçilen kamera re-roll, rotasyon ve paylaşım elemesinde değişmez; rotasyon yalnız 🎲 ile.
+- Olay kontrolü (Bahadır onayı): "torn-open, towering concrete dam" ifadesi "bursts" sayılır; onsuz M1'li 36 birleşim Kie'den önce duruyordu. İfade yalnız bu modda geçer.
 - Onay yazıları ve zorunlu ifade listesi yeni açılışa göre.
 
 ## Kelime / karakter (sınır 230 / 1400; 72 birleşimin hepsi sığıyor, en uzun 224 / 1323)
@@ -43,6 +44,6 @@ Kie ve GPT çağrısı yapılmadı. Yalnız Baraj yıkılır (v5, Los Angeles) d
 ```
 
 ## Testler
-Yeni: tests/test_baraj_menu_2oca.py (15 test: 72 metin birebir, tek simge, G6/G7 yok, kapılar, kamera koruması, menü).
+Yeni: tests/test_baraj_menu_2oca.py (16 test: 72 metin birebir, olay kontrolü, tek simge, G6/G7 yok, kapılar, kamera koruması, menü).
 Diğer aktif modların bütün birleşimleri, baraj v2-v4 ve sabit metinler değişiklikten önceki sürümle aynı.
-Önce 2631, sonra 2646 test.
+Önce 2631, sonra 2647 test.

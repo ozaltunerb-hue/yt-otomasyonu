@@ -92,6 +92,15 @@ class TestMetin(_Temiz):
                 self.assertEqual(ak.opening_kind(p), "durum")
                 self.assertEqual([x.group(0) for x in h1.YASAK_FIIL_RX.finditer(st)], [])
 
+    def test_event_gate_all_72(self):
+        """Olay kontrolü (main.py, Kie'den önce): 72 birleşimin hepsi geçer; eşanlam yalnız barajda, kapı hâlâ çalışır."""
+        for (g, k, m, f, li), p in b5.combos(fit_only=False):
+            self.assertEqual(pg.event_fidelity_issues(hp.BARAJ_EVENT, b5.story(g, m, f)), [], (m, f))
+        for v in ds.all_views():
+            if v["key"] != "baraj":
+                self.assertFalse(any("torn-open, towering concrete dam" in p for _, p in v["prompts"]()), v["key"])
+        self.assertTrue(pg.event_fidelity_issues(hp.BARAJ_EVENT, "A wall of floodwater pours down a street."))
+
     def test_gate_requires_new_opening_and_single_landmark(self):
         tb = {"surum": "v5", "geo": "B12", "camera": "K1", "mid": "M1", "final": "F1", "light": "L1", "iskelet": "K1|M1|F1"}
         st, tl = b5.story("B12", "M1", "F1"), b5.tail("K1", "L1", "B12")

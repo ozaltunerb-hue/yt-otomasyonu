@@ -218,7 +218,9 @@ class TestRules(unittest.TestCase):
                                                      r"\binland\b": "land",
                                                      r"\bashore\b": "land",
                                                      # 31 Ara (Bahadır onayı): hortum Hit kopyasının açılışı
-                                                     r"\bcrossing from the quay onto the road\b": "land"})
+                                                     r"\bcrossing from the quay onto the road\b": "land",
+                                                     # 2 Oca 2027 (4) (Bahadır onayı): baraj yıkılır açılışı
+                                                     r"\btorn-open, towering concrete dam\b": "burs"})
         for text in ("The tornado surges inland, striking the coastal neighborhood.",
                      "The tornado roars ashore, tearing roofs off the houses."):
             self.assertEqual(pg.event_fidelity_issues("Tornado making landfall", text), [], text)
